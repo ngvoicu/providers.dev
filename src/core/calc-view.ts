@@ -1,7 +1,7 @@
 /** Pure HTML renderers for the calculator: results, search matches, chosen entries, options. Every external string passes escapeHtml. */
 import type { CaveatCode, Evaluation, Lifetime, Note, StrategyId, StrategyResult, UnknownCode, Workload } from "./calc.ts";
 import { parseUsd, shown, subtractUsd } from "./calc-decimal.ts";
-import type { EntryJSON, SummaryJSON } from "./v2/contract.ts";
+import type { ReadingJSON, SummaryJSON } from "./v3/contract.ts";
 
 // The calculator's script is one file (docs/design/cache-calculator.md, section 6.1). A module the catalog's script
 // imports too is lifted by the bundler into a file of its own, so the four formatters the view needs are written here
@@ -35,7 +35,6 @@ const WHY: Record<UnknownCode, string> = {
   no_text_rates: "no text rates are published",
   fact_needed: "choose a $ under Request",
   no_rate_for_request: "no published rate applies to this request",
-  rate_withheld: "the $ rate is withheld",
   input_price_unknown: noPrice("input"),
   output_price_unknown: noPrice("output"),
   cache_read_price_unknown: noPrice("cache read"),
@@ -64,7 +63,7 @@ export interface EvaluatedEntry {
   id: string;
   /** Without an evaluation: still loading, not in the publication (404), or the request failed. */
   state?: "loading" | "missing" | "failed";
-  entry?: EntryJSON; evaluation?: Evaluation;
+  entry?: ReadingJSON; evaluation?: Evaluation;
   /** The instant this entry was evaluated at (clamped to meta.generated_at when behind). */
   at?: string;
   /** The same scenario on the other basis, where the entry's measured lifetime is below the documented one. */
@@ -101,7 +100,7 @@ function tbl(caption: string, cls: string, cols: readonly string[], rows: readon
 }
 
 const why = ({ code, field, text }: Note<UnknownCode>) =>
-  WHY[code].replace("$", code === "fact_needed" ? FACT[field!] ?? field! : code === "rate_withheld" || code === "unreadable_data" ? field ?? "" : text ?? "");
+  WHY[code].replace("$", code === "fact_needed" ? FACT[field!] ?? field! : code === "unreadable_data" ? field ?? "" : text ?? "");
 const whys = (s: StrategyResult) => `${cap(s.state === UK ? UK : NA)}: ${e(s.unknown.map(why).join("; "))}.`;
 
 const lifeText = (l: Lifetime | null, ping: boolean) => !l ? UK : `${duration(l.seconds)}, ${
@@ -143,7 +142,6 @@ function first(ev: Evaluation, lead = ""): string {
 }
 /** Beside an entry's id where its amounts stand among other entries': they are no fee of a plan, or not yet of a known kind. */
 const kind = (ev: Evaluation) => ev.billing === "included" ? "API-equivalent" : has(ev, "billing_mode_needed") ? "billing mode not chosen" : "";
-const CONFLICT: Record<string, string> = { price: "price", cache_short: "short cache lifetime", cache_long: "long cache lifetime" };
 
 function entryBlock(it: EvaluatedEntry, st: ResultsViewState): string {
   const { id, entry, evaluation: ev } = it, link = `<a href="${e(entryHref(id))}">${e(entry?.name || id)}</a>`;
@@ -154,14 +152,14 @@ function entryBlock(it: EvaluatedEntry, st: ResultsViewState): string {
         : `${pEl("calc-warn", "The entry could not be loaded.")}<button type="button" class="button" data-retry="${e(id)}">Try again</button> ${remove}`}</article>`;
   }
   const { strategies, best, unpriced, caveats, closed } = ev, hd = tHead(ev.billing);
-  const out = [`<article class="calc-entry"><h3>${link} <code>${e(id)}</code>${entry?.status ? badge(entry.status) : ""}</h3>`, first(ev)];
+  const out = [`<article class="calc-entry"><h3>${link} <code>${e(id)}</code></h3>`, first(ev)];
 
   const aff = new Set<string>();
   for (const c of caveats) {
-    const p = c.code === "measured_below_documented" && c.field ? entry?.cache.profiles[c.field] : null;
-    if (!p || p.rely_on_s === null || p.documented.documented === null) continue;
+    const p = c.code === "measured_below_documented" && c.field ? entry?.cache?.profiles?.[c.field] : null;
+    if (!p || p.rely_on_s === undefined || p.retention_s === undefined) continue;
     aff.add(c.field!);
-    out.push(pEl("calc-warn", `Measured ${e(duration(p.rely_on_s))}${e(p.stamp.date ? ` on ${p.stamp.date}` : "")}; the documentation says ${e(duration(p.documented.documented))}. Totals use the ${e(st.basis)} value.`));
+    out.push(pEl("calc-warn", `Measured ${e(duration(p.rely_on_s))}${e(p.date ? ` on ${p.date}` : "")}; the documentation says ${e(duration(p.retention_s))}. Totals use the ${e(st.basis)} value.`));
   }
 
   const kn = strategies.filter((s) => s.state === "known").length, up = unpriced.length;
@@ -171,13 +169,10 @@ function entryBlock(it: EvaluatedEntry, st: ResultsViewState): string {
   out.push(pEl("calc-answer", !top?.total ? `<strong>No strategy could be priced</strong>`
     : `<span>${up ? `Cheapest of ${exact(kn)} priced` : "Cheapest"}</span> <strong>${e(best.map(sLabel).join(" / "))}</strong> <b>${usdEl(top.total)}</b>${tail ? ` <span>${tail}</span>` : ""}`));
 
-  const api = Object.values(entry?.apis ?? {})[0], min = api?.cache.explicit.min_tokens ?? api?.cache.implicit.min_tokens ?? null;
   const notes = [
     ...ev.unknown.map((u) => `${e(cap(why(u)))}${u.code === "no_cache_profile" ? ", so no cache strategy can be priced" : ""}.`),
-    ...(entry?.cache.support === "no" ? ["It states that it does not cache: only the cost without a cache is shown."] : []),
+    ...(entry?.cache?.support === "no" ? ["It states that it does not cache: only the cost without a cache is shown."] : []),
     ...(it.unused?.length ? [`Not used for ${e(id)}: ${e(it.unused.join(", "))}.`] : []),
-    ...(min !== null && st.workload.prompt < min ? [`The prefix is under the ${e(exact(min))} tokens it caches at least.`] : []),
-    ...(has(ev, "source_conflict") ? [`Its sources disagree on the ${e([...new Set(caveats.flatMap((c) => c.code === "source_conflict" && c.field ? [CONFLICT[c.field] ?? c.field] : []))].join(", the "))}. The estimate uses the published value; <a href="${e(entryHref(id))}">its page</a> has the warning.`] : []),
     ...(has(ev, "time_dependent_rates") ? [`Rates depend on the hour or the date: priced as of ${e(it.at ?? st.at)}.`] : []),
     ...(has(ev, "implicit_cache") ? ["It caches without being asked: no cache is a comparison, not a setting."] : []),
     ...caveats.flatMap((c) => c.code === "price_conditions" && c.text ? [`A price condition, not applied: ${e(c.text)}`] : []),
@@ -228,7 +223,8 @@ function entryBlock(it: EvaluatedEntry, st: ResultsViewState): string {
       rate(c.input), rate(c.output), rate(c.cache_read), s.profile ? rate(c.cache_write) : NA, exact(c.turns), exact(c.pings),
     ].map(e)]));
   if (rows.length) out.push(`<details><summary>Rates used</summary>${tbl(`Rates used for ${id}, US dollars per million tokens`, "stack-tablet", ["Strategy", "When", "Input#", "Output#", "Cache read#", "Cache write#", "Turns#", "Pings#"], rows)}</details>`);
-  return [...out, pEl("hint", `From <code>${e(`GET /api/v2${entryHref(id)}`)}</code>.`), "</article>"].join("");
+  const provider = id.slice(0, id.indexOf("/"));
+  return [...out, pEl("hint", `From <code>${e(`GET /api/v3/readings/${encodeURIComponent(provider)}`)}</code>.`), "</article>"].join("");
 }
 
 /** The entries side by side: each strategy's total per entry, and the entry it is lowest at where every entry has one. */

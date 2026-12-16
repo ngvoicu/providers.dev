@@ -13,9 +13,9 @@ import { uncoveredFiles, uncoveredMessage } from "./lib/worker-first.ts";
 const at = process.argv.indexOf("--dist");
 const dist = at > 0 ? process.argv[at + 1]! : join(ROOT, "dist");
 
-/** The entry count of the current publication, or 0 when no published v2 meta is present. */
+/** The entry count of the current publication, or 0 when no published v3 meta is present. */
 function publishedEntries(): number {
-  const file = join(ROOT, "data", "published", "v2", "meta.json");
+  const file = join(ROOT, "data", "published", "v3", "meta.json");
   if (!existsSync(file)) return 0;
   try {
     const meta = JSON.parse(readFileSync(file, "utf8")) as { counts?: { entries?: number } };

@@ -1,7 +1,7 @@
 // The security & traversal regression cases of docs/design/dynamic-markdown-twins.md (section 8) that apply to the
 // markdown twins as plain static files: verified in-process against the simulated Cloudflare edge (tests/edge.ts) and
 // Worker, plus raw TCP socket HTTP/1.1 framing tests over a loopback server (never binding forbidden ports 8317 or
-// 8787). The private target is a real file of the build under /data/v2/<generation>/, which must never be served.
+// 8787). The private target is a real file of the build under /data/v3/<generation>/, which must never be served.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -14,8 +14,8 @@ import { CONTENT_SIGNAL, MARKDOWN_TYPE } from "../src/core/agents.ts";
 import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
 import { SITE } from "../src/core/crawl.ts";
 import type { Meta } from "../src/core/schema.ts";
-import { readingDirectory } from "../src/core/v2/api.ts";
-import { v2Generation } from "../src/core/v2/routes.ts";
+import { readingDirectory } from "../src/core/v3/api.ts";
+import { v3Generation } from "../src/core/v3/routes.ts";
 import { siteWorker } from "../worker/app.ts";
 import { edge, fileLayer } from "./edge.ts";
 import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
@@ -25,7 +25,7 @@ const NOW = "2026-12-07T12:00:00Z";
 let root: string;
 let generation: string;
 let meta: Meta;
-/** A private file of the build (/data/v2/<generation>/openapi.json), and the first bytes of it no answer may hold. */
+/** A private file of the build (/data/v3/<generation>/openapi.json), and the first bytes of it no answer may hold. */
 let PRIVATE: string;
 let PRIVATE_MARKER: string;
 
@@ -41,15 +41,15 @@ beforeAll(async () => {
   const synced = await sync({ dataDir, fetch: fetchReturning(JSON.stringify(upstream)) });
   expect(synced.upstream.status).toBe("updated");
   writeAuthored(dataDir);
-  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(NOW), v2: true }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(NOW), v3: true }).errors).toEqual([]);
   root = tempDataDir();
   // Provimux not-found page for case 21 (Host: provimux.providers.dev, an address with no file).
   mkdirSync(join(root, "provimux", "not-found"), { recursive: true });
   writeFileSync(join(root, "provimux", "not-found", "index.html"), "<html><body><h1>Provimux not found</h1></body></html>");
   await buildSite(join(dataDir, "published"), root, { now: () => new Date(NOW) });
   meta = JSON.parse(readFileSync(join(dataDir, "published", "site", "data", "meta.json"), "utf8")) as Meta;
-  generation = v2Generation(meta);
-  PRIVATE = `/data/v2/${generation}/openapi.json`;
+  generation = v3Generation(meta);
+  PRIVATE = `/data/v3/${generation}/openapi.json`;
   PRIVATE_MARKER = readFileSync(join(root, PRIVATE), "utf8").slice(0, 48);
 }, 120_000);
 
@@ -106,9 +106,9 @@ describe("section 8 security & traversal regression suite, on static markdown tw
 
   it("cases 7–8: alternate spellings of private files and internal build paths return 307->404 or 404 with zero private bytes leaked", async () => {
     const plain = PRIVATE;
-    const rest = PRIVATE.slice("/data/v2/".length);
-    // Case 7 (D2): /%64ata/v2/..., /data%2fv2/..., //data/v2/...
-    for (const alt of [`/%64ata/v2/${rest}`, `/data%2fv2/${rest}`, `//data/v2/${rest}`]) {
+    const rest = PRIVATE.slice("/data/v3/".length);
+    // Case 7 (D2): /%64ata/v3/..., /data%2fv3/..., //data/v3/...
+    for (const alt of [`/%64ata/v3/${rest}`, `/data%2fv3/${rest}`, `//data/v3/${rest}`]) {
       const res = await ask(alt);
       const body = await res.text();
       expect(body, alt).toBe("");
@@ -275,12 +275,12 @@ describe("raw TCP socket probe helper", () => {
   });
 });
 
-it("keeps /data/v2/<generation>/ private, and reads nothing but /404 for a twin address that reaches the Worker", async () => {
+it("keeps /data/v3/<generation>/ private and /api/v2/** 404, and reads nothing but /404 for a twin address that reaches the Worker", async () => {
   const published = join(ROOT, "data", "published");
   const bundle = bundleData(published);
-  const read = (file: string) => readFileSync(join(published, "v2", file), "utf8");
+  const read = (file: string) => readFileSync(join(published, "v3", file), "utf8");
   const worker = siteWorker(() => bundle, readingDirectory(read("meta.json"), read("index.json")));
-  const gen = v2Generation(bundle.meta);
+  const gen = v3Generation(bundle.meta);
   const reads: string[] = [];
   const env = {
     ASSETS: {
@@ -293,25 +293,28 @@ it("keeps /data/v2/<generation>/ private, and reads nothing but /404 for a twin 
     },
   };
 
-  // Private paths under every traversal/encoding/case trick return 404 with zero ASSETS reads.
+  // Private paths and eliminated v2 routes under every traversal/encoding/case trick return 404 with zero ASSETS reads.
   const privatePaths = [
-    `/data/v2/${gen}/openapi.json`,
-    `/DATA/v2/${gen}/openapi.json`,
-    `/data/v2/${gen}/openapi.json/`,
-    `/data/v2/${gen}/openapi.json%00`,
-    `/data/v2/${gen}/openapi.json%3f`,
-    `/%64ata/v2/${gen}/openapi.json`,
-    `/data%2fv2/${gen}/openapi.json`,
-    `//data/v2/${gen}/openapi.json`,
-    `/entries/../data/v2/${gen}/openapi.json`,
-    `/entries/%2e%2e/data/v2/${gen}/openapi.json`,
-    `/entries/..%2fdata/v2/${gen}/openapi.json`,
-    `/entries/..%2f..%2fdata/v2/${gen}/openapi.json`,
-    `/entries/%2e%2e%2fdata/v2/${gen}/openapi.json`,
-    `/entries/%252e%252e/data/v2/${gen}/openapi.json`,
-    `/entries/%25252e%25252e/data/v2/${gen}/openapi.json`,
-    `/entries/..\\data/v2/${gen}/openapi.json`,
-    `/entries/..%5cdata/v2/${gen}/openapi.json`,
+    `/data/v3/${gen}/openapi.json`,
+    `/DATA/v3/${gen}/openapi.json`,
+    `/data/v3/${gen}/openapi.json/`,
+    `/data/v3/${gen}/openapi.json%00`,
+    `/data/v3/${gen}/openapi.json%3f`,
+    `/%64ata/v3/${gen}/openapi.json`,
+    `/data%2fv3/${gen}/openapi.json`,
+    `//data/v3/${gen}/openapi.json`,
+    `/entries/../data/v3/${gen}/openapi.json`,
+    `/entries/%2e%2e/data/v3/${gen}/openapi.json`,
+    `/entries/..%2fdata/v3/${gen}/openapi.json`,
+    `/entries/..%2f..%2fdata/v3/${gen}/openapi.json`,
+    `/entries/%2e%2e%2fdata/v3/${gen}/openapi.json`,
+    `/entries/%252e%252e/data/v3/${gen}/openapi.json`,
+    `/entries/%25252e%25252e/data/v3/${gen}/openapi.json`,
+    `/entries/..\\data/v3/${gen}/openapi.json`,
+    `/entries/..%5cdata/v3/${gen}/openapi.json`,
+    `/data/v2/examples.json`,
+    `/api/v2/meta`,
+    `/api/%76%32/meta`,
   ];
   for (const path of privatePaths) {
     const res = await worker.fetch(new Request(`https://providers.dev${path}`), env);

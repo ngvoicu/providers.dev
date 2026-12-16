@@ -1,10 +1,10 @@
-// npm run check:clients: consistency check over providers.dev's /api/v2/* readings.
+// npm run check:clients: consistency check over providers.dev's /api/v3/* readings.
 // Reports API version, dataset version, each client checkout's pinned examples.json SHA-256 checksum,
 // gateway `adds: null` rows, and (when client seams + gateway answers are supplied) route/case differences.
 // Sends no model request, reads no credential, never touches ~/.pi, and refuses ports 8317 and 8787.
 // Not part of `npm run check` or Publish: run by hand.
 //
-//   npm run check:clients -- [--api <url>] [--published <v2-dir> | --dataset <dir>]
+//   npm run check:clients -- [--api <url>] [--published <v3-dir> | --dataset <dir>]
 //                            [--provimux <binary> | --gateway-answers <file>] [--provimux-repo <dir>]
 //                            [--port <port>] [--pi-provimux <dir>] [--pi-cache-keeper <dir>]
 //                            [--header-only] [--out <dir>] [--json <file>] [--only <provider or ref>]
@@ -14,16 +14,18 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { splitRef } from "../src/core/reading.ts";
-import type { ModelReading } from "../src/core/v2/readings.ts";
-import { evaluateReading } from "../src/core/v2/readings.ts";
+import type { ReadingJSON } from "../src/core/v3/contract.ts";
+import { derivePiPairs } from "../src/core/v3/projection.ts";
+import { evaluateReading } from "../src/core/v3/readings.ts";
+import { expandCache } from "../src/core/v3/select.ts";
 import {
   collectExamplesChecksums,
-  datasetFromV2,
-  fetchV2Answers,
-  loadV2Answers,
-  loadV2Published,
-  saveV2Answers,
-  type V2Answers,
+  datasetFromV3,
+  fetchV3Answers,
+  loadV3Answers,
+  loadV3Published,
+  saveV3Answers,
+  type V3Answers,
 } from "./lib/clients-check/answers.ts";
 import { SEAMS, type Job, type JobResult } from "./lib/clients-check/client-runner.ts";
 import {
@@ -90,10 +92,15 @@ function sameValue(a: Cell, b: Cell): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-/** Combine per-account v2 readings into a single expected cell map for a route and situation. */
-function expectedFromV2(
-  byRef: ReadonlyMap<string, ModelReading>,
-  piMap: ReadonlyMap<string, ModelReading[]>,
+interface ScopedReading {
+  provider: string;
+  reading: ReadingJSON;
+}
+
+/** Combine per-account v3 readings into a single expected cell map for a route and situation. */
+function expectedFromV3(
+  byRef: ReadonlyMap<string, ScopedReading>,
+  piMap: ReadonlyMap<string, ScopedReading[]>,
   generatedAt: string,
   route: Route,
   situation: Situation,
@@ -113,41 +120,41 @@ function expectedFromV2(
     reasoning_levels: null,
     input_kinds: null,
   };
-  const targets: Array<{ reading: ModelReading; adds: Record<string, string> | null; client: string | null }> = [];
+  const targets: Array<{ provider: string; reading: ReadingJSON; adds: Record<string, string> | null; client: string | null }> = [];
   if (route.kind === "provimux") {
     for (const account of route.accounts) {
       const refs = account.answered.length > 0 ? account.answered : account.expected ? [account.expected] : [];
       if (refs.length === 0) return empty;
       for (const ref of refs) {
-        const reading = byRef.get(ref);
-        if (!reading) return empty;
-        targets.push({ reading, adds: account.adds, client: "agent+cliproxyapi" });
+        const scoped = byRef.get(ref);
+        if (!scoped) return empty;
+        targets.push({ provider: scoped.provider, reading: scoped.reading, adds: account.adds, client: "agent+cliproxyapi" });
       }
     }
   } else {
     const signIn = route.kind === "pi_key" ? "api_key" : "login";
     const found = piMap.get(`${route.pi_provider}\0${signIn}\0${route.pi_model}`) ?? [];
-    for (const reading of found) targets.push({ reading, adds: {}, client: "pi" });
+    for (const scoped of found) targets.push({ provider: scoped.provider, reading: scoped.reading, adds: {}, client: "pi" });
   }
   if (targets.length === 0) return empty;
 
-  const evals = targets.map(({ reading, adds, client }) => {
+  const evals = targets.map(({ provider, reading, adds, client }) => {
     const unknownRewrite = adds === null;
     const addedHint = adds?.["cache.retention"];
     const cacheHint = unknownRewrite ? "none" : (situation.lifetime ?? addedHint ?? "none");
     const facts = {
       at: situation.at,
-      api: situation.api ?? reading.recommended_api ?? undefined,
+      api: situation.api ?? reading.apis?.[0] ?? undefined,
       service_tier: situation.service_tier ?? "standard",
       batch: false,
       input_tokens: situation.input_tokens,
       region: "global",
       cache_hint: cacheHint,
       billing_mode: reading.access === "subscription" ? "included" : undefined,
-      ...(reading.provider === "alibaba" || reading.provider === "alibaba-cn" ? { request_option: "cache:implicit" } : {}),
+      ...(provider === "alibaba" || provider === "alibaba-cn" ? { request_option: "cache:implicit" } : {}),
     };
     const out = evaluateReading(reading, facts, generatedAt, client, unknownRewrite);
-    const longId = reading.cache.long_profile;
+    const longId = expandCache(reading.cache).long_profile;
     return {
       access: out.access,
       billing: out.billing,
@@ -210,10 +217,10 @@ async function main(): Promise<number> {
       ["--pi-cache-keeper", args["pi-cache-keeper"], SEAMS.piCacheKeeper],
     ] as const) {
       if (!existsSync(join(dir, "node_modules"))) {
-        throw new Error(`${option} ${dir}: no checkout with dependencies installed (npm ci); pass --header-only to check v2 metadata, examples.json checksums, and adds: null`);
+        throw new Error(`${option} ${dir}: no checkout with dependencies installed (npm ci); pass --header-only to check v3 metadata, examples.json checksums, and adds: null`);
       }
       if (!existsSync(join(dir, file))) {
-        throw new Error(`${option} ${dir}: no ${file} seam; pass --header-only to verify v2 metadata, examples.json checksums, and gateway adds: null without legacy seams`);
+        throw new Error(`${option} ${dir}: no ${file} seam; pass --header-only to verify v3 metadata, examples.json checksums, and gateway adds: null without legacy seams`);
       }
     }
     if (!args["gateway-answers"] && !args.provimux) {
@@ -225,27 +232,27 @@ async function main(): Promise<number> {
   mkdirSync(out, { recursive: true });
   const localPiDir = join(ROOT, "data", "pi", "providers");
 
-  const v2: V2Answers = args.published
-    ? loadV2Published(resolve(args.published), localPiDir)
+  const v3: V3Answers = args.published
+    ? loadV3Published(resolve(args.published), localPiDir)
     : args.dataset
-      ? loadV2Answers(resolve(args.dataset), localPiDir)
-      : await fetchV2Answers({ ...(args.api ? { baseUrl: args.api } : {}), includePiModels: !headerOnly });
+      ? loadV3Answers(resolve(args.dataset), localPiDir)
+      : await fetchV3Answers({ ...(args.api ? { baseUrl: args.api } : {}), includePiModels: !headerOnly });
 
   log(
-    `providers.dev: API v${v2.api_version} (contract ${v2.meta.contract_version}), dataset ${v2.meta.dataset_version} of ${v2.meta.generated_at}, ${v2.entries.length} entries, ${v2.readings.length} reading providers`,
+    `providers.dev: API v${v3.api_version} (contract ${v3.meta.contract_version}), dataset ${v3.meta.dataset_version} of ${v3.meta.generated_at}, ${v3.entries.length} entries, ${v3.readings.length} reading providers`,
   );
 
-  const checksums = collectExamplesChecksums(v2.examples_sha256, {
+  const checksums = collectExamplesChecksums(v3.examples_sha256, {
     provimux: resolve(args["provimux-repo"]),
     piProvimux: resolve(args["pi-provimux"]),
     piCacheKeeper: resolve(args["pi-cache-keeper"]),
   });
 
-  const dataset = datasetFromV2(v2);
+  const dataset = datasetFromV3(v3);
   const keyModels: Record<string, string[]> = {};
   for (const [provider, account] of Object.entries(SCRATCH_ACCOUNTS)) {
     if (account.key) {
-      keyModels[provider] = v2.entries.filter((one) => one.provider === provider).map((one) => one.model).sort();
+      keyModels[provider] = v3.entries.filter((one) => one.provider === provider).map((one) => one.model).sort();
     }
   }
 
@@ -255,11 +262,11 @@ async function main(): Promise<number> {
       ? await readScratchGateway(resolve(args.provimux), log, { port: args.port ? Number(args.port) : undefined, keyModels })
       : null;
 
-  saveV2Answers(join(out, "providers.dev"), v2);
+  saveV3Answers(join(out, "providers.dev"), v3);
   if (gateway) writeFileSync(join(out, "provimux-entries.json"), `${JSON.stringify(gateway)}\n`);
 
-  const allRoutes = routesOf(dataset, v2.piModels);
-  const routes = args.only ? routesOf(dataset, v2.piModels, args.only) : allRoutes;
+  const allRoutes = routesOf(dataset, v3.piModels);
+  const routes = args.only ? routesOf(dataset, v3.piModels, args.only) : allRoutes;
   log(`${routes.length} routes, ${routes.reduce((sum, one) => sum + one.cases.length, 0)} cases`);
 
   let clients: JobResult = {};
@@ -294,10 +301,10 @@ async function main(): Promise<number> {
 
   const report: Report = {
     header: {
-      api_version: v2.api_version,
-      contract_version: v2.meta.contract_version,
-      dataset_version: v2.meta.dataset_version,
-      generated_at: v2.meta.generated_at,
+      api_version: v3.api_version,
+      contract_version: v3.meta.contract_version,
+      dataset_version: v3.meta.dataset_version,
+      generated_at: v3.meta.generated_at,
       provimux: provimuxLabel,
       contract: gateway?.entries_answer?.contract ?? null,
       pi_provimux: head(args["pi-provimux"]),
@@ -316,11 +323,11 @@ async function main(): Promise<number> {
     unreached_subscription_entries: unreachedSubscriptions(dataset, allRoutes),
     differences: [],
     notes: [
-      "providers.dev's values are read from /api/v2/readings/{provider} (src/core/v2/readings.ts) with Cache-Control: no-cache and zero unknown query parameters.",
-      "Header examples.json SHA-256 checksums compare each client repository's pinned fixture against /api/v2/examples.json.",
+      "providers.dev's values are read from /api/v3/readings/{provider} (src/core/v3/readings.ts) with Cache-Control: no-cache and zero unknown query parameters.",
+      "Header examples.json SHA-256 checksums compare each client repository's pinned fixture against /api/v3/examples.json.",
       "Gateway account rows with adds: null (unknown rewrite reach) are counted and sampled directly in the header instead of being skipped silently.",
       ...(headerOnly
-        ? ["Ran with --header-only: verified /api/v2/* metadata, client examples.json checksums, route inventory, and any supplied gateway answer without spawning Pi extensions."]
+        ? ["Ran with --header-only: verified /api/v3/* metadata, client examples.json checksums, route inventory, and any supplied gateway answer without spawning Pi extensions."]
         : [
             "pi-provimux is read through its registeredValues and pi-cache-keeper through its shownValues (the seam), the functions each extension reads its values through.",
             "A client's 0 agrees with unknown and with 0: Pi needs a number and writes 0 where it has none. Kinds of input are compared as sets, on text and image only; levels are compared as sets.",
@@ -329,15 +336,18 @@ async function main(): Promise<number> {
     ],
   };
 
-  const byRef = new Map<string, ModelReading>();
-  const piMap = new Map<string, ModelReading[]>();
-  for (const provider of v2.readings) {
+  const piByRef = derivePiPairs(v3.readings, v3.meta.directory.pi_routes);
+  const byRef = new Map<string, ScopedReading>();
+  const piMap = new Map<string, ScopedReading[]>();
+  for (const provider of v3.readings) {
     for (const reading of provider.readings) {
-      if (reading.entry) byRef.set(`${reading.provider}/${reading.model}`, reading);
-      for (const pair of reading.pi) {
+      const ref = `${provider.provider}/${reading.model}`;
+      const scoped: ScopedReading = { provider: provider.provider, reading };
+      if (!reading.listing_only) byRef.set(ref, scoped);
+      for (const pair of piByRef.get(ref) ?? []) {
         const key = `${pair.provider}\0${pair.sign_in}\0${pair.model}`;
         const list = piMap.get(key) ?? [];
-        list.push(reading);
+        list.push(scoped);
         piMap.set(key, list);
       }
     }
@@ -366,7 +376,7 @@ async function main(): Promise<number> {
     casesOf.set(`${checked.group} ${checked.id}`, checked.cases.length);
     if (!headerOnly) {
       for (const { label, situation } of checked.cases) {
-        const expected = expectedFromV2(byRef, piMap, v2.meta.generated_at, checked.route, situation);
+        const expected = expectedFromV3(byRef, piMap, v3.meta.generated_at, checked.route, situation);
         const client = clients[checked.id]?.[label];
         if (READS.pi_provimux.has(checked.group) && client?.pi_provimux) compare("pi_provimux", checked, label, expected, client.pi_provimux);
         if (READS.pi_cache_keeper.has(checked.group) && client?.pi_cache_keeper) compare("pi_cache_keeper", checked, label, expected, client.pi_cache_keeper);
@@ -393,7 +403,7 @@ async function main(): Promise<number> {
   writeFileSync(join(out, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
   if (args.json) writeFileSync(resolve(args.json), `${JSON.stringify(report, null, 2)}\n`);
   process.stdout.write(`${text.split("\n").slice(0, 60).join("\n")}\n`);
-  log(`\nThe report: ${join(out, "report.txt")} (and report.json); the v2 answers it read: ${join(out, "providers.dev")}.`);
+  log(`\nThe report: ${join(out, "report.txt")} (and report.json); the v3 answers it read: ${join(out, "providers.dev")}.`);
   const checksumMismatch = [checksums.provimux, checksums.pi_provimux, checksums.pi_cache_keeper].some((sha) => sha !== null && sha !== checksums.site);
   return report.differences.some((one) => FAILING.has(one.kind)) || checksumMismatch ? 1 : 0;
 }

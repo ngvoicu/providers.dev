@@ -40,7 +40,7 @@ describe("what reaches the Worker", () => {
       expect([path, workerFirst(path)]).toEqual([path, false]);
     }
     // Worker-first addresses always invoke the Worker before any file lookup.
-    for (const path of ["/", "/index.html", "/index.html.md", "/404", "/404.html", "/providers", "/models", "/articles", "/entries", "/entry", "/evidence", "/evidence/", "/calculator", "/calculator/", "/calculator/index.html.md", "/docs", "/docs/api/", "/api/v2/meta", "/api/v1/meta", "/_catalog/entries", "/.well-known/api-catalog", "/data", "/data/index.json", "/data/v2/gen/openapi.json", "/llms.txt", "/robots.txt", "/sitemap.xml", "/sitemap-entries-1.xml", "/favicon.ico", "/favicon.svg", "/apple-touch-icon.png", "/og.png", "/reading-examples.json", "/current.json", "/site-shell", "/site-shell/index.html", "/reference-content", "/reference-content/docs/api.json", "/snapshots", "/snapshots/x", "/provimux", "/provimux/", "/pi-cache-keeper", "/pi-cache-keeper/", "/teamvssolo", "/teamvssolo/", "/support", "/support/"]) {
+    for (const path of ["/", "/index.html", "/index.html.md", "/404", "/404.html", "/providers", "/models", "/articles", "/entries", "/entry", "/evidence", "/evidence/", "/calculator", "/calculator/", "/calculator/index.html.md", "/docs", "/docs/api/", "/api/v3/meta", "/api/v2/meta", "/api/v1/meta", "/_catalog/entries", "/.well-known/api-catalog", "/data", "/data/index.json", "/data/v3/gen/openapi.json", "/data/v2/gen/openapi.json", "/llms.txt", "/robots.txt", "/sitemap.xml", "/sitemap-entries-1.xml", "/favicon.ico", "/favicon.svg", "/apple-touch-icon.png", "/og.png", "/reading-examples.json", "/current.json", "/site-shell", "/site-shell/index.html", "/reference-content", "/reference-content/docs/api.json", "/snapshots", "/snapshots/x", "/provimux", "/provimux/", "/pi-cache-keeper", "/pi-cache-keeper/", "/teamvssolo", "/teamvssolo/", "/support", "/support/"]) {
       expect([path, workerFirst(path)]).toEqual([path, true]);
     }
     // Patterns without `*` match exact paths only; `*` spans slashes.
@@ -163,7 +163,7 @@ describe("what a search engine reads, on the fixture", () => {
     const dataDir = tempDataDir();
     await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
     writeAuthored(dataDir);
-    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(NOW), v2: true }).errors).toEqual([]);
+    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(NOW), v3: true }).errors).toEqual([]);
     root = tempDataDir();
     await buildSite(join(dataDir, "published"), root, { now: () => new Date(NOW) });
     index = indexOfBuild(root);
@@ -206,7 +206,7 @@ describe("what a search engine reads, on the fixture with articles", () => {
     const dataDir = tempDataDir();
     await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
     writeAuthored(dataDir);
-    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(NOW), v2: true }).errors).toEqual([]);
+    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(NOW), v3: true }).errors).toEqual([]);
     root = tempDataDir();
     mkdirSync(join(root, ARTICLES_COMPILED), { recursive: true });
     for (const one of ARTICLES) writeFileSync(join(root, ARTICLES_COMPILED, `${one.slug}.json`), JSON.stringify(one));

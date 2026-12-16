@@ -23,7 +23,7 @@ const page = (path: string, read = api) => fixture.page(path, read);
 
 // pi's catalog on the pages (design/pi-source.md, section h; step 6). A data directory of its own, with a pi snapshot:
 // at provider-02, lab/model-0 is listed by pi and agrees; lab/model-4 differs in its context window, output limit and
-// input price (an override gives the entry a price); model-9 is listed by pi as "Model-Nine", paired in the alias file.
+// input price (an override gives the entry a price); provider-03 is listed by pi as "pi-provider-03", paired in the alias file.
 // provider-20 is not in pi's catalog at all.
 describe("pi's catalog on the pages", () => {
   let piDeps: Deps;
@@ -46,14 +46,28 @@ describe("pi's catalog on the pages", () => {
       provider: "provider-02",
       rules: [{ models: ["lab/model-4"], set: { cost: { text: { input: { price: 2 }, output: { price: 16 } } } }, reason: "listed price", evidence: [{ kind: "documented", url: "https://example.com/prices", date: "2026-11-01" }] }],
     }));
-    writeFileSync(join(dir, "authored", "pi-aliases.yaml"), stringify({ providers: { "provider-02": { checked: "2026-11-20", models: { "Model-Nine": { same_as: "model-9" } } } } }));
+    writeFileSync(join(dir, "authored", "pi-aliases.yaml"), stringify({
+      providers: {
+        "pi-provider-03": {
+          same_as: "provider-03",
+          reason: "Same base URL.",
+          evidence: [{ kind: "listed", url: "https://pi.dev/api/models", date: "2026-11-20" }],
+        },
+      },
+    }));
     const pi: PiCatalog = fixturePi(12, 30);
     const own = pi["provider-02"]!;
     own["lab/model-4"] = { ...own["lab/model-4"]!, contextWindow: 450000, maxTokens: 4000, compat: { supportsLongCacheRetention: false, thinkingFormat: "openai" }, thinkingLevelMap: { minimal: null, high: "high" } };
-    own["Model-Nine"] = { ...own["model-9"]!, id: "Model-Nine", name: "Model Nine" };
-    delete own["model-9"];
+    const aliased = pi["provider-03"]!;
+    pi["pi-provider-03"] = Object.fromEntries(
+      Object.entries(aliased).map(([id, model]) => [
+        id,
+        { ...model, provider: "pi-provider-03", ...(id === "model-9" ? { name: "Model Nine" } : {}) },
+      ]),
+    );
+    delete pi["provider-03"];
     writePiSnapshot(dir, pi);
-    const report = publish({ dataDir: dir, rootDir: ROOT, now, v2: true });
+    const report = publish({ dataDir: dir, rootDir: ROOT, now, v3: true });
     expect(report.errors).toEqual([]);
     piDeps = depsFrom(join(dir, "published"));
     expect(piDeps.meta.pi.snapshot?.fetched_at).toBe("2026-11-20T14:19:45.000Z");
@@ -161,11 +175,11 @@ describe("pi's catalog on the pages", () => {
   });
 
   it("an entry paired through the alias file shows pi's own spelling", async () => {
-    const { section, head } = parts(await piPage("/entries/provider-02/model-9"));
-    expect(section).toContain("<code>provider-02/Model-Nine</code>");
+    const { section, head } = parts(await piPage("/entries/provider-03/model-9"));
+    expect(section).toContain("<code>pi-provider-03/model-9</code>");
     expect(section).toContain("<strong>Model Nine</strong>");
     expect(section).toContain("Paired by providers.dev: Pi spells the provider or model id otherwise than this entry.");
-    expect(head).toContain("as provider-02/Model-Nine");
+    expect(head).toContain("as pi-provider-03/model-9");
   });
 
   it("an entry page without a block: one line, the same section, no mark", async () => {

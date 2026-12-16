@@ -1,12 +1,12 @@
 // Enhance the server-rendered table. Interactive queries fetch the internal same-origin `/_catalog/entries`
-// endpoint (which shares the exact v2 query index and row order of `/api/v2/entries` while hydrating rich Summary rows);
-// the visible JSON link and copy button always point to public `/api/v2/entries`.
+// endpoint (which shares the exact v3 query index and row order of `/api/v3/entries` while hydrating rich Summary rows);
+// the visible JSON link and copy button always point to public `/api/v3/entries`.
 import type { CatalogRow } from "../core/catalog-row.ts";
 import type { Envelope } from "../core/catalog-view.ts";
 import { exact, type Today } from "../core/format.ts";
 import { parseQuery, serializeQuery, SITE_DEFAULT, type Query, type SortKey } from "../core/query.ts";
 import { rowHtml, tableHead } from "../core/render/row.ts";
-import { INTERNAL_CATALOG_ENTRIES } from "../core/v2/routes.ts";
+import { INTERNAL_CATALOG_ENTRIES } from "../core/v3/routes.ts";
 
 const form = document.getElementById("filters") as HTMLFormElement;
 const table = document.getElementById("entries") as HTMLTableElement;
@@ -20,9 +20,8 @@ const empty = document.getElementById("empty") as HTMLElement;
 const failed = document.getElementById("failed") as HTMLElement;
 const apiLink = document.getElementById("api-link") as HTMLAnchorElement;
 const apiCopy = document.getElementById("api-copy") as HTMLButtonElement;
-// Today, the published stale threshold (`stale_after_days` of /api/v2/meta), and provider documentation sets
-// (`provider_docs` of /api/v2/meta), as the server wrote them for this page. A new publication reloads the page, so
-// these always match the rows' publication.
+// Today, the published stale threshold and provider documentation sets as the server wrote them for this page.
+// A new publication reloads the page, so these always match the rows' publication.
 const today: Today = {
   date: new Date(table.dataset.now ?? Date.now()),
   ...(table.dataset.publication ? { generated_at: table.dataset.publication } : {}),
@@ -119,7 +118,7 @@ async function render(): Promise<void> {
   const search = serializeQuery(query);
   const address = siteSearch();
   history.replaceState(null, "", address ? `?${address}` : location.pathname);
-  const api = `/api/v2/entries${search ? `?${search}` : ""}`;
+  const api = `/api/v3/entries${search ? `?${search}` : ""}`;
   const endpoint = `${INTERNAL_CATALOG_ENTRIES}${search ? `?${search}` : ""}`;
   apiLink.href = api;
   apiLink.textContent = api;

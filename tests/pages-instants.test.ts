@@ -1,6 +1,7 @@
 import { cpSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { loadProofDataset } from "../scripts/lib/proof-dataset.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { markdownHref } from "../src/core/agents.ts";
@@ -32,7 +33,7 @@ describe("two builds of one dataset at two instants", () => {
         // A failed Pi import leaves the last good data and its times as they were, and records the attempt.
         const failing = name === "pi failing";
         writePiSnapshot(dir, fixturePi(12, 30), { fetched_at: "2026-11-12T14:19:45.000Z", checked_at: failing ? "2026-11-13T10:43:00.000Z" : instant }, failing ? { last_attempt_at: instant, status: "failed", error: "pi.dev answered HTTP 503" } : { last_attempt_at: instant, status: "unchanged" });
-        expect(publish({ dataDir: dir, rootDir: ROOT, now, v2: true }).errors).toEqual([]);
+        expect(publish({ dataDir: dir, rootDir: ROOT, now, v3: true }).errors).toEqual([]);
         const copy = join(tempDataDir(), "published");
         cpSync(join(dir, "published"), copy, { recursive: true });
         builds.push({ deps: depsFrom(copy), now });
@@ -66,7 +67,14 @@ describe("two builds of one dataset at two instants", () => {
     for (const path of pages) {
       const [a, b] = await Promise.all(builds.map(async ({ deps, now }) => {
         const read = (api: string) => askApi(api, deps);
-        const built = await renderPage(path, { api: read, shell: async () => new Response(shell), site: "https://providers.dev", now });
+        const built = await renderPage(path, {
+          api: read,
+          shell: async () => new Response(shell),
+          site: "https://providers.dev",
+          now,
+          withheld: deps.withheld,
+          proofDataset: async () => loadProofDataset(deps.publishedDir!),
+        });
         expect(built.status, path).toBe(200);
         return built;
       }));
@@ -91,14 +99,14 @@ it("changes only the home page and pages that contain a source record changed on
   const secondNow = () => new Date("2026-11-14T12:00:00Z");
   writeAuthored(dataDir);
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream()), { headers: { etag: '"first"' } }), now: firstNow });
-  expect(publish({ dataDir, rootDir: ROOT, now: firstNow, v2: true }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now: firstNow, v3: true }).errors).toEqual([]);
   const firstPublished = join(tempDataDir(), "published");
   cpSync(join(dataDir, "published"), firstPublished, { recursive: true });
 
   const changed = fixtureUpstream();
   changed["provider-02"]!.models["lab/model-4"]!.name = "Changed upstream model";
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(changed), { headers: { etag: '"second"' } }), now: secondNow });
-  expect(publish({ dataDir, rootDir: ROOT, now: secondNow, v2: true }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now: secondNow, v3: true }).errors).toEqual([]);
   const secondPublished = join(tempDataDir(), "published");
   cpSync(join(dataDir, "published"), secondPublished, { recursive: true });
 

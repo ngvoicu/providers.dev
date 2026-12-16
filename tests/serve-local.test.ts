@@ -118,13 +118,13 @@ describe("scripts/serve-local.ts", () => {
     await expect(startLocalServer({ port: 8787 })).rejects.toThrow(/8787/);
   });
 
-  it("serves real Worker v2 responses, conditional 304, HEAD, error codes, and exits cleanly on SIGTERM", async () => {
+  it("serves real Worker v3 responses, conditional 304, HEAD, error codes, and exits cleanly on SIGTERM", async () => {
     const port = await freePort();
     const server = await spawnCliServer(port);
     try {
       expect(server.url).toBe(`http://127.0.0.1:${port}`);
 
-      const metaRes = await fetch(`${server.url}/api/v2/meta`);
+      const metaRes = await fetch(`${server.url}/api/v3/meta`);
       expect(metaRes.status).toBe(200);
       expect(metaRes.headers.get("content-type")).toContain("application/json");
       expect(metaRes.headers.get("cache-control")).toBeTruthy();
@@ -135,19 +135,19 @@ describe("scripts/serve-local.ts", () => {
       expect(datasetVersion).toBeTruthy();
       expect(datasetGeneratedAt).toBeTruthy();
       const metaBody = await metaRes.json() as { contract_version: number; dataset_version: string; generated_at: string };
-      expect(metaBody.contract_version).toBe(2);
+      expect(metaBody.contract_version).toBe(3);
       expect(metaBody.dataset_version).toBe(datasetVersion);
       expect(metaBody.generated_at).toBe(datasetGeneratedAt);
 
-      const notModified = await fetch(`${server.url}/api/v2/meta`, {
+      const notModified = await fetch(`${server.url}/api/v3/meta`, {
         headers: { "If-None-Match": etag! },
       });
       expect(notModified.status).toBe(304);
       expect(notModified.headers.get("etag")).toBe(etag);
       expect(await notModified.text()).toBe("");
 
-      const expectedReading = readFileSync(join(ROOT, "data", "published", "v2", "readings", "openai.json"), "utf8");
-      const readingRes = await fetch(`${server.url}/api/v2/readings/openai`);
+      const expectedReading = readFileSync(join(ROOT, "data", "published", "v3", "readings", "openai.json"), "utf8");
+      const readingRes = await fetch(`${server.url}/api/v3/readings/openai`);
       expect(readingRes.status).toBe(200);
       expect(readingRes.headers.get("content-type")).toContain("application/json");
       const readingEtag = readingRes.headers.get("etag");
@@ -158,29 +158,32 @@ describe("scripts/serve-local.ts", () => {
         meta: { contract_version: number; dataset_version: string; generated_at: string };
         data: { provider: string; readings: unknown[] };
       };
-      expect(readingBody.meta.contract_version).toBe(2);
+      expect(readingBody.meta.contract_version).toBe(3);
       expect(readingBody.data.provider).toBe("openai");
       expect(readingBody.data.readings.length).toBeGreaterThan(0);
 
-      const headRes = await fetch(`${server.url}/api/v2/readings/openai`, { method: "HEAD" });
+      const headRes = await fetch(`${server.url}/api/v3/readings/openai`, { method: "HEAD" });
       expect(headRes.status).toBe(200);
       expect(headRes.headers.get("content-type")).toBe(readingRes.headers.get("content-type"));
       expect(headRes.headers.get("etag")).toBe(readingEtag);
       expect(headRes.headers.get("x-dataset-version")).toBe(datasetVersion);
       expect(await headRes.text()).toBe("");
 
-      const missingApi = await fetch(`${server.url}/api/v2/does-not-exist`);
+      const missingApi = await fetch(`${server.url}/api/v3/does-not-exist`);
       expect(missingApi.status).toBe(404);
       expect((await missingApi.json() as { error: { code: string } }).error.code).toBe("not_found");
+
+      const eliminatedV2 = await fetch(`${server.url}/api/v2/meta`);
+      expect(eliminatedV2.status).toBe(404);
 
       const missingPage = await fetch(`${server.url}/no-such-route-for-serve-local`);
       expect(missingPage.status).toBe(404);
 
-      const badQuery = await fetch(`${server.url}/api/v2/meta?unexpected=1`);
+      const badQuery = await fetch(`${server.url}/api/v3/meta?unexpected=1`);
       expect(badQuery.status).toBe(400);
       expect((await badQuery.json() as { error: { code: string } }).error.code).toBe("invalid_parameters");
 
-      const badMethod = await fetch(`${server.url}/api/v2/meta`, { method: "POST" });
+      const badMethod = await fetch(`${server.url}/api/v3/meta`, { method: "POST" });
       expect(badMethod.status).toBe(405);
       expect(badMethod.headers.get("allow")).toContain("GET");
 
@@ -190,8 +193,8 @@ describe("scripts/serve-local.ts", () => {
         expect((await retiredRes.json() as { error: { code: string } }).error.code, retiredPath).toBe("api_v1_retired");
       }
 
-      const privateV2 = await fetch(`${server.url}/data/v2/meta.json`);
-      expect(privateV2.status).toBe(404);
+      const privateV3 = await fetch(`${server.url}/data/v3/meta.json`);
+      expect(privateV3.status).toBe(404);
 
       for (const publicData of ["/data/LICENSE-models.dev.txt", "/data/NOTICE.txt", "/data/benchmarks/working-day.json"]) {
         const res = await fetch(`${server.url}${publicData}`);
@@ -203,19 +206,19 @@ describe("scripts/serve-local.ts", () => {
     }
   });
 
-  it("returns 503 with Retry-After when a required published v2 asset is missing", async () => {
+  it("returns 503 with Retry-After when a required published v3 asset is missing", async () => {
     const tempRoot = mkdtempSync(join(tmpdir(), "providers-dev-serve-local-"));
     const published = join(tempRoot, "data", "published");
-    const v2Dir = join(published, "v2");
-    mkdirSync(v2Dir, { recursive: true });
+    const v3Dir = join(published, "v3");
+    mkdirSync(v3Dir, { recursive: true });
     symlinkSync(join(ROOT, "data", "published", "bundle"), join(published, "bundle"), "dir");
     symlinkSync(join(ROOT, "data", "published", "site"), join(published, "site"), "dir");
-    copyFileSync(join(ROOT, "data", "published", "v2", "meta.json"), join(v2Dir, "meta.json"));
-    copyFileSync(join(ROOT, "data", "published", "v2", "index.json"), join(v2Dir, "index.json"));
+    copyFileSync(join(ROOT, "data", "published", "v3", "meta.json"), join(v3Dir, "meta.json"));
+    copyFileSync(join(ROOT, "data", "published", "v3", "index.json"), join(v3Dir, "index.json"));
 
     const running = await startLocalServer({ port: 0, root: tempRoot });
     try {
-      const res = await fetch(`${running.url}/api/v2/readings/openai`);
+      const res = await fetch(`${running.url}/api/v3/readings/openai`);
       expect(res.status).toBe(503);
       expect(res.headers.get("retry-after")).toBeTruthy();
       expect(res.headers.get("cache-control")).toBe("no-store");

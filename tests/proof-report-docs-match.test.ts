@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildProofReport, matchProviderDocsPage, normalizeDocsUrl, ProofScopeSchema, type ProofScope, type ProviderDocsSetSnapshot } from "../src/core/v2/proof-report.ts";
+import { buildProofReport, matchProviderDocsPage, normalizeDocsUrl, ProofScopeSchema, type ProofScope, type ProviderDocsSetSnapshot } from "../src/core/v3/proof-report.ts";
 import { assertSummaryInvariants, makeEntry, makeMeta } from "./proof-report-fixtures.ts";
 
 describe("PDS-03c generic URL normalization and provider-docs matching", () => {
@@ -68,6 +68,7 @@ describe("PDS-03c generic URL normalization and provider-docs matching", () => {
             reference: null,
             stamp: { source: "provider-docs", date },
             conditions: [],
+            promotional: false,
           },
         },
         {

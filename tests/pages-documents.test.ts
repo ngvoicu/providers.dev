@@ -187,34 +187,36 @@ describe("API response boundary", () => {
     expect(text).not.toMatch(/pull_request_target|secrets\.|npm run sync|wrangler|deploy:|git push/);
   });
 
-  it("showcases API v2 on /docs/api/ with a retirement note for /api/v1/ and no live v1 links", async () => {
+  it("showcases API v3 on /docs/api/ with a retirement note for /api/v1/ and no live v1 or v2 links", async () => {
     const html = await (await page("/docs/api/")).text();
-    expect(html).toContain("Version 2.3.0 ·");
-    expect(html).toContain('href="/api/v2/openapi.json"');
-    expect(html).toContain('href="/api/v2/docs/api"');
+    expect(html).toContain("Version 3.0.0 ·");
+    expect(html).toContain('href="/api/v3/openapi.json"');
+    expect(html).toContain('href="/api/v3/examples.json"');
     for (const id of ["quickstart", "browsing", "pricing-rules", "cache", "unknown", "reading", "legacy-v1", "working-day", "endpoints", "fields"]) {
       expect(html, id).toContain(`id="${id}"`);
     }
     for (const token of [
-      "/api/v2/meta",
-      "/api/v2/entries",
-      "/api/v2/entries/{provider}/{model}",
-      "?expand=evidence,evaluations",
+      "/api/v3/meta",
+      "/api/v3/entries",
+      "/api/v3/readings/{provider}",
+      "/api/v3/planning",
+      "/api/v3/examples.json",
       "?disagree=true",
       "?disagree=false",
-      "/api/v2/readings/{provider}",
-      "pricing.reference",
+      "price.reference",
+      "price.promotional",
       "retired",
       "410 Gone",
       "/data/benchmarks/working-day.json",
     ]) expect(html, token).toContain(token);
     expect(html).not.toContain('href="/api/v1/');
+    expect(html).not.toContain('href="/api/v2/');
     expect(html).not.toContain('href="/api.json"');
   });
 
   it("renders OpenAPI changes and examples without a documentation build", async () => {
     const html = await (await page("/docs/api/", async (path) => {
-      if (path !== "/api/v2/openapi.json") return api(path);
+      if (path !== "/api/v3/openapi.json") return api(path);
       return Response.json({ info: { title: "API", version: "fixture", description: "From the API" }, paths: {}, components: { schemas: { NewPolicy: { description: "New policy from response", type: "object", properties: { condition: { type: "string", description: "Scoped rate" } }, examples: [{ condition: "new-value" }] } } } });
     })).text();
     expect(html).toContain("NewPolicy");

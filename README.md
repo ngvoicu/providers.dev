@@ -1600,12 +1600,12 @@ files live together, as one version (`docs/design/static-at-deploy.md`).
 
 `npm run build` is four steps (`package.json`), the same on a laptop, in `Check` and in `Publish`:
 
-1. `npm run data` (`scripts/build-data.ts`) validates the OpenAPI v2 document, resolves the dataset into `data/published/`
+1. `npm run data` (`scripts/build-data.ts`) validates the OpenAPI v3 document, resolves the dataset into `data/published/`
    (including the full build-time bundle under `data/published/bundle/` for page generation), and places the Worker's four
    generated modules into `worker/generated/` (`scripts/lib/bundle-files.ts`): `meta.txt` (dataset metadata for headers,
-   `NOTICE.txt` and `llms.txt`), `v2-meta.txt` (`/api/v2/meta`, served as is), `index.txt` (the unified `WorkerIndex`
-   combining provider headers with `origin`, v2 entry summaries in default order, and per-entry query, rank and slab
-   metadata; `src/core/v2/worker-index.ts`), and `summaries.bin` (the trimmed 16-field `CatalogRow` JSON byte slab, never
+   `NOTICE.txt` and `llms.txt`), `v3-meta.txt` (`/api/v3/meta`, served as is), `index.txt` (the unified `WorkerIndex`
+   combining provider headers with `origin`, v3 entry summaries in default order, and per-entry query, rank and slab
+   metadata; `src/core/v3/worker-index.ts`), and `summaries.bin` (the trimmed 16-field `CatalogRow` JSON byte slab, never
    parsed, served on `/_catalog/entries`). It stops, and publishes nothing, where the data breaks a rule.
 2. `npm run build:site`: Astro builds the shell every page is drawn into, the reference documents, the articles and
    the three product sites into `dist/`; `scripts/finalize-site.ts` checks each compiled article and writes the product
@@ -1620,9 +1620,9 @@ files live together, as one version (`docs/design/static-at-deploy.md`).
    compiled by step 2 and set into the same shell here (`/articles/`, each `/articles/{slug}/`, their twins and the
    feed `/articles/feed.xml`; `src/core/articles.ts`). The working-day benchmark's pages are made here like every
    page of the data (`/benchmarks/working-day/`, its methodology, and a page per run of the API's index). So is the
-   proof table, `/docs/proof/` ("How we know"): `proofDataset` (`src/core/v2/proof-api.ts`) asks the API for the meta,
-   the providers of the proof scope, their entries with evidence and evaluations, their readings and the worked
-   examples; `buildProofReport` (`src/core/v2/proof-report.ts`) makes the report and `proofHtml`
+   proof table, `/docs/proof/` ("How we know"): `buildProofDataset` (`scripts/lib/proof-dataset.ts`) reads the
+   build-time publication data for the providers of the proof scope; `buildProofReport`
+   (`src/core/v3/proof-report.ts`) makes the report and `proofHtml`
    (`src/core/proof-view.ts`) the page, with no number or status of its own; its rows are narrowed by the stylesheet
    alone (radio buttons and `:has()`), with no script. The page states the dataset version it reports on and no
    publication time. None of these modules is imported by the Worker (`tests/proof-page.test.ts`). The pages
@@ -1638,7 +1638,7 @@ files live together, as one version (`docs/design/static-at-deploy.md`).
    reported for observability (soft warning only from 1,536 KiB, never stops the build), `index.js` code (warning from
    96 KiB, stop at 128 KiB), and zero `node_modules/` inputs in the metafile (`docs/design/worker-bundle-reduction.md`,
    section 8). `node scripts/compare-api.ts` records and checks every Worker answer over one publication (`record` /
-   `check`) so bundle changes prove zero diff on `/api/v2/*`.
+   `check`) so bundle changes prove zero diff on `/api/v3/*`.
 
 To see a change of templates or data, run the whole `npm run build`: the pages are made of both.
 
@@ -1731,7 +1731,7 @@ are served on `www` and plain http as they are, each naming `https://providers.d
 - `/calculator/` is one page for every entry (`docs/design/cache-calculator.md`): its file holds the form and the
   method and no number of the publication (`calculatorPage()` in `src/core/calculator-page.ts` takes no argument).
   Its script (`src/client/calculator.ts`, one file, held under 45,056 bytes and 18,432 gzipped by
-  `tests/calculator-page.test.ts`) reads `/api/v2/entries` and works the totals out in the browser with
+  `tests/calculator-page.test.ts`) reads `/api/v3/entries` and `/api/v3/readings/{provider}` and works the totals out in the browser with
   `src/core/calc.ts`; the whole session is in the query, which the page's canonical leaves out. An entry's page
   links to it ("Estimate cache cost", `/calculator/?entry=…`) only where the build finds that the entry prices a
   cache strategy under the calculator's defaults, and prices it still when its turns are read from the cache

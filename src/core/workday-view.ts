@@ -628,8 +628,11 @@ function pricesSection(run: WorkdayRun, names: WorkdayNames): string {
     return `<h3>${name !== undefined ? `<a href="${e(entryHref(entry.ref))}">${e(name)}</a>` : `<code>${e(entry.ref)}</code>`}</h3>
       <div class="scroll"><table class="facts stack-phone wd-rates"><thead><tr><th>Charge</th><th class="num">Per million tokens</th>${entry.tiers.map((tier) => `<th class="num">Above ${exact(tier.input_tokens_above)} input tokens</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div><p class="hint wd-under">${more}</p>`;
   }).join("");
+  const sourceLink = /\/api\/v[12]\//.test(prices.source)
+    ? `providers.dev's API (<code>${e(prices.source)}</code>)`
+    : `<a href="${e(prices.source)}">providers.dev's API</a>`;
   return `<section><h2 id="prices">The prices used</h2>
-    <p class="wd-intro">List prices read from <a href="${e(prices.source)}">providers.dev's API</a> at ${e(clockOf(prices.read_at, run.clock.timezone))} on the day, dataset <code>${e(prices.dataset_version)}</code>, and kept with the run: its dollars are never worked out again from later prices.${prices.reader ? ` Each request was priced by ${e(prices.reader.package)} ${e(prices.reader.version)}.` : ""}</p>
+    <p class="wd-intro">List prices read from ${sourceLink} at ${e(clockOf(prices.read_at, run.clock.timezone))} on the day, dataset <code>${e(prices.dataset_version)}</code>, and kept with the run: its dollars are never worked out again from later prices.${prices.reader ? ` Each request was priced by ${e(prices.reader.package)} ${e(prices.reader.version)}.` : ""}</p>
     ${entries}
   </section>`;
 }

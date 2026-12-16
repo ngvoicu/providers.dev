@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DevinPageCheckSnapshot } from "../src/core/devin-check.ts";
 import { DEVIN_PAGE_URL } from "../src/core/devin-page.ts";
-import { buildProofReport, ProofScopeSchema, renderProofReportMarkdown, type ExpandedV2Entry } from "../src/core/v2/proof-report.ts";
+import { buildProofReport, ProofScopeSchema, renderProofReportMarkdown, type ExpandedEntry } from "../src/core/v3/proof-report.ts";
 import { makeEntry, makeMeta } from "./proof-report-fixtures.ts";
 
 describe("Devin live price check verification", () => {
@@ -11,7 +11,7 @@ describe("Devin live price check verification", () => {
     rates: { input: number; output: number; cache_read: number | null; cache_write?: number | null },
     longContext?: { threshold: number; input: number; output: number; cache_read: number | null; cache_write?: number | null },
     conditions: string[] = [],
-  ): ExpandedV2Entry =>
+  ): ExpandedEntry =>
     makeEntry(
       "devin",
       model,
@@ -55,6 +55,7 @@ describe("Devin live price check verification", () => {
           reference: null,
           stamp: { source: "providers.dev", date: "2026-11-29" },
           conditions,
+          promotional: false,
         },
       },
       {
@@ -99,7 +100,7 @@ describe("Devin live price check verification", () => {
     ],
   });
 
-  const baseEntries = (): ExpandedV2Entry[] => [
+  const baseEntries = (): ExpandedEntry[] => [
     makeDevinEntry("swe-2-1", { input: 2, output: 10, cache_read: 0.2 }),
     makeDevinEntry("kimi-k2-7", { input: 0.95, output: 4, cache_read: 0.19 }),
     makeDevinEntry(

@@ -78,10 +78,10 @@ describe("whether a run deploys", () => {
     const expiry = `${today}T08:00:00Z`;
     const runGate = async (builtAt: string, liveGeneratedAt: string) => {
       const work = tempDataDir();
-      mkdirSync(join(work, "data/published/v2"), { recursive: true });
+      mkdirSync(join(work, "data/published/v3"), { recursive: true });
       mkdirSync(join(work, "bin"), { recursive: true });
-      writeFileSync(join(work, "data/published/v2/meta.json"), JSON.stringify({ dataset_version: dataset, generated_at: builtAt }));
-      writeFileSync(join(work, "data/published/v2/promotion-notes.json"), JSON.stringify([{ url: "https://example.com/promo", quote: "before", after: [{ at: expiry, quote: "after" }] }]));
+      writeFileSync(join(work, "data/published/v3/meta.json"), JSON.stringify({ dataset_version: dataset, generated_at: builtAt }));
+      writeFileSync(join(work, "data/published/v3/promotion-notes.json"), JSON.stringify([{ url: "https://example.com/promo", quote: "before", after: [{ at: expiry, quote: "after" }] }]));
       const npx = join(work, "bin/npx");
       writeFileSync(npx, [
         "#!/bin/sh",
@@ -97,9 +97,13 @@ describe("whether a run deploys", () => {
         res.end(JSON.stringify({
           dataset_version: dataset,
           generated_at: liveGeneratedAt,
-          sync: { last_attempt_ok: true },
-          pi: { sync: { last_attempt_ok: true } },
-          listings: { sync: { last_attempt_ok: true } },
+          sources: {
+            models: { ok: true },
+            pi: { ok: true },
+            listed: { ok: true },
+            workday: { ok: true },
+            provider_docs: { ok: true },
+          },
         }));
       });
       await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -118,7 +122,7 @@ describe("whether a run deploys", () => {
             PART_LISTED: "unchanged",
             COMMITTED: "false",
             BUILT: sha,
-            SITE_META_URL: `http://127.0.0.1:${port}/api/v2/meta`,
+            SITE_META_URL: `http://127.0.0.1:${port}/api/v3/meta`,
             GITHUB_OUTPUT: outputFile,
           },
         });
@@ -139,13 +143,13 @@ describe("whether a run deploys", () => {
     expect(alreadyLive.stdout).toBe("No deploy: nothing new: the live site is aaaaaaa with the same data.");
   });
 
-  it("reads the commit back from the version's message, and the imports from /api/v2/meta", () => {
+  it("reads the commit back from the version's message, and the imports from /api/v3/meta", () => {
     expect(commitOfMessage(deployMessage(sha))).toBe(sha);
     for (const message of [undefined, "", "commit abc", `commit ${sha} more`]) expect(commitOfMessage(message)).toBeNull();
-    expect(liveImportsOf({ sync: { last_attempt_ok: true }, pi: { sync: { last_attempt_ok: false } }, listings: { sync: { last_attempt_ok: true } } })).toEqual({ models: true, pi: false, listed: true });
-    expect(liveImportsOf({ data: { sync: { last_attempt_ok: true }, pi: { sync: { last_attempt_ok: false } }, listings: { sync: { last_attempt_ok: true } } } })).toEqual({ models: true, pi: false, listed: true });
-    expect(liveImportsOf({ sync: {} })).toEqual({ models: null, pi: null, listed: null });
-    expect(liveImportsOf({ data: { sync: {} } })).toEqual({ models: null, pi: null, listed: null });
+    expect(liveImportsOf({ sources: { models: { ok: true }, pi: { ok: false }, listed: { ok: true } } })).toEqual({ models: true, pi: false, listed: true });
+    expect(liveImportsOf({ data: { sources: { models: { ok: true }, pi: { ok: false }, listed: { ok: true } } } })).toEqual({ models: true, pi: false, listed: true });
+    expect(liveImportsOf({ sources: {} })).toEqual({ models: null, pi: null, listed: null });
+    expect(liveImportsOf({ data: { sources: {} } })).toEqual({ models: null, pi: null, listed: null });
     expect(liveImportsOf(null)).toBeNull();
     expect(datasetOf({ data: { dataset_version: "c4ba0d69186e72ed" } })).toBe("c4ba0d69186e72ed");
     expect(datasetOf({ dataset_version: "c4ba0d69186e72ed" })).toBe("c4ba0d69186e72ed");
@@ -166,42 +170,32 @@ describe("deploy-gate workday and docs failure + recovery", () => {
     committed: false,
     built: gateSha,
     liveCommit: gateSha,
-    liveImports: { models: true, pi: true, listed: true },
+    liveImports: { models: true, pi: true, listed: true, workday: true, docs: true },
     builtDataset: "c4ba0d69186e72ed",
     liveDataset: "c4ba0d69186e72ed",
     liveGeneratedAt: "2026-12-08T04:17:00.000Z",
     today: "2026-12-08",
   };
 
-  it("deploys on PART_DOCS=failed and recovers when live /api/v2/meta has workday-sync-failed or provider-docs snapshot failure", () => {
+  it("deploys on PART_DOCS=failed and recovers when live /api/v3/meta reports workday or provider_docs ok: false", () => {
     expect(deployDecision({ ...gateQuiet, parts: { ...gateQuiet.parts, docs: "failed" } }).deploy).toBe(true);
 
     const workdayFailedMeta = liveImportsOf({
-      sync: { last_attempt_ok: true },
-      pi: { sync: { last_attempt_ok: true } },
-      listings: { sync: { last_attempt_ok: true } },
-      issues: [{ level: "warning", code: "workday-sync-failed", target: "data/sources/workday.json", message: "failed" }],
+      sources: { models: { ok: true }, pi: { ok: true }, listed: { ok: true }, workday: { ok: false }, provider_docs: { ok: true } },
     });
     expect(workdayFailedMeta).toEqual({ models: true, pi: true, listed: true, workday: false });
     expect(deployDecision({ ...gateQuiet, liveImports: workdayFailedMeta }).deploy).toBe(true);
 
     const docsFailedMeta = liveImportsOf({
-      sync: { last_attempt_ok: true },
-      pi: { sync: { last_attempt_ok: true } },
-      listings: { sync: { last_attempt_ok: true } },
-      issues: [{ level: "warning", code: "provider-docs-unreadable", target: "data/sources/provider-docs.json", message: "failed" }],
+      sources: { models: { ok: true }, pi: { ok: true }, listed: { ok: true }, workday: { ok: true }, provider_docs: { ok: false } },
     });
     expect(docsFailedMeta).toEqual({ models: true, pi: true, listed: true, docs: false });
     expect(deployDecision({ ...gateQuiet, liveImports: docsFailedMeta }).deploy).toBe(true);
 
-    // Per-page unreadable docs warning in the committed snapshot must not force perpetual deploys.
-    const pageUnreadMeta = liveImportsOf({
-      sync: { last_attempt_ok: true },
-      pi: { sync: { last_attempt_ok: true } },
-      listings: { sync: { last_attempt_ok: true } },
-      issues: [{ level: "warning", code: "provider-docs-unreadable", target: "openai-docs#pricing", message: "blocked" }],
+    const allHealthyMeta = liveImportsOf({
+      sources: { models: { ok: true }, pi: { ok: true }, listed: { ok: true }, workday: { ok: true }, provider_docs: { ok: true } },
     });
-    expect(pageUnreadMeta).toEqual({ models: true, pi: true, listed: true });
-    expect(deployDecision({ ...gateQuiet, liveImports: pageUnreadMeta }).deploy).toBe(false);
+    expect(allHealthyMeta).toEqual({ models: true, pi: true, listed: true });
+    expect(deployDecision({ ...gateQuiet, liveImports: allHealthyMeta }).deploy).toBe(false);
   });
 });

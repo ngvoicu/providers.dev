@@ -32,10 +32,10 @@ Pass `--yes` to skip the interactive confirmation prompt in non-interactive shel
 
 ## 3. Verify live edge responses
 
-Confirm HTTP `200` on the apex HTML page, the v2 metadata endpoint, and Markdown twins:
+Confirm HTTP `200` on the apex HTML page, the v3 metadata endpoint, and Markdown twins:
 
 ```sh
-for path in "/" "/api/v2/meta" "/index.html.md" "/providers/openrouter/index.html.md"; do
+for path in "/" "/api/v3/meta" "/index.html.md" "/providers/openrouter/index.html.md"; do
   printf '%s -> ' "$path"
   curl -sS -o /dev/null -w '%{http_code}\n' "https://providers.dev${path}"
 done

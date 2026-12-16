@@ -52,7 +52,7 @@ import { buildListings, type Listing } from "../../src/core/listings.ts";
 import { blockPairs, piProviders, type PiProvider } from "../../src/core/pi-providers.ts";
 import { readingsOf } from "../../src/core/readings.ts";
 import { PromotionNotes } from "../../src/core/introductory.ts";
-import { writeV2Snapshot } from "./publish-v2.ts";
+import { writeV3Snapshot } from "./publish-v3.ts";
 import { docsMeta, parseDocsYaml, ProviderDocsFile, type ProviderDocsCheckFile } from "../../src/core/provider-docs.ts";
 import { isDocsReason, loadProviderDocsCheck } from "./provider-docs-check.ts";
 
@@ -67,7 +67,7 @@ export interface PublishOptions {
   /** The folder holding LICENSES/models.dev-MIT.txt. */
   rootDir: string;
   now?: () => Date;
-  v2?: boolean;
+  v3?: boolean;
   log?: (line: string) => void;
 }
 
@@ -143,7 +143,7 @@ export function publish(input: PublishOptions): PublishReport {
   const introductoryPath = join(authored, "introductory-prices.yaml");
   const introductory = existsSync(introductoryPath) ? loadYaml(introductoryPath, IntroductoryPrices, errors) : undefined;
   const promotionNotesPath = join(authored, "promotion-notes.yaml");
-  const promotionNotes = options.v2 && existsSync(promotionNotesPath) ? loadYaml(promotionNotesPath, PromotionNotes, errors) : undefined;
+  const promotionNotes = options.v3 && existsSync(promotionNotesPath) ? loadYaml(promotionNotesPath, PromotionNotes, errors) : undefined;
   // The adapter between pi's spelling and the catalog's. May be absent: then only equal ids match.
   const aliasesPath = join(authored, "pi-aliases.yaml");
   const piAliases = existsSync(aliasesPath) ? loadYaml(aliasesPath, PiAliases, errors) : undefined;
@@ -211,7 +211,7 @@ export function publish(input: PublishOptions): PublishReport {
     : undefined;
 
   // The dataset, complete without pi: every entry and summary has `pi: null`.
-  const { catalog, issues: resolved, exclusions, before, ruledOut } = resolve({
+  const { catalog, issues: resolved, exclusions, before, ruledOut, promotionalRefs } = resolve({
     upstream: upstream.catalog,
     additions,
     overrides,
@@ -476,9 +476,9 @@ export function publish(input: PublishOptions): PublishReport {
     writeSnapshot(next, catalog, index, meta, listings, piTable.providers, workday, options.rootDir);
     verifySnapshot(next, index);
     const replacedBy = new Map((observed?.cache ?? []).flatMap((run) => (typeof run.replaced_by === "string" && run.replaced_by.length > 0 ? [[run.id, run.replaced_by] as const] : [])));
-    if (options.v2) writeV2Snapshot(join(next, "v2"), catalog, index, meta, listings, piTable.providers, upstream.catalog, promotionNotes, replacedBy, introductory?.folds);
+    if (options.v3) writeV3Snapshot(join(next, "v3"), catalog, index, meta, listings, piTable.providers, upstream.catalog, promotionNotes, replacedBy, introductory?.folds, promotionalRefs);
     const examples = join(dataDir, "examples/examples.json");
-    if (options.v2 && existsSync(examples)) copyFileSync(examples, join(next, "v2/examples.json"));
+    if (options.v3 && existsSync(examples)) copyFileSync(examples, join(next, "v3/examples.json"));
   } catch (error) {
     rmSync(next, { recursive: true, force: true });
     return { ok: false, errors: [`Writing the snapshot failed: ${error instanceof Error ? error.message : String(error)}`], issues, pi: pi.state };

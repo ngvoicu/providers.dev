@@ -1,6 +1,6 @@
 // npm run proof:report
 // Pure offline CLI printer for the reliability proof report (RP-06 + PDS-03c).
-// Reads the locally built v2 dataset (`data/published/v2` by default), prints a readable summary
+// Reads the locally built publication (`data/published` by default), prints a readable summary
 // and grouped table snapshot to stdout, and optionally writes `--json <path>` and/or `--md <path>`.
 // Sends zero network requests and never spawns external client binaries.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -13,11 +13,12 @@ import {
   DEFAULT_PROOF_SCOPE,
   PROOF_QUANTITIES,
   renderProofReportMarkdown,
+  scopeProviders,
   type CellStatus,
   type ProofCell,
   type ProofReport,
-} from "../src/core/v2/proof-report.ts";
-import { STATUS_LABEL } from "../src/core/v2/proof-report-markdown.ts";
+} from "../src/core/v3/proof-report.ts";
+import { STATUS_LABEL } from "../src/core/v3/proof-report-markdown.ts";
 import { DATA } from "./lib/files.ts";
 import { loadProofDataset } from "./lib/proof-dataset.ts";
 
@@ -190,7 +191,7 @@ function writeOutput(path: string, content: string): void {
 function main(): void {
   const { values } = parseArgs({
     options: {
-      published: { type: "string", default: join(DATA, "published", "v2") },
+      published: { type: "string", default: join(DATA, "published") },
       json: { type: "string" },
       md: { type: "string" },
       help: { type: "boolean", short: "h", default: false },
@@ -200,9 +201,9 @@ function main(): void {
   if (values.help) {
     process.stdout.write(
       [
-        "Usage: npm run proof:report -- [--published <v2-dir>] [--json <file>] [--md <file>]",
+        "Usage: npm run proof:report -- [--published <published-dir>] [--json <file>] [--md <file>]",
         "",
-        "Pure offline proof-report generator reading the locally built v2 dataset (default: data/published/v2).",
+        "Pure offline proof-report generator reading the locally built publication (default: data/published).",
         "Never sends network requests or spawns external client binaries.",
         "",
       ].join("\n"),
@@ -210,15 +211,7 @@ function main(): void {
     return;
   }
 
-  const scopeProviders = [
-    ...DEFAULT_PROOF_SCOPE.groups.flatMap((g) => [
-      ...g.entries.map((e) => e.ref.slice(0, e.ref.indexOf("/"))),
-      ...g.active_providers.map((s) => s.provider),
-    ]),
-    ...(DEFAULT_PROOF_SCOPE.recent_releases?.providers ?? []),
-  ];
-
-  const dataset = loadProofDataset(resolve(values.published), { providers: scopeProviders });
+  const dataset = loadProofDataset(resolve(values.published), { providers: scopeProviders(DEFAULT_PROOF_SCOPE) });
   const report = buildProofReport(dataset, DEFAULT_PROOF_SCOPE);
 
   if (values.json) {

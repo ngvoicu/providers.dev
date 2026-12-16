@@ -2,7 +2,7 @@
 // date and a trust word (Measured; Stated with evidence; Imported, not checked), and what every other source states of
 // it; labels that say what each line under a table is the source of; Pi's section pointing at the Source column; a
 // Provenance row per quantity; and a section Used by that names the three tools that read providers.dev
-// (pi-cache-keeper, pi-provimux, Provimux), never stock Pi, with the values they receive from /api/v2/readings.
+// (pi-cache-keeper, pi-provimux, Provimux), never stock Pi, with the values they receive from /api/v3/readings.
 // Read on fixtures, and on the published dataset and the built pages where `npm run data` and `npm run build` have run.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -19,7 +19,7 @@ import type { Reading } from "../src/core/render/used-by.ts";
 import { otherPriceSummary, otherSources, shortSourceName, TRUST_OF, TRUST_WORDS } from "../src/core/safe-view.ts";
 import type { PriceStatement, SafeValue, SourceValue } from "../src/core/safe.ts";
 import type { Meta } from "../src/core/schema.ts";
-import type { ReadingJSON } from "../src/core/v2/contract.ts";
+import type { ProviderReadingsJSON } from "../src/core/v3/contract.ts";
 import { ROOT } from "./helpers.ts";
 import { initPagesFixture, type PagesFixture } from "./pages-fixtures.ts";
 
@@ -73,7 +73,7 @@ describe("an entry page's origins, labels and Used by, on a publication", () => 
   beforeAll(async () => {
     fixture = await initPagesFixture();
     entry = (await (await fixture.api("/api/v1/entries/provider-02/lab/model-4")).json() as { data: typeof entry }).data;
-    const readings = (await (await fixture.api("/api/v2/readings/provider-02")).json() as { data: ReadingJSON }).data;
+    const readings = (await (await fixture.api("/api/v3/readings/provider-02")).json() as { data: ProviderReadingsJSON }).data;
     reading = readings.readings.find((item) => item.model === "lab/model-4")!;
   });
   const render = (more: Partial<Parameters<typeof entryHtml>[0]> = {}): string =>
@@ -84,15 +84,15 @@ describe("an entry page's origins, labels and Used by, on a publication", () => 
     const used = sectionOf(html, "used-by");
     expect(html).toContain('<h2 id="used-by">Used by</h2>');
     for (const tool of ["pi-cache-keeper", "pi-provimux", "Provimux"]) expect(used).toContain(`<th scope="row">${tool}<div class="hint">`);
-    expect(text(used)).toContain("Stock Pi does not read providers.dev. Three tools do, from /api/v2/readings/provider-02 , and only they pass these values on to Pi.");
+    expect(text(used)).toContain("Stock Pi does not read providers.dev. Three tools do, from /api/v3/readings/provider-02 , and only they pass these values on to Pi.");
     expect(used).not.toMatch(/Pi reads providers\.dev|stock Pi reads/i);
     // What each writes or reads: pi-cache-keeper into Pi's models.json; pi-provimux and Provimux from the readings.
     expect(text(used)).toContain("into Pi's models.json");
-    for (const field of ["limits", "pricing", "cache.rely_on_s"]) expect(used).toContain(`<code>${field}</code>`);
+    for (const field of ["limits", "price", "cache.profiles.*.rely_on_s"]) expect(used).toContain(`<code>${field}</code>`);
     // The fixture pairs nothing to Pi's own providers.
     expect(text(used)).toContain("No direct Pi pair. pi-cache-keeper writes nothing for this entry");
     // The values received, each from the reading, with its stamp.
-    expect(text(used)).toContain("Every value below comes from /api/v2/readings/provider-02 , as the tools read it, with its published source and date.");
+    expect(text(used)).toContain("Every value below comes from /api/v3/readings/provider-02 , as the tools read it, with its published source and date.");
     expect(text(used)).toMatch(/Context window limits\.input_window 500,000 tokens models\.dev · \S+ Imported, not checked/);
     expect(text(used)).toMatch(/Cache lifetime, short cache\.profiles\["5m"\]\.rely_on_s 5 min models\.dev/);
     expect(text(used)).toContain("Name name Model 4");
@@ -101,51 +101,47 @@ describe("an entry page's origins, labels and Used by, on a publication", () => 
   it("says when the entry is paired to Pi, and where what the tools receive is not the value the page shows", () => {
     const paired: Reading = {
       ...reading,
-      pi: [{ provider: "provider-02", sign_in: "api_key", model: "lab/model-4" }, { provider: "provider-02", sign_in: "login", model: "lab/model-4" }],
-      limits: { ...reading.limits, input_window: 1050000 },
-      limit_notes: { ...reading.limit_notes, input_window: { source: "listing", date: "2026-11-29", at_least: false, reason: null } },
-      cache: { ...reading.cache, regimes: [] },
+      limits: { ...reading.limits, input_window: { value: 1050000, source: "listing", date: "2026-11-29" } },
+      cache: { support: "yes", short_profile: "5m", profiles: { "5m": { rely_on_s: 300, source: "models.dev", date: "2026-11-13" } }, regimes: [] },
     };
-    const used = text(sectionOf(render({ usedBy: { reading: paired } }), "used-by"));
+    const pi = [
+      { provider: "provider-02", sign_in: "api_key" as const, model: "lab/model-4" },
+      { provider: "provider-02", sign_in: "login" as const, model: "lab/model-4" },
+    ];
+    const used = text(sectionOf(render({ usedBy: { reading: paired, pi } }), "used-by"));
     expect(used).toContain("Paired to Pi. Pi's provider-02 provider (API key, login), model lab/model-4 .");
-    expect(used).toContain("When the model is available in Pi and pi-cache-keeper is enabled with model data, it applies eligible values from /api/v2/readings");
+    expect(used).toContain("When the model is available in Pi and pi-cache-keeper is enabled with model data, it applies eligible values from /api/v3/readings");
     expect(used).toContain("If a sign-in route reaches several providers, it combines their readings conservatively. The table below shows this entry's own reading.");
     expect(used).not.toContain("writes the values below");
     expect(used).toContain("Context window limits.input_window 1,050,000 tokens Provider's model listing · 2026-11-29 Imported, not checked Not the value above: the page shows 500,000 tokens");
     expect(used).toContain("No request is given this lifetime: no rule of cache.regimes selects it");
     // The one difference the API allows: a limit the page leaves Unknown, filled from the provider's listing, says so.
     const blank = { ...entry.summary, safe: { ...entry.summary.safe, input_window: { ...entry.summary.safe.input_window, value: null, source: null, date: null, sources: [] } } };
-    const listed = text(sectionOf(entryHtml({ summary: blank, provider: entry.provider, model: entry.entry, today, cache_ages_s: CACHE_AGES_S, usedBy: { reading: paired } }), "used-by"));
+    const listed = text(sectionOf(entryHtml({ summary: blank, provider: entry.provider, model: entry.entry, today, cache_ages_s: CACHE_AGES_S, usedBy: { reading: paired, pi } }), "used-by"));
     expect(listed).toContain("Context window limits.input_window 1,050,000 tokens Provider's model listing · 2026-11-29 Imported, not checked The page shows Unknown: no source of a safe value states one. Clients get the provider's own model listing's figure, labelled listing ; a listing is not a source of a safe value");
-    // Without the readings (a build without /api/v2): the tools and what they read, no values.
+    // Without the readings: the tools and what they read, no values.
     const bare = text(sectionOf(render(), "used-by"));
     expect(bare).toContain("pi-cache-keeper");
     expect(bare).not.toContain("What they receive for this entry");
   });
 
-  it("uses the matching offer for missing API effort levels and distinguishes an empty list from unknown", () => {
-    const mode = { supported: null, min_tokens: null, max_breakpoints: null, targets: null };
-    const api = { effort_default: null, effort_updates: null, effort_levels: null, cache: { implicit: mode, explicit: mode } };
-    const offer = { ...reading.offers[0]!, id: reading.model, entry: { provider: reading.provider, model: reading.model },
-      reasoning: { supported: true, levels: ["low", "max"], budget_min: null, budget_max: null, can_disable: null, dynamic: null, disable_with: null } };
-    const effort = (apis: Reading["apis"], offers: Reading["offers"]) =>
-      sectionOf(render({ usedBy: { reading: { ...reading, apis, offers } } }), "used-by").split("Effort levels")[1]!.split("</tr>")[0]!;
+  it("uses v3 effort_levels and distinguishes an empty list from unknown", () => {
+    const effort = (patch: Partial<Reading>) =>
+      sectionOf(render({ usedBy: { reading: { ...reading, ...patch }, pi: [] } }), "used-by").split("Effort levels")[1]!.split("</tr>")[0]!;
     const listed = "<code>low</code>, <code>max</code> · Provider's model listing";
-    expect(effort({}, [offer])).toContain(listed);
-    expect(effort({}, [])).toContain("None stated");
-    const mixed = effort({ responses: api, chat: { ...api, effort_levels: [] }, messages: { ...api, effort_levels: ["high"] } }, [offer]);
-    expect(mixed).toContain(`<code>responses</code>: ${listed}`);
-    expect(mixed).toContain("<code>chat</code>: Reasoning unsupported");
-    expect(mixed).toContain("<code>messages</code>: <code>high</code></div>");
+    expect(effort({ apis: undefined, effort_levels: ["low", "max"] })).toContain(listed);
+    expect(effort({ apis: undefined, effort_levels: undefined })).toContain("None stated");
+    expect(effort({ apis: ["chat"], effort_levels: [] })).toContain("Reasoning unsupported");
+    expect(effort({ apis: ["messages"], effort_levels: ["high"] })).toContain("<code>high</code>");
   });
 
   it("specifies the scope of a withheld rate without losing the price for other requests", () => {
     const when = { utc_window: { days: [1, 2], start: 60, end: 240 } };
-    const rates: Reading["pricing"]["rates"] = {
-      text: [{ when, value: null }, { when: {}, value: { input: 1, output: 2, cache_read: null, cache_write: {} } }],
-      other: [], withheld: [{ meter: "text.input", when, reason: "unsupported_condition", fields: ["holiday"] }],
+    const price: NonNullable<Reading["price"]> = {
+      text: [{ when, value: null }, { when: {}, value: { input: 1, output: 2, cache_read: null } }],
     };
-    const used = text(sectionOf(render({ usedBy: { reading: { ...reading, pricing: { ...reading.pricing, rates } } } }), "used-by"));
+    const withheld = [{ meter: "text.input", when, reason: "unsupported_condition" as const, fields: ["holiday"] as [string, ...string[]] }];
+    const used = text(sectionOf(render({ usedBy: { reading: { ...reading, price }, pi: [], withheld } }), "used-by"));
     expect(used).toContain("2 text rate rules, by time of day");
     expect(used).toContain("Clients receive null for text.input (holiday) — Mon, Tue 01:00–04:00 UTC");
     expect(used).not.toContain("the rates of Price above");
@@ -263,7 +259,7 @@ describe.skipIf(!existsSync(join(published, "bundle")) || !existsSync(built("ent
     expect(tiles(html)).toContain(`Cache lifetime, short 5 min models.dev · ${short.date} · imported`);
     expect(cacheRows(html)).toContain(`5 min models.dev · ${short.date} Imported, not checked`);
     const used = text(sectionOf(html, "used-by"));
-    expect(used).toMatch(/^Used by Stock Pi does not read providers\.dev\. Three tools do, from \/api\/v2\/readings\/openrouter /);
+    expect(used).toMatch(/^Used by Stock Pi does not read providers\.dev\. Three tools do, from \/api\/v3\/readings\/openrouter /);
     for (const tool of ["pi-cache-keeper", "pi-provimux", "Provimux"]) expect(used).toContain(tool);
     expect(used).toContain("Paired to Pi. Pi's openrouter provider (API key), model ~google/gemini-neon-latest .");
     expect(used).toContain(`Cache lifetime, short cache.profiles["5m"].rely_on_s 5 min models.dev · ${short.date} Imported, not checked`);

@@ -179,6 +179,7 @@ rules:
   # ---- The healthcare models' price is promotional, and OpenAI states no price after it. The price stays as it is,
   # with what OpenAI says of it (pricing.conditions): neither a date on which it ends nor a later price is known.
   - models: [gpt-6.2-astra-healthcare, gpt-6.2-sol-healthcare, gpt-6-astra-healthcare, gpt-6.1-sol-healthcare]
+    promotional: true
     price_conditions:
       - "OpenAI calls this price promotional, available at least through December 31, 2026. It states no price for after that."
     reason: >-
@@ -197,6 +198,7 @@ rules:
   # ---- The healthcare configurations of GPT-6.3 Astra, GPT-6.1 Terra and GPT-6 Luna (released December 11, 2026) are
   # priced under the same sentence: the price is promotional and OpenAI states none after it.
   - models: [gpt-6.3-astra-healthcare, gpt-6.1-terra-healthcare, gpt-6-luna-healthcare]
+    promotional: true
     price_conditions:
       - "OpenAI calls this price promotional, available at least through December 31, 2026. It states no price for after that."
     reason: >-

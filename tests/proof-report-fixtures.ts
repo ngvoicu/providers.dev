@@ -1,70 +1,17 @@
 import { expect } from "vitest";
-import type { EntryJSON } from "../src/core/v2/contract.ts";
-import { CELL_STATUSES, PROOF_QUANTITIES, type ExpandedV2Entry, type ProofReport, type V2EvaluationsJSON, type V2EvidenceJSON, type V2MetaJSON } from "../src/core/v2/proof-report.ts";
-
+import type { InternalEntryJSON } from "../src/core/v3/internal-contract.ts";
+import { CELL_STATUSES, PROOF_QUANTITIES, type ExpandedEntry, type ProofEvaluationsJSON, type ProofEvidenceJSON, type ProofMeta, type ProofReport } from "../src/core/v3/proof-report.ts";
 
 export const FORBIDDEN_WORDS = /\b(quota|rate[- ]limit|utilization|exhaustion|exhausted|reset)\b/i;
 
-export function makeMeta(overrides: Partial<V2MetaJSON> = {}): V2MetaJSON {
+export function makeMeta(overrides: Partial<ProofMeta> = {}): ProofMeta {
   return {
-    contract_version: 2,
+    contract_version: 3,
     dataset_version: "test000000000001",
     generated_at: "2026-12-08T12:00:00.000Z",
-    counts: {
-      providers: 2,
-      entries: 2,
-      models: 2,
-      added_providers: 0,
-      added_entries: 0,
-      corrected_entries: 0,
-      evaluated_entries: 0,
-      cache_evaluations: 0,
-      limit_evaluations: 0,
-    },
-    cache_ages_s: [300, 1800, 3600],
     stale_after_days: 90,
-    upstream: {
-      source: "https://models.dev/api.json",
-      schema: "2",
-      fetched_at: "2026-12-08T00:00:00.000Z",
-      checked_at: "2026-12-08T00:00:00.000Z",
-      etag: null,
-      commit: null,
-      commit_date: null,
-      sha256: "0".repeat(64),
-      providers: 1,
-      models: 1,
-    },
-    measurements: null,
-    counting_rules: null,
-    sync: { last_attempt_at: null, last_attempt_ok: null, last_error: null },
-    exclusions: [],
     issues: [],
-    license: {
-      data: "MIT",
-      upstream: "models.dev",
-      notice: "notice",
-      pi: "Pi",
-      pi_notice: "pi notice",
-    },
-    pi: {
-      source: "https://pi.dev/api/models",
-      snapshot: null,
-      sync: { last_attempt_at: null, last_attempt_ok: null, last_error: null },
-      counts: { entries_with_block: 0, left_out_models: 0, unmatched_models: 0 },
-    },
-    listings: {
-      count: 0,
-      models: 0,
-      by_basis: { listed: 0, "providers.dev": 0, "models.dev": 0, "pi.dev": 0 },
-      source: "https://example.com/listed.json",
-      fetched_at: null,
-      checked_at: null,
-      listed_at: null,
-      sync: { last_attempt_at: null, last_attempt_ok: null, last_error: null },
-    },
     provider_docs: [],
-    directory: { providers: ["acme"], pi_routes: [] },
     ...overrides,
   };
 }
@@ -72,11 +19,11 @@ export function makeMeta(overrides: Partial<V2MetaJSON> = {}): V2MetaJSON {
 export function makeEntry(
   provider: string,
   model: string,
-  overrides: Partial<EntryJSON> = {},
-  evidence: Partial<V2EvidenceJSON> = {},
-  evaluations: Partial<V2EvaluationsJSON> = {},
-): ExpandedV2Entry {
-  const entry: EntryJSON = {
+  overrides: Partial<InternalEntryJSON> = {},
+  evidence: Partial<ProofEvidenceJSON> = {},
+  evaluations: Partial<ProofEvaluationsJSON> = {},
+): ExpandedEntry {
+  const entry: InternalEntryJSON = {
     provider,
     model,
     name: model,
@@ -107,6 +54,7 @@ export function makeEntry(
       reference: null,
       stamp: { source: "models.dev", date: "2026-12-08" },
       conditions: [],
+      promotional: false,
     },
     cache: {
       support: "unknown",
@@ -147,8 +95,8 @@ export function makeEntry(
 
 export function makeCacheRun(
   id: string,
-  overrides: Partial<V2EvaluationsJSON["cache"][number]> = {},
-): V2EvaluationsJSON["cache"][number] {
+  overrides: Partial<ProofEvaluationsJSON["cache"][number]> = {},
+): ProofEvaluationsJSON["cache"][number] {
   return {
     id,
     route: "acme-api",

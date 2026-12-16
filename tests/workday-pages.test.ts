@@ -35,7 +35,7 @@ async function site(withRun: boolean, now = "2026-12-02T12:00:00Z", listed?: boo
   writeAuthored(dataDir);
   mkdirSync(join(dataDir, "sources"), { recursive: true });
   if (withRun) copyFileSync(join(ROOT, "tests", "fixtures", "workday.json"), join(dataDir, "sources", "workday.json"));
-  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(now), v2: true }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(now), v3: true }).errors).toEqual([]);
   const root = tempDataDir();
   // The methodology's document as the template build leaves it: text, and the two slots the page fills from the API.
   mkdirSync(join(root, "reference-content", "docs"), { recursive: true });

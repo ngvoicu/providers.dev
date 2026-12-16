@@ -9,7 +9,7 @@
 // in every footer with a link to his site and given there the role the page shows (maintainer of the catalog and the
 // site, author of pi-cache-keeper, maintainer of Provimux, a distribution of another project); never a founder.
 import { SITE } from "./crawl.ts";
-import { V2_API_DESCRIPTION } from "./docs-view.ts";
+import { V3_API_DESCRIPTION } from "./docs-view.ts";
 import type { PageMeta } from "./page-meta.ts";
 import type { Meta } from "./schema.ts";
 
@@ -85,8 +85,8 @@ export function homeGraph(meta: Meta, page: PageMeta): JsonLd[] {
       isAccessibleForFree: true,
       variableMeasured: ["Context window", "Maximum output", "Price", "Cache lifetime, short", "Cache lifetime, long"],
       distribution: [
-        { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/v2/meta` },
-        { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/v2/entries` },
+        { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/v3/meta` },
+        { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/v3/entries` },
       ],
     },
     ...webPage({ url, meta: page, website: WEBSITE_ID, more: { about: { "@id": CATALOG_ID } } }),
@@ -143,9 +143,9 @@ export function webApi(info: { title: string; description?: string }): JsonLd {
     "@type": "WebAPI",
     "@id": API_ID,
     name: info.title,
-    description: (info.description ?? V2_API_DESCRIPTION).split(/(?<=\.)\s+/)[0],
+    description: (info.description ?? V3_API_DESCRIPTION).split(/(?<=\.)\s+/)[0],
     url: `${SITE}/docs/api/`,
-    documentation: [`${SITE}/docs/api/`, `${SITE}/api/v2/openapi.json`],
+    documentation: [`${SITE}/docs/api/`, `${SITE}/api/v3/openapi.json`],
     provider: publisher,
   };
 }

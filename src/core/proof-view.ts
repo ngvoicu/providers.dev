@@ -1,7 +1,7 @@
 // The page at /docs/proof/, "How we know" (RP-06): the reliability proof report as one table, a row per model on a
 // route, a cell per quantity, each cell with its status, its value and what the value rests on. Presentation only:
-// every value, date, link, count and status is a field of the report (`buildProofReport`, src/core/v2/proof-report.ts),
-// which is made from the API's answers (src/core/v2/proof-api.ts). Nothing here reads a dataset, and no sentence says
+// every value, date, link, count and status is a field of the report (`buildProofReport`, src/core/v3/proof-report.ts),
+// built directly from the publication's build artifacts. Nothing here reads a dataset, and no sentence says
 // how the report turned out: the words are the names of things, and the numbers are the report's.
 //
 // The rows can be narrowed without a script: the choice is a radio button, and the stylesheet hides what does not
@@ -25,7 +25,7 @@ import {
   type ProofRow,
   type ProviderDocsPageMatch,
   type StatusCounts,
-} from "./v2/proof-report.ts";
+} from "./v3/proof-report.ts";
 
 export const PROOF = "/docs/proof/";
 export const PROOF_TITLE = "How we know";
@@ -367,11 +367,11 @@ function checksHtml(report: ProofReport): string {
 <p class="hint">Unchecked ${exact(pages.unchecked)} · Unreadable ${exact(pages.unreadable)} · Differs ${exact(pages.differs)}</p>
 <ul class="proof-list">${sets}</ul>
 <details class="proof-pages"><summary>Every page, with the days it was read and confirmed</summary><div class="scroll mt-3"><table class="facts stack-phone"><thead><tr><th scope="col">Page</th><th scope="col">Set</th><th scope="col">Read</th><th scope="col">Confirmed</th><th scope="col">Check</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
-  const examples = check.examples_case_count === null ? "" : `<p class="hint">Worked examples every client is tested with: <a href="/api/v2/examples.json">${plural(check.examples_case_count, "case", "cases")}</a>${check.examples_sha256 !== null ? `, SHA-256 <code class="break">${e(check.examples_sha256)}</code>` : ""}</p>`;
+  const examples = check.examples_case_count === null ? "" : `<p class="hint">Worked examples every client is tested with: <a href="/api/v3/examples.json">${plural(check.examples_case_count, "case", "cases")}</a>${check.examples_sha256 !== null ? `, SHA-256 <code class="break">${e(check.examples_sha256)}</code>` : ""}</p>`;
   const command = (text: string): string => `<p class="proof-command">${code(text)}<button type="button" class="copy" data-copy="${e(text)}">Copy</button></p>`;
   const postponed = report.postponed.length === 0 ? "" : `<div class="proof-card"><h3>Not in the table</h3><ul class="proof-list">${report.postponed.map((item) => `<li><strong>${e(item.title)}</strong> ${item.providers.map(code).join(", ")}: ${e(sentence(item.note))}</li>`).join("")}</ul></div>`;
   return `<section id="proof-checks"><h2>The checks behind the table</h2><div class="proof-cards">
-<div class="proof-card"><h3>The providers' own pages</h3><p class="hint">A value read off a provider's page counts as proved only while a look at the live page confirms it. <a href="/api/v2/meta"><code>/api/v2/meta</code></a> lists the pages under <code>provider_docs</code>.</p>${docs}${devinCheckHtml(report.devin_check)}</div>
+<div class="proof-card"><h3>The providers' own pages</h3><p class="hint">A value read off a provider's page counts as proved only while a look at the live page confirms it. <a href="/api/v3/meta"><code>/api/v3/meta</code></a> tracks <code>sources.provider_docs</code>.</p>${docs}${devinCheckHtml(report.devin_check)}</div>
 <div class="proof-card"><h3>The clients read the same values</h3><p class="hint">One command checks that ${andList(["providers.dev", ...check.clients].map(code))} read the same values from this dataset. It is run on demand with the clients' checkouts, not when the site is built, so this page states no result for it.</p>${command(check.command)}<p class="hint">The dataset's headers only, against a local build:</p>${command(check.offline_command)}${examples}</div>
 ${postponed}</div></section>`;
 }
@@ -387,7 +387,7 @@ export function proofHtml(report: ProofReport): string {
   const contents = [["proof-glance", "At a glance"], ["proof-checks", "The checks behind the table"], ["proof-statuses", "What each status means"], ...report.groups.map((group) => [group.id, `${group.title} (${exact(group.rows.length)})`] as const)];
   return `<div class="proof"><header class="prose"><h1>${PROOF_TITLE}</h1>
 <p class="lead !mt-3">One table: every model in scope on each of its routes, with its price, its limits and its cache lifetimes. Each cell gives the value, what it rests on, the day that was read, confirmed or measured, and a link to it. A cell is marked proved only where its evidence meets the bar; every other cell says what it is instead.</p>
-<p class="hint mt-3">Dataset <code>${e(report.dataset_version)}</code> · <a href="/#dataset">Version and publication</a> · <a href="${PROOF}index.html.md">This page as markdown</a> · Values come from <a href="/docs/api/">the public API</a>, including <code>/api/v2/entries/{provider}/{model}?expand=evidence,evaluations</code>. At build time, providers.dev adds explanations for unknown cache lifetimes and a stored comparison of Devin prices where available.</p></header>
+<p class="hint mt-3">Dataset <code>${e(report.dataset_version)}</code> · <a href="/#dataset">Version and publication</a> · <a href="${PROOF}index.html.md">This page as markdown</a> · Built from the same publication served by <a href="/docs/api/">the public API</a> (<code>/api/v3/</code>), together with build-time citations, evaluations, explanations for unknown cache lifetimes, and a stored comparison of Devin prices where available.</p></header>
 <nav class="toc toc-inline" aria-label="On this page"><p>On this page</p>${contents.map(([id, label]) => `<a href="#${e(id)}">${e(label)}</a>`).join("")}</nav>
 ${glanceHtml(report)}
 ${checksHtml(report)}

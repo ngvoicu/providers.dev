@@ -14,8 +14,9 @@ import { checkTableDocsSet } from "../src/core/provider-docs/model-tables.ts";
 import type { FetchedDocPage } from "../src/core/provider-docs/page-text.ts";
 import { resolve } from "../src/core/resolve.ts";
 import { AccessRules, OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
-import { entryBuilder } from "../src/core/v2/entries.ts";
-import { evaluateReading } from "../src/core/v2/readings.ts";
+import { entryBuilder } from "../src/core/v3/entries.ts";
+import { projectReading } from "../src/core/v3/projection.ts";
+import { evaluateReading } from "../src/core/v3/readings.ts";
 import { ROOT } from "./helpers.ts";
 
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
@@ -55,10 +56,11 @@ const once = (body: string, from: string, to: string): string => {
 function published(stored: ProviderDocsSetCheck) {
   const { catalog } = resolve({ upstream, access, overrides, providerDocs: [file], providerDocsCheck: { schema: 1, sets: { [file.id]: stored } }, additions: [], routes: {}, upstreamDate: "2026-12-11" });
   const at = "2026-12-22T12:00:00Z";
-  const build = entryBuilder(catalog, { generated_at: at, contract_version: 2, dataset_version: "test" }, upstream);
+  const build = entryBuilder(catalog, { generated_at: at, contract_version: 3, dataset_version: "test" }, upstream);
   return providers.map((provider) => {
     const entry = build({ provider, model: catalog[provider]!.models[max]!, listing: null, listedAt: null }).data;
-    const quote = evaluateReading({ ...entry, offers: [], pi: [], entry: true } as never, { api: "chat-completions", at, service_tier: "standard" }, at);
+    const reading = projectReading({ ...entry, offers: [], entry: true }, false);
+    const quote = evaluateReading(reading, { api: "chat-completions", at, service_tier: "standard" }, at);
     return [provider, quote.price[0], quote.price[1], entry.pricing.stamp.source, entry.pricing.stamp.date] as const;
   });
 }
@@ -535,14 +537,14 @@ describe("every unit and currency statement beside the Singapore rates and tools
   function quoted(stored: ProviderDocsSetCheck, day: string) {
     const { catalog } = resolve({ upstream, access, overrides, providerDocs: [file], providerDocsCheck: asFile(stored), additions: [], routes: {}, upstreamDate: "2026-12-11" });
     const at = day + "T12:00:00Z";
-    const build = entryBuilder(catalog, { generated_at: at, contract_version: 2, dataset_version: "test" }, upstream);
+    const build = entryBuilder(catalog, { generated_at: at, contract_version: 3, dataset_version: "test" }, upstream);
     return providers.map((provider) => {
       const entry = build({ provider, model: catalog[provider]!.models[max]!, listing: null, listedAt: null }).data;
-      const quote = evaluateReading({ ...entry, offers: [], pi: [], entry: true } as never, { api: "chat-completions", at, service_tier: "standard" }, at);
-      const own = quote.reference && "rates" in quote.reference ? quote.reference.rates : undefined;
-      const rates = (own ?? entry.pricing.rates) as { other?: { meter: string }[] };
+      const reading = projectReading({ ...entry, offers: [], entry: true }, false);
+      const quote = evaluateReading(reading, { api: "chat-completions", at, service_tier: "standard" }, at);
+      const other = quote.reference?.status === "known" && quote.reference.other ? quote.reference.other : reading.price?.other;
       return [provider, entry.pricing.stamp.source, entry.pricing.stamp.date, quote.price[0], quote.price[1], quote.billing, quote.reference_ref,
-        rates.other?.find((other) => other.meter === "web_search")] as const;
+        other?.find((item) => item.meter === "web_search")] as const;
     });
   }
   const as = (source: string, date: string, input: number, output: number) => providers.map((provider, i) =>

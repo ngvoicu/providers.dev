@@ -31,7 +31,7 @@ export interface EntryView {
   /** True where the calculator prices a cache strategy for the entry (`pricesCacheStrategy`): its page links to it. */
   calculator?: boolean;
   /**
-   * The entry as `/api/v2/readings/<provider>` gives it to the tools that read providers.dev (pi-cache-keeper,
+   * The entry as `/api/v3/readings/<provider>` gives it to the tools that read providers.dev (pi-cache-keeper,
    * pi-provimux, Provimux): its section Used by prints what they receive. Left out: the section names the tools and
    * what they read, without this entry's values.
    */
@@ -107,7 +107,7 @@ export function entryHtml(view: EntryView): string {
   } : QUANTITY_HINT;
   const measuredLimits = extension.limits.measured;
   const safe = summary.safe;
-  const api = `/api/v2${entryHref(summary.ref)}`;
+  const api = `/api/v3/readings/${encodeURIComponent(summary.provider)}`;
   // The sources of the entry, each with its own source-record date.
   const sources = sourcesHtml(summary, { today }, true);
   // The note under the context window: exactly where the API publishes `window_tokens`.
@@ -262,7 +262,7 @@ export function entryHtml(view: EntryView): string {
 
 <section aria-labelledby="raw">
   <h2 id="raw">Data</h2>
-  <p><a href="${e(api)}"><code>GET ${e(api)}</code></a> ${copyButton(api, "API path")} · <a href="${e(`${api}?expand=evidence,evaluations`)}"><code>?expand=evidence,evaluations</code></a></p>
+  <p><a href="${e(api)}"><code>GET ${e(api)}</code></a> ${copyButton(api, "API path")}</p>
   ${archivedPrices ? "" : `<details class="mt-3"><summary class="hint">Show the full entry as published</summary><pre class="mt-2">${e(JSON.stringify(model, null, 2))}</pre></details>`}
 </section>`;
 }

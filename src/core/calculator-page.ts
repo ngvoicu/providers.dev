@@ -6,7 +6,7 @@ import { DEFAULT_BASIS, DEFAULT_WORKLOAD, PRESETS, SEARCH_LIMIT } from "./calc-u
 import { CALCULATOR_PATH, escapeHtml as e, exact } from "./format.ts";
 import { PI_CACHE_KEEPER_SITE } from "./pi-cache-keeper-site.ts";
 import { PROVIMUX_SITE } from "./provimux-site.ts";
-import type { EntryJSON } from "./v2/contract.ts";
+import type { ReadingJSON } from "./v3/contract.ts";
 
 export const CALCULATOR = CALCULATOR_PATH;
 export const CALCULATOR_TITLE = "Prompt cache calculator";
@@ -21,11 +21,11 @@ export const CALCULATOR_DESCRIPTION = "Estimate what a session costs with no pro
  * has a total without a cache-read price: a total there alone would link an entry whose read price is not known
  * until the reader chooses a request option. An entry whose lifetime is 0 s has no hit at any gap and is priced whole.
  */
-export function pricesCacheStrategy(entry: EntryJSON, generatedAt: string): boolean {
+export function pricesCacheStrategy(provider: string, reading: ReadingJSON, generatedAt: string): boolean {
   try {
-    const { chosen } = resolveChosen(frame(entry), {});
+    const { chosen } = resolveChosen(frame(reading), {});
     const priced = (workload: typeof DEFAULT_WORKLOAD): string[] =>
-      evaluate(entry, generatedAt, { workload, chosen, basis: DEFAULT_BASIS, through: null, at: generatedAt }).strategies
+      evaluate(provider, reading, generatedAt, { workload, chosen, basis: DEFAULT_BASIS, through: null, at: generatedAt }).strategies
         .filter((strategy) => strategy.id !== "none" && strategy.state === "known").map((strategy) => strategy.id);
     const read = priced({ ...DEFAULT_WORKLOAD, gap_s: 0 });
     return priced(DEFAULT_WORKLOAD).some((id) => read.includes(id));
@@ -155,9 +155,9 @@ ${choice("basis", "Lifetime used", [["measured", "Measured (safe)", "The lifetim
 <h3 id="method-price">The price of a request</h3>
 <p>A request reads <var>c</var> tokens from the cache, writes <var>w</var>, sends <var>u</var> uncached and produces <var>o</var>:</p>
 <pre>cost = (c × read + w × write + u × input + o × output) / 1,000,000</pre>
-<p>The four prices come from one row of the entry's <code>pricing.rates.text</code>: the first whose conditions hold for the request settings and for the request's own input size, <var>c</var> + <var>w</var> + <var>u</var>. A size tier therefore reprices the whole request. The write price is the one published for the lifetime. Sums are exact decimals; a total is rounded only where it is shown, and its exact value is in the cell's hover text.</p>
+<p>The four prices come from one row of the entry's <code>price.text</code>: the first whose conditions hold for the request settings and for the request's own input size, <var>c</var> + <var>w</var> + <var>u</var>. A size tier therefore reprices the whole request. The write price is the one published for the lifetime. Sums are exact decimals; a total is rounded only where it is shown, and its exact value is in the cell's hover text.</p>
 <h3 id="method-lifetime">Hit or miss</h3>
-<p>The first turn is a miss. A later turn is a hit when the lifetime <var>L</var> is above zero and the gap before it is at most <var>L</var>. On the measured basis <var>L</var> is the entry's <code>rely_on_s</code>, or, for a client that a side-by-side measurement proved lower, the lower lifetime the entry publishes for it (<code>through</code>); on the documented basis it is <code>documented.documented</code>. Neither stands in for the other. Where the measured lifetime is below the documented one, the results say so and show both totals.</p>
+<p>The first turn is a miss. A later turn is a hit when the lifetime <var>L</var> is above zero and the gap before it is at most <var>L</var>. On the measured basis <var>L</var> is the entry's <code>rely_on_s</code>, or, for a client that a side-by-side measurement proved lower, the lower lifetime the entry publishes for it (<code>through</code>); on the documented basis it is <code>retention_s</code>. Neither stands in for the other. Where the measured lifetime is below the documented one, the results say so and show both totals.</p>
 <p>Which lifetime a request gets is decided by what the client asks for, and a gateway can change it. <a href="${PROVIMUX_SITE}/">Provimux</a> keeps the longer lifetime a client asks for and adds cache markers where a client sent none.</p>
 <h3 id="method-keep-warm">Keep warm</h3>
 <p>A ping is sent every <var>I</var> seconds of a gap:</p>
@@ -174,13 +174,13 @@ ${choice("basis", "Lifetime used", [["measured", "Measured (safe)", "The lifetim
 <li>A read restarts the lifetime. The publication has no field that says so per entry; results that depend on it are marked.</li>
 <li>All requests of a session are priced at one instant, the moment the page works them out. Rates that depend on the hour or the date are marked.</li>
 <li>The time a request takes, rate limits, retries, a cache shared between sessions, more than one cache breakpoint and image or audio input are not modelled.</li>
-<li>Tokens are counted as entered. A provider's minimum cacheable size is printed where the prefix is below it and is not applied.</li>
+<li>Tokens are counted as entered. Minimum cacheable prefix thresholds are listed on the entry's page and are not applied here.</li>
 </ul>
 <h3 id="method-address">The address</h3>
 <p>The whole calculation is in the address, so a link shows the same session. A parameter that is unknown, repeated, malformed or out of bounds is not used: the page names it and the default stands. Nothing is rounded to a bound.</p>
 <div class="scroll"><table class="facts stack-phone"><caption class="sr-only">Parameters of the address</caption><thead><tr><th scope="col">Parameter</th><th scope="col">Value</th></tr></thead><tbody>${PARAMETERS.map(([name, text]) => `<tr><th scope="row">${code(name)}</th><td>${text}</td></tr>`).join("")}</tbody></table></div>
 <h3 id="method-data">The data</h3>
-<p>The page reads two addresses of the <a href="/docs/api/">API</a> and nothing else: <code>GET /api/v2/entries</code> to find an entry (the words typed as <code>q</code>, and the first of them as <code>provider</code> with the others as <code>q</code>, ${exact(SEARCH_LIMIT)} entries each), and <code>GET /api/v2/entries/{provider}/{model}</code> for each entry chosen. A change of numbers makes no request.</p>
+<p>The page reads two addresses of the <a href="/docs/api/">API</a> and nothing else: <code>GET /api/v3/entries</code> to find an entry (the words typed as <code>q</code>, and the first of them as <code>provider</code> with the others as <code>q</code>, ${exact(SEARCH_LIMIT)} entries each), and <code>GET /api/v3/readings/{provider}</code> (cached per provider) for each entry chosen. A change of numbers makes no request.</p>
 </section>`;
   return { title: CALCULATOR_TITLE, description: CALCULATOR_DESCRIPTION, html };
 }

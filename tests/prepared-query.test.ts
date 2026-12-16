@@ -6,7 +6,7 @@ import { bundleData } from "../scripts/lib/bundle-files.ts";
 import { rankMatches, searchPaths } from "../src/core/calc-url.ts";
 import { prepare, runPrepared } from "../src/core/prepared-query.ts";
 import { parseQuery, runQuery, SORT_KEYS, type Query, type QueryRow, type SortOrder } from "../src/core/query.ts";
-import { readingDirectory } from "../src/core/v2/api.ts";
+import { readingDirectory } from "../src/core/v3/api.ts";
 import { ROOT } from "./helpers.ts";
 
 function makeRow(over: Partial<QueryRow> & { provider: string; model: string }): QueryRow {

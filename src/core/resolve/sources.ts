@@ -67,7 +67,7 @@ export interface EntrySources {
 // blocks the whole record, even if it restates the import or shares a rule with an annotation. The
 // only exceptions are explicitly retained fields that this record does not supply (Gemini 4).
 function blocksDocumentation(rule: OverrideRule, record: DocsRecord): boolean {
-  const { models: _models, reason: _reason, evidence: _evidence, price_conditions: _notes, unknown: _unknown,
+  const { models: _models, reason: _reason, evidence: _evidence, price_conditions: _notes, promotional: _promotional, unknown: _unknown,
     set, request_controls: controls, ...other } = rule;
   if (Object.keys(other).length) return true;
   if (!set && !controls) return false;

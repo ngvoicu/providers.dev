@@ -3,13 +3,13 @@
 // bundle of it (the index and the meta, src/core/bundle.ts) in worker/generated/, from where the Worker imports it.
 import { join } from "node:path";
 import { placeBundle } from "./lib/bundle-files.ts";
-import { openapi } from "../src/core/v2/openapi.ts";
-import { validateV2Openapi } from "./lib/openapi-v2.ts";
+import { openapi } from "../src/core/v3/openapi.ts";
+import { validateV3Openapi } from "./lib/openapi-v3.ts";
 import { DATA, ROOT } from "./lib/files.ts";
 import { publish, writeBuildOutputs } from "./lib/publish.ts";
 
-await validateV2Openapi(openapi());
-const report = publish({ dataDir: DATA, rootDir: ROOT, v2: true });
+await validateV3Openapi(openapi());
+const report = publish({ dataDir: DATA, rootDir: ROOT, v3: true });
 // For the Publish workflow: whether pi's data is in this dataset (its warning step reads it).
 if (process.env.GITHUB_OUTPUT) writeBuildOutputs(report, process.env.GITHUB_OUTPUT);
 const escapeWorkflowData = (text: string): string => text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");

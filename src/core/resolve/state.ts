@@ -34,6 +34,10 @@ export interface ResolveState {
   readonly pricingDeclarations: Map<PublishedModel, NonNullable<AuthoredModel["pricing"]>>;
   /** What an override states of a price that no rule can say (`price_conditions`), with the rule's evidence. */
   readonly priceConditions: Map<PublishedModel, { texts: string[]; evidence: Evidence[] }>;
+  /** Entries whose override marks the active price promotional (`promotional: true`). */
+  readonly pricePromotional: Set<PublishedModel>;
+  /** Resolved `provider/model` refs carrying a promotional price (including via a priced reference). */
+  readonly promotionalRefs: Set<string>;
   readonly controlDeclarations: Map<PublishedModel, NonNullable<AuthoredModel["request_controls"]>>;
   /** An override's statement of the default effort (`default_effort`), with its rule's evidence. */
   readonly effortStatements: Map<PublishedModel, StatedEffort>;
@@ -54,6 +58,8 @@ export function newState(input: ResolveInput): ResolveState {
   const pricingDeclarations = new Map<PublishedModel, NonNullable<AuthoredModel["pricing"]>>();
   /** What an override states of a price that no rule can say (`price_conditions`), with the rule's evidence. */
   const priceConditions = new Map<PublishedModel, { texts: string[]; evidence: Evidence[] }>();
+  const pricePromotional = new Set<PublishedModel>();
+  const promotionalRefs = new Set<string>();
   const controlDeclarations = new Map<PublishedModel, NonNullable<AuthoredModel["request_controls"]>>();
   /** An override's statement of the default effort (`default_effort`), with its rule's evidence. */
   const effortStatements = new Map<PublishedModel, StatedEffort>();
@@ -66,7 +72,7 @@ export function newState(input: ResolveInput): ResolveState {
   };
   const upstreamChangedDate = (ref: string): string | null => input.upstreamChanged?.entries[ref]?.changed ?? input.upstreamDate ?? null;
 
-  return { input, issues, exclusions, catalog, retentionDeclarations, pricingDeclarations, priceReferences, priceConditions, controlDeclarations, effortStatements, unknownDeclarations, lookup, upstreamChangedDate };
+  return { input, issues, exclusions, catalog, retentionDeclarations, pricingDeclarations, priceReferences, priceConditions, pricePromotional, promotionalRefs, controlDeclarations, effortStatements, unknownDeclarations, lookup, upstreamChangedDate };
 }
 
 export const RESERVED = new Set(["id", "models", NS]);

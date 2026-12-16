@@ -4,14 +4,23 @@ import { describe, expect, it } from "vitest";
 import { SUBSCRIPTION_DISCLAIMER, evaluate, frame, resolveChosen, type Evaluation, type Workload } from "../src/core/calc.ts";
 import { chosenHtml, duration, entryHref, escapeHtml, exact, matchText, optionsHtml, resultsHtml, searchHtml, statusText, type ResultsViewState } from "../src/core/calc-view.ts";
 import * as format from "../src/core/format.ts";
-import type { EntryJSON } from "../src/core/v2/contract.ts";
+import type { ProviderReadingsJSON, ReadingJSON } from "../src/core/v3/contract.ts";
 import { ROOT } from "./helpers.ts";
 
-function loadFixture(ref: string): { generatedAt: string; data: EntryJSON } {
+function loadFixture(ref: string): { provider: string; generatedAt: string; data: ReadingJSON } {
   const raw = JSON.parse(
     readFileSync(join(ROOT, "tests/fixtures/calc/entries", `${ref.replaceAll("/", "__")}.json`), "utf8"),
-  ) as { meta: { generated_at: string }; data: EntryJSON };
-  return { generatedAt: raw.meta.generated_at, data: raw.data };
+  ) as { meta: { generated_at: string }; data: ProviderReadingsJSON };
+  return { provider: raw.data.provider, generatedAt: raw.meta.generated_at, data: raw.data.readings[0]! };
+}
+
+function loadPublishedReading(provider: string, model: string): { generatedAt: string; data: ReadingJSON } {
+  const raw = JSON.parse(
+    readFileSync(join(ROOT, "data/published/v3/readings", `${provider}.json`), "utf8"),
+  ) as { meta: { generated_at: string }; data: ProviderReadingsJSON };
+  const data = raw.data.readings.find((row) => row.model === model && !row.listing_only);
+  if (!data) throw new Error(`Missing published reading ${provider}/${model}`);
+  return { generatedAt: raw.meta.generated_at, data };
 }
 
 function htmlAttrNames(html: string): string[] {
@@ -42,28 +51,23 @@ describe("9. the view (src/core/calc-view.ts)", () => {
     expect(search).toContain("&amp;");
 
     const { generatedAt, data } = loadFixture("anthropic/claude-opus-5-5");
-    const hostileEntry: EntryJSON = {
+    const hostileEntry: ReadingJSON = {
       ...data,
-      provider: "evil-prov",
       model: `model${xss}`,
       name: `Opus ${xss}`,
-      status: `beta${xss}`,
-      pricing: {
-        ...data.pricing,
+      price: {
+        ...data.price,
         conditions: [`Condition with ${xss}`],
-        rates: {
-          ...data.pricing.rates,
-          text: [
-            {
-              when: { service_tier: `tier${xss}` },
-              value: { input: 4, output: 20, cache_read: 0.2, cache_write: { "5m": 5, "1h": 8 } },
-            },
-          ],
-        },
+        text: [
+          {
+            when: { service_tier: `tier${xss}` },
+            value: { input: 4, output: 20, cache_read: 0.2, cache_write: { "5m": 5, "1h": 8 } },
+          },
+        ],
       },
     };
     const workload = session({ turns: 4, gap_s: 120 });
-    const ev = evaluate(hostileEntry, generatedAt, { workload, chosen: { service_tier: `tier${xss}` }, basis: "measured", through: null, at: generatedAt });
+    const ev = evaluate("evil-prov", hostileEntry, generatedAt, { workload, chosen: { service_tier: `tier${xss}` }, basis: "measured", through: null, at: generatedAt });
     const id = `evil-prov/model${xss}`;
     const html = resultsHtml(
       [
@@ -91,9 +95,9 @@ describe("9. the view (src/core/calc-view.ts)", () => {
   });
 
   it("renders unknown with the word unknown and its reason, never as a number, a dash or $0", () => {
-    const { generatedAt, data } = loadFixture("concentrate/gpt-6-sol");
+    const { provider, generatedAt, data } = loadFixture("concentrate/gpt-6-sol");
     const workload = session();
-    const ev = evaluate(data, generatedAt, { workload, chosen: {}, basis: "measured", through: null, at: generatedAt });
+    const ev = evaluate(provider, data, generatedAt, { workload, chosen: {}, basis: "measured", through: null, at: generatedAt });
     const items = [{ id: "concentrate/gpt-6-sol", entry: data, evaluation: ev }];
     const html = resultsHtml(items, state(workload, generatedAt));
     expect(words(html)).toContain("Cheapest of 3 priced Keep warm (30m) $0.5340 $0.7500 less than no cache; 2 could not be priced");
@@ -112,23 +116,20 @@ describe("9. the view (src/core/calc-view.ts)", () => {
     expect(html).toMatch(/<svg class="calc-bar" role="img" aria-label="[^"]+"><rect class="s-[a-z0-9]+" x="0%" width="[0-9.]+%" height="16"\/>/);
     // The rates each strategy was priced at, and the address they came from.
     expect(words(html)).toContain("Keep warm (30m) any request $2 $10 $0.2 $2.5 6 5");
-    expect(html).toContain("<code>GET /api/v2/entries/concentrate/gpt-6-sol</code>");
+    expect(html).toContain("<code>GET /api/v3/readings/concentrate</code>");
   });
 
   it("says a cache read price is unknown where the entry has none, and still prices a session that never reads", () => {
-    const { generatedAt, data } = loadFixture("anthropic/claude-opus-5-5");
-    const noRead: EntryJSON = {
+    const { provider, generatedAt, data } = loadFixture("anthropic/claude-opus-5-5");
+    const noRead: ReadingJSON = {
       ...data,
-      pricing: {
-        ...data.pricing,
-        rates: {
-          ...data.pricing.rates,
-          text: data.pricing.rates.text.map((r) => ({ ...r, value: r.value ? { ...r.value, cache_read: null } : null })),
-        },
+      price: {
+        ...data.price,
+        text: data.price!.text!.map((r) => ({ ...r, value: r.value ? { ...r.value, cache_read: null } : null })),
       },
     };
     const workload = session({ prompt: 150000, turns: 4, gap_s: 600 });
-    const ev = evaluate(noRead, generatedAt, { workload, chosen: { service_tier: "standard", batch: false, region: "global" }, basis: "measured", through: null, at: generatedAt });
+    const ev = evaluate(provider, noRead, generatedAt, { workload, chosen: { service_tier: "standard", batch: false, region: "global" }, basis: "measured", through: null, at: generatedAt });
     const html = resultsHtml([{ id: "anthropic/claude-opus-5-5", entry: noRead, evaluation: ev }], state(workload, generatedAt));
     const rates = html.slice(html.indexOf("<details>"));
     expect(rates).toContain(`<td class="num" data-label="Cache read">unknown</td>`);
@@ -136,12 +137,12 @@ describe("9. the view (src/core/calc-view.ts)", () => {
   });
 
   it("shows the exact subscription sentence and the API-equivalent heading for an included plan, and neither while the billing mode is not chosen", () => {
-    const { generatedAt, data } = loadFixture("claude-subscription/claude-sonnet-5-5");
+    const { provider, generatedAt, data } = loadFixture("claude-subscription/claude-sonnet-5-5");
     const id = "claude-subscription/claude-sonnet-5-5";
     const workload = session({ fresh: 1000, output: 500, turns: 8, gap_s: 3600 });
     const chosen = { service_tier: "standard", batch: false, billing_mode: "included" };
-    const evIncluded = evaluate(data, generatedAt, { workload, chosen, basis: "measured", through: null, at: generatedAt });
-    const evDoc = evaluate(data, generatedAt, { workload, chosen, basis: "documented", through: null, at: generatedAt });
+    const evIncluded = evaluate(provider, data, generatedAt, { workload, chosen, basis: "measured", through: null, at: generatedAt });
+    const evDoc = evaluate(provider, data, generatedAt, { workload, chosen, basis: "documented", through: null, at: generatedAt });
     const htmlIncluded = resultsHtml([{ id, entry: data, evaluation: evIncluded, alternate: evDoc }], state(workload, generatedAt));
     expect(SUBSCRIPTION_DISCLAIMER).toBe("Estimated at API twin rate; included plan usage has no per-token fee.");
     expect(htmlIncluded).toContain(`<p class="calc-plan">${SUBSCRIPTION_DISCLAIMER} Rates of <a href="/entries/anthropic/claude-sonnet-5-5">anthropic/claude-sonnet-5-5</a>.</p>`);
@@ -161,7 +162,7 @@ describe("9. the view (src/core/calc-view.ts)", () => {
     expect(htmlDoc).toContain(`<th scope="col" class="num">Measured basis</th>`);
 
     // Billing mode not chosen: neither the included sentence nor a cost heading, and a prompt to choose.
-    const evUndecided = evaluate(data, generatedAt, { workload, chosen: { service_tier: "standard", batch: false }, basis: "measured", through: null, at: generatedAt });
+    const evUndecided = evaluate(provider, data, generatedAt, { workload, chosen: { service_tier: "standard", batch: false }, basis: "measured", through: null, at: generatedAt });
     const htmlUndecided = resultsHtml([{ id, entry: data, evaluation: evUndecided }], state(workload, generatedAt));
     expect(htmlUndecided).not.toContain(SUBSCRIPTION_DISCLAIMER);
     expect(htmlUndecided).not.toContain("API-equivalent estimate");
@@ -173,8 +174,8 @@ describe("9. the view (src/core/calc-view.ts)", () => {
     const opus = loadFixture("anthropic/claude-opus-5-5");
     const conc = loadFixture("concentrate/gpt-6-sol");
     const workload = session();
-    const ev1: Evaluation = evaluate(opus.data, opus.generatedAt, { workload, chosen: { service_tier: "standard", batch: false, region: "global" }, basis: "measured", through: null, at: opus.generatedAt });
-    const ev2: Evaluation = evaluate(conc.data, conc.generatedAt, { workload, chosen: {}, basis: "measured", through: null, at: conc.generatedAt });
+    const ev1: Evaluation = evaluate(opus.provider, opus.data, opus.generatedAt, { workload, chosen: { service_tier: "standard", batch: false, region: "global" }, basis: "measured", through: null, at: opus.generatedAt });
+    const ev2: Evaluation = evaluate(conc.provider, conc.data, conc.generatedAt, { workload, chosen: {}, basis: "measured", through: null, at: conc.generatedAt });
     const html = resultsHtml(
       [{ id: "anthropic/claude-opus-5-5", entry: opus.data, evaluation: ev1 }, { id: "concentrate/gpt-6-sol", entry: conc.data, evaluation: ev2 }],
       state(workload, opus.generatedAt),
@@ -201,9 +202,9 @@ describe("9. the view (src/core/calc-view.ts)", () => {
     // Claude's subscription has two billing modes and the reader chooses one; Codex's usage is included, with nothing to choose.
     for (const [plan, api, asks] of [["claude-subscription/claude-sonnet-5-5", "anthropic/claude-sonnet-5-5", true], ["openai-codex/gpt-6.2-sol", "openai/gpt-6.2-sol", false]] as const) {
       const sub = loadFixture(plan), own = loadFixture(api), workload = session({ fresh: 1000, output: 500, turns: 8, gap_s: 3600 });
-      const frameOf = (data: EntryJSON, want: Record<string, string | boolean>) => resolveChosen(frame(data), want).chosen;
-      const item = (id: string, f: { generatedAt: string; data: EntryJSON }, want: Record<string, string | boolean>) =>
-        ({ id, entry: f.data, evaluation: evaluate(f.data, f.generatedAt, { workload, chosen: frameOf(f.data, want), basis: "measured", through: null, at: f.generatedAt }) });
+      const frameOf = (data: ReadingJSON, want: Record<string, string | boolean>) => resolveChosen(frame(data), want).chosen;
+      const item = (id: string, f: { provider: string; generatedAt: string; data: ReadingJSON }, want: Record<string, string | boolean>) =>
+        ({ id, entry: f.data, evaluation: evaluate(f.provider, f.data, f.generatedAt, { workload, chosen: frameOf(f.data, want), basis: "measured", through: null, at: f.generatedAt }) });
       const included = item(plan, sub, asks ? { billing_mode: "included" } : {}), paid = item(api, own, {}), undecided = item(plan, sub, {});
       expect([plan, included.evaluation.billing, paid.evaluation.billing, undecided.evaluation.billing]).toEqual([plan, "included", "per_use", asks ? null : "included"]);
 
@@ -247,22 +248,39 @@ describe("9. the view (src/core/calc-view.ts)", () => {
     }
   });
 
-  it("names what an entry's sources disagree on, and says a write that costs no more than plain input in words, never as 0 or a negative number of turns", () => {
-    const carbon = loadFixture("openrouter/google/gemini-4-carbon"), workload = session({ gap_s: 120 });
-    expect(carbon.data.source_conflicts).toContain("cache_short");
-    const evCarbon = evaluate(carbon.data, carbon.generatedAt, { workload, chosen: resolveChosen(frame(carbon.data), {}).chosen, basis: "measured", through: null, at: carbon.generatedAt });
-    const conflict = resultsHtml([{ id: "openrouter/google/gemini-4-carbon", entry: carbon.data, evaluation: evCarbon }], state(workload, carbon.generatedAt));
-    expect(conflict).toContain(`<li>Its sources disagree on the short cache lifetime. The estimate uses the published value; <a href="/entries/openrouter/google/gemini-4-carbon">its page</a> has the warning.</li>`);
-    // An entry whose sources agree has no such line.
+  it("renders human price-condition warnings on DeepSeek peak, Claude usage credits, and OpenAI healthcare promotional entries", () => {
+    const workload = session({ gap_s: 120 });
+    const cases = [
+      { provider: "deepseek", model: "deepseek-v4-pro", chosen: {}, at: "2026-12-20T12:00:00Z", phrase: /peak hours.*twice/i, promotional: undefined },
+      { provider: "claude-subscription", model: "claude-fable-5-2", chosen: { service_tier: "standard", batch: false, billing_mode: "included" }, at: null, phrase: /usage credits/i, promotional: undefined },
+      { provider: "openai", model: "gpt-6-astra-healthcare", chosen: { service_tier: "standard", batch: false, region: "global" }, at: null, phrase: /promotional/i, promotional: true },
+    ] as const;
+    for (const tc of cases) {
+      const { generatedAt, data } = loadPublishedReading(tc.provider, tc.model);
+      const id = `${tc.provider}/${tc.model}`;
+      expect(data.price?.promotional, id).toBe(tc.promotional);
+      expect(data.price?.conditions?.length, id).toBeGreaterThan(0);
+      const evalAt = tc.at && Date.parse(tc.at) > Date.parse(generatedAt) ? tc.at : generatedAt;
+      const ev = evaluate(tc.provider, data, generatedAt, { workload, chosen: resolveChosen(frame(data), tc.chosen).chosen, basis: "measured", through: null, at: evalAt });
+      expect(ev.strategies.find((s) => s.id === "none")?.state, id).toBe("known");
+      expect(ev.caveats.some((c) => c.code === "price_conditions" && c.text && tc.phrase.test(c.text)), id).toBe(true);
+      const html = resultsHtml([{ id, at: evalAt, entry: data, evaluation: ev }], state(workload, evalAt));
+      expect(words(html), id).toContain("A price condition, not applied:");
+      expect(words(html), id).toMatch(tc.phrase);
+      expect(html, id).toContain(`<code>GET /api/v3/readings/${tc.provider}</code>`);
+    }
+  });
+
+  it("says a write that costs no more than plain input in words, never as 0 or a negative number of turns", () => {
+    const workload = session({ gap_s: 120 });
     const opus = loadFixture("anthropic/claude-opus-5-5"), chosen = { service_tier: "standard", batch: false, region: "global" };
     const closedOf = (write: (rate: { input: number; cache_read: number }) => Record<string, number>): string => {
-      const data: EntryJSON = { ...opus.data, pricing: { ...opus.data.pricing, rates: { ...opus.data.pricing.rates, text: opus.data.pricing.rates.text.map((row) =>
-        ({ ...row, value: row.value ? { ...row.value, cache_write: write(row.value as { input: number; cache_read: number }) } : null })) } } } as EntryJSON;
-      const ev = evaluate(data, opus.generatedAt, { workload, chosen, basis: "measured", through: null, at: opus.generatedAt });
+      const data: ReadingJSON = { ...opus.data, price: { ...opus.data.price, text: opus.data.price!.text!.map((row) =>
+        ({ ...row, value: row.value ? { ...row.value, cache_write: write(row.value as { input: number; cache_read: number }) } : null })) } };
+      const ev = evaluate(opus.provider, data, opus.generatedAt, { workload, chosen, basis: "measured", through: null, at: opus.generatedAt });
       return words(resultsHtml([{ id: "anthropic/claude-opus-5-5", entry: data, evaluation: ev }], state(workload, opus.generatedAt)));
     };
     const asPublished = closedOf((rate) => ({ "5m": rate.input * 1.25, "1h": rate.input * 2 }));
-    expect(asPublished).not.toContain("Its sources disagree");
     expect(asPublished).toMatch(/Cache \(5m\) repays its write after [0-9.]+ turns\./);
     // A positive write strictly below input is withheld as unknown (likely a surcharge, not a total write price).
     for (const text of [closedOf((rate) => ({ "5m": rate.cache_read, "1h": rate.cache_read / 2 })), closedOf((rate) => ({ "5m": (rate.cache_read + rate.input) / 2, "1h": rate.cache_read }))]) {
@@ -276,12 +294,12 @@ describe("9. the view (src/core/calc-view.ts)", () => {
     expect(freeWrite).not.toMatch(/after -?[0-9.]+ turns/);
     // When turns <= burst there are zero inter-burst idle gaps, so Cheapest by idle gap is omitted.
     const singleBurst = session({ turns: 5, burst: 5 });
-    const evSingleBurst = evaluate(opus.data, opus.generatedAt, { workload: singleBurst, chosen, basis: "measured", through: null, at: opus.generatedAt });
+    const evSingleBurst = evaluate(opus.provider, opus.data, opus.generatedAt, { workload: singleBurst, chosen, basis: "measured", through: null, at: opus.generatedAt });
     const singleBurstHtml = resultsHtml([{ id: "anthropic/claude-opus-5-5", entry: opus.data, evaluation: evSingleBurst }], state(singleBurst, opus.generatedAt));
     expect(singleBurstHtml).not.toContain("Cheapest by idle gap");
     // Per-entry clamped evaluation instant overrides an older browser clock in time-dependent notes.
     const timed = loadFixture("aimlapi/deepseek/deepseek-v4-flash");
-    const evTimed = evaluate(timed.data, timed.generatedAt, { workload, chosen: {}, basis: "measured", through: null, at: timed.generatedAt });
+    const evTimed = evaluate(timed.provider, timed.data, timed.generatedAt, { workload, chosen: {}, basis: "measured", through: null, at: timed.generatedAt });
     const timedHtml = resultsHtml(
       [{ id: "aimlapi/deepseek/deepseek-v4-flash", at: timed.generatedAt, entry: timed.data, evaluation: evTimed }],
       state(workload, "2020-01-01T00:00:00.000Z"),
@@ -295,9 +313,9 @@ describe("9. the view (src/core/calc-view.ts)", () => {
   });
 
   it("gives every table a caption and scoped headers, and a label on every cell for the stacked layout", () => {
-    const { generatedAt, data } = loadFixture("anthropic/claude-opus-5-5");
+    const { provider, generatedAt, data } = loadFixture("anthropic/claude-opus-5-5");
     const workload = session();
-    const ev = evaluate(data, generatedAt, { workload, chosen: { service_tier: "standard", batch: false, region: "global" }, basis: "measured", through: null, at: generatedAt });
+    const ev = evaluate(provider, data, generatedAt, { workload, chosen: { service_tier: "standard", batch: false, region: "global" }, basis: "measured", through: null, at: generatedAt });
     const html = resultsHtml([{ id: "anthropic/claude-opus-5-5", entry: data, evaluation: ev }], state(workload, generatedAt));
     const tables = html.match(/<table[\s\S]*?<\/table>/g)!;
     expect(tables).toHaveLength(3);

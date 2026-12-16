@@ -4,11 +4,11 @@
 import { BOUNDS, evaluateResponse, frame, resolveChosen, type EntryFrame, type Workload } from "../core/calc.ts";
 import { DEFAULT_WORKLOAD, PRESETS, SEARCH_LIMIT, entryApiPath, parseEntryId, parseQuery, rankMatches, searchPaths, searchWords, toQuery } from "../core/calc-url.ts";
 import { chosenHtml, exact, matchText, optionsHtml, resultsHtml, searchHtml, statusText, type EvaluatedEntry } from "../core/calc-view.ts";
-import type { EntryJSON, SummaryJSON } from "../core/v2/contract.ts";
+import type { ProviderReadingsJSON, ReadingJSON, SummaryJSON } from "../core/v3/contract.ts";
 
-type Envelope = { meta: { generated_at: string }; data: EntryJSON };
-/** An entry as loaded: its answer, the instant its rates are read at and what its tables test; or why there is none. */
-type Loaded = { env: Envelope; at: string; frame: EntryFrame } | "missing" | "failed";
+type Envelope = { meta: { contract_version: number; generated_at: string }; data: ProviderReadingsJSON };
+/** An entry as loaded: its provider envelope, extracted reading, evaluation instant and frame; or why there is none. */
+type Loaded = { env: Envelope; reading: ReadingJSON; at: string; frame: EntryFrame } | "missing" | "failed";
 
 const form = document.getElementById("calculator") as HTMLFormElement;
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -25,6 +25,7 @@ const parsed = parseQuery(location.search), now = new Date().toISOString();
 const sc = parsed.scenario, state = { entries: parsed.entries, preset: parsed.preset, scenario: sc };
 let notices = parsed.notices, stale = false, fromUrl = true;
 const loaded = new Map<string, Loaded>();
+const providerShards = new Map<string, Promise<Envelope | "missing" | "failed">>();
 const chosen = () => sc.chosen as Record<string, string | boolean | undefined>;
 const frames = () => state.entries.flatMap((id) => { const r = loaded.get(id); return r && typeof r !== "string" ? [r.frame] : []; });
 
@@ -100,7 +101,7 @@ function items(): EvaluatedEntry[] {
     const at = { ...sc, chosen: mine, at: rec.at }, evaluation = evaluateResponse(rec.env, at, ref);
     return {
       // An answer the model cannot read is shown as that: nothing else of it is printed.
-      id, at: rec.at, evaluation, ...(evaluation.unknown.some((u) => u.code === "unreadable_data") ? {} : { entry: rec.env.data }),
+      id, at: rec.at, evaluation, ...(evaluation.unknown.some((u) => u.code === "unreadable_data") ? {} : { entry: rec.reading }),
       alternate: evaluation.caveats.some((c) => c.code === "measured_below_documented") ? evaluateResponse(rec.env, { ...at, basis: at.basis === "measured" ? "documented" : "measured" }, ref) : null,
       unused: [
         ...SETTINGS.flatMap(([name, key]) => unused.includes(key) && !(["standard", "global", false] as unknown[]).includes(sc.chosen[key]) ? [`${name}=${text(sc.chosen[key]!)}`] : []),
@@ -161,20 +162,47 @@ function sync(): void {
   render();
 }
 
-async function load(id: string): Promise<void> {
-  let rec: Loaded = "failed";
-  try {
-    const response = await fetch(entryApiPath(id)!);
-    if (response.status === 404) rec = "missing";
-    else if (response.ok) {
-      const env = await response.json() as Envelope, made = env?.meta?.generated_at;
-      let tested: EntryFrame = { choices: [], profiles: [], through: [], cache: "unknown" };
-      // An answer the model cannot read has no setting of its own; the results say that it could not be read.
-      try { tested = frame(env.data); } catch { /* said by the evaluation */ }
-      // A clock that runs behind the publication must not turn every price unknown.
-      rec = { env, at: Date.parse(made) > Date.parse(now) ? made : now, frame: tested };
+function fetchProviderShard(provider: string, path: string): Promise<Envelope | "missing" | "failed"> {
+  const existing = providerShards.get(provider);
+  if (existing) return existing;
+  const pending = (async (): Promise<Envelope | "missing" | "failed"> => {
+    try {
+      const response = await fetch(path);
+      if (response.status === 404) return "missing";
+      if (!response.ok) return "failed";
+      return await response.json() as Envelope;
+    } catch {
+      return "failed";
     }
-  } catch { /* the request failed: said in the entry's place, with a button to try again */ }
+  })();
+  providerShards.set(provider, pending);
+  return pending;
+}
+
+async function load(id: string): Promise<void> {
+  const ref = parseEntryId(id);
+  const path = entryApiPath(id);
+  let rec: Loaded = "failed";
+  if (ref && path) {
+    const shard = await fetchProviderShard(ref.provider, path);
+    if (shard === "missing" || shard === "failed") {
+      if (shard === "failed") providerShards.delete(ref.provider);
+      rec = shard;
+    } else {
+      const readings = Array.isArray(shard?.data?.readings) ? shard.data.readings : [];
+      const reading = readings.find((item) => item && typeof item === "object" && item.model === ref.model && item.listing_only !== true);
+      if (!reading) {
+        rec = "missing";
+      } else {
+        const made = shard?.meta?.generated_at;
+        let tested: EntryFrame = { choices: [], profiles: [], through: [], cache: "unknown" };
+        // An answer the model cannot read has no setting of its own; the results say that it could not be read.
+        try { tested = frame(reading); } catch { /* said by the evaluation */ }
+        // A clock that runs behind the publication must not turn every price unknown.
+        rec = { env: shard, reading, at: Date.parse(made) > Date.parse(now) ? made : now, frame: tested };
+      }
+    }
+  }
   if (!state.entries.includes(id)) return;
   loaded.set(id, rec);
   sync();
@@ -263,6 +291,8 @@ document.addEventListener("click", (event) => {
     loaded.delete(remove);
   } else if (retry) {
     loaded.delete(retry);
+    const ref = parseEntryId(retry);
+    if (ref) providerShards.delete(ref.provider);
     void load(retry);
   } else {
     sc.workload = { ...DEFAULT_WORKLOAD };

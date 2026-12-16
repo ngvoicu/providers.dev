@@ -1,5 +1,5 @@
-// Reads providers.dev's public /api/v2/* answers (with GET + Cache-Control: no-cache and zero unknown query params),
-// or from a local built v2 publication (--published data/published/v2) or saved folder (--dataset).
+// Reads providers.dev's public /api/v3/* answers (with GET + Cache-Control: no-cache and zero unknown query params),
+// or from a local built v3 publication (--published data/published/v3) or saved folder (--dataset).
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -7,21 +7,23 @@ import type { z } from "zod";
 import {
   EntrySummary,
   Examples,
-  Meta as V2MetaSchema,
+  Meta as V3MetaSchema,
   Page,
   ProviderReadingResponse,
-  type ReadingJSON,
+  type ProviderReadingsJSON,
   type SummaryJSON,
-} from "../../../src/core/v2/contract.ts";
-import { API_VERSION, V2_PATHS } from "../../../src/core/v2/routes.ts";
+} from "../../../src/core/v3/contract.ts";
+import { derivePiPairs } from "../../../src/core/v3/projection.ts";
+import { API_VERSION, V3_PATHS } from "../../../src/core/v3/routes.ts";
+import { expandCache } from "../../../src/core/v3/select.ts";
 import type { Dataset } from "../reference-reader.ts";
 import type { ExamplesChecksums } from "./report.ts";
 
 export const PROVIDERS_DEV = "https://providers.dev";
 export const PI_MODELS_URL = "https://pi.dev/api/models";
 
-export type V2Meta = z.infer<typeof V2MetaSchema>;
-export type V2Examples = z.infer<typeof Examples>;
+export type V3Meta = z.infer<typeof V3MetaSchema>;
+export type V3Examples = z.infer<typeof Examples>;
 
 export const CLIENT_EXAMPLES_PATHS = {
   provimux: ["internal/provimux/readings/testdata/examples.json"],
@@ -29,7 +31,7 @@ export const CLIENT_EXAMPLES_PATHS = {
   pi_cache_keeper: ["tests/fixtures/examples.json", "test/fixtures/examples.json"],
 } as const;
 
-export const V2_FILES = {
+export const V3_FILES = {
   meta: "meta.json",
   openapi: "openapi.json",
   examples: "examples.json",
@@ -47,15 +49,15 @@ export const FILES = {
   readings: "readings.json",
 } as const;
 
-/** A complete, single-snapshot /api/v2/* answer bundle. */
-export interface V2Answers {
+/** A complete, single-snapshot /api/v3/* answer bundle. */
+export interface V3Answers {
   api_version: string;
-  meta: V2Meta;
+  meta: V3Meta;
   entries: SummaryJSON[];
-  readings: ReadingJSON[];
+  readings: ProviderReadingsJSON[];
   examples_bytes: string;
   examples_sha256: string;
-  examples: V2Examples;
+  examples: V3Examples;
   /** Reading response payload sizes summed across providers (0 when loaded from index/saved without re-measuring). */
   readings_bytes: number;
   /** Optional Pi model catalog (Pi provider id -> model id -> Pi model) for unlisted Pi route checks. */
@@ -112,52 +114,52 @@ const getJson = async <T>(fetcher: FetchText, url: string): Promise<T> => JSON.p
 const EntryPage = Page(EntrySummary);
 
 function normalizeOrigin(baseUrl: string): string {
-  return baseUrl.replace(/\/+$/, "").replace(/\/api\/v2$/, "");
+  return baseUrl.replace(/\/+$/, "").replace(/\/api\/v3$/, "");
 }
 
 /**
- * Fetch a consistent /api/v2/* snapshot. Non-paged endpoints are requested with zero query parameters
- * (since /api/v2/* rejects unknown query parameters with HTTP 400) and `Cache-Control: no-cache`.
+ * Fetch a consistent /api/v3/* snapshot. Non-paged endpoints are requested with zero query parameters
+ * (since /api/v3/* rejects unknown query parameters with HTTP 400) and `Cache-Control: no-cache`.
  */
-export async function fetchV2Answers(options: {
+export async function fetchV3Answers(options: {
   baseUrl?: string;
   fetcher?: FetchText;
   includePiModels?: boolean;
-} = {}): Promise<V2Answers> {
+} = {}): Promise<V3Answers> {
   const origin = normalizeOrigin(options.baseUrl ?? process.env.PROVIDERS_DEV ?? PROVIDERS_DEV);
   const fetcher = options.fetcher ?? defaultFetch;
   const [metaRaw, openapiRaw, examplesBytes] = await Promise.all([
-    getJson<unknown>(fetcher, `${origin}${V2_PATHS.meta}`),
-    getJson<{ info?: { version?: unknown } }>(fetcher, `${origin}${V2_PATHS.openapi}`),
-    getText(fetcher, `${origin}${V2_PATHS.examples}`),
+    getJson<unknown>(fetcher, `${origin}${V3_PATHS.meta}`),
+    getJson<{ info?: { version?: unknown } }>(fetcher, `${origin}${V3_PATHS.openapi}`),
+    getText(fetcher, `${origin}${V3_PATHS.examples}`),
   ]);
-  const meta = V2MetaSchema.parse(metaRaw);
+  const meta = V3MetaSchema.parse(metaRaw);
   const api_version = typeof openapiRaw.info?.version === "string" ? openapiRaw.info.version : API_VERSION;
   const examples = Examples.parse(JSON.parse(examplesBytes));
   const examples_sha256 = sha256Hex(examplesBytes);
 
   const entries: SummaryJSON[] = [];
   for (let offset: number | null = 0; offset !== null; ) {
-    const page = EntryPage.parse(await getJson<unknown>(fetcher, `${origin}${V2_PATHS.entries}?limit=200&offset=${offset}`));
+    const page = EntryPage.parse(await getJson<unknown>(fetcher, `${origin}${V3_PATHS.entries}?limit=200&offset=${offset}`));
     if (page.meta.dataset_version !== meta.dataset_version || page.meta.generated_at !== meta.generated_at) {
-      throw new Error(`providers.dev changed its dataset while reading ${V2_PATHS.entries}: expected ${meta.dataset_version}, got ${page.meta.dataset_version}`);
+      throw new Error(`providers.dev changed its dataset while reading ${V3_PATHS.entries}: expected ${meta.dataset_version}, got ${page.meta.dataset_version}`);
     }
     entries.push(...page.data);
     offset = page.next_offset;
   }
 
   const ids = [...meta.directory.providers].sort();
-  const readings: ReadingJSON[] = [];
+  const readings: ProviderReadingsJSON[] = [];
   let readings_bytes = 0;
   for (let at = 0; at < ids.length; at += 8) {
     readings.push(
       ...(await Promise.all(
         ids.slice(at, at + 8).map(async (id) => {
-          const text = await getText(fetcher, `${origin}/api/v2/readings/${encodeURIComponent(id)}`);
+          const text = await getText(fetcher, `${origin}/api/v3/readings/${encodeURIComponent(id)}`);
           readings_bytes += Buffer.byteLength(text, "utf8");
           const body = ProviderReadingResponse.parse(JSON.parse(text));
           if (body.meta.dataset_version !== meta.dataset_version || body.meta.generated_at !== meta.generated_at) {
-            throw new Error(`/api/v2/readings/${id} is of dataset ${body.meta.dataset_version}, expected ${meta.dataset_version}`);
+            throw new Error(`/api/v3/readings/${id} is of dataset ${body.meta.dataset_version}, expected ${meta.dataset_version}`);
           }
           return body.data;
         }),
@@ -166,15 +168,15 @@ export async function fetchV2Answers(options: {
   }
 
   const piModels = options.includePiModels
-    ? await getJson<V2Answers["piModels"]>(fetcher, PI_MODELS_URL)
+    ? await getJson<V3Answers["piModels"]>(fetcher, PI_MODELS_URL)
     : {};
 
   return { api_version, meta, entries, readings, examples_bytes: examplesBytes, examples_sha256, examples, readings_bytes, piModels };
 }
 
-/** Load a local built v2 publication folder (`data/published/v2`) without making HTTP requests. */
-export function loadV2Published(dir: string, piProvidersDir?: string): V2Answers {
-  const meta = V2MetaSchema.parse(JSON.parse(readFileSync(join(dir, "meta.json"), "utf8")));
+/** Load a local built v3 publication folder (`data/published/v3`) without making HTTP requests. */
+export function loadV3Published(dir: string, piProvidersDir?: string): V3Answers {
+  const meta = V3MetaSchema.parse(JSON.parse(readFileSync(join(dir, "meta.json"), "utf8")));
   const openapiPath = join(dir, "openapi.json");
   const openapiDoc = existsSync(openapiPath) ? (JSON.parse(readFileSync(openapiPath, "utf8")) as { info?: { version?: string } }) : undefined;
   const api_version = typeof openapiDoc?.info?.version === "string" ? openapiDoc.info.version : API_VERSION;
@@ -185,7 +187,7 @@ export function loadV2Published(dir: string, piProvidersDir?: string): V2Answers
   const examples = Examples.parse(JSON.parse(examplesBytes));
   const examples_sha256 = sha256Hex(examplesBytes);
 
-  const readings: ReadingJSON[] = [];
+  const readings: ProviderReadingsJSON[] = [];
   let readings_bytes = 0;
   for (const id of [...meta.directory.providers].sort()) {
     const text = readFileSync(join(dir, "readings", `${id}.json`), "utf8");
@@ -194,7 +196,7 @@ export function loadV2Published(dir: string, piProvidersDir?: string): V2Answers
     readings.push(parsed.data);
   }
 
-  const piModels: V2Answers["piModels"] = {};
+  const piModels: V3Answers["piModels"] = {};
   if (piProvidersDir && existsSync(piProvidersDir)) {
     for (const route of meta.directory.pi_routes) {
       const file = join(piProvidersDir, `${route.pi_provider}.json`);
@@ -207,48 +209,66 @@ export function loadV2Published(dir: string, piProvidersDir?: string): V2Answers
   return { api_version, meta, entries, readings, examples_bytes: examplesBytes, examples_sha256, examples, readings_bytes, piModels };
 }
 
-/** Project a V2Answers snapshot into the minimal Dataset shape used by route generation and gateway name checks. */
-export function datasetFromV2(answers: V2Answers): Dataset {
+/** Project a V3Answers snapshot into the minimal Dataset shape used by route generation and gateway name checks. */
+export function datasetFromV3(answers: V3Answers): Dataset {
+  const typeByRef = new Map(answers.entries.map((entry) => [`${entry.provider}/${entry.model}`, entry.type]));
+  const piByRef = derivePiPairs(answers.readings, answers.meta.directory.pi_routes);
   const summaries: unknown[] = [];
   const listings: unknown[] = [];
   for (const provider of answers.readings) {
     const models: unknown[] = [];
     for (const reading of provider.readings) {
-      for (const offer of reading.offers) models.push(offer);
-      if (!reading.entry) continue;
+      models.push({
+        id: reading.model,
+        ...(reading.variants ? { variants: reading.variants } : {}),
+        entry: reading.listing_only ? null : { provider: provider.provider, model: reading.model },
+      });
+      if (reading.listing_only) continue;
+      const ref = `${provider.provider}/${reading.model}`;
+      const textRates = reading.price?.text ?? [];
       const tiers = [...new Set(
-        reading.pricing.rates.text
+        textRates
           .map(({ when }) => when.context_tokens_gt)
           .filter((value): value is number => typeof value === "number"),
       )]
         .sort((a, b) => a - b)
         .map((input_tokens_above) => ({ input_tokens_above }));
       const nextDates = [...new Set(
-        reading.pricing.rates.text.flatMap(({ when }) => [when.date_range?.from, when.date_range?.until])
+        textRates.flatMap(({ when }) => [when.date_range?.from, when.date_range?.until])
           .filter((day): day is string => typeof day === "string" && day > answers.meta.generated_at.slice(0, 10)),
       )].sort();
-      const firstPi = reading.pi[0];
-      const controlItems = Object.entries(reading.controls).map(([id, control]) => ({
-        id,
-        options: control.options === null ? null : [...new Set(control.options.map((option) => option.value))].map((value) => ({ value })),
-      }));
+      const firstPi = piByRef.get(ref)?.[0];
+      const cache = expandCache(reading.cache);
+      const controlItems = [
+        {
+          id: "cache.retention",
+          options: cache.retention_options.length > 0
+            ? [...new Set(cache.retention_options.map((option) => option.profile))].map((value) => ({ value }))
+            : null,
+        },
+        {
+          id: "service_tier",
+          options: reading.service_tiers ? reading.service_tiers.map((value) => ({ value })) : null,
+        },
+      ];
+      const reference = reading.price?.reference;
       summaries.push({
-        ref: `${reading.provider}/${reading.model}`,
-        provider: reading.provider,
+        ref,
+        provider: provider.provider,
         model: reading.model,
-        type: reading.type,
+        type: typeByRef.get(ref) ?? null,
         access: reading.access ?? "unknown",
-        price_from: reading.pricing.reference?.ref ?? null,
+        price_from: reference?.status === "known" ? reference.ref : null,
         pi: firstPi ? { ref: `${firstPi.provider}/${firstPi.model}` } : null,
         price_at_publication: {
           next_change: nextDates[0] ? { at: `${nextDates[0]}T00:00:00Z` } : null,
           tiers,
         },
-        safe: { price: { source: reading.pricing.stamp.source, sources: [] } },
+        safe: { price: { source: reading.price?.source ?? null, sources: [] } },
         request_controls: { items: controlItems },
       });
     }
-    if (models.length > 0 || provider.listing !== null) {
+    if (models.length > 0) {
       listings.push({ provider: provider.provider, models });
     }
   }
@@ -260,36 +280,36 @@ export function datasetFromV2(answers: V2Answers): Dataset {
   return { meta: answers.meta, summaries, listings, pi_providers };
 }
 
-export function saveV2Answers(dir: string, answers: V2Answers): void {
+export function saveV3Answers(dir: string, answers: V3Answers): void {
   mkdirSync(dir, { recursive: true });
   const write = (name: string, value: unknown) => writeFileSync(join(dir, name), `${JSON.stringify(value)}\n`);
-  write(V2_FILES.meta, answers.meta);
-  write(V2_FILES.openapi, { info: { version: answers.api_version } });
-  writeFileSync(join(dir, V2_FILES.examples), answers.examples_bytes);
-  write(V2_FILES.entries, answers.entries);
-  write(V2_FILES.readings, answers.readings);
-  write(V2_FILES.piModels, answers.piModels);
-  const adapted = datasetFromV2(answers);
+  write(V3_FILES.meta, answers.meta);
+  write(V3_FILES.openapi, { info: { version: answers.api_version } });
+  writeFileSync(join(dir, V3_FILES.examples), answers.examples_bytes);
+  write(V3_FILES.entries, answers.entries);
+  write(V3_FILES.readings, answers.readings);
+  write(V3_FILES.piModels, answers.piModels);
+  const adapted = datasetFromV3(answers);
   write(FILES.summaries, adapted.summaries);
   write(FILES.listings, adapted.listings);
   write(FILES.piProviders, adapted.pi_providers);
 }
 
-/** Load either a saved V2Answers folder (written by saveV2Answers) or a built `data/published/v2` folder. */
-export function loadV2Answers(dir: string, piProvidersDir?: string): V2Answers {
-  if (existsSync(join(dir, "index.json")) && existsSync(join(dir, "readings")) && !existsSync(join(dir, V2_FILES.readings))) {
-    return loadV2Published(dir, piProvidersDir);
+/** Load either a saved V3Answers folder (written by saveV3Answers) or a built `data/published/v3` folder. */
+export function loadV3Answers(dir: string, piProvidersDir?: string): V3Answers {
+  if (existsSync(join(dir, "index.json")) && existsSync(join(dir, "readings")) && !existsSync(join(dir, V3_FILES.readings))) {
+    return loadV3Published(dir, piProvidersDir);
   }
-  const meta = V2MetaSchema.parse(JSON.parse(readFileSync(join(dir, V2_FILES.meta), "utf8")));
-  const openapiPath = join(dir, V2_FILES.openapi);
+  const meta = V3MetaSchema.parse(JSON.parse(readFileSync(join(dir, V3_FILES.meta), "utf8")));
+  const openapiPath = join(dir, V3_FILES.openapi);
   const openapiDoc = existsSync(openapiPath) ? (JSON.parse(readFileSync(openapiPath, "utf8")) as { info?: { version?: string } }) : undefined;
   const api_version = typeof openapiDoc?.info?.version === "string" ? openapiDoc.info.version : API_VERSION;
-  const entries = (JSON.parse(readFileSync(join(dir, V2_FILES.entries), "utf8")) as unknown[]).map((row) => EntrySummary.parse(row));
-  const readings = JSON.parse(readFileSync(join(dir, V2_FILES.readings), "utf8")) as ReadingJSON[];
-  const examplesBytes = readFileSync(join(dir, V2_FILES.examples), "utf8");
+  const entries = (JSON.parse(readFileSync(join(dir, V3_FILES.entries), "utf8")) as unknown[]).map((row) => EntrySummary.parse(row));
+  const readings = JSON.parse(readFileSync(join(dir, V3_FILES.readings), "utf8")) as ProviderReadingsJSON[];
+  const examplesBytes = readFileSync(join(dir, V3_FILES.examples), "utf8");
   const examples = Examples.parse(JSON.parse(examplesBytes));
-  const piModelsPath = join(dir, V2_FILES.piModels);
-  const piModels = existsSync(piModelsPath) ? (JSON.parse(readFileSync(piModelsPath, "utf8")) as V2Answers["piModels"]) : {};
+  const piModelsPath = join(dir, V3_FILES.piModels);
+  const piModels = existsSync(piModelsPath) ? (JSON.parse(readFileSync(piModelsPath, "utf8")) as V3Answers["piModels"]) : {};
   return {
     api_version,
     meta,
@@ -303,7 +323,7 @@ export function loadV2Answers(dir: string, piProvidersDir?: string): V2Answers {
   };
 }
 
-/** Load the legacy-compatible dataset view saved inside a check:clients output directory (used by client-runner.ts). */
+/** Load the dataset view saved inside a check:clients output directory (used by client-runner.ts). */
 export function loadAnswers(dir: string): Answers {
   const read = (name: string): unknown => JSON.parse(readFileSync(join(dir, name), "utf8"));
   return {

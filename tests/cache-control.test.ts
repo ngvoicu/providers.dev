@@ -25,7 +25,7 @@ async function publication(providers: number, now: string): Promise<string> {
   const dataDir = tempDataDir();
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream(providers))) });
   writeAuthored(dataDir);
-  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(now), v2: true }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(now), v3: true }).errors).toEqual([]);
   return join(dataDir, "published");
 }
 
@@ -175,7 +175,7 @@ describe("what is made from the publication", () => {
     // A bundle that cannot be read: 503, never kept.
     const empty = await site();
     builtFrom.set(empty.destination, tempDataDir());
-    for (const path of ["/", "/llms.txt", "/sitemap.xml", "/api/v2/meta"]) {
+    for (const path of ["/", "/llms.txt", "/sitemap.xml", "/api/v3/meta"]) {
       const response = await empty.get(`https://providers.dev${path}`);
       expect([path, response.status, response.headers.get("Cache-Control")]).toEqual([path, 503, "no-store"]);
     }

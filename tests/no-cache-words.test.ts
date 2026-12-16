@@ -13,7 +13,7 @@ import { cacheWords } from "../src/core/page-meta.ts";
 import { rowHtml } from "../src/core/render/row.ts";
 import type { SafeValue, SourceValue, ValueSource } from "../src/core/safe.ts";
 import { lifetimeWords, safeCompact, safeText, safeTitle, zeroLifetimeWords } from "../src/core/safe-view.ts";
-import { formatNumericStatementBrief } from "../src/core/v2/proof-report/sources.ts";
+import { formatNumericStatementBrief } from "../src/core/v3/proof-report/sources.ts";
 import { ROOT } from "./helpers.ts";
 
 const life = (value: number | null, source: ValueSource | null): SafeValue =>

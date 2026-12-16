@@ -11,8 +11,8 @@ import type { FetchedDocPage } from "../src/core/provider-docs/page-text.ts";
 import { resolve } from "../src/core/resolve.ts";
 import { retentionDifferences } from "../src/core/resolve/entry-cache.ts";
 import { AccessRules, ext, OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
-import { entryBuilder } from "../src/core/v2/entries.ts";
-import { select } from "../src/core/v2/rules.ts";
+import { entryBuilder } from "../src/core/v3/entries.ts";
+import { select } from "../src/core/v3/rules.ts";
 import { ROOT } from "./helpers.ts";
 
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
@@ -181,7 +181,7 @@ describe("cache retention controls against authored evidence", () => {
 
 describe("published rates, controls and plan references", () => {
   const { catalog, issues } = resolve(input);
-  const build = entryBuilder(catalog, { generated_at: today + "T12:00:00Z", contract_version: 2, dataset_version: "test" }, upstream);
+  const build = entryBuilder(catalog, { generated_at: today + "T12:00:00Z", contract_version: 3, dataset_version: "test" }, upstream);
   const entry = (provider: string, id: string) => build({ provider, model: catalog[provider]!.models[id]!, listing: null, listedAt: null }).data;
   it("labels the TTL scope and cites the separate search table beside its rate", () => {
     const time = today + "T12:00:00Z";

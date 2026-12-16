@@ -6,6 +6,7 @@ import { sync } from "../scripts/lib/sync.ts";
 import { handleApi } from "../src/core/api.ts";
 import { CorrectionSchema, DocumentationSchema, FacetsSchema, one, pageOf } from "../src/core/contract.ts";
 import { escapeHtml, modelHref, providerHref } from "../src/core/format.ts";
+import { renderPage } from "../src/core/pages.ts";
 import { fillShell, MARK } from "../src/core/page-shell.ts";
 import { SITE_DEFAULT } from "../src/core/query.ts";
 import { edge, fileLayer } from "./edge.ts";
@@ -50,7 +51,7 @@ describe("API response boundary", () => {
       ["/models/lab/model-4/", "/api/v1/models/lab/model-4"],
       ["/entries/provider-02/lab/model-4", "/api/v1/entries/provider-02/lab/model-4"],
       ["/evidence/", "/api/v1/corrections?"],
-      ["/docs/api/", "/api/v2/openapi.json"],
+      ["/docs/api/", "/api/v3/openapi.json"],
       ["/docs/methodology/", "/api/v1/docs/methodology"],
       ["/docs/licensing/", "/api/v1/docs/licensing"],
       ["/docs/contributing/", "/api/v1/docs/contributing"],
@@ -65,7 +66,7 @@ describe("API response boundary", () => {
       if (path === "/") expect(html).toContain(deps.meta.dataset_version);
       else expect(html, path).not.toContain(deps.meta.dataset_version);
       expect(calls.some((call) => call.startsWith(endpoint!)), path).toBe(true);
-      expect(calls.every((call) => call.startsWith("/api/v1/") || call.startsWith("/api/v2/") || call.startsWith("/_catalog/"))).toBe(true);
+      expect(calls.every((call) => call.startsWith("/api/v1/") || call.startsWith("/api/v3/") || call.startsWith("/_catalog/"))).toBe(true);
     }
   });
 
@@ -107,7 +108,7 @@ describe("API response boundary", () => {
     // As published: the fixture's provider has models.dev's list of it, whose every model has its entry.
     const published = await (await page("/providers/provider-02/")).text();
     expect(published).toContain('<span class="origin upstream" title="models.dev&#39;s list of this provider: ');
-    expect(published).toContain('<a href="/api/v2/readings/provider-02"><code>GET /api/v2/readings/provider-02</code></a>');
+    expect(published).toContain('<a href="/api/v3/readings/provider-02"><code>GET /api/v3/readings/provider-02</code></a>');
   });
 
   it("says a provider has no model list where the API has none for it, and fails where the API cannot answer", async () => {
@@ -117,7 +118,7 @@ describe("API response boundary", () => {
     const html = await response.text();
     expect(html).toContain("<dt class=\"muted\">Model lists</dt><dd><span class=\"muted\">None yet: no source gives a list of this provider's models.</span></dd>");
     expect(html).not.toContain("more-models");
-    expect(html).not.toContain("/api/v2/readings/added-login");
+    expect(html).not.toContain("/api/v3/readings/added-login");
     // A listing the API cannot serve is not "no list": the page is unavailable, as for any other answer it lacks.
     const failed = await page("/providers/provider-02/", async (path) => path.startsWith("/api/v1/listings/") ? new Response(null, { status: 503 }) : api(path));
     expect(failed.status).toBe(503);
@@ -196,9 +197,9 @@ describe("API response boundary", () => {
 
   it("is page one of the catalog in the site's order, and says that filters need JavaScript", async () => {
     const plain = await (await page("/")).text();
-    const result = await (await api(`/api/v2/entries?${SITE_DEFAULT}`)).json() as { total: number; data: { provider: string; model: string }[] };
+    const result = await (await api(`/api/v3/entries?${SITE_DEFAULT}`)).json() as { total: number; data: { provider: string; model: string }[] };
     expect([...plain.matchAll(/data-copy="([^"]+)" aria-label="Copy entry id"/g)].map((match) => match[1])).toEqual(result.data.map((item) => `${item.provider}/${item.model}`));
-    expect(plain).toContain(`<code>/api/v2/entries?${escapeHtml(SITE_DEFAULT)}</code>`);
+    expect(plain).toContain(`<code>/api/v3/entries?${escapeHtml(SITE_DEFAULT)}</code>`);
     expect(plain).toContain(`Page 1 of ${Math.ceil(result.total / 50)}`);
     expect(plain).toContain("<noscript><p class=\"note mt-3\">Filters, sorting and further pages need JavaScript. Without it, this page lists the first 50 entries; each provider's page lists all of its entries.</p></noscript>");
   });
@@ -248,11 +249,34 @@ describe("API response boundary", () => {
   });
 
 
-  it("fails visibly on API errors and does not substitute stale or private data", async () => {
+  it("fails visibly on API errors (including missing v3 readings or meta) and never silently degrades entry pages", async () => {
     const response = await page("/providers/", async (path) => path === "/api/v1/meta" ? api(path) : new Response(null, { status: 503 }));
     expect(response.status).toBe(503);
     expect(await response.text()).not.toContain("Provider 2");
     expect((await page("/models/no-such/model")).status).toBe(404);
+    // Entry pages MUST fail loudly with 503 when /api/v3/readings/{provider}, /api/v3/meta, or the model reading is missing.
+    const noReading = await renderPage("/entries/provider-02/lab/model-4", fixture.pageDeps(async (path) =>
+      path === "/api/v3/readings/provider-02" ? new Response(null, { status: 404 }) : api(path),
+    ));
+    expect(noReading.status).toBe(503);
+    const noV3Meta = await renderPage("/entries/provider-02/lab/model-4", fixture.pageDeps(async (path) =>
+      path === "/api/v3/meta" ? new Response(null, { status: 503 }) : api(path),
+    ));
+    expect(noV3Meta.status).toBe(503);
+    const missingModel = await renderPage("/entries/provider-02/lab/model-4", fixture.pageDeps(async (path) => {
+      if (path !== "/api/v3/readings/provider-02") return api(path);
+      const body = await (await api(path)).json() as { meta: unknown; data: { provider: string; readings: { model: string }[] } };
+      return Response.json({ ...body, data: { ...body.data, readings: body.data.readings.filter((r) => r.model !== "lab/model-4") } });
+    }));
+    expect(missingModel.status).toBe(503);
+    // Withheld rate explanations from build-time withheld metadata render in both HTML and Markdown.
+    const withHeld = await renderPage("/entries/provider-02/lab/model-4", {
+      ...fixture.pageDeps(),
+      withheld: { "provider-02/lab/model-4": [{ meter: "text.input", when: {}, reason: "unsupported_condition", fields: ["holiday"] }] },
+    });
+    expect(withHeld.status).toBe(200);
+    expect(withHeld.html).toContain("Withheld for unsupported conditions.");
+    expect(withHeld.markdown).toContain("Withheld for unsupported conditions.");
     const result = fillShell(`${MARK.title}${MARK.html}`, { title: MARK.html, html: "actual content", description: "", head: "", dataset: "", nav: "" });
     expect(result).toBe(`${MARK.html}actual content`);
   });
@@ -275,7 +299,7 @@ it("publishes new data without rebuilding the shell: the next request reads the 
   await buildSite(join(dataDir, "published"), destination);
   const site = edge(destination);
   const before = depsFrom(join(dataDir, "published"));
-  // Legacy v1 index exports are retired and absent from dist/data/; private v2 assets live under /data/v2/.
+  // Legacy v1 index exports are retired and absent from dist/data/; private v3 assets live under /data/v3/.
   const placed = join(destination, "data");
   expect([existsSync(join(placed, "index.json")), existsSync(join(placed, "index.json.deflate")), existsSync(join(destination, "api.json.deflate")), existsSync(join(destination, "current.json")), existsSync(join(destination, "snapshots"))]).toEqual([false, false, false, false, false]);
   expect((await site.fetch(new Request("https://providers.dev/data/index.json"))).status).toBe(410);
@@ -287,12 +311,12 @@ it("publishes new data without rebuilding the shell: the next request reads the 
   changed["provider-02"]!.name = "Updated by data publication";
   changed["provider-02"]!.models["lab/model-4"]!.name = "Updated data entry";
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(changed), { headers: { etag: '"next"' } }) });
-  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-15T00:00:00Z"), v2: true }).ok).toBe(true);
+  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-15T00:00:00Z"), v3: true }).ok).toBe(true);
   await buildSite(join(dataDir, "published"), destination);
   const current = depsFrom(join(dataDir, "published"));
   expect(current.meta.dataset_version).not.toBe(before.meta.dataset_version);
-  const entry = await (await site.fetch(new Request("https://providers.dev/api/v2/entries/provider-02/lab/model-4"))).json() as { data: { name: string } };
-  expect(entry.data.name).toBe("Updated data entry");
+  const shard = await (await site.fetch(new Request("https://providers.dev/api/v3/readings/provider-02"))).json() as { data: { readings: { model: string; name: string }[] } };
+  expect(shard.data.readings.find((r) => r.model === "lab/model-4")?.name).toBe("Updated data entry");
   const second = await site.fetch(new Request("https://providers.dev/providers/provider-02/", { headers: { "If-None-Match": etag } }));
   expect(second.status).toBe(200);
   const html = await second.text();
@@ -300,7 +324,7 @@ it("publishes new data without rebuilding the shell: the next request reads the 
   expect(html).toContain("Updated data entry");
   expect(readFileSync(join(destination, "site-shell", "index.html"), "utf8")).toBe(shell);
   expect((await site.fetch(new Request("https://providers.dev/current.json"))).status).toBe(404);
-  expect((await site.fetch(new Request("https://providers.dev/api/v2/entries"))).headers.get("X-Dataset-Version")).toBe(current.meta.dataset_version);
+  expect((await site.fetch(new Request("https://providers.dev/api/v3/entries"))).headers.get("X-Dataset-Version")).toBe(current.meta.dataset_version);
 });
 
 it("sends www and plain http at the edge to https://providers.dev in one step, and serves a local preview and any other host as they come", async () => {
@@ -313,7 +337,7 @@ it("sends www and plain http at the edge to https://providers.dev in one step, a
   const site = edge(destination, (request) => { reads += 1; return files(request); });
   // At the edge Cloudflare sets X-Forwarded-Proto to the protocol the visitor used.
   const get = (url: string, proto?: string) => site.fetch(new Request(url, { headers: proto ? { "X-Forwarded-Proto": proto } : {} }));
-  for (const path of ["/some/path?x=1", "/", "/api/v2/entries?limit=1&offset=2", "/api/v1/entries?limit=1&offset=2", "/favicon.svg"]) {
+  for (const path of ["/some/path?x=1", "/", "/api/v3/entries?limit=1&offset=2", "/api/v1/entries?limit=1&offset=2", "/favicon.svg"]) {
     for (const [origin, proto] of [["http://providers.dev", "http"], ["https://www.providers.dev", "https"], ["http://www.providers.dev", "http"]] as const) {
       const redirect = await get(`${origin}${path}`, proto);
       // One step: www over http goes straight to the https apex, not to https://www first.
@@ -339,7 +363,7 @@ it("sends www and plain http at the edge to https://providers.dev in one step, a
   ];
   for (const [origin, proto] of served) {
     const page = await get(`${origin}/providers/provider-02/`, proto);
-    const api = await get(`${origin}/api/v2/entries?limit=1`, proto);
+    const api = await get(`${origin}/api/v3/entries?limit=1`, proto);
     expect([origin, proto, page.status, page.headers.get("Location"), api.status, api.headers.get("Location")]).toEqual([origin, proto, 200, null, 200, null]);
   }
 });
@@ -352,7 +376,7 @@ it("keeps listing-only providers in listings and readings after pruning them fro
   await sync({ dataDir: emptied, fetch: fetchReturning(JSON.stringify(upstream)) });
   writeAuthored(emptied);
   writeFileSync(join(emptied, "authored", "catalog-rules.yaml"), "exclude:\n  - { id: oldfam-before-2, family: oldfam, word: oldfam, before: \"2\", leaves_out: Oldfam before 2, reason: Editorial choice., date: \"2026-11-16\" }\n");
-  const report = publish({ dataDir: emptied, rootDir: ROOT, now, v2: true });
+  const report = publish({ dataDir: emptied, rootDir: ROOT, now, v3: true });
   expect([report.errors, report.issues, report.meta?.counts.providers, report.meta?.exclusions[0]?.entries]).toEqual([[], [], 31, 2]);
   const destination = tempDataDir();
   mkdirSync(join(destination, "site-shell"));
@@ -361,22 +385,20 @@ it("keeps listing-only providers in listings and readings after pruning them fro
   const site = edge(destination);
   const get = (path: string) => site.fetch(new Request(`https://providers.dev${path}`));
   for (const id of ["old-router", "empty-router"]) {
-    const response = await get(`/api/v2/providers/${id}`);
-    expect(response.status).toBe(404);
-    expect(await response.json()).toMatchObject({ error: { code: "not_found" } });
     expect((await get(`/providers/${id}/`)).status).toBe(404);
   }
-  const entries = await (await get("/api/v2/entries?provider=old-router&q=oldfam")).json() as { total: number; data: unknown[] };
+  const entries = await (await get("/api/v3/entries?provider=old-router&q=oldfam")).json() as { total: number; data: unknown[] };
   expect([entries.total, entries.data]).toEqual([0, []]);
-  expect((await get("/api/v2/entries/old-router/oldfam-1")).status).toBe(404);
-  const providers = await (await get("/api/v2/providers?limit=200")).json() as { data: { id: string; entry_count: number }[] };
-  expect(providers.data).toHaveLength(31);
-  expect(providers.data.every((row) => row.entry_count > 0)).toBe(true);
-  const readings = await get("/api/v2/readings/old-router");
+  const metaBody = await (await get("/api/v3/meta")).json() as { providers: { id: string; entry_count: number }[]; directory: { providers: string[] } };
+  expect(metaBody.providers).toHaveLength(31);
+  expect(metaBody.providers.every((row) => row.entry_count > 0)).toBe(true);
+  expect(metaBody.directory.providers).toContain("old-router");
+  expect(metaBody.directory.providers).not.toContain("empty-router");
+  const readings = await get("/api/v3/readings/old-router");
   expect(readings.status).toBe(200);
-  const { data } = await readings.json() as { data: { readings: { provider: string; model: string; entry: boolean }[] } };
-  expect(data.readings.map((row) => [`${row.provider}/${row.model}`, row.entry])).toEqual([["old-router/oldfam-1", false], ["old-router/oldfam-1.5", false]]);
-  expect((await get("/api/v2/readings/empty-router")).status).toBe(404);
+  const { data } = await readings.json() as { data: { provider: string; readings: { model: string; listing_only?: true }[] } };
+  expect(data.readings.map((row) => [`${data.provider}/${row.model}`, row.listing_only === true])).toEqual([["old-router/oldfam-1", true], ["old-router/oldfam-1.5", true]]);
+  expect((await get("/api/v3/readings/empty-router")).status).toBe(404);
   for (const retired of ["/api/v1/catalog", "/api.json", "/api/v1/facets", "/api/v1/listings/old-router", "/api/v1/readings/old-router"]) {
     expect([retired, (await get(retired)).status]).toEqual([retired, 410]);
   }
@@ -457,28 +479,28 @@ describe("the home page's script", () => {
     return { fetched, rows: byId("rows").innerHTML, count: byId("count").textContent, address, apiHref: byId("api-link").href, apiText: byId("api-link").textContent, apiCopy: byId("api-copy").dataset.copy ?? "" };
   };
 
-  it("asks /_catalog/entries for rich rows while pointing JSON links to the matching /api/v2/entries query", async () => {
+  it("asks /_catalog/entries for rich rows while pointing JSON links to the matching /api/v3/entries query", async () => {
     const view = await open("?provider=provider-02&limit=2&offset=2&sort=model");
     expect(view.fetched).toEqual(["/_catalog/entries?provider=provider-02&sort=model&limit=2&offset=2"]);
-    expect(view.apiHref).toBe("/api/v2/entries?provider=provider-02&sort=model&limit=2&offset=2");
-    expect(view.apiText).toBe("/api/v2/entries?provider=provider-02&sort=model&limit=2&offset=2");
-    expect(view.apiCopy).toBe("/api/v2/entries?provider=provider-02&sort=model&limit=2&offset=2");
+    expect(view.apiHref).toBe("/api/v3/entries?provider=provider-02&sort=model&limit=2&offset=2");
+    expect(view.apiText).toBe("/api/v3/entries?provider=provider-02&sort=model&limit=2&offset=2");
+    expect(view.apiCopy).toBe("/api/v3/entries?provider=provider-02&sort=model&limit=2&offset=2");
     const answer = await (await api(view.fetched[0]!)).json() as { total: number; data: { ref: string }[] };
-    const v2Answer = await (await api(view.apiHref)).json() as { total: number; data: { provider: string; model: string }[] };
-    expect(answer.total).toBe(v2Answer.total);
-    expect(answer.data.map((item) => item.ref)).toEqual(v2Answer.data.map((item) => `${item.provider}/${item.model}`));
+    const v3Answer = await (await api(view.apiHref)).json() as { total: number; data: { provider: string; model: string }[] };
+    expect(answer.total).toBe(v3Answer.total);
+    expect(answer.data.map((item) => item.ref)).toEqual(v3Answer.data.map((item) => `${item.provider}/${item.model}`));
     expect([...view.rows.matchAll(/data-copy="([^"]+)" aria-label="Copy entry id"/g)].map((match) => match[1])).toEqual(answer.data.map((item) => item.ref));
     expect(view.count).toBe(`${answer.total} ${answer.total === 1 ? "entry" : "entries"}`);
     expect(view.address).toBe("?provider=provider-02&sort=model&limit=2&offset=2");
   });
 
-  it("keeps the JSON link and copy button aligned with the exact same v2 query parameters fetched from /_catalog/entries", async () => {
+  it("keeps the JSON link and copy button aligned with the exact same v3 query parameters fetched from /_catalog/entries", async () => {
     for (const search of ["?disagree=true", "?disagree=false", "?evaluated=true", "?sort=price_in", "?sort=price_out"]) {
       const view = await open(search);
       expect(view.fetched, search).toHaveLength(1);
       const target = view.fetched[0]!;
       expect(target, search).toMatch(/^\/_catalog\/entries\?/);
-      const expectedPublic = target.replace(/^\/_catalog\/entries/, "/api/v2/entries");
+      const expectedPublic = target.replace(/^\/_catalog\/entries/, "/api/v3/entries");
       expect(view.apiHref, search).toBe(expectedPublic);
       expect(view.apiText, search).toBe(expectedPublic);
       expect(view.apiCopy, search).toBe(expectedPublic);

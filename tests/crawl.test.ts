@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { articleRecords, DRAFTS_KEPT } from "../scripts/lib/article-drafts.ts";
 import { compiledArticles } from "../scripts/lib/build-pages.ts";
+import { loadProofDataset } from "../scripts/lib/proof-dataset.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import type { AssetBinding } from "../src/core/api.ts";
@@ -33,12 +34,19 @@ beforeAll(async () => {
   dataDir = tempDataDir();
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
   writeAuthored(dataDir);
-  expect(publish({ dataDir, rootDir: ROOT, now, v2: true }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now, v3: true }).errors).toEqual([]);
   deps = depsFrom(join(dataDir, "published"));
 });
 
 const api = (path: string) => askApi(path, deps);
-const pageDeps = (read = api): PageDeps => ({ api: read, shell: async () => new Response(shell), site: "https://providers.dev", now });
+const pageDeps = (read = api): PageDeps => ({
+  api: read,
+  shell: async () => new Response(shell),
+  site: "https://providers.dev",
+  now,
+  withheld: deps.withheld,
+  proofDataset: async () => loadProofDataset(deps.publishedDir!),
+});
 const page = (path: string, read = api) => builtPage(path, pageDeps(read));
 /** The canonical link and the robots meta a page states, null where it has none. */
 async function head(path: string): Promise<{ status: number; canonical: string | null; robots: string | null }> {

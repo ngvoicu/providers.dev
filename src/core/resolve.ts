@@ -59,5 +59,5 @@ export function resolve(input: ResolveInput): ResolveResult {
   );
   layCounted(sorted);
 
-  return { catalog: sorted, issues, exclusions, before, ruledOut: [...ruledOut].map(([ref, rule]) => ({ ref, rule })) };
+  return { catalog: sorted, issues, exclusions, before, ruledOut: [...ruledOut].map(([ref, rule]) => ({ ref, rule })), promotionalRefs: state.promotionalRefs };
 }

@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { etagMatches, type AssetBinding } from "../src/core/api.ts";
 import { BUNDLE_FILES } from "../src/core/bundle.ts";
-import { readingDirectory } from "../src/core/v2/api.ts";
-import { V2_ASSETS, v2Generation } from "../src/core/v2/routes.ts";
+import { readingDirectory } from "../src/core/v3/api.ts";
+import { V3_ASSETS, v3Generation } from "../src/core/v3/routes.ts";
 import { siteWorker } from "../worker/app.ts";
 import { bundleData } from "./lib/bundle-files.ts";
 import { ROOT } from "./lib/files.ts";
@@ -116,7 +116,7 @@ function safeFile(base: string, relativePath: string): string | null {
 }
 
 function createAssetBinding(published: string, dist: string | null, generation: string): AssetBinding {
-  const v2Dir = resolve(published, "v2");
+  const v3Dir = resolve(published, "v3");
   const siteDir = resolve(published, "site");
   const distDir = dist ? resolve(dist) : null;
 
@@ -133,9 +133,9 @@ function createAssetBinding(published: string, dist: string | null, generation: 
 
       let file: string | null;
       if (decoded.startsWith(generation)) {
-        file = safeFile(v2Dir, decoded.slice(generation.length));
-      } else if (decoded === `${V2_ASSETS}/examples.json`) {
-        file = safeFile(v2Dir, "examples.json");
+        file = safeFile(v3Dir, decoded.slice(generation.length));
+      } else if (decoded === `${V3_ASSETS}/examples.json`) {
+        file = safeFile(v3Dir, "examples.json");
       } else {
         file = safeFile(siteDir, decoded);
         if (!file && distDir) {
@@ -227,20 +227,20 @@ export async function startLocalServer(options: { port: number; host?: string; r
 
   const { published, dist } = resolveRoots(root);
   const bundle = bundleData(published);
-  const v2MetaPath = join(published, "v2", "meta.json");
-  const v2IndexPath = join(published, "v2", "index.json");
-  const directory = existsSync(v2MetaPath)
-    ? readingDirectory(readFileSync(v2MetaPath, "utf8"), existsSync(v2IndexPath) ? readFileSync(v2IndexPath, "utf8") : undefined)
+  const v3MetaPath = join(published, "v3", "meta.json");
+  const v3IndexPath = join(published, "v3", "index.json");
+  const directory = existsSync(v3MetaPath)
+    ? readingDirectory(readFileSync(v3MetaPath, "utf8"), existsSync(v3IndexPath) ? readFileSync(v3IndexPath, "utf8") : undefined)
     : undefined;
   if (directory) {
     try {
       directory.catalog(bundle);
     } catch {
-      // Allow the Worker to serve 503 for incomplete or incompatible v2 snapshots.
+      // Allow the Worker to serve 503 for incomplete or incompatible v3 snapshots.
     }
   }
   const worker = siteWorker(() => bundle, directory);
-  const generation = `${V2_ASSETS}/${v2Generation(bundle.meta)}/`;
+  const generation = `${V3_ASSETS}/${v3Generation(bundle.meta)}/`;
   const assets = createAssetBinding(published, dist, generation);
 
   let fallbackHost = `${formatHost(host)}:${options.port}`;

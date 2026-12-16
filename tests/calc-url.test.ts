@@ -30,10 +30,10 @@ describe("8. the URL (src/core/calc-url.ts)", () => {
       expect(literal.entries).toEqual([id]);
       expect(encoded).toEqual(literal);
       const api = entryApiPath(id);
-      expect(api).toMatch(/^\/api\/v2\/entries\//);
+      expect(api).toMatch(/^\/api\/v3\/readings\/[^/]+$/);
       expect(api).not.toContain("..");
     }
-    expect(entryApiPath("openrouter/google/gemini-4:free")).toBe("/api/v2/entries/openrouter/google/gemini-4%3Afree");
+    expect(entryApiPath("openrouter/google/gemini-4:free")).toBe("/api/v3/readings/openrouter");
   });
 
   it("refuses malformed entry ids including .., ., empty segments, bad provider, whitespace and >128 chars", () => {

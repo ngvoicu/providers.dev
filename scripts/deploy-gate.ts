@@ -18,9 +18,9 @@ const built = env.BUILT || execFileSync("git", ["rev-parse", "HEAD"], { encoding
 let builtDataset: string | null = null;
 let promotionNotes: GateInput["promotionNotes"];
 try {
-  const meta = JSON.parse(readFileSync("data/published/v2/meta.json", "utf8")) as { generated_at: string };
+  const meta = JSON.parse(readFileSync("data/published/v3/meta.json", "utf8")) as { generated_at: string };
   builtDataset = datasetOf(meta);
-  const notes = readJsonIfExists<PromotionNote[]>("data/published/v2/promotion-notes.json") ?? [];
+  const notes = readJsonIfExists<PromotionNote[]>("data/published/v3/promotion-notes.json") ?? [];
   promotionNotes = { builtAt: Date.parse(meta.generated_at), changes: notes.flatMap(({ after }) => after.map(({ at }) => Date.parse(at))) };
 } catch (error) {
   console.log(`The build's dataset version could not be read: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
@@ -44,7 +44,7 @@ if (shouldReadLiveState(input)) {
     console.log(`The live Worker version could not be read: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
   }
   try {
-    const response = await fetch(env.SITE_META_URL ?? "https://providers.dev/api/v2/meta", { signal: AbortSignal.timeout(20_000) });
+    const response = await fetch(env.SITE_META_URL ?? "https://providers.dev/api/v3/meta", { signal: AbortSignal.timeout(20_000) });
     if (response.ok) {
       const body = await response.json();
       input.liveImports = liveImportsOf(body);
@@ -52,7 +52,7 @@ if (shouldReadLiveState(input)) {
       input.liveGeneratedAt = generatedAtOf(body);
     }
   } catch (error) {
-    console.log(`The live /api/v2/meta could not be read: ${error instanceof Error ? error.message : String(error)}`);
+    console.log(`The live /api/v3/meta could not be read: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 

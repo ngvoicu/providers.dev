@@ -7,7 +7,7 @@ import { visibleIntroductory, visiblePricingRules } from "./price-at.ts";
 //
 // Pure: no request, no catalog; a page passes in the API answers it read (UNIQUE says which). tests/seo-meta.test.ts
 // applies every function to the whole publication in dist/ and checks that no two pages share a title or a description.
-import { V2_API_DESCRIPTION } from "./docs-view.ts";
+import { V3_API_DESCRIPTION } from "./docs-view.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
 import { dayText, exact, introductoryWords, plural, usdUnrounded as dollars } from "./format.ts";
 import type { CanonicalModel, Page } from "./resources.ts";
@@ -428,7 +428,7 @@ export function workdayRunMeta(run: { id: string; date: string; route: { provide
 
 /** The API's page, from the OpenAPI document it renders: the first sentence of its description and its last. */
 export function apiDocsMeta(info: { description?: string }): PageMeta {
-  const description = info.description ?? V2_API_DESCRIPTION;
+  const description = info.description ?? V3_API_DESCRIPTION;
   const sentences = description.split(/(?<=\.)\s+/);
   const first = sentences[0] ?? description;
   const last = sentences.length > 1 ? ` ${sentences.at(-1)}` : "";

@@ -22,8 +22,9 @@ import { entryHtml } from "../src/core/render/entry.ts";
 import { resolve } from "../src/core/resolve.ts";
 import { measuredWindow, safeValues, type EntryReading, type SafeValue } from "../src/core/safe.ts";
 import { AccessRules, ext, OverrideFile, type Catalog, type UpstreamCatalog } from "../src/core/schema.ts";
-import { entryBuilder, matchingListing } from "../src/core/v2/entries.ts";
-import { buildReadings, groupOffers } from "../src/core/v2/readings.ts";
+import { entryBuilder, matchingListing } from "../src/core/v3/entries.ts";
+import { projectReading } from "../src/core/v3/projection.ts";
+import { buildReadings, groupOffers } from "../src/core/v3/readings.ts";
 import { ROOT } from "./helpers.ts";
 
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
@@ -89,22 +90,23 @@ function publish(file: ProviderDocsFile, setCheck?: ProviderDocsSetCheck, extra:
   const at = "2026-12-12T12:00:00Z";
   const { listings } = buildListings({ catalog, upstreamDate: "2026-12-11", authored: [], excluded: [] });
   const index = buildIndex(catalog, "test", at, at);
-  const build = entryBuilder(catalog, { generated_at: at, contract_version: 2, dataset_version: "test" }, upstream);
-  const v2 = (provider: string) => {
+  const build = entryBuilder(catalog, { generated_at: at, contract_version: 3, dataset_version: "test" }, upstream);
+  const v3 = (provider: string) => {
     const listing = listings.find((item) => item.provider === provider);
     const offers = groupOffers(provider, new Set(Object.keys(catalog[provider]!.models)), listing);
     const model = catalog[provider]!.models[max]!;
     const entry = build({ provider, model, listing: matchingListing(offers.get(max) ?? [], provider, max), listedAt: listing?.listed_at ?? null }).data;
-    const reading = buildReadings(provider, [[entry, ext(model)]], listing, offers).readings.find((item) => item.model === max)!;
-    return { entry, reading, listing };
+    const internal = buildReadings(provider, [[entry, ext(model)]], listing, offers).readings.find((item) => item.model === max)!;
+    const reading = projectReading(internal, listing !== undefined);
+    return { entry, internal, reading, listing };
   };
   const v1 = (provider: string) => readingsOf({ generated_at: at, providers: [{ id: provider }], entries: index.entries.filter((s) => s.provider === provider) }, listings, [])
     .find((item) => item.provider === provider)!.readings.find((item) => item.model === max)!;
   const summary = index.entries.find((s) => s.ref === ref)!;
   const today = { date: new Date(at), stale_after_days: 90 };
-  const html = entryHtml({ model: catalog.alibaba!.models[max]!, summary, provider: index.providers.find((p) => p.id === "alibaba")!, today, cache_ages_s: CACHE_AGES_S, usedBy: { reading: v2("alibaba").reading } });
+  const html = entryHtml({ model: catalog.alibaba!.models[max]!, summary, provider: index.providers.find((p) => p.id === "alibaba")!, today, cache_ages_s: CACHE_AGES_S, usedBy: { reading: v3("alibaba").reading, pi: [] } });
   const providerPage = providerHtml(index.providers.find((p) => p.id === "alibaba")!, index.entries.filter((s) => s.provider === "alibaba"), listings.find((item) => item.provider === "alibaba") ?? null, today);
-  return { catalog, issues, safe: ext(catalog.alibaba!.models[max]!).safe, x: ext(catalog.alibaba!.models[max]!), v2, v1, summary, html, markdown: htmlToMarkdown(html, { base: "https://providers.dev/entries/" + ref }), providerPage };
+  return { catalog, issues, safe: ext(catalog.alibaba!.models[max]!).safe, x: ext(catalog.alibaba!.models[max]!), v3, v1, summary, html, markdown: htmlToMarkdown(html, { base: "https://providers.dev/entries/" + ref }), providerPage };
 }
 
 /** The words of an HTML fragment. */
@@ -192,7 +194,7 @@ describe("Qwen4-Max limits by mode", () => {
 
 describe("Qwen4-Max's input, withheld by providers.dev on Alibaba's page", () => {
   it("publishes no usable input, with Alibaba's page, date and reason, and keeps the context, the output and the dates", () => {
-    const { issues, safe, x, v2, v1 } = publish(docs());
+    const { issues, safe, x, v3, v1 } = publish(docs());
     expect(issues.filter((issue) => issue.level === "error")).toEqual([]);
     expect(issues.filter((issue) => issue.target.startsWith(ref) && /input_window|max_output/.test(issue.target))).toEqual([]);
     expect(safe.input_window).toEqual({
@@ -209,7 +211,7 @@ describe("Qwen4-Max's input, withheld by providers.dev on Alibaba's page", () =>
     expect(safe.max_output).toMatchObject({ value: 262144, source: "provider-docs", date: "2026-12-12", agreement: "agree" });
     expect(safe.max_output.sources.find((item) => item.source === "provider-docs")!.evidence_url).toBe(page);
 
-    const { entry, reading, listing } = v2("alibaba");
+    const { entry, internal, reading, listing } = v3("alibaba");
     // The provider's listing (models.dev's) has the 1M window, and never fills the withheld input.
     expect(matchingListing(listing!.models!, "alibaba", max)).toMatchObject({ context_window: 1000000, max_input: null, max_output: 262144 });
     expect(entry.limits).toEqual({ context: 1000000, input_cap: null, input_window: null, max_output: 262144 });
@@ -219,18 +221,22 @@ describe("Qwen4-Max's input, withheld by providers.dev on Alibaba's page", () =>
     });
     expect({ origin: entry.origin, verified: entry.verified, changed: entry.changed }).toEqual({ origin: "upstream", verified: null, changed: { "models.dev": "2026-12-11", "providers.dev": null, "pi.dev": null } });
     expect(entry.source_conflicts).not.toContain("input_window");
-    expect(reading).toMatchObject({ limits: entry.limits, limit_notes: entry.limit_notes, comparison: { input_window: { documented: 1000000 }, max_output: { documented: 262144 } } });
+    expect(internal).toMatchObject({ limits: entry.limits, limit_notes: entry.limit_notes, comparison: { input_window: { documented: 1000000 }, max_output: { documented: 262144 } } });
+    expect(reading.limits).toEqual({
+      input_window: { value: null, source: "providers.dev", date: "2026-12-12" },
+      max_output: { value: 262144, source: "provider-docs", date: "2026-12-12" },
+    });
     expect(v1("alibaba")).toMatchObject({ window: { value: null, from: null, at_least: false, unknown_reason: REASON.both }, max_output: { value: 262144, from: "safe" } });
   });
 
   it("leaves the token plans' limits to their own imports and listings", () => {
-    const { catalog, v2, v1 } = publish(docs());
+    const { catalog, v3, v1 } = publish(docs());
     for (const plan of ["alibaba-token-plan", "alibaba-token-plan-cn"]) {
       const safe = ext(catalog[plan]!.models[max]!).safe;
       expect(safe.input_window, plan).toMatchObject({ value: 1000000, source: "models.dev", unknown_reason: null });
       expect(safe.input_window.sources.some((item) => item.withheld), plan).toBe(false);
-      expect(v2(plan).entry.limits, plan).toMatchObject({ input_window: 1000000, max_output: 262144 });
-      expect(v2(plan).entry.limit_notes.input_window.source, plan).toBe("models.dev");
+      expect(v3(plan).entry.limits, plan).toMatchObject({ input_window: 1000000, max_output: 262144 });
+      expect(v3(plan).entry.limit_notes.input_window.source, plan).toBe("models.dev");
       expect(v1(plan).window, plan).toMatchObject({ value: 1000000, from: "safe" });
     }
   });
@@ -273,12 +279,13 @@ describe("Qwen4-Max's input, withheld by providers.dev on Alibaba's page", () =>
     expect(words(window)).not.toContain("1M");
   });
 
-  it("still fills an ordinary unknown limit from the listing, in v1, v2 and the provider page", () => {
+  it("still fills an ordinary unknown limit from the listing, in v1, v3 and the provider page", () => {
     // The same entry with its input simply unstated: the listing's window is the figure clients and the row get.
     const blank: SafeValue = { value: null, unit: "tokens", at_least: false, scope: null, window_tokens: null, source: null, date: null, agreement: "none", sources: [], unknown_reason: null };
-    const { v2, v1, providerPage } = publish(docs(), undefined, { tamper: (catalog) => { ext(catalog.alibaba!.models[max]!).safe.input_window = blank; } });
-    expect(v2("alibaba").entry.limits.input_window).toBe(1000000);
-    expect(v2("alibaba").entry.limit_notes.input_window).toEqual({ source: "listing", date: "2026-12-11", at_least: false, reason: null });
+    const { v3, v1, providerPage } = publish(docs(), undefined, { tamper: (catalog) => { ext(catalog.alibaba!.models[max]!).safe.input_window = blank; } });
+    expect(v3("alibaba").entry.limits.input_window).toBe(1000000);
+    expect(v3("alibaba").entry.limit_notes.input_window).toEqual({ source: "listing", date: "2026-12-11", at_least: false, reason: null });
+    expect(v3("alibaba").reading.limits?.input_window).toEqual({ value: 1000000, source: "listing", date: "2026-12-11" });
     expect(v1("alibaba").window).toMatchObject({ value: 1000000, from: "listing" });
     expect(providerCell(providerPage)).toContain("listed-fill");
     expect(words(providerCell(providerPage))).toBe("1M models.dev");
@@ -317,7 +324,7 @@ describe("drift of either dimension, and recovery", () => {
     ["both", both(thinkingInput, plainOutput), REASON.none, "both", { input: "2026-12-12", output: ["models.dev", "2026-12-11"], note: false }],
   ])("withdraws %s at once, keeps the withholding, and drops only the withdrawn figures", (_name, edit, reason, quantity, expected) => {
     const file = docs();
-    const { issues, safe, v2, v1, html, markdown, providerPage } = publish(file, stored(file, "2026-12-22", edit));
+    const { issues, safe, v3, v1, html, markdown, providerPage } = publish(file, stored(file, "2026-12-22", edit));
     const withdrawn = issues.filter((issue) => issue.code === "provider-docs-withdrawn" && issue.target.startsWith(ref)).map((issue) => issue.target.split("#")[1]).sort();
     expect(withdrawn).toEqual(quantity === "both" ? ["input_window", "max_output"] : [quantity]);
     // A cap that moved on a page that still states caps by mode never makes the whole window usable input.
@@ -326,8 +333,8 @@ describe("drift of either dimension, and recovery", () => {
     for (const stale of ["900,000", "65,536", "2,000,000"]) expect(markdown).not.toContain(stale);
     if (quantity !== "max_output") for (const gone of ["991,808", "983,616", "1,000,000-token"]) expect(reason).not.toContain(gone);
     if (quantity !== "input_window") for (const gone of ["131,072", "262,144 output"]) expect(reason).not.toContain(gone);
-    expect(v2("alibaba").entry.limits.input_window).toBeNull();
-    expect(v2("alibaba").entry.limit_notes.input_window).toMatchObject({ source: "providers.dev", reason });
+    expect(v3("alibaba").entry.limits.input_window).toBeNull();
+    expect(v3("alibaba").entry.limit_notes.input_window).toMatchObject({ source: "providers.dev", reason });
     expect(v1("alibaba").window).toMatchObject({ value: null, from: null, unknown_reason: reason });
     expect(words(rowOf(html, "limits", "Context window").value)).toContain(reason);
     expect(words(rowOf(html, "limits", "Maximum output").value).includes(MODE_NOTE)).toBe(expected.note);

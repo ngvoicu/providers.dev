@@ -1,6 +1,6 @@
 // Build-time read-only API helpers for generating static pages (scripts/lib/build-pages.ts) and snapshot contract
 // tests. Public /api/v1/**, /api.json and legacy /data/* endpoints are retired (410 Gone in worker/app.ts); live HTTP
-// API traffic is served exclusively by src/core/v2/api.ts.
+// API traffic is served exclusively by src/core/v3/api.ts.
 //
 // Resources: providers, entries (a model at a provider), models (canonical), evaluations and listings (every model a
 // provider offers, since 1.5.0). Every collection answers `{ meta, total, limit, offset, next_offset, data }`; every

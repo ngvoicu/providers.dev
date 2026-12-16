@@ -16,14 +16,15 @@ import { MARK } from "../src/core/page-shell.ts";
 import { renderPage } from "../src/core/pages.ts";
 import { priceAt } from "../src/core/price-at.ts";
 import { resolve, type ResolveInput } from "../src/core/resolve.ts";
-import { ext, IntroductoryPrices, type AccessRules, type UpstreamCatalog } from "../src/core/schema.ts";
+import { ext, IntroductoryPrices, type AccessRules, type Catalog, type UpstreamCatalog } from "../src/core/schema.ts";
 import { openapiHtml, type OpenApiDocument } from "../src/core/docs-view.ts";
 import { openapi } from "../src/core/openapi.ts";
 import { priceWords } from "../src/core/page-meta.ts";
 import { rowHtml } from "../src/core/render/row.ts";
-import { readingDirectory } from "../src/core/v2/api.ts";
-import { Entry, One } from "../src/core/v2/contract.ts";
-import { v2Generation } from "../src/core/v2/routes.ts";
+import { readingDirectory } from "../src/core/v3/api.ts";
+import { One, ProviderReadings } from "../src/core/v3/contract.ts";
+import { entryBuilder, evidenceOf } from "../src/core/v3/entries.ts";
+import { v3Generation } from "../src/core/v3/routes.ts";
 import { siteWorker } from "../worker/app.ts";
 import { ROOT, summaryOf, tempDataDir } from "./helpers.ts";
 
@@ -277,28 +278,28 @@ describe("the API guide's field tables", () => {
 
 it("expires authored promo notes and folds past-start guards on a scheduled rebuild", async () => {
   const data = join(ROOT, "data");
-  const entryResponse = One(Entry);
+  const readingsResponse = One(ProviderReadings);
   const rebuild = (at: string): string => {
     const temporary = tempDataDir();
     for (const name of ["upstream", "authored", "sources", "pi", "sync-status.json"]) {
       const path = join(data, name);
       if (existsSync(path)) symlinkSync(path, join(temporary, name));
     }
-    const report = publish({ dataDir: temporary, rootDir: ROOT, now: () => new Date(at), v2: true });
+    const report = publish({ dataDir: temporary, rootDir: ROOT, now: () => new Date(at), v3: true });
     expect(report.ok, report.errors.join("\n")).toBe(true);
     return join(temporary, "published");
   };
   const localSnapshot = (snapshot: string) => {
     const bundle = bundleData(snapshot);
-    const read = (file: string) => readFileSync(join(snapshot, "v2", file), "utf8");
+    const read = (file: string) => readFileSync(join(snapshot, "v3", file), "utf8");
     const worker = siteWorker(() => bundle, readingDirectory(read("meta.json"), read("index.json")));
-    const generation = `/data/v2/${v2Generation(bundle.meta)}/`;
+    const generation = `/data/v3/${v3Generation(bundle.meta)}/`;
     const ask = async (path: string): Promise<unknown> => {
       const response = await worker.fetch(new Request(new URL(path, SITE)), {
         ASSETS: { async fetch(input) {
           const { pathname } = new URL(input instanceof Request ? input.url : input);
           const file = pathname.startsWith(generation)
-            ? join(snapshot, "v2", pathname.slice(generation.length))
+            ? join(snapshot, "v3", pathname.slice(generation.length))
             : join(snapshot, "site", pathname);
           return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
         } },
@@ -316,14 +317,23 @@ it("expires authored promo notes and folds past-start guards on a scheduled rebu
   const render = async (at: string, models: readonly string[]) => {
     const snapshot = rebuild(at);
     const { ask } = localSnapshot(snapshot);
-    const { api, promotionNotes } = publishedApi(snapshot, join(ROOT, "dist"));
+    const catalog = JSON.parse(readFileSync(join(snapshot, "site", "api.json"), "utf8")) as Catalog;
+    const { api, promotionNotes, withheld, proofDataset } = publishedApi(snapshot, join(ROOT, "dist"));
     const shell = () => Promise.resolve(new Response(`<html><head>${MARK.head}</head><body>${MARK.html}</body></html>`));
     return Promise.all(models.map(async (ref) => {
-      const answer = entryResponse.parse(await ask(`/api/v2/entries/${ref}?expand=evidence`));
-      const page = await renderPage(`/entries/${ref}`, { api, promotionNotes, shell, now: () => new Date(at), site: SITE });
+      const slash = ref.indexOf("/");
+      const provider = ref.slice(0, slash);
+      const modelId = ref.slice(slash + 1);
+      const answer = readingsResponse.parse(await ask(`/api/v3/readings/${provider}`));
+      const reading = answer.data.readings.find((item) => item.model === modelId);
+      expect(reading, ref).toBeDefined();
+      const page = await renderPage(`/entries/${ref}`, { api, promotionNotes, withheld, proofDataset, shell, now: () => new Date(at), site: SITE });
       expect(page.status, ref).toBe(200);
       expect(Date.parse(answer.meta.generated_at)).toBe(Date.parse(at));
-      return { html: page.html, evidence: JSON.stringify(answer.data.evidence) };
+      const model = catalog[provider]!.models[modelId]!;
+      const { raw } = entryBuilder(catalog, answer.meta)({ provider, model, listing: null, listedAt: null });
+      const evidence = evidenceOf(ext(model), raw, answer.meta.generated_at, promotionNotes);
+      return { html: page.html, evidence: JSON.stringify(evidence) };
     }));
   };
   const [swe2, swe21, copilot] = await render(active, refs.slice(0, 3));

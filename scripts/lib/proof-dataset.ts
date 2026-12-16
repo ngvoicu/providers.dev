@@ -1,102 +1,107 @@
-// Offline Node loader for a locally built v2 dataset (`data/published/v2`).
+// Offline Node loader for a locally built publication (`data/published`, or `data/published/v3`).
 // Build-time / CLI / test helper only: never sends network requests and never imported by `worker/`.
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { DevinPageCheckSnapshot } from "../../src/core/devin-check.ts";
-import {
-  Entry,
-  Evaluations,
-  Evidence,
-  Examples,
-  Meta,
-  ProviderHeader,
-  ProviderReadingResponse,
-  type ReadingJSON,
-} from "../../src/core/v2/contract.ts";
-import type { ExpandedV2Entry, ProofDataset, V2EvaluationsJSON, V2EvidenceJSON } from "../../src/core/v2/proof-report.ts";
+import type { PromotionNote } from "../../src/core/introductory.ts";
+import type { Listing } from "../../src/core/listings.ts";
+import { ext, type Catalog, type Meta as PublishedMeta } from "../../src/core/schema.ts";
+import { Examples, Meta, type SummaryJSON } from "../../src/core/v3/contract.ts";
+import { entryBuilder, evaluationsOf, evidenceOf, matchingListing } from "../../src/core/v3/entries.ts";
+import type { ExpandedEntry, ProofDataset, ProofMeta } from "../../src/core/v3/proof-report.ts";
 import { loadDevinPageCheck } from "./devin-check.ts";
+import { readJsonIfExists } from "./files.ts";
 import { loadCacheReasons } from "./proof-cache.ts";
+import { REPLACED_BY_FILE } from "./publish-v3.ts";
 
-function readShardedProvider<T>(dir: string, parse: (value: unknown) => T): Map<string, T> {
-  const out = new Map<string, T>();
-  if (!existsSync(dir)) return out;
-  for (const file of readdirSync(dir).sort()) {
-    if (!file.endsWith(".json")) continue;
-    const shard = JSON.parse(readFileSync(join(dir, file), "utf8")) as Record<string, unknown>;
-    for (const [model, raw] of Object.entries(shard)) {
-      out.set(model, parse(raw));
-    }
+function resolvePublishedRoot(dir: string): { root: string; v3Dir: string } {
+  const full = resolve(dir);
+  if (existsSync(join(full, "site", "api.json")) && existsSync(join(full, "v3", "meta.json"))) {
+    return { root: full, v3Dir: join(full, "v3") };
   }
-  return out;
+  const parent = resolve(full, "..");
+  if (existsSync(join(parent, "site", "api.json")) && existsSync(join(full, "meta.json"))) {
+    return { root: parent, v3Dir: full };
+  }
+  throw new Error(`No built publication found at ${full} (expected site/api.json and v3/meta.json). Run \`npm run data\` first.`);
 }
 
-const emptyEvidence = (): V2EvidenceJSON => ({
-  sources: [],
-  changes: [],
-  statements: [],
-  raw_prices: [],
-  pi_values: [],
-});
-
-const emptyEvaluations = (): V2EvaluationsJSON => ({
-  cache: [],
-  limits: [],
-  cache_selections: [],
-  cache_proofs: [],
-});
-
 /**
- * Load a built v2 snapshot (`data/published/v2`) into the pure `ProofDataset` structure.
+ * Load a built publication (`data/published` or `data/published/v3`) into the pure `ProofDataset` structure
+ * directly from build artifacts (`site/api.json`, `site/data/meta.json`, `site/data/listings/`, and `v3/`).
  * Optionally restrict provider loading via `providers` (defaults to every catalog provider present).
  */
 export function loadProofDataset(
-  v2Dir: string,
+  publishedDir: string,
   options: { providers?: readonly string[]; devinCheck?: DevinPageCheckSnapshot | null } = {},
 ): ProofDataset {
-  const metaPath = join(v2Dir, "meta.json");
-  if (!existsSync(metaPath)) {
-    throw new Error(`No built v2 dataset found at ${v2Dir} (missing meta.json). Run \`npm run data\` first.`);
-  }
-  const meta = Meta.parse(JSON.parse(readFileSync(metaPath, "utf8")));
+  const { root, v3Dir } = resolvePublishedRoot(publishedDir);
+  const siteDir = join(root, "site");
 
-  const indexPath = join(v2Dir, "index.json");
-  const indexRaw = existsSync(indexPath)
-    ? (JSON.parse(readFileSync(indexPath, "utf8")) as { providers?: unknown[] })
-    : {};
-  const providers = (indexRaw.providers ?? []).map((item) => ProviderHeader.parse(item));
+  const v3Meta = Meta.parse(JSON.parse(readFileSync(join(v3Dir, "meta.json"), "utf8")));
+  const publishedMeta = JSON.parse(readFileSync(join(siteDir, "data", "meta.json"), "utf8")) as PublishedMeta;
+  const catalog = JSON.parse(readFileSync(join(siteDir, "api.json"), "utf8")) as Catalog;
 
-  const entriesRoot = join(v2Dir, "entries");
-  const availableProviders = existsSync(entriesRoot) ? readdirSync(entriesRoot).sort() : [];
+  const meta: ProofMeta = {
+    contract_version: v3Meta.contract_version,
+    dataset_version: v3Meta.dataset_version,
+    generated_at: v3Meta.generated_at,
+    stale_after_days: publishedMeta.stale_after_days,
+    provider_docs: publishedMeta.provider_docs,
+    issues: publishedMeta.issues,
+  };
+
+  const indexRaw = readJsonIfExists<{ entries?: SummaryJSON[] }>(join(v3Dir, "index.json"));
+  const summaryByRef = new Map((indexRaw?.entries ?? []).map((item) => [`${item.provider}/${item.model}`, item]));
+
+  const promotionNotes = readJsonIfExists<PromotionNote[]>(join(v3Dir, "promotion-notes.json")) ?? [];
+  const cacheReasons = loadCacheReasons(v3Dir);
+  const replacedByRaw = readJsonIfExists<Record<string, string>>(join(v3Dir, REPLACED_BY_FILE)) ?? {};
+  const replacedBy = new Map(Object.entries(replacedByRaw));
+
+  const availableProviders = Object.keys(catalog).sort();
   const targetProviders = options.providers
-    ? [...new Set(options.providers)].filter((p) => availableProviders.includes(p)).sort()
+    ? [...new Set(options.providers)].filter((p) => Object.hasOwn(catalog, p)).sort()
     : availableProviders;
 
-  const entries = new Map<string, ExpandedV2Entry>();
-  const cacheReasons = loadCacheReasons(v2Dir);
-  const readings = new Map<string, ReadingJSON>();
+  const snapshot = {
+    contract_version: 3 as const,
+    dataset_version: v3Meta.dataset_version,
+    generated_at: v3Meta.generated_at,
+  };
+  const buildEntry = entryBuilder(catalog, snapshot);
 
+  const entries = new Map<string, ExpandedEntry>();
+  const listings = new Map<string, Listing>();
   for (const provider of targetProviders) {
-    const entryMap = readShardedProvider(join(entriesRoot, provider), (raw) => Entry.parse(raw));
-    const evidenceMap = readShardedProvider(join(v2Dir, "evidence", provider), (raw) => Evidence.parse(raw));
-    const evalMap = readShardedProvider(join(v2Dir, "evaluations", provider), (raw) => Evaluations.parse(raw));
-    for (const [model, entry] of entryMap) {
-      const ref = `${provider}/${model}`;
+    const listing = readJsonIfExists<Listing>(join(siteDir, "data", "listings", `${provider}.json`)) ?? null;
+    if (listing) listings.set(provider, listing);
+    const listingRows = listing?.models ?? [];
+    for (const model of Object.values(catalog[provider]!.models)) {
+      const ref = `${provider}/${model.id}`;
+      const { data, raw } = buildEntry({
+        provider,
+        model,
+        listing: matchingListing(listingRows, provider, model.id),
+        listedAt: listing?.listed_at ?? null,
+      });
+      // Reuse exact upstream/introductory conflict and drift flags computed during publish().
+      const summary = summaryByRef.get(ref);
+      const entry = summary
+        ? { ...data, source_conflicts: summary.source_conflicts, client_drift: summary.client_drift }
+        : data;
+      const extension = ext(model);
       entries.set(ref, {
         entry,
         cache_reasons: cacheReasons[ref],
-        evidence: evidenceMap.get(model) ?? emptyEvidence(),
-        evaluations: evalMap.get(model) ?? emptyEvaluations(),
+        evidence: evidenceOf(extension, raw, snapshot.generated_at, promotionNotes),
+        evaluations: evaluationsOf(extension, replacedBy),
       });
-    }
-    const readingPath = join(v2Dir, "readings", `${provider}.json`);
-    if (existsSync(readingPath)) {
-      const parsed = ProviderReadingResponse.parse(JSON.parse(readFileSync(readingPath, "utf8")));
-      readings.set(provider, parsed.data);
     }
   }
 
-  const examplesPath = join(v2Dir, "examples.json");
+  const examplesPath = join(v3Dir, "examples.json");
   let examples: ProofDataset["examples"];
   if (existsSync(examplesPath)) {
     const bytes = readFileSync(examplesPath);
@@ -107,12 +112,12 @@ export function loadProofDataset(
     };
   }
 
-  const devinCheck = options.devinCheck !== undefined ? options.devinCheck : loadDevinPageCheck(resolve(v2Dir, "../.."));
+  const devinCheck = options.devinCheck !== undefined ? options.devinCheck : loadDevinPageCheck(resolve(root, ".."));
   return {
     meta,
     entries,
-    providers,
-    readings,
+    providers: v3Meta.providers,
+    listings,
     ...(examples ? { examples } : {}),
     ...(devinCheck ? { devin_check: devinCheck } : {}),
   };

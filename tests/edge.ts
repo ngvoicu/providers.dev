@@ -20,7 +20,7 @@ import { fromBundle } from "../src/core/bundle.ts";
 import { workerFirst } from "../src/core/served-pages.ts";
 import { bundleDir, readBundle } from "../scripts/lib/bundle-files.ts";
 import { BUNDLE_FILES } from "../src/core/bundle.ts";
-import { readingDirectory } from "../src/core/v2/api.ts";
+import { readingDirectory } from "../src/core/v3/api.ts";
 import { siteWorker } from "../worker/app.ts";
 import { builtFrom, ROOT } from "./helpers.ts";
 
@@ -164,10 +164,10 @@ function workerOf(root: string): () => ReturnType<typeof siteWorker> {
     const meta = readFileSync(metaPath, "utf8");
     if (kept?.meta !== meta) {
       const data = fromBundle(readBundle(published));
-      const v2Meta = join(published, "v2", "meta.json");
-      const v2Index = join(published, "v2", "index.json");
-      const directory = existsSync(v2Meta)
-        ? readingDirectory(readFileSync(v2Meta, "utf8"), existsSync(v2Index) ? readFileSync(v2Index, "utf8") : undefined)
+      const v3Meta = join(published, "v3", "meta.json");
+      const v3Index = join(published, "v3", "index.json");
+      const directory = existsSync(v3Meta)
+        ? readingDirectory(readFileSync(v3Meta, "utf8"), existsSync(v3Index) ? readFileSync(v3Index, "utf8") : undefined)
         : undefined;
       kept = { meta, worker: siteWorker(() => data, directory) };
     }

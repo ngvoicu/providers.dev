@@ -15,7 +15,7 @@ import { FIXED_PAGES, SITE, WORKDAY_LISTED } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { pageFiles, sitePages, takenIssues } from "../src/core/site-files.ts";
-import { v2Generation } from "../src/core/v2/routes.ts";
+import { v3Generation } from "../src/core/v3/routes.ts";
 import { WORKDAY, WORKDAY_METHOD } from "../src/core/workday-view.ts";
 import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, summaryOf, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
@@ -42,7 +42,7 @@ async function published(now: string): Promise<string> {
   models["Model-3"] = { ...models["model-3"]!, id: "Model-3", name: "Model 3 shouting" };
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(upstream)) });
   writeAuthored(dataDir);
-  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(now), v2: true }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(now), v3: true }).errors).toEqual([]);
   return join(dataDir, "published");
 }
 
@@ -113,15 +113,16 @@ describe("a page in a folder spelled as an earlier one in another case", () => {
 });
 
 describe("the built site", () => {
-  it("holds only v2 private assets, licences and benchmarks under /data/, with all retired v1 files absent", () => {
+  it("holds only v3 private assets, licences and benchmarks under /data/, with all retired v1 and eliminated v2 files absent", () => {
     for (const file of [
       "data/LICENSE-models.dev.txt",
       "data/LICENSE-pi.txt",
       "data/benchmarks/working-day.json",
-      `data/v2/${v2Generation(meta)}/openapi.json`,
+      `data/v3/${v3Generation(meta)}/openapi.json`,
+      `data/v3/${v3Generation(meta)}/planning.json`,
     ]) expect([file, existsSync(join(site, file))]).toEqual([file, true]);
     for (const file of [
-      "snapshots", "current.json", "api.json", "api.json.deflate",
+      "snapshots", "current.json", "api.json", "api.json.deflate", "data/v2",
       "data/index.json", "data/index.json.deflate", "data/catalog.json", "data/catalog.json.deflate",
       "data/listings.json", "data/listings", "data/readings", "data/entries", "data/provider-models",
       "data/corrections.json", "data/evaluations.json", "data/facets.json", "data/openapi.json", "data/pi-providers.json",
@@ -187,14 +188,14 @@ describe("the built site", () => {
 
   // docs/design/static-at-deploy.md, section 6, "What stays after the switch": the same data built at two instants of
   // one day gives the same files; only the home page and its twin differ, which name the publication.
-  it("gives every file byte-equal when the same data is built at another instant, but the home page's and v2's timestamped folder", async () => {
+  it("gives every file byte-equal when the same data is built at another instant, but the home page's and v3's timestamped folder", async () => {
     const again = tempDataDir();
     await buildSite(await published(SECOND), again, { now: () => new Date(SECOND) });
-    const stable = (dir: string) => files(dir).filter((file) => !file.startsWith("data/v2/"));
+    const stable = (dir: string) => files(dir).filter((file) => !file.startsWith("data/v3/"));
     const ours = stable(site);
     expect(stable(again).sort()).toEqual([...ours].sort());
     const differing = ours.filter((file) => !readFileSync(join(site, file)).equals(readFileSync(join(again, file))));
-    // _headers and public data files stay byte-equal: the publication time is on the home page, /api/v2/meta, and data/v2/<generation>/.
+    // _headers and public data files stay byte-equal: the publication time is on the home page, /api/v3/meta, and data/v3/<generation>/.
     expect(ours).toEqual(expect.arrayContaining(["_headers", "llms.txt", "data/LICENSE-models.dev.txt", "data/LICENSE-pi.txt", "data/benchmarks/working-day.json"]));
     expect(differing.sort()).toEqual(["index.html", "index.html.md"]);
   }, 120_000);
@@ -240,7 +241,7 @@ it("keeps every untouched entry, provider, and model page plus twin byte-stable 
       },
     }),
   );
-  expect(publish({ dataDir, rootDir: ROOT, now: firstNow, v2: true }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now: firstNow, v3: true }).errors).toEqual([]);
   const firstPublished = join(dataDir, "published");
   const firstSite = tempDataDir();
   await buildSite(firstPublished, firstSite, { now: firstNow });
@@ -255,7 +256,7 @@ it("keeps every untouched entry, provider, and model page plus twin byte-stable 
   const changed = structuredClone(upstream);
   changed["provider-02"]!.models["lab/model-4"]!.name = "Changed upstream model";
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(changed), { headers: { etag: '"second"' } }), now: secondNow });
-  expect(publish({ dataDir, rootDir: ROOT, now: secondNow, v2: true }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now: secondNow, v3: true }).errors).toEqual([]);
   const secondPublished = join(dataDir, "published");
   const secondSite = tempDataDir();
   await buildSite(secondPublished, secondSite, { now: secondNow });
@@ -300,10 +301,10 @@ describe("the links to entry pages", () => {
     put("index.html", [
       '<a href="/entries/p/lab/model">built</a>', '<a href="/entries/p/lab/model?format=markdown#price">built</a>',
       '<link rel="alternate" href="https://providers.dev/entries/p/lab/model.md">', '<a href="/entries/p/it&#39;s">built</a>',
-      '<a href="/models/lab/model/">a model</a>', '<a href="/api/v2/entries/p/gone">the API</a>',
+      '<a href="/models/lab/model/">a model</a>', '<a href="/api/v3/readings/p">the API</a>',
       '<a href="/entries/p/gone">not built</a>', '<a href="/entries/p/LAB/model">not built: another case</a>', '<a href="/entries/p/gone">twice</a>',
     ].join(""));
-    put("index.html.md", "[built](https://providers.dev/entries/p/lab/model) [built](<https://providers.dev/entries/p/a%20(b)>) [not built](https://providers.dev/entries/p/gone.md) [not built](</entries/p/c (d)>) `GET /api/v2/entries/p/gone`");
+    put("index.html.md", "[built](https://providers.dev/entries/p/lab/model) [built](<https://providers.dev/entries/p/a%20(b)>) [not built](https://providers.dev/entries/p/gone.md) [not built](</entries/p/c (d)>) `GET /api/v3/readings/p`");
     put("data/x.json", '{"href":"/entries/p/gone"}');
     expect(deadEntryLinks(dist)).toEqual([
       { file: "index.html", href: "/entries/p/gone" },

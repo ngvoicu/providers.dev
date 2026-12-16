@@ -27,7 +27,7 @@ beforeAll(async () => {
   const dataDir = tempDataDir();
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
   writeAuthored(dataDir);
-  expect(publish({ dataDir, rootDir: ROOT, now, v2: true }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now, v3: true }).errors).toEqual([]);
   deps = depsFrom(join(dataDir, "published"));
 });
 
@@ -298,7 +298,7 @@ describe("titles and descriptions", () => {
     const synced = await sync({ dataDir, fetch: fetchReturning(JSON.stringify(upstream)) });
     expect(synced.upstream, JSON.stringify(synced.upstream)).not.toMatchObject({ status: "failed" });
     writeAuthored(dataDir);
-    expect(publish({ dataDir, rootDir: ROOT, now, v2: true }).errors).toEqual([]);
+    expect(publish({ dataDir, rootDir: ROOT, now, v3: true }).errors).toEqual([]);
     const twins = depsFrom(join(dataDir, "published"));
     const titles = await everyPageOwnsItsTitle(twins);
     expect(["twin-model", "Twin-Model", "twin_model"].map((id) => titles.get(`/entries/provider-00/${id}`))).toEqual([
@@ -393,8 +393,8 @@ describe("structured data", () => {
     expect((dataset!.description as string).length).toBeGreaterThanOrEqual(50);
     expect(dataset!.description).toContain(`${meta.counts.entries.toLocaleString("en-US")} entries`);
     expect(dataset!.distribution).toEqual([
-      { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/v2/meta` },
-      { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/v2/entries` },
+      { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/v3/meta` },
+      { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/v3/entries` },
     ]);
     // The owner maintains the site and made and maintains the catalog; the publisher stays the organization, which has no founder.
     expect(dataset).toMatchObject({ creator: OWNER, maintainer: OWNER, publisher: { "@id": `${SITE}/#organization` } });
@@ -441,10 +441,10 @@ describe("structured data", () => {
     const node = pageNode(result);
     expect(node).toMatchObject({ "@type": "TechArticle", headline: "API" });
     const webApi = node.about as Node;
-    expect(webApi).toMatchObject({ "@type": "WebAPI", url: `${SITE}/docs/api/`, documentation: [`${SITE}/docs/api/`, `${SITE}/api/v2/openapi.json`] });
+    expect(webApi).toMatchObject({ "@type": "WebAPI", url: `${SITE}/docs/api/`, documentation: [`${SITE}/docs/api/`, `${SITE}/api/v3/openapi.json`] });
     // Never the API's root, which answers 404.
-    expect(JSON.stringify(result.graph)).not.toContain(`"${SITE}/api/v2/"`);
-    expect((await api("/api/v2/")).status).toBe(404);
+    expect(JSON.stringify(result.graph)).not.toContain(`"${SITE}/api/v3/"`);
+    expect((await api("/api/v3/")).status).toBe(404);
     await answers(result.graph);
   });
 
@@ -541,7 +541,7 @@ async function answers(graph: Node[]): Promise<void> {
   for (const address of addresses) {
     const { pathname, search } = new URL(address);
     let status: number;
-    if (pathname.startsWith("/api/v1/") || pathname.startsWith("/api/v2/") || pathname === "/api.json") status = (await api(`${pathname}${search}`)).status;
+    if (pathname.startsWith("/api/v1/") || pathname.startsWith("/api/v3/") || pathname === "/api.json") status = (await api(`${pathname}${search}`)).status;
     else if (/\.[a-z]+$/.test(pathname)) status = existsSync(join(ROOT, "public", pathname)) ? 200 : 404;
     else status = (await page(`${pathname}${search}`)).status;
     expect([address, status]).toEqual([address, 200]);

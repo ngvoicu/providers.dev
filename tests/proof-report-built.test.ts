@@ -4,20 +4,20 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ext, type PublishedModel } from "../src/core/schema.ts";
-import { buildProofReport, DEFAULT_PROOF_SCOPE, renderProofReportMarkdown, type ExpandedV2Entry, type ProofReport } from "../src/core/v2/proof-report.ts";
+import { buildProofReport, DEFAULT_PROOF_SCOPE, renderProofReportMarkdown, type ExpandedEntry, type ProofReport } from "../src/core/v3/proof-report.ts";
 import { loadProofDataset } from "../scripts/lib/proof-dataset.ts";
 import { ROOT } from "./helpers.ts";
 import { assertSummaryInvariants, FORBIDDEN_WORDS } from "./proof-report-fixtures.ts";
 
 describe("worker isolation", () => {
-  it("never imports proof-report modules from worker/ or Worker v2 entrypoints", () => {
+  it("never imports proof-report modules from worker/ or Worker v3 entrypoints", () => {
     const workerFiles = [
       ...readdirSync(join(ROOT, "worker"))
         .filter((f) => f.endsWith(".ts"))
         .map((f) => join(ROOT, "worker", f)),
-      join(ROOT, "src/core/v2/api.ts"),
-      join(ROOT, "src/core/v2/routes.ts"),
-      join(ROOT, "src/core/v2/worker-index.ts"),
+      join(ROOT, "src/core/v3/api.ts"),
+      join(ROOT, "src/core/v3/routes.ts"),
+      join(ROOT, "src/core/v3/worker-index.ts"),
     ];
     for (const file of workerFiles) {
       const source = readFileSync(file, "utf8");
@@ -26,8 +26,8 @@ describe("worker isolation", () => {
   });
 });
 
-describe("integration against locally built data/published/v2 dataset", () => {
-  const v2Dir = join(ROOT, "data/published/v2");
+describe("integration against locally built data/published dataset", () => {
+  const publishedDir = join(ROOT, "data/published");
   const scopeProviders = [
     ...DEFAULT_PROOF_SCOPE.groups.flatMap((g) => [
       ...g.entries.map((e) => e.ref.slice(0, e.ref.indexOf("/"))),
@@ -35,7 +35,7 @@ describe("integration against locally built data/published/v2 dataset", () => {
     ]),
     ...(DEFAULT_PROOF_SCOPE.recent_releases?.providers ?? []),
   ];
-  const dataset = loadProofDataset(v2Dir, { providers: scopeProviders });
+  const dataset = loadProofDataset(publishedDir, { providers: scopeProviders });
   const report = buildProofReport(dataset, DEFAULT_PROOF_SCOPE);
   const allRows = report.groups.flatMap((g) => g.rows);
   const byRef = new Map(allRows.map((r) => [r.ref, r]));
@@ -190,7 +190,7 @@ describe("integration against locally built data/published/v2 dataset", () => {
   });
 
   it("links a pooled cache cell's raw result to a run of the pool its value is read from, never to a retired run", () => {
-    const entries = dataset.entries as ReadonlyMap<string, ExpandedV2Entry>;
+    const entries = dataset.entries as ReadonlyMap<string, ExpandedEntry>;
     // openai-codex/gpt-6.2-sol and gpt-6-luna: four runs pool into 30 min; GS1 and CL4 (gateway runs from before
     // 22 November 2026) are retired, though each is the first raw result of its proof in character order.
     for (const [ref, retired, newest] of [
@@ -247,7 +247,7 @@ describe("integration against locally built data/published/v2 dataset", () => {
       const mdPath = join(dir, "out.md");
       const stdout = execFileSync(
         process.execPath,
-        [join(ROOT, "scripts/proof-report.ts"), "--published", v2Dir, "--json", jsonPath, "--md", mdPath],
+        [join(ROOT, "scripts/proof-report.ts"), "--published", publishedDir, "--json", jsonPath, "--md", mdPath],
         { encoding: "utf8" },
       );
       expect(stdout).toContain(`Dataset: ${report.dataset_version}`);

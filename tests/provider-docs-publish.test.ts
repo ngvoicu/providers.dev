@@ -177,7 +177,7 @@ describe("1b. an entry with a hand override is published exactly as without its 
       rules: [{ price_conditions: ["Subject to an offer."] }, { set: { release_date: "2026-09-03" } }],
     },
     "a price note in the same rule as a corrected rate": {
-      rules: [{ price_conditions: ["Introductory."], set: { cost: { text: { input: { price: 3 } } } } }],
+      rules: [{ price_conditions: ["Introductory."], promotional: true, set: { cost: { text: { input: { price: 3 } } } } }],
     },
     "price and output null by hand, absent from the import": {
       imported: (opus) => {

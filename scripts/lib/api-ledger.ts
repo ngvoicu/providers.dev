@@ -1,6 +1,6 @@
 // Record and compare every answer of the Worker's routes over one publication
 // (docs/design/worker-bundle-reduction.md, section 9). Used by scripts/compare-api.ts to prove
-// that bundle refactors change zero bytes and zero headers of /api/v2/* and sibling routes.
+// that bundle refactors change zero bytes and zero headers of /api/v3/* and sibling routes.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
@@ -8,7 +8,7 @@ import { searchPaths } from "../../src/core/calc-url.ts";
 import { SITE } from "../../src/core/crawl.ts";
 import type { AssetBinding } from "../../src/core/http.ts";
 import { SITE_DEFAULT, SORT_KEYS } from "../../src/core/query.ts";
-import { INTERNAL_CATALOG_ENTRIES, V2_PATHS, v2Generation } from "../../src/core/v2/routes.ts";
+import { INTERNAL_CATALOG_ENTRIES, V3_PATHS, v3Generation } from "../../src/core/v3/routes.ts";
 
 export interface Fetcher {
   fetch(request: Request): Promise<Response>;
@@ -103,15 +103,6 @@ const CALCULATOR_TERMS: readonly string[] = [
   "unknown-word-xyz",
 ];
 
-const PROVIDER_QUERIES: readonly string[] = [
-  "",
-  "q=open",
-  "access=subscription",
-  "origin=added",
-  "limit=10&offset=5",
-  "limit=200",
-];
-
 const CATALOG_QUERIES: readonly string[] = [
   "",
   SITE_DEFAULT,
@@ -121,25 +112,17 @@ const CATALOG_QUERIES: readonly string[] = [
   "q=a&sort=name&limit=200",
 ];
 
-const encodeEntryPath = (provider: string, model: string): string =>
-  `${V2_PATHS.entries}/${encodeURIComponent(provider)}/${model.split("/").map(encodeURIComponent).join("/")}`;
-
-interface V2MetaLite {
+interface V3MetaLite {
   dataset_version: string;
   generated_at: string;
   directory: { providers: string[] };
-}
-
-interface V2IndexLite {
   providers: { id: string }[];
-  entries: { provider: string; model: string }[];
 }
 
 /** Build the full deterministic request list for a publication directory (and optional dist directory for sitemaps). */
 export function ledgerRequests(published: string, dist?: string): string[] {
-  const meta = JSON.parse(readFileSync(join(published, "v2", "meta.json"), "utf8")) as V2MetaLite;
-  const index = JSON.parse(readFileSync(join(published, "v2", "index.json"), "utf8")) as V2IndexLite;
-  const gen = v2Generation(meta);
+  const meta = JSON.parse(readFileSync(join(published, "v3", "meta.json"), "utf8")) as V3MetaLite;
+  const gen = v3Generation(meta);
   const out: string[] = [];
   const seen = new Set<string>();
   const add = (req: string): void => {
@@ -149,100 +132,77 @@ export function ledgerRequests(published: string, dist?: string): string[] {
     }
   };
 
-  // Fixed V2_PATHS routes.
-  add(V2_PATHS.meta);
-  add(V2_PATHS.openapi);
-  add(V2_PATHS.docs);
-  add(V2_PATHS.examples);
+  // Fixed V3_PATHS routes.
+  add(V3_PATHS.meta);
+  add(V3_PATHS.openapi);
+  add(V3_PATHS.examples);
+  add(V3_PATHS.planning);
 
   // Entries query matrix + calculator search pairs.
-  for (const q of ENTRY_QUERIES) add(q ? `${V2_PATHS.entries}?${q}` : V2_PATHS.entries);
+  for (const q of ENTRY_QUERIES) add(q ? `${V3_PATHS.entries}?${q}` : V3_PATHS.entries);
   for (const term of CALCULATOR_TERMS) {
     for (const path of searchPaths(term)) add(path);
   }
 
-  // Providers queries + every provider detail.
-  for (const q of PROVIDER_QUERIES) add(q ? `${V2_PATHS.providers}?${q}` : V2_PATHS.providers);
-  const providerIds = index.providers.map((p) => p.id).sort();
-  for (const id of providerIds) add(`${V2_PATHS.providers}/${encodeURIComponent(id)}`);
-
   // Every reading provider.
-  for (const id of [...meta.directory.providers].sort()) add(`${V2_PATHS.readings.replace("{provider}", encodeURIComponent(id))}`);
+  const providerIds = meta.providers.map((p) => p.id).sort();
+  for (const id of [...meta.directory.providers].sort()) add(`${V3_PATHS.readings.replace("{provider}", encodeURIComponent(id))}`);
 
-  // Every entry detail.
-  const entries = [...index.entries].sort((a, b) =>
-    (a.provider < b.provider ? -1 : a.provider > b.provider ? 1 : a.model < b.model ? -1 : a.model > b.model ? 1 : 0),
-  );
-  for (const { provider, model } of entries) add(encodeEntryPath(provider, model));
-
-  // Expansions & URL-encoded slash spot checks.
-  const sampleEntry = entries.find((e) => e.provider === "openai" && e.model === "gpt-6.2-astra") ?? entries[0];
-  if (sampleEntry) {
-    const base = encodeEntryPath(sampleEntry.provider, sampleEntry.model);
-    add(`${base}?expand=evidence`);
-    add(`${base}?expand=evaluations`);
-    add(`${base}?expand=evidence,evaluations`);
-    add(`${base}?expand=evaluations,evidence`);
-    for (const bad of ["expand=", "expand=evidence,", "expand=,evidence", "expand=both", "expand=foo", "expand=evidence,evidence", "expand=evidence&expand=evaluations", "limit=1"]) {
-      add(`${base}?${bad}`);
-    }
-  }
-  const slashEntry = entries.find((e) => e.model.includes("/"));
-  if (slashEntry) {
-    add(`${V2_PATHS.entries}/${encodeURIComponent(slashEntry.provider)}/${encodeURIComponent(slashEntry.model)}`);
-    add(`${V2_PATHS.entries}/${encodeURIComponent(slashEntry.provider)}/${encodeURIComponent(encodeURIComponent(slashEntry.model))}`);
-  }
-
-  // Malformed & unknown v2 queries.
+  // Malformed & unknown v3 queries, plus eliminated /api/v2/* routes.
   for (const bad of [
-    `${V2_PATHS.entries}?limit=201`,
-    `${V2_PATHS.entries}?limit=0`,
-    `${V2_PATHS.entries}?limit=abc`,
-    `${V2_PATHS.entries}?offset=2&offset=3`,
-    `${V2_PATHS.entries}?unknown=1`,
-    `${V2_PATHS.entries}?sort=bogus`,
-    `${V2_PATHS.entries}?order=sideways`,
-    `${V2_PATHS.entries}?evaluated=maybe`,
-    `${V2_PATHS.entries}?disagree=2`,
-    `${V2_PATHS.entries}?access=invalid`,
-    `${V2_PATHS.entries}?max_age_months=999`,
-    `${V2_PATHS.entries}?max_age_months=0`,
-    `${V2_PATHS.providers}?bad=1`,
-    `${V2_PATHS.providers}?limit=201`,
-    `${V2_PATHS.providers}/${providerIds[0] ?? "openai"}?view=full`,
-    `${V2_PATHS.meta}?x=1`,
-    `${V2_PATHS.openapi}?x=1`,
-    `${V2_PATHS.entries}/openai/no-such-model-xyz`,
-    `${V2_PATHS.entries}/Bad/model`,
-    `${V2_PATHS.entries}/%ZZ/model`,
-    `${V2_PATHS.providers}/no-such-provider-xyz`,
-    `${V2_PATHS.providers}/Bad`,
-    `${V2_PATHS.readings.replace("{provider}", "no-such-provider-xyz")}`,
-    "/api/v2/unknown-route",
+    `${V3_PATHS.entries}?limit=201`,
+    `${V3_PATHS.entries}?limit=0`,
+    `${V3_PATHS.entries}?limit=abc`,
+    `${V3_PATHS.entries}?offset=2&offset=3`,
+    `${V3_PATHS.entries}?unknown=1`,
+    `${V3_PATHS.entries}?sort=bogus`,
+    `${V3_PATHS.entries}?order=sideways`,
+    `${V3_PATHS.entries}?evaluated=maybe`,
+    `${V3_PATHS.entries}?disagree=2`,
+    `${V3_PATHS.entries}?access=invalid`,
+    `${V3_PATHS.entries}?max_age_months=999`,
+    `${V3_PATHS.entries}?max_age_months=0`,
+    `${V3_PATHS.meta}?x=1`,
+    `${V3_PATHS.openapi}?x=1`,
+    `${V3_PATHS.planning}?x=1`,
+    `${V3_PATHS.examples}?x=1`,
+    `${V3_PATHS.readings.replace("{provider}", "no-such-provider-xyz")}`,
+    `${V3_PATHS.readings.replace("{provider}", "Bad")}`,
+    "/api/v3/unknown-route",
+    "/api/v3/providers",
+    "/api/v3/docs/api",
+    "/api/v2/meta",
+    "/api/v2/entries",
+    "/api/v2/readings/openai",
+    "/api/v2/providers",
+    "/api/v2/openapi.json",
+    "/api/v2/examples.json",
+    "/api/v2/docs/api",
   ]) add(bad);
 
-  // Private /data/v2/** & traversal addresses (tests/twin-security.test.ts).
+  // Private /data/v3/** & /data/v2/** & traversal addresses (tests/twin-security.test.ts).
   for (const priv of [
-    "/data/v2/meta.json",
+    "/data/v3/meta.json",
+    "/data/v3/examples.json",
+    `/data/v3/${gen}/openapi.json`,
+    `/DATA/v3/${gen}/openapi.json`,
+    `/data/v3/${gen}/openapi.json/`,
+    `/data/v3/${gen}/openapi.json%00`,
+    `/data/v3/${gen}/openapi.json%3f`,
+    `/data;x/v3/${gen}/openapi.json`,
+    `/%64ata/v3/${gen}/openapi.json`,
+    `/data%2fv3/${gen}/openapi.json`,
+    `//data/v3/${gen}/openapi.json`,
+    `/entries/../data/v3/${gen}/openapi.json`,
+    `/entries/%2e%2e/data/v3/${gen}/openapi.json`,
+    `/entries/..%2fdata/v3/${gen}/openapi.json`,
+    `/entries/..%2f..%2fdata/v3/${gen}/openapi.json`,
+    `/entries/%2e%2e%2fdata/v3/${gen}/openapi.json`,
+    `/entries/%252e%252e/data/v3/${gen}/openapi.json`,
+    `/entries/%25252e%25252e/data/v3/${gen}/openapi.json`,
+    `/entries/..\\data/v3/${gen}/openapi.json`,
+    `/entries/..%5cdata/v3/${gen}/openapi.json`,
     "/data/v2/examples.json",
-    `/data/v2/${gen}/openapi.json`,
-    `/DATA/v2/${gen}/openapi.json`,
-    `/data/v2/${gen}/openapi.json/`,
-    `/data/v2/${gen}/openapi.json%00`,
-    `/data/v2/${gen}/openapi.json%3f`,
-    `/data;x/v2/${gen}/openapi.json`,
-    `/%64ata/v2/${gen}/openapi.json`,
-    `/data%2fv2/${gen}/openapi.json`,
-    `//data/v2/${gen}/openapi.json`,
-    `/entries/../data/v2/${gen}/openapi.json`,
-    `/entries/%2e%2e/data/v2/${gen}/openapi.json`,
-    `/entries/..%2fdata/v2/${gen}/openapi.json`,
-    `/entries/..%2f..%2fdata/v2/${gen}/openapi.json`,
-    `/entries/%2e%2e%2fdata/v2/${gen}/openapi.json`,
-    `/entries/%252e%252e/data/v2/${gen}/openapi.json`,
-    `/entries/%25252e%25252e/data/v2/${gen}/openapi.json`,
-    `/entries/..\\data/v2/${gen}/openapi.json`,
-    `/entries/..%5cdata/v2/${gen}/openapi.json`,
     "/site-shell/",
     "/%73ite-shell/",
     "/reference-content/docs/api.json",
@@ -258,6 +218,7 @@ export function ledgerRequests(published: string, dist?: string): string[] {
     "/api/v1/providers",
     "/api/v1/catalog",
     "/api/v1/openapi.json",
+    "/reading-examples.json",
     "/api.json",
     "/data/catalog.json",
     "/data/index.json",
@@ -284,10 +245,11 @@ export function ledgerRequests(published: string, dist?: string): string[] {
   if (providerIds[0]) add(`/providers/${encodeURIComponent(providerIds[0])}/index.html.md`);
 
   // Non-GET methods.
-  add(`HEAD ${V2_PATHS.meta}`);
-  add(`HEAD ${V2_PATHS.entries}?limit=5`);
-  add(`POST ${V2_PATHS.meta}`);
-  add(`OPTIONS ${V2_PATHS.meta}`);
+  add(`HEAD ${V3_PATHS.meta}`);
+  add(`HEAD ${V3_PATHS.entries}?limit=5`);
+  add(`HEAD ${V3_PATHS.planning}`);
+  add(`POST ${V3_PATHS.meta}`);
+  add(`OPTIONS ${V3_PATHS.meta}`);
   add("OPTIONS /api/v1/meta");
   add(`POST ${INTERNAL_CATALOG_ENTRIES}`);
 

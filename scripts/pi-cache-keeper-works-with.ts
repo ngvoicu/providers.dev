@@ -1,8 +1,8 @@
 // Writes src/core/pi-cache-keeper-works-with.ts, the "Works with" list of pi-cache-keeper.providers.dev, from
-// providers.dev's published match of Pi's providers (/api/v2/meta directory.pi_routes) and its providers' names (/api/v2/providers):
-//   node scripts/pi-cache-keeper-works-with.ts                                   (the live v2 API)
-//   PROVIDERS_DEV=http://localhost:PORT/api/v2 node scripts/pi-cache-keeper-works-with.ts
-//   node scripts/pi-cache-keeper-works-with.ts --dir data/published/v2 --dry-run (local built v2 snapshot)
+// providers.dev's published match of Pi's providers (/api/v3/meta directory.pi_routes and providers[]):
+//   node scripts/pi-cache-keeper-works-with.ts                                   (the live v3 API)
+//   PROVIDERS_DEV=http://localhost:PORT/api/v3 node scripts/pi-cache-keeper-works-with.ts
+//   node scripts/pi-cache-keeper-works-with.ts --dir data/published/v3 --dry-run (local built v3 snapshot)
 // The same list as pi-cache-keeper's README ("Works with"). Run it again when the match changes, and commit the file.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -15,7 +15,7 @@ const { values: args } = parseArgs({
   },
 });
 
-const API = (process.env.PROVIDERS_DEV ?? "https://providers.dev/api/v2").replace(/\/+$/, "");
+const API = (process.env.PROVIDERS_DEV ?? "https://providers.dev/api/v3").replace(/\/+$/, "");
 const OUT = join(import.meta.dirname, "..", "src", "core", "pi-cache-keeper-works-with.ts");
 
 interface PiRoute {
@@ -33,11 +33,7 @@ interface MetaResponse extends SnapshotMeta {
     providers: string[];
     pi_routes: PiRoute[];
   };
-}
-interface Page<T> {
-  data: T[];
-  meta: SnapshotMeta;
-  next_offset: number | null;
+  providers: Array<{ id: string; name: string }>;
 }
 
 const FETCH_HEADERS = {
@@ -46,25 +42,10 @@ const FETCH_HEADERS = {
 };
 
 async function fetchMeta(): Promise<MetaResponse> {
-  // /api/v2/meta rejects query parameters with HTTP 400; request the bare path with Cache-Control: no-cache.
+  // /api/v3/meta rejects query parameters with HTTP 400; request the bare path with Cache-Control: no-cache.
   const response = await fetch(`${API}/meta`, { headers: FETCH_HEADERS });
   if (!response.ok) throw new Error(`/meta answered ${response.status}`);
   return (await response.json()) as MetaResponse;
-}
-
-async function allProviders(expectedVersion: string): Promise<Array<{ id: string; name: string }>> {
-  const items: Array<{ id: string; name: string }> = [];
-  for (let offset: number | null = 0; offset !== null; ) {
-    const response = await fetch(`${API}/providers?limit=200&offset=${offset}`, { headers: FETCH_HEADERS });
-    if (!response.ok) throw new Error(`/providers answered ${response.status}`);
-    const body = (await response.json()) as Page<{ id: string; name: string }>;
-    if (body.meta.dataset_version !== expectedVersion) {
-      throw new Error(`/providers answered dataset ${body.meta.dataset_version}, expected ${expectedVersion}: run again`);
-    }
-    items.push(...body.data);
-    offset = body.next_offset;
-  }
-  return items;
 }
 
 let meta: MetaResponse;
@@ -74,12 +55,11 @@ let sourceLabel: string;
 if (args.dir) {
   const dir = resolve(args.dir);
   meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8")) as MetaResponse;
-  const index = JSON.parse(readFileSync(join(dir, "index.json"), "utf8")) as { providers: Array<{ id: string; name: string }> };
-  providers = index.providers;
-  sourceLabel = "https://providers.dev/api/v2/meta";
+  providers = meta.providers;
+  sourceLabel = "https://providers.dev/api/v3/meta";
 } else {
   meta = await fetchMeta();
-  providers = await allProviders(meta.dataset_version);
+  providers = meta.providers;
   sourceLabel = `${API}/meta`;
 }
 

@@ -10,9 +10,9 @@ import type { AssetBinding } from "../src/core/http.ts";
 import { SITE_DEFAULT } from "../src/core/query.ts";
 import { rowHtml } from "../src/core/render/row.ts";
 import { workerFirst } from "../src/core/served-pages.ts";
-import { readingDirectory, RETIRED_V1_BODY } from "../src/core/v2/api.ts";
-import type { SummaryJSON } from "../src/core/v2/contract.ts";
-import { INTERNAL_CATALOG_ENTRIES, publicDataAsset, v2Generation } from "../src/core/v2/routes.ts";
+import { readingDirectory, RETIRED_V1_BODY } from "../src/core/v3/api.ts";
+import type { SummaryJSON } from "../src/core/v3/contract.ts";
+import { INTERNAL_CATALOG_ENTRIES, publicDataAsset, v3Generation } from "../src/core/v3/routes.ts";
 import { siteWorker } from "../worker/app.ts";
 import { ROOT } from "./helpers.ts";
 
@@ -67,21 +67,36 @@ const RETIRED_PATHS = [
   "/data/%69ndex.json",
 ] as const;
 
-const PRIVATE_V2_PATHS = [
+const PRIVATE_AND_ELIMINATED_PATHS = [
+  "/api/v2",
+  "/api/v2/",
+  "/api/v2/meta",
+  "/api/v2/entries",
+  "/api/v2/entries/openai/gpt-6.2-astra",
+  "/api/v2/providers",
+  "/api/v2/providers/openai",
+  "/api/v2/readings/openai",
+  "/api/v2/docs/api",
+  "/api/v2/openapi.json",
+  "/api/v2/examples.json",
+  "/api/%76%32/meta",
+  "/data/v3",
+  "/data/v3/",
+  "/data/v3/meta.json",
+  "/data/v3/examples.json",
+  "/data/V3/examples.json",
+  "/data/%76%33/examples.json",
+  "/data/benchmarks/../v3/examples.json",
+  "/data/benchmarks/%252e%252e/v3/examples.json",
+  "/data/benchmarks/%25252e%25252e/v3/examples.json",
+  "/data/benchmarks/%252e%252e/v3/gen/openapi.json%3F.json",
+  "/data/benchmarks/working-day/runs/..%2f..%2f..%2fv3/meta.json",
+  "/data/benchmarks/..\\v3\\examples.json",
+  "/data/v3/%ZZ",
+  "/data/benchmarks/%252e%252e/v3/gen/%ZZ",
   "/data/v2",
-  "/data/v2/",
   "/data/v2/meta.json",
-  "/data/v2/examples.json",
-  "/data/V2/examples.json",
   "/data/%76%32/examples.json",
-  "/data/benchmarks/../v2/examples.json",
-  "/data/benchmarks/%252e%252e/v2/examples.json",
-  "/data/benchmarks/%25252e%25252e/v2/examples.json",
-  "/data/benchmarks/%252e%252e/v2/gen/docs-api.txt%3F.json",
-  "/data/benchmarks/working-day/runs/..%2f..%2f..%2fv2/meta.json",
-  "/data/benchmarks/..\\v2\\examples.json",
-  "/data/v2/%ZZ",
-  "/data/benchmarks/%252e%252e/v2/gen/%ZZ",
 ] as const;
 
 describe("retired API v1 and legacy /data/* routes", () => {
@@ -102,7 +117,7 @@ describe("retired API v1 and legacy /data/* routes", () => {
       expect([path, response.status]).toEqual([path, 410]);
       expect(response.headers.get("Content-Type"), path).toBe("application/json; charset=utf-8");
       expect(response.headers.get("Cache-Control"), path).toBe("public, max-age=3600");
-      expect(response.headers.get("Link"), path).toBe(`<${SITE}/api/v2/openapi.json>; rel="describedby"`);
+      expect(response.headers.get("Link"), path).toBe(`<${SITE}/api/v3/openapi.json>; rel="describedby"`);
       expect(response.headers.get("Access-Control-Allow-Origin"), path).toBe("*");
       expect(response.headers.get("X-Content-Type-Options"), path).toBe("nosniff");
       const text = await response.text();
@@ -110,7 +125,7 @@ describe("retired API v1 and legacy /data/* routes", () => {
       expect(JSON.parse(text), path).toEqual({
         error: {
           code: "api_v1_retired",
-          message: `API v1 has been retired. Use /api/v2/ (see ${SITE}/docs/api/ and ${SITE}/api/v2/openapi.json).`,
+          message: `API v1 has been retired. Use /api/v3/ (see ${SITE}/docs/api/ and ${SITE}/api/v3/openapi.json).`,
         },
       });
 
@@ -131,14 +146,14 @@ describe("retired API v1 and legacy /data/* routes", () => {
     expect(existsSync(join(ROOT, "public", "reading-examples.json"))).toBe(false);
     const retiredExamples = await worker.fetch(new Request(`${SITE}/reading-examples.json`), { ASSETS: assets });
     expect(retiredExamples.status).toBe(410);
-    expect(retiredExamples.headers.get("Link")).toBe(`<${SITE}/api/v2/examples.json>; rel="successor-version", <${SITE}/api/v2/openapi.json>; rel="describedby"`);
+    expect(retiredExamples.headers.get("Link")).toBe(`<${SITE}/api/v3/examples.json>; rel="successor-version", <${SITE}/api/v3/openapi.json>; rel="describedby"`);
     expect(await retiredExamples.text()).toBe(RETIRED_V1_BODY);
     const retiredExamplesHead = await worker.fetch(new Request(`${SITE}/reading-examples.json`, { method: "HEAD" }), { ASSETS: assets });
     expect([retiredExamplesHead.status, await retiredExamplesHead.text()]).toEqual([410, ""]);
     expect(reads).toEqual([]);
   });
 
-  it("keeps private /data/v2/** returning 404 with zero asset reads, even under double/triple encoding, backslashes, or malformed encoding", async () => {
+  it("keeps eliminated /api/v2/** and private /data/v3/** & /data/v2/** returning 404 with zero asset reads, even under traversal or malformed encoding", async () => {
     const reads: string[] = [];
     const assets: AssetBinding = {
       async fetch(request) {
@@ -147,10 +162,10 @@ describe("retired API v1 and legacy /data/* routes", () => {
       },
     };
     const worker = siteWorker(() => {
-      throw new Error("Private v2 guard must not read the bundle.");
+      throw new Error("Private v3 / eliminated v2 guard must not read the bundle.");
     });
 
-    for (const path of PRIVATE_V2_PATHS) {
+    for (const path of PRIVATE_AND_ELIMINATED_PATHS) {
       const response = await worker.fetch(new Request(`${SITE}${path}`), { ASSETS: assets });
       expect([path, response.status]).toEqual([path, 404]);
       const head = await worker.fetch(new Request(`${SITE}${path}`, { method: "HEAD" }), { ASSETS: assets });
@@ -193,8 +208,8 @@ describe("retired API v1 and legacy /data/* routes", () => {
 
 const published = join(ROOT, "data", "published");
 const dist = join(ROOT, "dist");
-const builtReady = existsSync(join(published, "v2", "meta.json"))
-  && existsSync(join(published, "v2", "index.json"))
+const builtReady = existsSync(join(published, "v3", "meta.json"))
+  && existsSync(join(published, "v3", "index.json"))
   && existsSync(join(published, "bundle"))
   && existsSync(join(dist, "index.html"));
 
@@ -208,8 +223,8 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
   function liveWorker() {
     const bundle = bundleData(published);
     const directory = readingDirectory(
-      readFileSync(join(published, "v2", "meta.json"), "utf8"),
-      readFileSync(join(published, "v2", "index.json"), "utf8"),
+      readFileSync(join(published, "v3", "meta.json"), "utf8"),
+      readFileSync(join(published, "v3", "index.json"), "utf8"),
     );
     const worker = siteWorker(() => bundle, directory);
     const reads: string[] = [];
@@ -230,13 +245,12 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
   it("blocks double/triple-encoded traversal, query smuggling, backslashes, and encoded internal paths with 404 and zero asset reads", async () => {
     expect(existsSync(join(dist, "reading-examples.json"))).toBe(false);
     const { bundle, ask, reads } = liveWorker();
-    const generation = v2Generation(bundle.meta);
+    const generation = v3Generation(bundle.meta);
     const attacks = [
-      `/data/benchmarks/%252e%252e/v2/${generation}/entries/openai/0.json`,
-      `/data/benchmarks/%252e%252e/v2/${generation}/readings/openai.json`,
-      `/data/benchmarks/%252e%252e/v2/${generation}/openapi.json`,
-      `/data/benchmarks/%252e%252e/v2/${generation}/docs-api.txt%3F.json`,
-      `/data/benchmarks/%25252e%25252e/v2/${generation}/entries/openai/0.json`,
+      `/data/benchmarks/%252e%252e/v3/${generation}/readings/openai.json`,
+      `/data/benchmarks/%252e%252e/v3/${generation}/planning.json`,
+      `/data/benchmarks/%252e%252e/v3/${generation}/openapi.json`,
+      `/data/benchmarks/%25252e%25252e/v3/${generation}/readings/openai.json`,
       `/data/benchmarks/%252e%252e/%252e%252e/site-shell/index.html%3F.json`,
       `/data/benchmarks/working-day/runs/..%2f..%2fworking-day.json`,
       `/data/benchmarks/working-day/runs/..%5c..%5cworking-day.json`,
@@ -250,8 +264,9 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
       `/data/index.json.deflate`,
       `/data/catalog.json.deflate`,
       `/data/nonexistent.json`,
-      `/data/v2/${generation}/openapi.json`,
-      `/data/v2/${generation}/docs-api.txt`,
+      `/data/v3/${generation}/openapi.json`,
+      `/data/v3/${generation}/planning.json`,
+      `/api/v2/meta`,
     ];
 
     for (const path of attacks) {
@@ -330,7 +345,7 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
     expect(broken.headers.get("Retry-After")).toBeTruthy();
 
     // Must never be listed in OpenAPI, /docs/api/, llms.txt, or sitemaps.
-    expect(readFileSync(join(published, "v2", "openapi.json"), "utf8")).not.toContain("_catalog");
+    expect(readFileSync(join(published, "v3", "openapi.json"), "utf8")).not.toContain("_catalog");
     expect(readFileSync(join(dist, "docs", "api", "index.html"), "utf8")).not.toContain("_catalog");
     expect(readFileSync(join(dist, "llms.txt"), "utf8")).not.toContain("_catalog");
     for (const name of readdirSync(dist).filter((f) => f.startsWith("sitemap") && f.endsWith(".xml"))) {
@@ -350,7 +365,7 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
     };
     const providerNames = Object.fromEntries(bundle.providers.map((provider) => [provider.id, provider.name]));
 
-    const expectedHref = `/api/v2/entries?${SITE_DEFAULT}`;
+    const expectedHref = `/api/v3/entries?${SITE_DEFAULT}`;
     const escapedHref = escapeHtml(expectedHref);
     expect(html).toContain(`<a id="api-link" class="min-w-0 break-all sm:truncate" href="${escapedHref}"><code>${escapedHref}</code></a>`);
     expect(html).toContain(`<button type="button" id="api-copy" class="copy" data-copy="${escapedHref}">Copy</button>`);
@@ -397,7 +412,7 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
     expect(intro).toContain("Introductory $0.75 / $3.75 until 31 Dec 2026");
   });
 
-  it("keeps /_catalog/entries and /api/v2/entries identical across 42 filters/sorts, renders rich rows, and handles singular entry count", async () => {
+  it("keeps /_catalog/entries and /api/v3/entries identical across 42 filters/sorts, renders rich rows, and handles singular entry count", async () => {
     const { bundle, ask } = liveWorker();
     const makeEl = () => {
       const attributes = new Map<string, string>();
@@ -509,24 +524,24 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
       expect(view.fetched, search).toHaveLength(1);
       const internalTarget = view.fetched[0]!;
       expect(internalTarget, search).toMatch(/^\/_catalog\/entries(?:\?|$)/);
-      const expectedPublic = internalTarget.replace(/^\/_catalog\/entries/, "/api/v2/entries");
+      const expectedPublic = internalTarget.replace(/^\/_catalog\/entries/, "/api/v3/entries");
       expect(view.apiHref, search).toBe(expectedPublic);
       expect(view.apiText, search).toBe(expectedPublic);
       expect(view.apiCopy, search).toBe(expectedPublic);
 
-      const [internalRes, v2Res] = await Promise.all([ask(internalTarget), ask(expectedPublic)]);
-      expect([internalRes.status, v2Res.status], search).toEqual([200, 200]);
+      const [internalRes, v3Res] = await Promise.all([ask(internalTarget), ask(expectedPublic)]);
+      expect([internalRes.status, v3Res.status], search).toEqual([200, 200]);
       const internalBody = await internalRes.json() as Envelope<Summary>;
-      const v2Body = await v2Res.json() as { total: number; limit: number; offset: number; next_offset: number | null; data: SummaryJSON[] };
+      const v3Body = await v3Res.json() as { total: number; limit: number; offset: number; next_offset: number | null; data: SummaryJSON[] };
       expect([internalBody.total, internalBody.limit, internalBody.offset, internalBody.next_offset], search).toEqual([
-        v2Body.total, v2Body.limit, v2Body.offset, v2Body.next_offset,
+        v3Body.total, v3Body.limit, v3Body.offset, v3Body.next_offset,
       ]);
-      const v2Refs = v2Body.data.map((item) => `${item.provider}/${item.model}`);
-      expect(internalBody.data.map((item) => item.ref), search).toEqual(v2Refs);
+      const v3Refs = v3Body.data.map((item) => `${item.provider}/${item.model}`);
+      expect(internalBody.data.map((item) => item.ref), search).toEqual(v3Refs);
 
       const renderedRefs = [...view.rows.matchAll(/data-copy="([^"]+)" aria-label="Copy entry id"/g)].map((match) => match[1]);
-      expect(renderedRefs, search).toEqual(v2Refs);
-      const expectedCount = `${v2Body.total.toLocaleString("en-US")} ${v2Body.total === 1 ? "entry" : "entries"}`;
+      expect(renderedRefs, search).toEqual(v3Refs);
+      const expectedCount = `${v3Body.total.toLocaleString("en-US")} ${v3Body.total === 1 ? "entry" : "entries"}`;
       expect(view.count, search).toBe(expectedCount);
       for (const [, , inner] of view.rows.matchAll(/<(td|th)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
         const plain = inner!.replace(/<code\b[^>]*>[\s\S]*?<\/code>/g, "").replace(/<[^>]*>/g, " ").trim();
@@ -542,17 +557,17 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
       expect(exactSingle.count).toBe("1 entry");
     }
 
-    // Confirm /api/v2/meta evaluated_entries matches /api/v2/entries?evaluated=true and /_catalog/entries?evaluated=true.
-    const [metaRes, v2EvalRes, catEvalRes] = await Promise.all([
-      ask("/api/v2/meta"),
-      ask("/api/v2/entries?evaluated=true&limit=1"),
+    // Confirm /api/v3/meta evaluated_entries matches /api/v3/entries?evaluated=true and /_catalog/entries?evaluated=true.
+    const [metaRes, v3EvalRes, catEvalRes] = await Promise.all([
+      ask("/api/v3/meta"),
+      ask("/api/v3/entries?evaluated=true&limit=1"),
       ask("/_catalog/entries?evaluated=true&limit=1"),
     ]);
     const metaBody = await metaRes.json() as { counts: { evaluated_entries: number } };
-    const v2EvalBody = await v2EvalRes.json() as { total: number };
+    const v3EvalBody = await v3EvalRes.json() as { total: number };
     const catEvalBody = await catEvalRes.json() as { total: number };
-    expect(metaBody.counts.evaluated_entries).toBe(v2EvalBody.total);
-    expect(catEvalBody.total).toBe(v2EvalBody.total);
+    expect(metaBody.counts.evaluated_entries).toBe(v3EvalBody.total);
+    expect(catEvalBody.total).toBe(v3EvalBody.total);
     // Confirm explorer.ts forwards table.dataset.publication to Today.generated_at for intraday dated price terms.
     expect(readFileSync(join(ROOT, "src/client/explorer.ts"), "utf8")).toContain("generated_at: table.dataset.publication");
   }, 120_000);

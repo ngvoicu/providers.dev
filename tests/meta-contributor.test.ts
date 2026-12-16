@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse as yaml } from "yaml";
+import { z } from "zod";
 import { evaluateResponse } from "../src/core/calc.ts";
 import { DEFAULT_WORKLOAD, parseEntryId } from "../src/core/calc-url.ts";
 import { buildListings } from "../src/core/listings.ts";
@@ -17,7 +18,7 @@ import {
   RouteMap,
   type UpstreamCatalog,
 } from "../src/core/schema.ts";
-import { Entry, One, ProviderReadings } from "../src/core/v2/contract.ts";
+import { EntrySummary, One, ProviderReadings, Snapshot } from "../src/core/v3/contract.ts";
 import { ROOT } from "./helpers.ts";
 
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
@@ -109,9 +110,9 @@ describe("Meta Model API Contributor removal and Muse Code subscription preserva
     );
   });
 
-  it("publishes clean Standard API readings, intact Muse Code subscriptions, and excludes Contributor from meta v2 readings, entries and calculator", () => {
-    const metaShard = One(ProviderReadings).parse(JSON.parse(read("data/published/v2/readings/meta.json")));
-    const subShard = One(ProviderReadings).parse(JSON.parse(read("data/published/v2/readings/meta-subscription.json")));
+  it("publishes clean Standard API readings, intact Muse Code subscriptions, and excludes Contributor from meta v3 readings, entries and calculator", () => {
+    const metaShard = One(ProviderReadings).parse(JSON.parse(read("data/published/v3/readings/meta.json")));
+    const subShard = One(ProviderReadings).parse(JSON.parse(read("data/published/v3/readings/meta-subscription.json")));
 
     const metaModels = metaShard.data.readings.map((r) => r.model).sort();
     expect(metaModels).toEqual([
@@ -126,26 +127,25 @@ describe("Meta Model API Contributor removal and Muse Code subscription preserva
       "muse-wonder-1.0",
     ]);
 
-    const metaEntries = JSON.parse(read("data/published/v2/entries/meta/0.json")) as Record<string, unknown>;
-    expect(metaEntries["muse-spark-1.2-contributor"]).toBeUndefined();
-    expect(metaEntries["muse-spark-1.3-contributor"]).toBeUndefined();
+    // v3 lists every entry in index.json: meta's are its readings, with no Contributor variant.
+    const index = z.strictObject({ meta: Snapshot, entries: z.array(EntrySummary) }).parse(JSON.parse(read("data/published/v3/index.json")));
+    expect(index.entries.filter((e) => e.provider === "meta").map((e) => e.model).sort()).toEqual(metaModels);
 
     const spark13 = metaShard.data.readings.find((r) => r.model === "muse-spark-1.3")!;
     expect(spark13.access).toBe("api");
-    expect(spark13.pricing.billing).toEqual([{ when: {}, value: "per_use" }]);
-    expect(spark13.pricing.rates.text).toMatchObject([{ when: {}, value: { input: 1.25, output: 4.25, cache_read: 0.15 } }]);
+    expect(spark13.price?.billing).toEqual([{ when: {}, value: "per_use" }]);
+    expect(spark13.price?.text).toEqual([{ when: {}, value: { input: 1.25, output: 4.25, cache_read: 0.15 } }]);
 
     const ember11 = metaShard.data.readings.find((r) => r.model === "muse-ember-1.1")!;
     expect(ember11.access).toBe("api");
-    expect(ember11.pricing.billing).toEqual([{ when: {}, value: "per_use" }]);
-    expect(ember11.pricing.rates.text).toMatchObject([{ when: {}, value: { input: 0.07, output: 0.35, cache_read: 0.002 } }]);
-    expect(ember11.pricing.conditions).toEqual([]);
+    expect(ember11.price?.billing).toEqual([{ when: {}, value: "per_use" }]);
+    expect(ember11.price?.text).toEqual([{ when: {}, value: { input: 0.07, output: 0.35, cache_read: 0.002 } }]);
+    expect(ember11.price?.conditions).toBeUndefined();
 
     // Calculator still prices valid Standard API models without stale promo caveats.
-    const emberEntry = One(Entry).parse({ meta: metaShard.meta, data: metaEntries["muse-ember-1.1"] });
     const emberCalc = evaluateResponse(
-      emberEntry,
-      { workload: DEFAULT_WORKLOAD, chosen: {}, basis: "measured", through: null, at: emberEntry.meta.generated_at },
+      metaShard,
+      { workload: DEFAULT_WORKLOAD, chosen: {}, basis: "measured", through: null, at: metaShard.meta.generated_at },
       parseEntryId("meta/muse-ember-1.1")!,
     );
     expect(emberCalc.strategies.find((s) => s.id === "none")?.total).toBe("0.0749");
@@ -158,14 +158,16 @@ describe("Meta Model API Contributor removal and Muse Code subscription preserva
       ["muse-wonder-1.0", "meta/muse-wonder-1.0"],
     ] as const) {
       const row = subShard.data.readings.find((r) => r.model === id)!;
-      expect(row.entry, id).toBe(true);
       expect(row.access, id).toBe("subscription");
-      expect(row.pricing.billing, id).toEqual([{ when: {}, value: "included" }]);
-      expect(row.pricing.reference, id).toMatchObject({ status: "known", ref });
+      expect(row.listing_only, id).toBeUndefined();
+      expect(row.price?.billing, id).toEqual([{ when: {}, value: "included" }]);
+      expect(row.price?.reference, id).toMatchObject({ status: "known", ref });
     }
     for (const id of ["muse-spark-1.2-contributor", "muse-spark-1.3-contributor"]) {
       const row = subShard.data.readings.find((r) => r.model === id)!;
-      expect(row.entry, id).toBe(false);
+      expect(row.listing_only, id).toBe(true);
+      expect(row.access, id).toBeUndefined();
+      expect(row.price, id).toBeUndefined();
     }
   });
 });

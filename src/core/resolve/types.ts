@@ -73,4 +73,6 @@ export interface ResolveResult {
   before: CatalogBefore;
   /** Every entry a catalog rule left out, with the rule's id. */
   ruledOut: { ref: string; rule: string }[];
+  /** Entries whose active price is marked promotional (`promotional: true`), projected as v3 `price.promotional: true`. */
+  promotionalRefs: ReadonlySet<string>;
 }

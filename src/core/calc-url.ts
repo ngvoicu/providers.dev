@@ -53,7 +53,7 @@ const CROWDED_PROVIDERS = new Set([
  * is a provider crowded out by resellers); single model words like `claude` or `opus` send one request.
  */
 export function searchPaths(text: string): string[] {
-  const [first, ...rest] = searchWords(text), base = `/api/v2/entries?limit=${SEARCH_LIMIT}`;
+  const [first, ...rest] = searchWords(text), base = `/api/v3/entries?limit=${SEARCH_LIMIT}`;
   if (first === undefined) return [];
   const byProvider = PROV.test(first) && (rest.length > 0 || CROWDED_PROVIDERS.has(first));
   return [
@@ -75,10 +75,10 @@ export function rankMatches<Row extends { provider: string; model: string; canon
   return [...pages].reverse().flat().filter((row) => !seen.has(id(row)) && seen.add(id(row))).sort((a, b) => rank(a) - rank(b));
 }
 
-/** Build the safe same-origin `/api/v2/entries/{provider}/{model}` request path, or null if invalid. */
+/** Build the safe same-origin `/api/v3/readings/{provider}` request path for an entry id, or null if invalid. */
 export function entryApiPath(id: string): string | null {
   const p = parseEntryId(id);
-  return p ? `/api/v2/entries/${encodeURIComponent(p.provider)}/${p.model.split("/").map(encodeURIComponent).join("/")}` : null;
+  return p ? `/api/v3/readings/${encodeURIComponent(p.provider)}` : null;
 }
 
 /** Parse and strictly validate calculator query parameters. Invalid/repeated/unknown params are refused in `notices`. */

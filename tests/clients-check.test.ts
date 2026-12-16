@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { collectExamplesChecksums, fetchV2Answers, loadV2Published, sha256Hex } from "../scripts/lib/clients-check/answers.ts";
+import { collectExamplesChecksums, fetchV3Answers, loadV3Published, sha256Hex } from "../scripts/lib/clients-check/answers.ts";
 import { COLUMNS, differenceOf, FAILING, KINDS, NO_EXPECTED, NOT_LISTED } from "../scripts/lib/clients-check/compare.ts";
 import { assertPortAllowed, freePort, REFUSED_PORTS, SCRATCH_ACCOUNTS, scratchConfig, scratchKeys, scratchLogins, scratchOffering, type EntriesAnswer } from "../scripts/lib/clients-check/gateway.ts";
 import { addsNullRows, contract2Differences, contract2Rows, gatewayNamesOf, UNNAMED_TYPES } from "../scripts/lib/clients-check/provimux-names.ts";
@@ -224,50 +224,50 @@ describe("the Provimux column: what it names, contract 2", () => {
   });
 });
 
-describe("v2 CLI answers, examples checksums, and report header", () => {
-  it("fetches only /api/v2/* endpoints with Cache-Control: no-cache and zero query params on non-paged routes", async () => {
-    const v2Dir = join(ROOT, "data", "published", "v2");
-    const metaText = readFileSync(join(v2Dir, "meta.json"), "utf8");
-    const metaObj = JSON.parse(metaText) as { dataset_version: string; generated_at: string; contract_version: 2; directory: { providers: string[] } };
+describe("v3 CLI answers, examples checksums, and report header", () => {
+  it("fetches only /api/v3/* endpoints with Cache-Control: no-cache and zero query params on non-paged routes", async () => {
+    const v3Dir = join(ROOT, "data", "published", "v3");
+    const metaText = readFileSync(join(v3Dir, "meta.json"), "utf8");
+    const metaObj = JSON.parse(metaText) as { dataset_version: string; generated_at: string; contract_version: 3; directory: { providers: string[] } };
     const tinyProvider = metaObj.directory.providers[0]!;
     const tinyMeta = { ...metaObj, directory: { ...metaObj.directory, providers: [tinyProvider] } };
-    const openapiText = readFileSync(join(v2Dir, "openapi.json"), "utf8");
-    const examplesText = readFileSync(join(v2Dir, "examples.json"), "utf8");
-    const readingText = readFileSync(join(v2Dir, "readings", `${tinyProvider}.json`), "utf8");
-    const index = JSON.parse(readFileSync(join(v2Dir, "index.json"), "utf8")) as { meta: unknown; entries: Array<{ provider: string }> };
+    const openapiText = readFileSync(join(v3Dir, "openapi.json"), "utf8");
+    const examplesText = readFileSync(join(v3Dir, "examples.json"), "utf8");
+    const readingText = readFileSync(join(v3Dir, "readings", `${tinyProvider}.json`), "utf8");
+    const index = JSON.parse(readFileSync(join(v3Dir, "index.json"), "utf8")) as { meta: unknown; entries: Array<{ provider: string }> };
     const tinyEntries = index.entries.filter((entry) => entry.provider === tinyProvider);
 
     const seen: Array<{ url: string; cacheControl: string | undefined }> = [];
-    const answers = await fetchV2Answers({
-      baseUrl: "https://providers.dev/api/v2",
+    const answers = await fetchV3Answers({
+      baseUrl: "https://providers.dev/api/v3",
       fetcher: async (url, init) => {
         const headers = init.headers as Record<string, string>;
         seen.push({ url, cacheControl: headers["cache-control"] });
         const parsed = new URL(url);
-        expect(parsed.pathname.startsWith("/api/v2/"), url).toBe(true);
-        if (parsed.pathname !== "/api/v2/entries") expect(parsed.search, url).toBe("");
+        expect(parsed.pathname.startsWith("/api/v3/"), url).toBe(true);
+        if (parsed.pathname !== "/api/v3/entries") expect(parsed.search, url).toBe("");
         else expect([...parsed.searchParams.keys()].sort(), url).toEqual(["limit", "offset"]);
-        if (parsed.pathname === "/api/v2/meta") return { ok: true, status: 200, text: async () => JSON.stringify(tinyMeta) };
-        if (parsed.pathname === "/api/v2/openapi.json") return { ok: true, status: 200, text: async () => openapiText };
-        if (parsed.pathname === "/api/v2/examples.json") return { ok: true, status: 200, text: async () => examplesText };
-        if (parsed.pathname === "/api/v2/entries") {
+        if (parsed.pathname === "/api/v3/meta") return { ok: true, status: 200, text: async () => JSON.stringify(tinyMeta) };
+        if (parsed.pathname === "/api/v3/openapi.json") return { ok: true, status: 200, text: async () => openapiText };
+        if (parsed.pathname === "/api/v3/examples.json") return { ok: true, status: 200, text: async () => examplesText };
+        if (parsed.pathname === "/api/v3/entries") {
           return {
             ok: true,
             status: 200,
             text: async () => JSON.stringify({ meta: index.meta, total: tinyEntries.length, limit: 200, offset: 0, next_offset: null, data: tinyEntries }),
           };
         }
-        if (parsed.pathname === `/api/v2/readings/${tinyProvider}`) return { ok: true, status: 200, text: async () => readingText };
+        if (parsed.pathname === `/api/v3/readings/${tinyProvider}`) return { ok: true, status: 200, text: async () => readingText };
         return { ok: false, status: 404, text: async () => "" };
       },
     });
     expect(seen.every((item) => item.cacheControl === "no-cache")).toBe(true);
-    expect(answers.api_version).toMatch(/^2\./);
+    expect(answers.api_version).toMatch(/^3\./);
     expect(answers.examples_sha256).toBe(sha256Hex(examplesText));
     expect(answers.readings).toHaveLength(1);
-    const local = loadV2Published(v2Dir);
+    const local = loadV3Published(v3Dir);
     expect(local.examples_sha256).toBe(answers.examples_sha256);
-    expect(local.meta.contract_version).toBe(2);
+    expect(local.meta.contract_version).toBe(3);
   });
 
   it("prints API version, each client's examples.json checksum status, and adds: null in the report header", () => {
@@ -288,8 +288,8 @@ describe("v2 CLI answers, examples checksums, and report header", () => {
       expect(checksums).toEqual({ site: siteSha, provimux: siteSha, pi_provimux: otherSha, pi_cache_keeper: null });
       const report: Report = {
         header: {
-          api_version: "2.0.0",
-          contract_version: 2,
+          api_version: "3.0.0",
+          contract_version: 3,
           dataset_version: "be096f7f658800d1",
           generated_at: "2026-12-07T14:00:00.000Z",
           provimux: "v8.1.17-pmx.1",
@@ -307,7 +307,7 @@ describe("v2 CLI answers, examples checksums, and report header", () => {
         notes: [],
       };
       const text = reportText(report, new Map());
-      expect(text).toContain("API v2.0.0 (contract 2)");
+      expect(text).toContain("API v3.0.0 (contract 3)");
       expect(text).toContain(`site ${siteSha.slice(0, 12)}`);
       expect(text).toContain(`Provimux ${siteSha.slice(0, 12)} (match)`);
       expect(text).toContain(`pi-provimux ${otherSha.slice(0, 12)} (MISMATCH)`);

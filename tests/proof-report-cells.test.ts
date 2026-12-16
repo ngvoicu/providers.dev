@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { LifetimeProof } from "../src/core/cache.ts";
-import type { ReadingJSON } from "../src/core/v2/contract.ts";
-import { buildProofReport, DEFAULT_PROOF_SCOPE, ProofScopeSchema, renderProofReportMarkdown, type ProofDataset } from "../src/core/v2/proof-report.ts";
-import { escapeMdCell } from "../src/core/v2/proof-report-markdown.ts";
+import type { InternalProviderReadingsJSON } from "../src/core/v3/internal-contract.ts";
+import { buildProofReport, DEFAULT_PROOF_SCOPE, ProofScopeSchema, renderProofReportMarkdown, type ProofDataset } from "../src/core/v3/proof-report.ts";
+import { escapeMdCell } from "../src/core/v3/proof-report-markdown.ts";
 import { assertSummaryInvariants, FORBIDDEN_WORDS, makeCacheRun, makeEntry, makeMeta } from "./proof-report-fixtures.ts";
 
 describe("subscription price_from, cache_proofs, pending notes, disagreements, and recent detection", () => {
@@ -52,6 +52,7 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
           reference: { status: "known", ref: "anthropic/claude-opus-5-5" },
           stamp: { source: "provider-docs", date: "2026-12-07" },
           conditions: [],
+          promotional: false,
         },
       },
       {
@@ -87,6 +88,7 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
           reference: { status: "known", ref: "openai/gpt-6.2-sol" },
           stamp: { source: "provider-docs", date: "2026-12-08" },
           conditions: [],
+          promotional: false,
         },
       },
       {
@@ -122,6 +124,7 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
           reference: { status: "known", ref: "openai/gpt-6.1-sol" },
           stamp: { source: "providers.dev", date: "2026-11-29" },
           conditions: [],
+          promotional: false,
         },
       },
       {
@@ -154,6 +157,7 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
         reference: { status: "unknown", ref: null, reason: "no_api_model" },
         stamp: { source: null, date: null },
         conditions: [],
+        promotional: false,
       },
     });
 
@@ -408,6 +412,7 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
           reference: null,
           stamp: { source: "provider-docs", date: "2026-08-01" },
           conditions: [],
+          promotional: false,
         },
         limit_notes: {
           input_window: { source: "provider-docs", date: "2026-08-01", at_least: false, reason: null },
@@ -445,6 +450,7 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
           reference: null,
           stamp: { source: "providers.dev", date: "2026-12-01" },
           conditions: [],
+          promotional: false,
         },
       },
       {
@@ -468,6 +474,7 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
           reference: null,
           stamp: { source: "providers.dev", date: "2026-12-01" },
           conditions: [],
+          promotional: false,
         },
       },
       {
@@ -491,6 +498,7 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
           reference: null,
           stamp: { source: "providers.dev", date: "2026-08-01" },
           conditions: [],
+          promotional: false,
         },
       },
       {
@@ -697,6 +705,7 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
           reference: null,
           stamp: { source: "provider-docs", date: "2026-12-07" },
           conditions: [],
+          promotional: false,
         },
         limit_notes: {
           input_window: { source: "measured", date: "2026-12-01", at_least: true, reason: null },
@@ -904,7 +913,7 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
     const deprecated = makeEntry("openai", "deprecated-nov", { release_date: "2026-11-26", status: "deprecated" });
     const retired = makeEntry("anthropic", "retired-dec", { release_date: "2026-12-02", status: "retired" });
 
-    const readings: ReadingJSON[] = [
+    const readings: InternalProviderReadingsJSON[] = [
       {
         provider: "openai",
         listing: null,
@@ -1014,6 +1023,7 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
           reference: null,
           stamp: { source: "providers.dev", date: "2026-12-01" },
           conditions: [],
+          promotional: false,
         },
         cache: {
           support: "yes",
@@ -1422,6 +1432,7 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
           reference: null,
           stamp: { source: "providers.dev", date: "2026-12-01" },
           conditions: [],
+          promotional: false,
         },
       },
       {
@@ -1484,6 +1495,7 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
           reference: null,
           stamp: { source: "providers.dev", date: "2026-12-01" },
           conditions: [],
+          promotional: false,
         },
       },
       {

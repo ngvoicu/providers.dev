@@ -2,7 +2,7 @@
 // of every page, how it is asked for, /llms.txt on each host and /.well-known/api-catalog. The one failure that matters
 // is a markdown version that says something its page does not: tests/page-text.ts reads the page's HTML and the
 // markdown apart and they are compared, on the fixture and on every entry, provider and model of the build in dist/.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
@@ -180,7 +180,9 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
     models["lab/model-0.md"] = { ...models["lab/model-0"]!, id: "lab/model-0.md", name: "Model 0 notes" };
     await sync({ dataDir, fetch: fetchReturning(JSON.stringify(upstream)) });
     writeAuthored(dataDir);
-    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z"), v2: true }).errors).toEqual([]);
+    mkdirSync(join(dataDir, "examples"), { recursive: true });
+    copyFileSync(join(ROOT, "data", "examples", "examples.json"), join(dataDir, "examples", "examples.json"));
+    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z"), v3: true }).errors).toEqual([]);
     const root = tempDataDir();
     mkdirSync(join(root, "site-shell"));
     writeFileSync(join(root, "site-shell", "index.html"), '<html><head><title>%%PAGE_TITLE%%</title><meta name="description" content="%%PAGE_DESCRIPTION%%">%%PAGE_HEAD%%</head><body><nav>%%PAGE_NAV%%</nav><main>%%PAGE_HTML%%</main><footer><ul>%%PAGE_DATASET%%</ul></footer></body></html>');
@@ -227,7 +229,7 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
     // The pages the Worker answers name their markdown and llms.txt in a Link header too; the home page and the API guide
     // also where the API is described.
     expect((await ask("/evidence/")).headers.get("Link")).toBe(`<${SITE}/evidence/index.html.md>; rel="alternate"; type="text/markdown", <${SITE}/llms.txt>; rel="describedby"`);
-    for (const path of ["/", "/docs/api/"]) expect((await ask(path)).headers.get("Link")).toContain(`<${SITE}/api/v2/openapi.json>; rel="service-desc"; type="application/json", <${SITE}/docs/api/>; rel="service-doc"; type="text/html", <${SITE}/.well-known/api-catalog>; rel="api-catalog"`);
+    for (const path of ["/", "/docs/api/"]) expect((await ask(path)).headers.get("Link")).toContain(`<${SITE}/api/v3/openapi.json>; rel="service-desc"; type="application/json", <${SITE}/docs/api/>; rel="service-doc"; type="text/html", <${SITE}/.well-known/api-catalog>; rel="api-catalog"`);
   });
 
   it("answers the Accept header at a page's own address, in either order, and respects q=0, on the pages the Worker answers", async () => {
@@ -351,9 +353,9 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
   });
 
   it("leaves every answer of the API as it was, whatever the Accept header", async () => {
-    const v2 = ["/api/v2/meta", "/api/v2/entries?limit=2", `/api/v2${entryHref(refs[0]!)}`, "/api/v2/providers/provider-00", "/api/v2/nothing", "/api/v2/openapi.json"];
+    const v3 = ["/api/v3/meta", "/api/v3/entries?limit=2", "/api/v3/readings/provider-00", "/api/v3/planning", "/api/v3/nothing", "/api/v3/openapi.json", "/api/v2/meta"];
     const retired = ["/api/v1/meta", "/api/v1/entries?limit=2", `/api/v1${entryHref(refs[0]!)}`, "/api/v1/nothing", "/api/v1/", "/api/v1/openapi.json", "/api.json"];
-    for (const path of [...v2, ...retired]) {
+    for (const path of [...v3, ...retired]) {
       const plain = await ask(path);
       const asked = await ask(path, { Accept: "text/markdown" });
       if (retired.includes(path)) expect([path, plain.status]).toEqual([path, 410]);
@@ -402,9 +404,9 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
     expect([response.status, response.headers.get("Content-Type")]).toEqual([200, 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"']);
     expect(response.headers.get("Link")).toBe(`<${SITE}/.well-known/api-catalog>; rel="api-catalog"`);
     const { linkset } = (await response.json()) as { linkset: Record<string, unknown>[] };
-    expect(linkset[0]).toEqual({ anchor: `${SITE}/.well-known/api-catalog`, item: [{ href: `${SITE}/api/v2/entries` }] });
-    expect(linkset[1]).toEqual({ anchor: `${SITE}/api/v2/entries`, "service-desc": [{ href: `${SITE}/api/v2/openapi.json`, type: "application/json" }], "service-doc": [{ href: `${SITE}/docs/api/`, type: "text/html" }] });
-    for (const [href, type] of [[`${SITE}/api/v2/entries`, "application/json"], [`${SITE}/api/v2/openapi.json`, "application/json"], [`${SITE}/docs/api/`, "text/html"]] as const) {
+    expect(linkset[0]).toEqual({ anchor: `${SITE}/.well-known/api-catalog`, item: [{ href: `${SITE}/api/v3/entries` }] });
+    expect(linkset[1]).toEqual({ anchor: `${SITE}/api/v3/entries`, "service-desc": [{ href: `${SITE}/api/v3/openapi.json`, type: "application/json" }], "service-doc": [{ href: `${SITE}/docs/api/`, type: "text/html" }] });
+    for (const [href, type] of [[`${SITE}/api/v3/entries`, "application/json"], [`${SITE}/api/v3/openapi.json`, "application/json"], [`${SITE}/docs/api/`, "text/html"]] as const) {
       const answer = await ask(href);
       expect([href, answer.status, answer.headers.get("Content-Type")?.split(";")[0]]).toEqual([href, 200, type]);
     }
@@ -416,7 +418,7 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
 // real data, the docs, and the products' pages as built.
 describe("the build in dist/", () => {
   const built = join(ROOT, "dist");
-  const ready = existsSync(join(built, "data", "v2")) && existsSync(join(ROOT, "data", "published", "bundle")) && existsSync(join(built, "index.html.md"));
+  const ready = existsSync(join(built, "data", "v3")) && existsSync(join(ROOT, "data", "published", "bundle")) && existsSync(join(built, "index.html.md"));
 
   it.skipIf(!ready)("gives every page a markdown twin that says what the page's file says: every entry, provider and model, the lists and the docs", { timeout: 600_000 }, async () => {
     const index = indexOfBuild(built);

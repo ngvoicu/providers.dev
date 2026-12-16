@@ -1,5 +1,5 @@
-// npm run compare:readings: verify /api/v2/readings/{provider} against /api/v2/entries, /api/v2/examples.json,
-// `adds: null` (unknownRewrite) semantics, and optionally a local built `data/published/v2` snapshot.
+// npm run compare:readings: verify /api/v3/readings/{provider} against /api/v3/entries, /api/v3/examples.json,
+// `adds: null` (unknownRewrite) semantics, and optionally a local built `data/published/v3` snapshot.
 // Sends no model request, reads no credentials, uses Cache-Control: no-cache and zero unknown query params.
 //
 // With the entry pages of a built publication (`--built`, a `--dir` inside one, or `--page <published-dir>`), every
@@ -8,17 +8,19 @@
 // every request (batch or not, each service tier, region, context threshold, cache write lifetime, dated change), and
 // the figures the rendered entry page prints, with the five safe values and their sources and dates.
 //
-//   npm run compare:readings -- [--api <url>] [--dir <v2-dir> | --built] [--against <v2-dir>] [--page <published-dir>] [--json <file>]
+//   npm run compare:readings -- [--api <url>] [--dir <v3-dir> | --built] [--against <v3-dir>] [--page <published-dir>] [--json <file>]
 import { writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import type { z } from "zod";
-import { forecastClaudeBlock, observeClaudeAnswer, settleClaudeWrite } from "../src/core/v2/claude.ts";
-import { AnsweredAttempt, type ExampleCase, type ReadingJSON } from "../src/core/v2/contract.ts";
-import { evaluateReading, type ModelReading } from "../src/core/v2/readings.ts";
-import { normalizeFacts } from "../src/core/v2/rules.ts";
-import { observeCacheBody } from "../src/core/v2/wire-facts.ts";
-import { fetchV2Answers, loadV2Published, type V2Answers } from "./lib/clients-check/answers.ts";
+import { forecastClaudeBlock, observeClaudeAnswer, settleClaudeWrite } from "../src/core/v3/claude.ts";
+import { AnsweredAttempt, type ExampleCase, type ProviderReadingsJSON, type ReadingJSON } from "../src/core/v3/contract.ts";
+import { derivePiPairs } from "../src/core/v3/projection.ts";
+import { evaluateReading } from "../src/core/v3/readings.ts";
+import { normalizeFacts } from "../src/core/v3/rules.ts";
+import { expandCache } from "../src/core/v3/select.ts";
+import { observeCacheBody } from "../src/core/v3/wire-facts.ts";
+import { fetchV3Answers, loadV3Published, type V3Answers } from "./lib/clients-check/answers.ts";
 import { pageApiParity, type PriceParity } from "./lib/page-api-parity.ts";
 import { isPagePublication, readPagePublication } from "./lib/page-publication.ts";
 
@@ -53,16 +55,16 @@ function matchesSubset(actual: unknown, expected: unknown): boolean {
   return Object.entries(expected).every(([key, value]) => Object.hasOwn(record, key) && matchesSubset(record[key], value));
 }
 
-function verifyExamples(answers: V2Answers, push: (diff: Difference) => void): number {
+function verifyExamples(answers: V3Answers, push: (diff: Difference) => void): number {
   const fixture = answers.examples;
   const byProvider = new Map(fixture.providers.map(({ provider, readings }) => [provider, new Map(readings.map((row) => [row.model, row]))]));
   const byId = new Map(fixture.cases.map((vector) => [vector.id, vector]));
-  const findReading = (vector: (typeof fixture.cases)[number]): { generatedAt: string; reading: ModelReading } | null => {
+  const findReading = (vector: (typeof fixture.cases)[number]): { provider: string; generatedAt: string; reading: ReadingJSON } | null => {
     const { provider, model } = vector.route;
     const alternate = vector.snapshot ?? (vector.snapshot_case ? byId.get(vector.snapshot_case)?.snapshot : undefined);
     const reading = alternate ? alternate.data.readings.find((row) => row.model === model) : byProvider.get(provider)?.get(model);
     if (!reading) return null;
-    return { reading, generatedAt: alternate?.meta.generated_at ?? fixture.generated_at };
+    return { provider, reading, generatedAt: alternate?.meta.generated_at ?? fixture.generated_at };
   };
   for (const vector of fixture.cases as z.infer<typeof ExampleCase>[]) {
     const found = findReading(vector);
@@ -70,17 +72,17 @@ function verifyExamples(answers: V2Answers, push: (diff: Difference) => void): n
       push({ scope: "examples", target: vector.id, field: "route", expected: `${vector.route.provider}/${vector.route.model}`, got: null });
       continue;
     }
-    const { reading, generatedAt } = found;
+    const { provider, reading, generatedAt } = found;
     const facts = normalizeFacts(vector.facts);
     if (vector.body) {
-      const observed = observeCacheBody(reading, facts, vector.body, vector.block);
+      const observed = observeCacheBody(provider, reading, facts, vector.body, vector.block);
       if (!matchesSubset(facts, observed)) {
         push({ scope: "examples", target: vector.id, field: "body", expected: observed, got: facts });
       }
     }
     if (vector.observation && vector.observed_attempt && vector.answer) {
       const attempt = AnsweredAttempt.parse(observeClaudeAnswer(vector.observed_attempt, vector.observation));
-      const settled = settleClaudeWrite(reading, facts, generatedAt, vector.answer, attempt, vector.total ?? null);
+      const settled = settleClaudeWrite(provider, reading, facts, generatedAt, vector.answer, attempt, vector.total ?? null);
       if (!matchesSubset(settled, vector.expect)) {
         push({ scope: "examples", target: vector.id, field: "settle", expected: vector.expect, got: settled });
       }
@@ -104,7 +106,7 @@ function verifyExamples(answers: V2Answers, push: (diff: Difference) => void): n
   return fixture.cases.length;
 }
 
-function compareAgainst(served: readonly ReadingJSON[], baseline: readonly ReadingJSON[], push: (diff: Difference) => void): number {
+function compareAgainst(served: readonly ProviderReadingsJSON[], baseline: readonly ProviderReadingsJSON[], push: (diff: Difference) => void): number {
   const byProvider = new Map(baseline.map((item) => [item.provider, item]));
   const servedMap = new Map(served.map((item) => [item.provider, item]));
   const ids = [...new Set([...byProvider.keys(), ...servedMap.keys()])].sort();
@@ -123,15 +125,15 @@ function compareAgainst(served: readonly ReadingJSON[], baseline: readonly Readi
 }
 
 async function main(): Promise<number> {
-  const sourceDir = args.dir ? resolve(args.dir) : args.built ? join(ROOT, "data", "published", "v2") : undefined;
+  const sourceDir = args.dir ? resolve(args.dir) : args.built ? join(ROOT, "data", "published", "v3") : undefined;
   const pageDir = args.page ? resolve(args.page) : sourceDir && (args.built || isPagePublication(dirname(sourceDir))) ? dirname(sourceDir) : undefined;
   if (pageDir && !isPagePublication(pageDir)) {
-    log(`compare:readings: ${args.built ? "--built" : "--page"} requires a complete page publication (bundle, v2, site/data/entries and index) at ${pageDir}`);
+    log(`compare:readings: ${args.built ? "--built" : "--page"} requires a complete page publication (bundle, v3, site/data/entries and index) at ${pageDir}`);
     return 1;
   }
   const answers = sourceDir
-    ? loadV2Published(sourceDir)
-    : await fetchV2Answers({ ...(args.api ? { baseUrl: args.api } : {}) });
+    ? loadV3Published(sourceDir)
+    : await fetchV3Answers({ ...(args.api ? { baseUrl: args.api } : {}) });
 
   log(
     `providers.dev API v${answers.api_version} (contract ${answers.meta.contract_version}): dataset ${answers.meta.dataset_version} of ${answers.meta.generated_at}, ${answers.readings.length} providers (${answers.readings_bytes} bytes), examples sha256 ${answers.examples_sha256.slice(0, 12)}`,
@@ -146,14 +148,16 @@ async function main(): Promise<number> {
 
   const exampleCases = verifyExamples(answers, push);
 
-  const entryReadings = new Map<string, ModelReading>();
+  const piPairs = derivePiPairs(answers.readings, answers.meta.directory.pi_routes);
+  const entryReadings = new Map<string, ReadingJSON>();
   let listedCount = 0;
   let withPiCount = 0;
   for (const provider of answers.readings) {
     for (const reading of provider.readings) {
-      if (reading.pi.length > 0) withPiCount += 1;
-      if (reading.entry) entryReadings.set(`${reading.provider}/${reading.model}`, reading);
-      else listedCount += 1;
+      const ref = `${provider.provider}/${reading.model}`;
+      if ((piPairs.get(ref)?.length ?? 0) > 0) withPiCount += 1;
+      if (reading.listing_only) listedCount += 1;
+      else entryReadings.set(ref, reading);
     }
   }
 
@@ -179,24 +183,28 @@ async function main(): Promise<number> {
       ...(summary.provider === "alibaba" || summary.provider === "alibaba-cn" ? { request_option: "cache:implicit" } : {}),
     };
     const evaluated = evaluateReading(reading, facts, answers.meta.generated_at);
+    const cache = expandCache(reading.cache);
     const [input, output] = evaluated.price;
     const basis = input === null && output === null ? null : evaluated.billing === "included" ? "reference" : evaluated.billing;
+    const conditional = [
+      ...(reading.price?.billing ?? []),
+      ...(reading.price?.text ?? []),
+      ...(reading.price?.other ?? []).flatMap(({ rates }) => rates),
+    ].some(({ when }) => Object.keys(when).length > 0);
     const checks: Array<[string, unknown, unknown]> = [
       ["access", summary.access, evaluated.access],
       ["recommended_api", summary.recommended_api, evaluated.recommended_api],
-      ["cache", summary.cache, reading.cache.support],
-      ["limits", summary.limits, evaluated.limits],
+      ["cache", summary.cache, cache.support],
+      ["limits", { input_window: summary.limits.input_window, max_output: summary.limits.max_output }, evaluated.limits],
       ["price.input", summary.price.input, input],
       ["price.output", summary.price.output, output],
       ["price.basis", summary.price.basis, basis],
-      ["price.conditional", summary.price.conditional, [...reading.pricing.billing, ...reading.pricing.rates.text, ...reading.pricing.rates.other.flatMap(({ rates }) => rates)].some(({ when }) => Object.keys(when).length > 0)],
-      ["source_conflicts", summary.source_conflicts, reading.source_conflicts],
-      ["client_drift", summary.client_drift, reading.client_drift],
+      ["price.conditional", summary.price.conditional, conditional],
     ];
     for (const [field, expected, got] of checks) {
       if (!isDeepStrictEqual(expected, got)) push({ scope: "entries", target: ref, field, expected, got });
     }
-    if (reading.controls["cache.retention"].support === "supported") {
+    if (cache.retention_support === "supported") {
       addsNullChecked += 1;
       const unknownRewrite = evaluateReading(reading, facts, answers.meta.generated_at, null, true);
       if (unknownRewrite.retention_s !== null || unknownRewrite.rely_on_s !== null || unknownRewrite.price[3] !== null) {
@@ -216,7 +224,7 @@ async function main(): Promise<number> {
 
   let againstProviders = 0;
   if (args.against) {
-    const baseline = loadV2Published(resolve(args.against));
+    const baseline = loadV3Published(resolve(args.against));
     againstProviders = compareAgainst(answers.readings, baseline.readings, push);
   }
 

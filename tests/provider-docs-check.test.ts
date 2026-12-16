@@ -808,7 +808,7 @@ describe("end-to-end publish() and sync() integration", () => {
     expect(meta.issues.filter((i) => i.code === "provider-docs-withdrawn").map((i) => i.target)).toEqual(["anthropic/claude-opus-5-5#price"]);
     expect(meta.issues.filter((i) => i.code === "provider-docs-unrecorded")).toEqual([]);
 
-    // /api/v2/meta contract shape: exact 4 keys per page, status in PAGE_STATUSES.
+    // Provider docs check contract shape: exact 4 keys per page, status in PAGE_STATUSES.
     const metaAnthropic = meta.provider_docs.find((s) => s.id === "anthropic-docs")!;
     for (const p of metaAnthropic.pages) {
       expect(Object.keys(p).sort()).toEqual(["confirmed", "read", "status", "url"]);

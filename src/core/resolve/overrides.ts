@@ -74,6 +74,7 @@ export function applyOverrides(state: ResolveState): void {
           const stated = priceConditions.get(model) ?? { texts: [], evidence: [] };
           priceConditions.set(model, { texts: [...stated.texts, ...rule.price_conditions], evidence: [...stated.evidence, ...rule.evidence] });
         }
+        if (rule.promotional) state.pricePromotional.add(model);
         if (rule.request_controls) controlDeclarations.set(model, [...new Map([...(controlDeclarations.get(model) ?? []), ...rule.request_controls].map((control) => [control.id, control])).values()]);
         if (rule.default_effort) effortStatements.set(model, { value: rule.default_effort, evidence: rule.evidence });
         if (rule.unknown) {

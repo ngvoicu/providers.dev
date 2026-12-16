@@ -20,12 +20,12 @@ import { summarize, type Summary } from "../src/core/entries.ts";
 import { derivePricing } from "../src/core/policies.ts";
 import type { PricingRuleInput } from "../src/core/policy-contract.ts";
 import { NS, type Catalog, type ModelExtension } from "../src/core/schema.ts";
-import { Reading as ReadingSchema, type ReadingJSON } from "../src/core/v2/contract.ts";
-import { structuralKey } from "../src/core/v2/select.ts";
+import { Reading as ReadingSchema, type ProviderReadingsJSON, type ReadingJSON } from "../src/core/v3/contract.ts";
+import { expandCache, structuralKey } from "../src/core/v3/select.ts";
 import { ROOT } from "./helpers.ts";
 import { initPagesFixture } from "./pages-fixtures.ts";
 
-type Reading = ReadingJSON["readings"][number];
+type Reading = ReadingJSON;
 type Publication = PagePublication;
 
 /** The report in a few lines, for the log and for a failing assertion's message. */
@@ -43,7 +43,7 @@ const summaryOf = (report: ParityReport): string =>
 function changed(data: Publication, ref: string, api: (reading: Reading) => void, page?: (summary: Summary) => void, options: ParityOptions = data.options): ParityReport & { found: ParityDifference[] } {
   const summary = data.summaries.get(ref)!;
   const served = data.readings.find((one) => one.provider === summary.provider)!;
-  const copy = structuredClone(served.readings.find((one) => one.entry && one.model === summary.model)!);
+  const copy = structuredClone(served.readings.find((one) => !one.listing_only && one.model === summary.model)!);
   api(copy);
   const mine = structuredClone(summary);
   page?.(mine);
@@ -61,12 +61,12 @@ describe("the page and the API on a fixture's publication", () => {
     data = readPagePublication(join(fixture.dataDir, "published"));
   });
 
-  it("requires the page bundle for --built even when the v2 publication is intact", async () => {
+  it("requires the page bundle for --built even when the v3 publication is intact", async () => {
     const fixture = await initPagesFixture();
     const dir = join(fixture.dataDir, "published");
     expect(isPagePublication(dir)).toBe(true);
     renameSync(join(dir, "bundle"), join(dir, "missing-bundle"));
-    const result = spawnSync(process.execPath, ["scripts/compare-readings.ts", "--built", "--dir", join(dir, "v2")], { cwd: ROOT, encoding: "utf8" });
+    const result = spawnSync(process.execPath, ["scripts/compare-readings.ts", "--built", "--dir", join(dir, "v3")], { cwd: ROOT, encoding: "utf8" });
     expect(result.status, result.stderr).toBe(1);
     expect(result.stderr).toContain("--built requires a complete page publication (bundle");
   });
@@ -106,77 +106,96 @@ describe("the page and the API on a fixture's publication", () => {
     const page = { ...summary, pricing: fresh.pricing, price_in: fresh.price_in, price_out: fresh.price_out, price_at_publication: fresh.price_at_publication };
     const tables = pageTables({ [summary.provider]: { models: { [summary.model]: model } } } as unknown as Catalog, data.options.generatedAt, "fixture");
     const served = data.readings.find((one) => one.provider === summary.provider)!;
-    const reading = { ...served.readings.find((one) => one.entry && one.model === summary.model)!, pricing: tables.pricing.get(ref)! };
-    const at = reading.pricing.rates.text.findIndex((row) => isRow(row.when, { service_tier: "standard", batch: true }));
-    expect(reading.pricing.rates.text[at]!.value!.output).toBe(7.5);
+    const reading: Reading = { ...served.readings.find((one) => !one.listing_only && one.model === summary.model)!, price: tables.pricing.get(ref)!.price };
+    const at = reading.price!.text!.findIndex((row) => isRow(row.when, { service_tier: "standard", batch: true }));
+    expect(reading.price!.text![at]!.value!.output).toBe(7.5);
     const options = { ...data.options, ...tables };
     const parity = (one: Reading, others: ParityOptions) => pageApiParity(new Map([[ref, page]]), [{ ...served, readings: [one] }], others);
     expect(parity(reading, options).differences, summaryOf(parity(reading, options))).toEqual([]);
 
     const mutated = structuredClone(reading);
-    mutated.pricing.rates.text[at]!.value!.output = 15;
+    mutated.price!.text![at]!.value!.output = 15;
     expect(parity(mutated, {}).differences).toEqual([]);
     const found = parity(mutated, options).differences;
     expect(found).toEqual(expect.arrayContaining([
-      { ref, quantity: "price", field: `pricing.rates.text[${at}] {"service_tier":"standard","batch":true} output`, page: "7.5", api: "15" },
+      { ref, quantity: "price", field: `price.text[${at}] {"service_tier":"standard","batch":true} output`, page: "7.5", api: "15" },
       { ref, quantity: "price", field: 'request {"service_tier":"standard","batch":true,"region":"global","input_tokens":0,"cache_hint":"none"} text.output', page: "7.5", api: "15" },
       { ref, quantity: "price", field: 'rendered conditional rate "Batch request" Output at {"service_tier":"standard","batch":true,"region":"global","input_tokens":0,"cache_hint":"none"}', page: "7.5", api: "15" },
     ]));
   });
 
   it("finds a hard-coded lifetime the page does not show, a lifetime from pi.dev, a limit with no label and a price of another source", () => {
-    const [provider] = data.readings.filter((one) => one.readings.some((reading) => reading.entry && reading.cache.short_profile !== null));
-    const reading = provider!.readings.find((one) => one.entry && one.cache.short_profile !== null)!;
-    const ref = `${reading.provider}/${reading.model}`;
-    const edit = (change: (copy: typeof reading) => void): ReadingJSON[] => data.readings.map((one) => (one !== provider ? one : { ...one, readings: one.readings.map((item) => {
+    const [provider] = data.readings.filter((one) => one.readings.some((reading) => !reading.listing_only && expandCache(reading.cache).short_profile !== null));
+    const reading = provider!.readings.find((one) => !one.listing_only && expandCache(one.cache).short_profile !== null)!;
+    const ref = `${provider!.provider}/${reading.model}`;
+    const edit = (change: (copy: Reading) => void): ProviderReadingsJSON[] => data.readings.map((one) => (one !== provider ? one : { ...one, readings: one.readings.map((item) => {
       if (item !== reading) return item;
       const copy = structuredClone(item);
       change(copy);
       return copy;
     }) }));
-    const found = (readings: ReadingJSON[]) => pageApiParity(data.summaries, readings).differences.filter((item) => item.ref === ref).map((item) => item.quantity);
+    const found = (readings: ProviderReadingsJSON[]) => pageApiParity(data.summaries, readings).differences.filter((item) => item.ref === ref).map((item) => item.quantity);
     // X2: an hour the projection adds that the page does not show.
     expect(found(edit((copy) => {
-      copy.cache.long_profile = "1h";
-      copy.cache.profiles["1h"] = { ...copy.cache.profiles[copy.cache.short_profile!]!, retention_s: 3600, rely_on_s: 3600, stamp: { source: "provider-docs", date: "2026-12-04" } };
+      const expanded = expandCache(copy.cache);
+      const short = expanded.short_profile!;
+      copy.cache = {
+        support: expanded.support,
+        short_profile: short,
+        long_profile: "1h",
+        profiles: {
+          ...expanded.profiles,
+          "1h": { ...expanded.profiles[short]!, retention_s: 3600, rely_on_s: 3600, source: "provider-docs", date: "2026-12-04" },
+        },
+        regimes: [...expanded.regimes],
+      };
     }))).toContain("cache_long");
     // X3: a lifetime stamped pi.dev.
-    expect(found(edit((copy) => void (copy.cache.profiles[copy.cache.short_profile!]!.stamp = { source: "pi.dev", date: "2026-11-26" })))).toContain("cache_short");
+    expect(found(edit((copy) => {
+      const expanded = expandCache(copy.cache);
+      const short = expanded.short_profile!;
+      copy.cache = {
+        ...copy.cache,
+        support: expanded.support,
+        short_profile: short,
+        profiles: { ...expanded.profiles, [short]: { ...expanded.profiles[short]!, source: "pi.dev", date: "2026-11-26" } },
+      };
+    }))).toContain("cache_short");
     // A limit the page does not show, with no `listing` label, is a difference; with it, the allowed fallback.
-    const unlabelled = edit((copy) => void (copy.limits.max_output = 999));
+    const unlabelled = edit((copy) => void (copy.limits = { ...copy.limits, max_output: { value: 999, source: "models.dev" } }));
     expect(found(unlabelled)).toContain("max_output");
     // A price stamped with another source.
-    expect(found(edit((copy) => void (copy.pricing.stamp = { source: "pi.dev", date: null })))).toContain("price");
+    expect(found(edit((copy) => void (copy.price = { ...copy.price, source: "pi.dev" })))).toContain("price");
     // An entry with no reading.
     expect(found(data.readings.map((one) => (one !== provider ? one : { ...one, readings: one.readings.filter((item) => item !== reading) })))).toEqual(["entry"]);
   });
 
   it("allows a limit the page leaves Unknown only where the reading labels it as the provider's listing", () => {
-    const provider = data.readings.find((one) => one.readings.some((reading) => reading.entry))!;
-    const reading = provider.readings.find((one) => one.entry)!;
-    const ref = `${reading.provider}/${reading.model}`;
+    const provider = data.readings.find((one) => one.readings.some((reading) => !reading.listing_only))!;
+    const reading = provider.readings.find((one) => !one.listing_only)!;
+    const ref = `${provider.provider}/${reading.model}`;
     const summary = data.summaries.get(ref)!;
     const blank = { ...summary, safe: { ...summary.safe, max_output: { ...summary.safe.max_output, value: null, source: null, date: null, sources: [] } } };
     const summaries = new Map(data.summaries).set(ref, blank);
-    const labelled = data.readings.map((one) => (one !== provider ? one : { ...one, readings: one.readings.map((item) => (item !== reading ? item : { ...item, limits: { ...item.limits, max_output: 4096 }, limit_notes: { ...item.limit_notes, max_output: { source: "listing" as const, date: "2026-11-29", at_least: false, reason: null } } })) }));
+    const labelled = data.readings.map((one) => (one !== provider ? one : { ...one, readings: one.readings.map((item) => (item !== reading ? item : { ...item, limits: { ...item.limits, max_output: { value: 4096, source: "listing" as const, date: "2026-11-29" } } })) }));
     const report = pageApiParity(summaries, labelled);
     expect(report.listing).toEqual([{ ref, quantity: "max_output", value: 4096, date: "2026-11-29" }]);
     expect(report.differences.filter((item) => item.ref === ref)).toEqual([]);
-    const unlabelled = data.readings.map((one) => (one !== provider ? one : { ...one, readings: one.readings.map((item) => (item !== reading ? item : { ...item, limits: { ...item.limits, max_output: 4096 } })) }));
+    const unlabelled = data.readings.map((one) => (one !== provider ? one : { ...one, readings: one.readings.map((item) => (item !== reading ? item : { ...item, limits: { ...item.limits, max_output: { value: 4096, source: "models.dev" as const } } })) }));
     expect(pageApiParity(summaries, unlabelled).differences.filter((item) => item.ref === ref).map((item) => item.quantity)).toEqual(["max_output"]);
   });
 
   it("never allows a listing figure for a limit providers.dev withholds on purpose, whichever limit, and allows the withholding left unknown", () => {
-    const provider = data.readings.find((one) => one.readings.some((reading) => reading.entry))!;
-    const reading = provider.readings.find((one) => one.entry)!;
-    const ref = `${reading.provider}/${reading.model}`;
+    const provider = data.readings.find((one) => one.readings.some((reading) => !reading.listing_only))!;
+    const reading = provider.readings.find((one) => !one.listing_only)!;
+    const ref = `${provider.provider}/${reading.model}`;
     const summary = data.summaries.get(ref)!;
     const withholding = { source: "providers.dev" as const, value: null, withheld: true, at_least: false, below: null, scope: null, date: "2026-12-12", evidence_url: "https://example.com/docs", client: null, client_label: null, client_kind: null, evaluation_id: null };
     const imported = { ...withholding, source: "models.dev" as const, value: 4096, withheld: false, date: "2026-12-11", evidence_url: null };
     for (const quantity of ["input_window", "max_output"] as const) {
       const withheld = { ...summary.safe[quantity], value: null, at_least: false, scope: null, source: "providers.dev" as const, date: "2026-12-12", agreement: "differ" as const, sources: [withholding, quantity === "input_window" ? { ...imported, scope: "window" as const } : imported] };
       const summaries = new Map(data.summaries).set(ref, { ...summary, safe: { ...summary.safe, [quantity]: withheld } });
-      const served = (value: number | null, source: "listing" | "providers.dev" | null) => data.readings.map((one) => (one !== provider ? one : { ...one, readings: one.readings.map((item) => (item !== reading ? item : { ...item, limits: { ...item.limits, [quantity]: value }, limit_notes: { ...item.limit_notes, [quantity]: { source, date: "2026-12-12", at_least: false, reason: null } } })) }));
+      const served = (value: number | null, source: "listing" | "providers.dev" | null) => data.readings.map((one) => (one !== provider ? one : { ...one, readings: one.readings.map((item) => (item !== reading ? item : { ...item, limits: { ...item.limits, [quantity]: source ? { value, source, date: "2026-12-12" } : undefined } })) }));
       // Filled from the listing, labelled as such: a difference, and no allowed fallback.
       const refilled = pageApiParity(summaries, served(4096, "listing"));
       expect(refilled.listing.filter((item) => item.ref === ref), quantity).toEqual([]);
@@ -229,10 +248,12 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
     const times = ["12:59", "13:00", "23:59", "00:00"].map((time) => ({ at: `${data.generated_at.slice(0, 10)}T${time}:00Z`, figures: 0 }));
     for (const provider of data.readings) {
       for (const reading of provider.readings) {
-        if (!reading.entry) continue;
-        const summary = data.summaries.get(`${reading.provider}/${reading.model}`)!;
+        if (reading.listing_only) continue;
+        const ref = `${provider.provider}/${reading.model}`;
+        const summary = data.summaries.get(ref)!;
         const html = data.options.page(summary, reading)!;
-        for (const time of times) renderedPriceDifferences(html, summary, reading, time.at, () => void (time.figures += 1));
+        const withheld = data.options.withheld.get(ref) ?? [];
+        for (const time of times) renderedPriceDifferences(html, summary, reading, withheld, time.at, () => void (time.figures += 1));
       }
     }
     for (const { at, figures } of times) expect(figures, at).toBe(report.price.figures);
@@ -251,21 +272,27 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
     const fable = data.summaries.get("vercel/anthropic/claude-fable-5.2")!;
     expect([fable.safe.cache_long.value, fable.safe.cache_long.source, fable.safe.cache_long.date]).toEqual([3600, "providers.dev", "2026-12-04"]);
     const vercel = data.readings.find((one) => one.provider === "vercel")!.readings.find((one) => one.model === "anthropic/claude-fable-5.2")!;
-    expect(vercel.cache.profiles["1h"]).toMatchObject({ retention_s: 3600, rely_on_s: 3600, stamp: { source: "providers.dev", date: "2026-12-04" } });
-    expect(vercel.cache.regimes).toEqual([{ when: { api: "responses", cache_hint: "1h", request_option: "caching:auto" }, value: "1h" }, { when: {}, value: "5m" }]);
+    expect(vercel.cache?.profiles?.["1h"]).toMatchObject({ retention_s: 3600, rely_on_s: 3600, source: "providers.dev", date: "2026-12-04" });
+    expect(vercel.cache?.regimes).toEqual([{ when: { api: "responses", cache_hint: "1h", request_option: "caching:auto" }, value: "1h" }, { when: {}, value: "5m" }]);
     const copilot = data.readings.find((one) => one.provider === "github-copilot")!;
     for (const model of ["claude-fable-5.2", "claude-haiku-5.5", "claude-opus-5.5", "claude-sonnet-5.5"]) {
       const summary = data.summaries.get(`github-copilot/${model}`)!;
       expect([summary.safe.cache_short.value, summary.safe.cache_long.value], model).toEqual([null, null]);
       const reading = copilot.readings.find((one) => one.model === model)!;
-      expect([reading.cache.short_profile, reading.cache.long_profile, Object.keys(reading.cache.profiles)], model).toEqual([null, null, []]);
+      const expanded = expandCache(reading.cache);
+      expect([expanded.short_profile, expanded.long_profile, Object.keys(expanded.profiles)], model).toEqual([null, null, []]);
     }
   });
 
   describe("fails each price the API changes alone, or the page alone (RRC-01, RRC-02)", () => {
     const neon = "google/gemini-4-neon";
-    const reading = (ref: string): Reading => data.readings.find((one) => one.provider === ref.slice(0, ref.indexOf("/")))!.readings.find((one) => one.entry && `${one.provider}/${one.model}` === ref)!;
-    const row = (ref: string, when: object): number => reading(ref).pricing.rates.text.findIndex((one) => isRow(one.when, when));
+    const reading = (ref: string): Reading => {
+      const slash = ref.indexOf("/");
+      const prov = ref.slice(0, slash);
+      const model = ref.slice(slash + 1);
+      return data.readings.find((one) => one.provider === prov)!.readings.find((one) => !one.listing_only && one.model === model)!;
+    };
+    const row = (ref: string, when: object): number => (reading(ref).price?.text ?? []).findIndex((one) => isRow(one.when, when));
     const batch = { service_tier: "standard", batch: true };
     const claude = "claude-subscription/claude-opus-5-5";
     const image = "alibaba-cn/qwen-image-2.0";
@@ -277,10 +304,10 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
       const intro = (summary: Summary) => {
         summary.pricing.introductory = { list_from: "2099-01-01", until: "2098-12-31", price_in: 4, price_out: 20 };
       };
-      const options = { generatedAt: data.generated_at };
+      const options = { generatedAt: data.generated_at, withheld: data.options.withheld };
       const before = changed(data, claude, () => {}, intro, options).price;
       const after = changed(data, claude, (copy) => {
-        for (const { value } of copy.pricing.rates.text) if (value) value.cache_read = null;
+        for (const { value } of copy.price?.text ?? []) if (value) value.cache_read = null;
       }, intro, options).price;
       for (const category of ["not_requestable", "introductory"] as const) {
         const moved = before.numeric[category] - after.numeric[category];
@@ -292,7 +319,7 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
     it("checks the profile, write and lifetime actually selected for the Messages API and one-hour hint", () => {
       const ref = "anthropic/claude-opus-5-5";
       const { found } = changed(data, ref, (copy) => {
-        const regime = copy.cache.regimes.find(({ when }) => when.api === "messages" && when.cache_hint === "1h")!;
+        const regime = copy.cache!.regimes!.find(({ when }) => when.api === "messages" && when.cache_hint === "1h")!;
         expect(regime.value).toBe("1h");
         regime.value = "5m";
         ReadingSchema.parse(copy);
@@ -308,7 +335,7 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
 
     it("exercises API-specific request options as well as a bare hint", () => {
       const { found } = changed(data, "vercel/anthropic/claude-fable-5.2", (copy) => {
-        copy.cache.regimes[0]!.when.request_option = "caching:other";
+        copy.cache!.regimes![0]!.when.request_option = "caching:other";
       });
       for (const option of ["caching:auto", "caching:other"]) {
         expect(found.some(({ field }) => field?.startsWith("evaluateReading ") && field.includes(option) && field.endsWith("rely_on_s"))).toBe(true);
@@ -326,9 +353,10 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
       input.amount = 88;
       const served = reading(ref);
       const html = data.options.page(summary, served)!;
+      const withheld = data.options.withheld.get(ref) ?? [];
       const minutes = new Set([0, 1, 719, 779, 780, 781, 1379, 1380, 1381, 1439]);
-      for (const provider of data.readings) for (const { pricing: { rates } } of provider.readings) {
-        for (const { when } of [...rates.text, ...rates.other.flatMap((other) => other.rates)]) {
+      for (const provider of data.readings) for (const { price } of provider.readings) {
+        for (const { when } of [...(price?.text ?? []), ...(price?.other ?? []).flatMap((other) => other.rates)]) {
           if (when.utc_window) for (const edge of [when.utc_window.start, when.utc_window.end]) {
             minutes.add((edge + 1439) % 1440);
             minutes.add(edge % 1440);
@@ -337,7 +365,7 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
       }
       for (let day = 0; day < 7; day += 1) for (const minute of minutes) {
         const at = new Date(Date.UTC(2026, 11, 12 + day, 0, minute)).toISOString();
-        const found = renderedPriceDifferences(html, summary, served, at, () => {});
+        const found = renderedPriceDifferences(html, summary, served, withheld, at, () => {});
         expect(found, at).toEqual([{ field: expect.stringContaining(`conditional rate "${label}" Input`), page: "88", api: String(rate) }]);
       }
     });
@@ -347,9 +375,10 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
       const summary = data.summaries.get(ref)!;
       const served = reading(ref);
       const html = data.options.page(summary, served)!;
+      const withheld = data.options.withheld.get(ref) ?? [];
       for (const bad of [html.replace("From 13:00 UTC", "?"), html.replace("$0.629685", "?"), html.replace('class="rate-charge"', 'class="lost"')]) {
         expect(bad).not.toBe(html);
-        const found = renderedPriceDifferences(bad, summary, served, data.generated_at, () => {});
+        const found = renderedPriceDifferences(bad, summary, served, withheld, data.generated_at, () => {});
         expect(found.some((item) => item.field.startsWith("rendered conditional rate"))).toBe(true);
       }
     });
@@ -413,7 +442,7 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
 
     it("reads the API at the next change even when both printed prices agree with the entry", () => {
       const { found } = changed(data, databricks, (copy) => {
-        const row = copy.pricing.rates.text.find(({ when }) => when.region === "global" && when.date_range?.from === "2027-02-01")!;
+        const row = copy.price!.text!.find(({ when }) => when.region === "global" && when.date_range?.from === "2027-02-01")!;
         expect(row.value!.input).toBe(0.625);
         row.value!.input = 9.625;
       });
@@ -536,16 +565,16 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
     it("rejects a schema-valid duplicate before the correct last reference meter", () => {
       const ref = "alibaba-coding-plan-cn/qwen3.5-plus";
       const { found } = changed(data, ref, (copy) => {
-        const reference = copy.pricing.reference;
-        if (reference?.status !== "known" || !reference.rates) throw new Error("expected API list rates");
-        const rates = reference.rates.other;
+        const reference = copy.price?.reference;
+        if (reference?.status !== "known" || !reference.other) throw new Error("expected API list rates");
+        const rates = reference.other;
         const duplicate = structuredClone(rates.find((item) => item.meter === "text.reasoning_output")!);
         expect(duplicate.rates[0]!.value).toBe(2.4);
         duplicate.rates[0]!.value = 99;
         rates.unshift(duplicate);
         ReadingSchema.parse(copy);
       });
-      expect(found).toContainEqual({ ref, quantity: "price", field: "pricing.reference.rates.other text.reasoning_output (USD per 1000000 token) meter count", page: "1", api: "2" });
+      expect(found).toContainEqual({ ref, quantity: "price", field: "price.reference.other text.reasoning_output (USD per 1000000 token) meter count", page: "1", api: "2" });
     });
 
     it.each([
@@ -563,11 +592,12 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
       const summary = data.summaries.get(ref)!;
       const served = reading(ref);
       const html = data.options.page(summary, served)!;
+      const withheld = data.options.withheld.get(ref) ?? [];
       const mutated = html.replace(`$${rate}`, `$${changed}`);
       for (const at of times) {
         let count = 0;
-        expect(renderedPriceDifferences(html, summary, served, at, () => void (count += 1)), at).toEqual([]);
-        const found = renderedPriceDifferences(mutated, summary, served, at, () => {});
+        expect(renderedPriceDifferences(html, summary, served, withheld, at, () => void (count += 1)), at).toEqual([]);
+        const found = renderedPriceDifferences(mutated, summary, served, withheld, at, () => {});
         expect(found, at).toEqual([{ field: expect.stringContaining(field), page: changed, api: rate }]);
         expect(count, at).toBe(figures);
       }
@@ -575,15 +605,15 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
 
     it("RRC-01: google/gemini-4-neon's standard batch output served as 15 instead of 7.5 passed the check of source and date, and fails this one, named", () => {
       const at = row(neon, batch);
-      expect(reading(neon).pricing.rates.text[at]!.value!.output).toBe(7.5);
-      const change = (copy: Reading) => void (copy.pricing.rates.text[at]!.value!.output = 15);
+      expect(reading(neon).price!.text![at]!.value!.output).toBe(7.5);
+      const change = (copy: Reading) => void (copy.price!.text![at]!.value!.output = 15);
       // Before (the price's source and date alone): no difference, and the price counted the same.
       const before = changed(data, neon, change, undefined, {});
       expect(before.found).toEqual([]);
       expect(before.same.price).toBe(before.entries);
       // Now: the row, the request and the page's printed batch rate each name the 7.5 the page has and the 15 the API serves.
       const { found } = changed(data, neon, change);
-      expect(found).toContainEqual({ ref: neon, quantity: "price", field: `pricing.rates.text[${at}] {"service_tier":"standard","batch":true} output`, page: "7.5", api: "15" });
+      expect(found).toContainEqual({ ref: neon, quantity: "price", field: `price.text[${at}] {"service_tier":"standard","batch":true} output`, page: "7.5", api: "15" });
       expect(found).toContainEqual({ ref: neon, quantity: "price", field: 'request {"service_tier":"standard","batch":true,"region":"global","input_tokens":0,"cache_hint":"none"} text.output', page: "7.5", api: "15" });
       expect(found).toContainEqual({ ref: neon, quantity: "price", field: 'rendered conditional rate "Batch request" Output at {"service_tier":"standard","batch":true,"region":"global","input_tokens":0,"cache_hint":"none"}', page: "7.5", api: "15" });
       expect(found.every((item) => item.quantity === "price" && (item.page === "7.5" || item.page.startsWith("7.5")) && item.api === "15"), JSON.stringify(found)).toBe(true);
@@ -592,73 +622,76 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
     it("(a) a rule order changed: the same rows, another order", () => {
       const at = row(neon, batch);
       const { found } = changed(data, neon, (copy) => {
-        const rows = copy.pricing.rates.text;
+        const rows = copy.price!.text!;
         [rows[at - 1], rows[at]] = [rows[at]!, rows[at - 1]!];
       });
-      expect(found.find((item) => item.field === "pricing.rates.text: rule order"), JSON.stringify(found)).toMatchObject({ quantity: "price" });
+      expect(found.find((item) => item.field === "price.text: rule order"), JSON.stringify(found)).toMatchObject({ quantity: "price" });
     });
 
     it("(b) a service tier's, a region's and a context threshold's rate", () => {
       const priority = row(neon, { service_tier: "priority", batch: false });
-      const tier = changed(data, neon, (copy) => void (copy.pricing.rates.text[priority]!.value!.output = 30)).found;
-      expect(tier).toContainEqual({ ref: neon, quantity: "price", field: `pricing.rates.text[${priority}] {"service_tier":"priority","batch":false} output`, page: "27", api: "30" });
+      const tier = changed(data, neon, (copy) => void (copy.price!.text![priority]!.value!.output = 30)).found;
+      expect(tier).toContainEqual({ ref: neon, quantity: "price", field: `price.text[${priority}] {"service_tier":"priority","batch":false} output`, page: "27", api: "30" });
       expect(fields(tier)).toContain('request {"service_tier":"priority","batch":false,"region":"global","input_tokens":0,"cache_hint":"none"} text.output');
 
-      const regional = data.readings.flatMap((one) => one.readings).find((one) => one.entry && one.access === "api" && one.pricing.rates.text.some((item) => item.when.region !== undefined && item.when.region !== "global" && item.value?.input))!;
-      const ref = `${regional.provider}/${regional.model}`;
-      const at = regional.pricing.rates.text.findIndex((item) => item.when.region !== undefined && item.when.region !== "global" && item.value?.input);
-      const region = changed(data, ref, (copy) => void (copy.pricing.rates.text[at]!.value!.input! *= 3)).found;
-      expect(fields(region)).toContain(`pricing.rates.text[${at}] ${JSON.stringify(regional.pricing.rates.text[at]!.when)} input`);
-      expect(fields(region).some((field) => field.startsWith("request ") && field.includes(`"region":${JSON.stringify(regional.pricing.rates.text[at]!.when.region)}`))).toBe(true);
+      const regionalPair = data.readings.flatMap((one) => one.readings.map((r) => [one.provider, r] as const)).find(([, one]) => !one.listing_only && one.access === "api" && (one.price?.text ?? []).some((item) => item.when.region !== undefined && item.when.region !== "global" && item.value?.input))!;
+      const [regProv, regional] = regionalPair;
+      const ref = `${regProv}/${regional.model}`;
+      const at = regional.price!.text!.findIndex((item) => item.when.region !== undefined && item.when.region !== "global" && item.value?.input);
+      const region = changed(data, ref, (copy) => void (copy.price!.text![at]!.value!.input! *= 3)).found;
+      expect(fields(region)).toContain(`price.text[${at}] ${JSON.stringify(regional.price!.text![at]!.when)} input`);
+      expect(fields(region).some((field) => field.startsWith("request ") && field.includes(`"region":${JSON.stringify(regional.price!.text![at]!.when.region)}`))).toBe(true);
 
-      const tiered = data.readings.flatMap((one) => one.readings).find((one) => one.entry && one.access === "api" && one.pricing.rates.text.some((item) => item.when.context_tokens_gt !== undefined))!;
-      const above = tiered.pricing.rates.text.findIndex((item) => item.when.context_tokens_gt !== undefined);
-      const threshold = tiered.pricing.rates.text[above]!.when.context_tokens_gt!;
-      const moved = changed(data, `${tiered.provider}/${tiered.model}`, (copy) => void (copy.pricing.rates.text[above]!.when.context_tokens_gt = threshold + 100_000)).found;
-      expect(moved).toContainEqual(expect.objectContaining({ field: `pricing.rates.text[${above}] when`, api: expect.stringContaining(`"context_tokens_gt":${threshold + 100_000}`) }));
+      const tieredPair = data.readings.flatMap((one) => one.readings.map((r) => [one.provider, r] as const)).find(([, one]) => !one.listing_only && one.access === "api" && (one.price?.text ?? []).some((item) => item.when.context_tokens_gt !== undefined))!;
+      const [tierProv, tiered] = tieredPair;
+      const above = tiered.price!.text!.findIndex((item) => item.when.context_tokens_gt !== undefined);
+      const threshold = tiered.price!.text![above]!.when.context_tokens_gt!;
+      const moved = changed(data, `${tierProv}/${tiered.model}`, (copy) => void (copy.price!.text![above]!.when.context_tokens_gt = threshold + 100_000)).found;
+      expect(moved).toContainEqual(expect.objectContaining({ field: `price.text[${above}] when`, api: expect.stringContaining(`"context_tokens_gt":${threshold + 100_000}`) }));
       expect(fields(moved).some((field) => field.startsWith("request ") && field.includes(`"input_tokens":${threshold + 1}`))).toBe(true);
     });
 
     it("(c) a billing, a reference and a withheld meter", () => {
-      const billing = changed(data, neon, (copy) => void (copy.pricing.billing = [{ when: {}, value: "included" }])).found;
-      expect(billing).toContainEqual({ ref: neon, quantity: "price", field: "pricing.billing", page: "billing per_use", api: '"included"' });
-      expect(fields(billing)).toContain("pricing.billing[0] {} (every request) value");
+      const billing = changed(data, neon, (copy) => void (copy.price!.billing = [{ when: {}, value: "included" }])).found;
+      expect(billing).toContainEqual({ ref: neon, quantity: "price", field: "price.billing", page: "billing per_use", api: '"included"' });
+      expect(fields(billing)).toContain("price.billing[0] {} (every request) value");
 
-      expect(reading(claude).pricing.reference).toMatchObject({ status: "known", ref: "anthropic/claude-opus-5-5" });
-      const reference = changed(data, claude, (copy) => void (copy.pricing.reference = { status: "known", ref: "anthropic/claude-sonnet-5-5" })).found;
-      expect(fields(reference)).toEqual(expect.arrayContaining(["pricing.reference", "rendered reference"]));
+      expect(reading(claude).price?.reference).toMatchObject({ status: "known", ref: "anthropic/claude-opus-5-5" });
+      const reference = changed(data, claude, (copy) => void (copy.price!.reference = { status: "known", ref: "anthropic/claude-sonnet-5-5" })).found;
+      expect(fields(reference)).toEqual(expect.arrayContaining(["price.reference", "rendered reference"]));
 
-      const held = data.readings.flatMap((one) => one.readings).find((one) => one.entry && one.pricing.rates.withheld.length > 0 && one.pricing.rates.other.some((meter) => meter.rates.some((item) => item.value === null)))!;
-      const ref = `${held.provider}/${held.model}`;
-      const dropped = changed(data, ref, (copy) => void (copy.pricing.rates.withheld = [])).found;
-      expect(fields(dropped)).toContain("pricing.rates.withheld");
+      const heldPair = data.readings.flatMap((one) => one.readings.map((r) => [one.provider, r] as const)).find(([prov, one]) => !one.listing_only && (data.options.withheld.get(`${prov}/${one.model}`)?.length ?? 0) > 0 && (one.price?.other ?? []).some((meter) => meter.rates.some((item) => item.value === null)))!;
+      const [heldProv, held] = heldPair;
+      const ref = `${heldProv}/${held.model}`;
+      const dropped = changed(data, ref, () => {}, undefined, { ...data.options, withheld: new Map(data.options.withheld).set(ref, []) }).found;
+      expect(fields(dropped)).toContain("price.withheld");
       expect(dropped.some((item) => item.field?.startsWith("rule ") && item.api.startsWith("no withheld meter"))).toBe(true);
       // A figure the page cannot state served as a number: the meter the API withholds, priced.
-      const meter = held.pricing.rates.other.findIndex((item) => item.rates.some((rate) => rate.value === null));
-      const priced = changed(data, ref, (copy) => void copy.pricing.rates.other[meter]!.rates.forEach((rate) => void (rate.value ??= 1))).found;
+      const meter = held.price!.other!.findIndex((item) => item.rates.some((rate) => rate.value === null));
+      const priced = changed(data, ref, (copy) => void copy.price!.other![meter]!.rates.forEach((rate) => void (rate.value ??= 1))).found;
       expect(priced.some((item) => item.field?.startsWith("request ") && item.api === "1"), JSON.stringify(priced)).toBe(true);
     });
 
     it("(d) a cache read rate, a cache write rate and a cache write lifetime", () => {
       const standard = row(neon, { service_tier: "standard" });
-      const read = changed(data, neon, (copy) => void (copy.pricing.rates.text[standard]!.value!.cache_read = 0.3)).found;
-      expect(read).toContainEqual({ ref: neon, quantity: "price", field: `pricing.rates.text[${standard}] {"service_tier":"standard"} cache_read`, page: "0.15", api: "0.3" });
+      const read = changed(data, neon, (copy) => void (copy.price!.text![standard]!.value!.cache_read = 0.3)).found;
+      expect(read).toContainEqual({ ref: neon, quantity: "price", field: `price.text[${standard}] {"service_tier":"standard"} cache_read`, page: "0.15", api: "0.3" });
       expect(fields(read)).toEqual(expect.arrayContaining(["rendered rates table Cache read / 1M tokens", 'request {"service_tier":"standard","batch":false,"region":"global","input_tokens":0,"cache_hint":"none"} text.cache_read']));
 
       const opus = "anthropic/claude-opus-5-5";
-      const rows = reading(opus).pricing.rates.text;
-      const first = rows.findIndex((item) => item.value?.cache_write["1h"] !== undefined && item.value.cache_write["1h"] !== null);
-      const hour = rows[first]!.value!.cache_write["1h"]!;
-      const write = changed(data, opus, (copy) => void (copy.pricing.rates.text[first]!.value!.cache_write["1h"] = hour + 1)).found;
-      expect(write).toContainEqual(expect.objectContaining({ field: `pricing.rates.text[${first}] ${JSON.stringify(rows[first]!.when)} cache_write["1h"]`, page: String(hour), api: String(hour + 1) }));
+      const rows = reading(opus).price!.text!;
+      const first = rows.findIndex((item) => item.value?.cache_write?.["1h"] !== undefined && item.value.cache_write["1h"] !== null);
+      const hour = rows[first]!.value!.cache_write!["1h"]!;
+      const write = changed(data, opus, (copy) => void (copy.price!.text![first]!.value!.cache_write!["1h"] = hour + 1)).found;
+      expect(write).toContainEqual(expect.objectContaining({ field: `price.text[${first}] ${JSON.stringify(rows[first]!.when)} cache_write["1h"]`, page: String(hour), api: String(hour + 1) }));
       expect(fields(write).some((field) => field.startsWith("request ") && field.endsWith("text.cache_write (1h)"))).toBe(true);
       // The lifetime renamed: an hour's write price served as two hours'.
-      const renamed = changed(data, opus, (copy) => void copy.pricing.rates.text.forEach((item) => {
-        if (!item.value || !Object.hasOwn(item.value.cache_write, "1h")) return;
+      const renamed = changed(data, opus, (copy) => void copy.price!.text!.forEach((item) => {
+        if (!item.value?.cache_write || !Object.hasOwn(item.value.cache_write, "1h")) return;
         item.value.cache_write["2h"] = item.value.cache_write["1h"]!;
         delete item.value.cache_write["1h"];
       })).found;
-      expect(fields(renamed)).toEqual(expect.arrayContaining([`pricing.rates.text[${first}] ${JSON.stringify(rows[first]!.when)} cache_write["1h"]`, "rendered rates table Cache write (1 h lifetime) / 1M tokens"]));
+      expect(fields(renamed)).toEqual(expect.arrayContaining([`price.text[${first}] ${JSON.stringify(rows[first]!.when)} cache_write["1h"]`, "rendered rates table Cache write (1 h lifetime) / 1M tokens"]));
     });
 
     it("(e) a figure the page prints that is not the API's: the price answer, the table of rates and a conditional rate", () => {

@@ -13,8 +13,9 @@ import { checkTableDocsSet } from "../src/core/provider-docs/model-tables.ts";
 import type { FetchedDocPage } from "../src/core/provider-docs/page-text.ts";
 import { resolve } from "../src/core/resolve.ts";
 import { AccessRules, OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
-import { entryBuilder } from "../src/core/v2/entries.ts";
-import { evaluateReading } from "../src/core/v2/readings.ts";
+import { entryBuilder } from "../src/core/v3/entries.ts";
+import { projectReading } from "../src/core/v3/projection.ts";
+import { evaluateReading } from "../src/core/v3/readings.ts";
 import { ROOT } from "./helpers.ts";
 
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
@@ -61,8 +62,9 @@ const stored = (file: ProviderDocsFile, body: string) => mergeDocsCheckFile(
 function entryOn(file: ProviderDocsFile, setCheck: ProviderDocsSetCheck, day: string) {
   const { catalog } = resolve({ upstream, access, overrides, providerDocs: [file], providerDocsCheck: { schema: 1, sets: { [file.id]: setCheck } }, additions: [], routes: {}, upstreamDate: "2026-12-11" });
   const at = day + "T12:00:00Z";
-  const entry = entryBuilder(catalog, { generated_at: at, contract_version: 2, dataset_version: "test" }, upstream)({ provider: "meta", model: catalog.meta!.models[ember]!, listing: null, listedAt: null }).data;
-  const rates = (input_tokens: number) => evaluateReading({ ...entry, offers: [], pi: [], entry: true } as never, { api: "responses", at, input_tokens }, at).price.slice(0, 3);
+  const entry = entryBuilder(catalog, { generated_at: at, contract_version: 3, dataset_version: "test" }, upstream)({ provider: "meta", model: catalog.meta!.models[ember]!, listing: null, listedAt: null }).data;
+  const reading = projectReading({ ...entry, offers: [], entry: true }, false);
+  const rates = (input_tokens: number) => evaluateReading(reading, { api: "responses", at, input_tokens }, at).price.slice(0, 3);
   return { stamp: entry.pricing.stamp, rates };
 }
 

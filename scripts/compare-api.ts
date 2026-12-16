@@ -38,8 +38,8 @@ async function runSnapshot(published: string, dist: string): Promise<LedgerLine[
     // Also record 503 responses when ASSETS cannot provide a known file or returns a transient 500.
     const missingAssets = { fetch: async () => new Response(null, { status: 404 }) };
     const errorAssets = { fetch: async () => new Response(null, { status: 500 }) };
-    const firstEntry = requests.find((req) => /^\/api\/v2\/entries\/[^/?]+\/[^?]+$/.test(req) && !req.includes("no-such-model"));
-    const outageTargets = ["/api/v2/openapi.json", ...(firstEntry ? [firstEntry] : [])];
+    const firstReading = requests.find((req) => /^\/api\/v3\/readings\/[^/?]+$/.test(req) && !req.includes("no-such-provider"));
+    const outageTargets = ["/api/v3/openapi.json", "/api/v3/planning", ...(firstReading ? [firstReading] : [])];
     const missingLines = await record(
       { fetch: (request) => app.fetch(request, { ASSETS: missingAssets }) },
       outageTargets,
@@ -48,7 +48,7 @@ async function runSnapshot(published: string, dist: string): Promise<LedgerLine[
     for (const line of missingLines) lines.push({ ...line, request: `${line.request} [missing-asset]` });
     const errorLines = await record(
       { fetch: (request) => app.fetch(request, { ASSETS: errorAssets }) },
-      ["/api/v2/openapi.json"],
+      ["/api/v3/openapi.json"],
       { conditional: false },
     );
     for (const line of errorLines) lines.push({ ...line, request: `${line.request} [error-asset]` });

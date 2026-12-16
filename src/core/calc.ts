@@ -1,9 +1,9 @@
-/** Pure prompt-cache & break-even calculation engine (zero DOM, zero node:*, zero zod, zero clock). */
-import type { EntryJSON, Predicate, RequestFacts } from "./v2/contract.ts";
+/** Pure prompt-cache & break-even calculation engine over v3 readings (zero DOM, zero node:*, zero zod, zero clock). */
+import type { Predicate, ReadingJSON, RequestFacts } from "./v3/contract.ts";
 import {
-  FACT_KEYS, REQUEST_OPTIONS, instantKey, isInstant, match, normalizeFacts, price,
-  representatives, select, structuralKey, testsFact, writePrice, type Rule, type TextCard,
-} from "./v2/select.ts";
+  FACT_KEYS, REQUEST_OPTIONS, expandCache, instantKey, isInstant, match, normalizeFacts, price,
+  representatives, select, structuralKey, testsFact, writePrice, type ExpandedCache, type Rule, type TextCard,
+} from "./v3/select.ts";
 import { fractionDecimal, scaled, usd, type Usd } from "./calc-decimal.ts";
 
 export { REQUEST_OPTIONS };
@@ -32,15 +32,15 @@ export interface Chosen {
 export interface Scenario { workload: Workload; chosen: Chosen; basis: Basis; through: string | null; at: string }
 export type StrategyId = "none" | `cache:${string}` | `keepwarm:${string}`;
 export type UnknownCode =
-  | "unreadable_data" | "no_text_rates" | "fact_needed" | "no_rate_for_request" | "rate_withheld"
+  | "unreadable_data" | "no_text_rates" | "fact_needed" | "no_rate_for_request"
   | "input_price_unknown" | "output_price_unknown" | "cache_read_price_unknown" | "cache_write_price_unknown" | "cache_write_below_input"
   | "no_cache_profile" | "profile_not_requestable" | "lifetime_unknown" | "no_documented_lifetime"
   | "keepwarm_interval_too_short";
 export type CaveatCode =
-  | "lifetime_not_measured" | "measured_below_documented" | "documented_contradicted" | "lifetime_zero"
+  | "lifetime_not_measured" | "measured_below_documented" | "lifetime_zero"
   | "through_client" | "assumes_refresh_on_read" | "implicit_cache" | "included_in_plan" | "billing_mode_needed"
-  | "price_conditions" | "source_conflict" | "time_dependent_rates" | "tier_crossed" | "write_below_input"
-  | "read_not_below_input" | "zero_price" | "nothing_to_cache" | "entry_status";
+  | "price_conditions" | "time_dependent_rates" | "tier_crossed" | "write_below_input"
+  | "read_not_below_input" | "zero_price" | "nothing_to_cache";
 export interface Note<Code> { code: Code; field: string | null; text: string | null }
 export interface Lifetime { seconds: number; basis: Basis; source: string; date: string | null; through: string | null; ping_every_s: number | null }
 export interface CardUse { when: Record<string, unknown>; input: number | null; output: number | null; cache_read: number | null; cache_write: number | null; turns: number; pings: number }
@@ -71,9 +71,8 @@ export interface EntryFrame {
 }
 
 type Fact = keyof RequestFacts;
-type Withheld = EntryJSON["pricing"]["rates"]["withheld"][number];
 type Diag = string | Set<Fact>;
-type Slot = readonly [number | null, bigint | null, Withheld | null, Diag | null];
+type Slot = readonly [number | null, bigint | null, Diag | null];
 type Bracket = readonly [string, Record<string, unknown>, readonly Slot[], () => Diag, boolean];
 type MapRow = readonly [StrategyId, 0 | 1 | 2, number, number | null, boolean, boolean, bigint | null, bigint | null, bigint | null, bigint | null];
 
@@ -83,7 +82,7 @@ const WKEYS = new Set<string>([...SCALARS, "context_tokens_gt", "utc_window", "d
 const METERS = ["input", "output", "cache_read", "cache_write"] as const;
 const meterCode = (j: number) => `${METERS[j]!}_price_unknown` as UnknownCode;
 const MAX_I = BigInt(Number.MAX_SAFE_INTEGER);
-const TEXT_F = "pricing.rates.text", UNK = "unknown", KNOWN = "known", MEAS = "measured", DOC = "documented";
+const TEXT_F = "price.text", UNK = "unknown", KNOWN = "known", MEAS = "measured", DOC = "documented";
 
 const isO = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const isN = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
@@ -107,18 +106,40 @@ export const pingInterval = (L: number): number | null => {
 export const pingsInGap = (gapS: number, intervalS: number): number =>
   gapS <= intervalS ? 0 : Math.floor((gapS - 1) / intervalS);
 
-function badEntry(e: unknown): string | null {
-  if (!isO(e) || !isS(e.provider) || !isS(e.model)) return "entry";
-  const p = e.pricing, c = e.cache, str = (x: unknown) => typeof x === "string";
-  if (!isO(p) || !isO(p.rates)) return "pricing";
-  if (!isTbl(p.rates.text, (v) => v === null || (isO(v) && isO(v.cache_write) && [v.input, v.output, v.cache_read, ...Object.values(v.cache_write)].every(isM)))) return TEXT_F;
-  if (!isA(p.rates.withheld, (w) => isO(w) && isS(w.meter) && isW(w.when) && isA(w.fields, isS)) ||
-    !isTbl(p.billing, (v) => v === null || v === "per_use" || v === "included") ||
-    !isA(p.conditions, str) || !isA(e.source_conflicts, str)) return "pricing";
-  if (p.reference !== null && (!isO(p.reference) || (p.reference.status === KNOWN ? !isS(p.reference.ref) : p.reference.status !== UNK))) return "pricing.reference";
-  if (!isO(c) || !["yes", "no", UNK].includes(c.support as string) || !isO(c.profiles) || !isTbl(c.regimes, (v) => v === null || isS(v))) return "cache";
-  for (const [id, pr] of Object.entries(c.profiles)) {
-    if (!isO(pr) || (pr.rely_on_s !== null && !isN(pr.rely_on_s)) || !isO(pr.stamp) || !isO(pr.documented) || (pr.documented.documented !== null && !isN(pr.documented.documented)) || !isO(pr.through) || !Object.values(pr.through).every(isN)) return `cache.profiles.${id}`;
+function badReading(provider: string, e: unknown): string | null {
+  if (!isS(provider) || !isO(e) || !isS(e.model)) return "reading";
+  const str = (x: unknown) => typeof x === "string";
+  if (e.apis !== undefined && !isA(e.apis, isS)) return "apis";
+  if (e.price !== undefined) {
+    const p = e.price;
+    if (!isO(p)) return "price";
+    if (p.text !== undefined && !isTbl(p.text, (v) => v === null || (
+      isO(v) &&
+      (v.cache_write === undefined || (isO(v.cache_write) && Object.values(v.cache_write).every(isM))) &&
+      [v.input, v.output, v.cache_read].every(isM)
+    ))) return TEXT_F;
+    if (p.billing !== undefined && !isTbl(p.billing, (v) => v === null || v === "per_use" || v === "included")) return "price";
+    if (p.conditions !== undefined && !isA(p.conditions, str)) return "price";
+    if (p.promotional !== undefined && p.promotional !== true) return "price";
+    if (p.reference !== undefined && (!isO(p.reference) || (p.reference.status === KNOWN ? !isS(p.reference.ref) : p.reference.status !== UNK))) return "price.reference";
+  }
+  if (e.cache !== undefined) {
+    const c = e.cache;
+    if (!isO(c) || !["yes", "no", UNK].includes(c.support as string)) return "cache";
+    if (c.regimes !== undefined && !isTbl(c.regimes, (v) => v === null || isS(v))) return "cache";
+    if (c.profiles !== undefined) {
+      if (!isO(c.profiles)) return "cache";
+      for (const [id, pr] of Object.entries(c.profiles)) {
+        if (
+          !isO(pr) ||
+          (pr.rely_on_s !== undefined && !isN(pr.rely_on_s)) ||
+          (pr.retention_s !== undefined && !isN(pr.retention_s)) ||
+          (pr.source !== undefined && !isS(pr.source)) ||
+          (pr.date !== undefined && !isS(pr.date)) ||
+          (pr.through !== undefined && (!isO(pr.through) || !Object.values(pr.through).every((t) => isO(t) && isN(t.rely_on_s))))
+        ) return `cache.profiles.${id}`;
+      }
+    }
   }
   return null;
 }
@@ -143,27 +164,29 @@ function bag<C extends string>() {
   };
 }
 
-const profileOrder = ({ short_profile, long_profile, profiles }: EntryJSON["cache"]) => {
+const profileOrder = ({ short_profile, long_profile, profiles }: ExpandedCache) => {
   const h = [short_profile, long_profile].filter((x, i, a): x is string => !!x && Object.hasOwn(profiles, x) && a.indexOf(x) === i);
   return [...h, ...Object.keys(profiles).filter((k) => !h.includes(k)).sort((a, b) => ((profiles[a]?.rely_on_s ?? Infinity) - (profiles[b]?.rely_on_s ?? Infinity)) || (a < b ? -1 : 1))];
 };
 
-function regimeOf(entry: EntryJSON, id: string, cf: Record<string, unknown>, at?: string) {
+function regimeOf(recApi: string | null, cache: ExpandedCache, id: string, cf: Record<string, unknown>, at?: string) {
   const probe = normalizeFacts(at ? { ...cf, at } : cf);
-  for (const row of entry.cache.regimes) {
+  for (const row of cache.regimes) {
     if (row.value !== id || match(row.when, probe) === false) continue;
-    const facts: Record<string, unknown> = { ...(entry.recommended_api ? { api: entry.recommended_api } : {}), ...cf };
+    const facts: Record<string, unknown> = { ...(recApi ? { api: recApi } : {}), ...cf };
     for (const k of SCALARS) if (row.when[k] !== undefined) facts[k] = row.when[k];
-    if (select(entry.cache.regimes, at ? { ...facts, at } : facts) === id) {
+    if (select(cache.regimes, at ? { ...facts, at } : facts) === id) {
       return { facts, imp: row.when.cache_hint === undefined && row.when.request_option === undefined };
     }
   }
   return null;
 }
 
-/** Extract what the form needs for an entry before any number is entered. */
-export function frame(entry: EntryJSON): EntryFrame {
-  const ws = [...entry.pricing.rates.text, ...entry.pricing.rates.withheld, ...entry.pricing.billing, ...entry.cache.regimes].map((r) => r.when);
+/** Extract what the form needs for a v3 reading before any number is entered. */
+export function frame(reading: ReadingJSON): EntryFrame {
+  const cache = expandCache(reading.cache);
+  const recApi = reading.apis?.[0] ?? null;
+  const ws = [...(reading.price?.text ?? []), ...(reading.price?.billing ?? []), ...cache.regimes].map((r) => r.when);
   const choices: EntryFrame["choices"] = CHOICES.flatMap((key): EntryFrame["choices"] => {
     if (key === "batch") {
       const t = ws.some((w) => w.batch === true), f = ws.some((w) => w.batch === false);
@@ -177,13 +200,20 @@ export function frame(entry: EntryJSON): EntryFrame {
     if (pref && values.includes(pref)) values.unshift(...values.splice(values.indexOf(pref), 1));
     return [{ key, values, initial: pref && values.includes(pref) ? pref : null }];
   });
-  const ids = profileOrder(entry.cache);
+  const ids = profileOrder(cache);
   return {
-    choices, cache: entry.cache.support,
-    through: [...new Set(ids.flatMap((id) => Object.keys(entry.cache.profiles[id]!.through)))].sort(),
+    choices,
+    cache: cache.support,
+    through: [...new Set(ids.flatMap((id) => Object.keys(cache.profiles[id]!.through ?? {})))].sort(),
     profiles: ids.map((id) => {
-      const p = entry.cache.profiles[id]!;
-      return { id, measured_s: p.rely_on_s, documented_s: p.documented.documented, source: p.stamp.source ?? UNK, requestable: entry.cache.support !== "no" && !!regimeOf(entry, id, {}) };
+      const p = cache.profiles[id]!;
+      return {
+        id,
+        measured_s: p.rely_on_s ?? null,
+        documented_s: p.retention_s ?? null,
+        source: p.source ?? UNK,
+        requestable: cache.support !== "no" && !!regimeOf(recApi, cache, id, {}),
+      };
     }),
   };
 }
@@ -215,20 +245,19 @@ function diag<T, U>(tbl: readonly Rule<T>[], i: number, f: RequestFacts, proj: (
   return "n";
 }
 
-function resolverOf(rates: readonly Rule<TextCard | null>[], withheld: readonly Withheld[], sf: Record<string, unknown>, at: string, genAt: string, pid: string | null) {
-  const ts = [...new Set([...rates, ...withheld].flatMap((r) => r.when.context_tokens_gt === undefined ? [] : [r.when.context_tokens_gt]))];
+function resolverOf(rates: readonly Rule<TextCard | null>[], sf: Record<string, unknown>, at: string, genAt: string, pid: string | null) {
+  const ts = [...new Set(rates.flatMap((r) => r.when.context_tokens_gt === undefined ? [] : [r.when.context_tokens_gt]))];
   const memo = new Map<number, Bracket>(), early = instantKey(at) < instantKey(genAt);
   return (n: number): Bracket => {
     const bi = ts.filter((t) => n > t).length, hit = memo.get(bi);
     if (hit) return hit;
     const rf = { ...sf, input_tokens: n, at }, nf = normalizeFacts(rf);
     const sl: Slot[] = METERS.map((mt) => {
-      if (mt === "cache_write" && !pid) return [null, null, null, null];
-      const wh = withheld.find((w) => w.meter === `text.${mt}` && match(w.when, nf) !== false) ?? null;
-      if (wh || early) return [null, null, wh, wh ? null : "n"];
+      if (mt === "cache_write" && !pid) return [null, null, null];
+      if (early) return [null, null, "n"];
       const pr = (c: TextCard | null) => c ? (mt === "cache_write" ? writePrice(c, pid) : c[mt]) : null;
       const v = price(rates, rf, genAt, pr);
-      return v !== null ? [v, scaled(v), null, null] : [null, null, null, diag(rates, 0, nf, pr)];
+      return v !== null ? [v, scaled(v), null] : [null, null, diag(rates, 0, nf, pr)];
     });
     const hits: Predicate[] = [];
     for (const row of rates) {
@@ -244,11 +273,10 @@ function resolverOf(rates: readonly Rule<TextCard | null>[], withheld: readonly 
   };
 }
 
-function slotUnk([r, s, wh, d]: Slot, j: number, pid: string | null, early: boolean, add: ReturnType<typeof bag<UnknownCode>>["add"]): void {
+function slotUnk([r, s, d]: Slot, j: number, pid: string | null, early: boolean, add: ReturnType<typeof bag<UnknownCode>>["add"]): void {
   if (s !== null) return;
   const mf = `text.${METERS[j]!}`;
-  if (wh) add("rate_withheld", mf, wh.fields.join(", "));
-  else if (early) add("no_rate_for_request", "at");
+  if (early) add("no_rate_for_request", "at");
   else if (r !== null) add("unreadable_data", mf);
   else if (!d || d === "n") add("no_rate_for_request", TEXT_F);
   else if (d instanceof Set) FACT_KEYS.forEach((f) => { if (d.has(f)) add("fact_needed", f); });
@@ -302,43 +330,46 @@ export function unreadableEvaluation(ref = { provider: "", model: "" }, field: s
   };
 }
 
-/** Validate a `/api/v2/entries/{provider}/{model}` envelope (`contract_version === 2`) and evaluate it. */
-export function evaluateResponse(env: unknown, scenario: Scenario, expected?: { provider: string; model: string }): Evaluation {
+/** Validate a `/api/v3/readings/{provider}` envelope (`contract_version === 3`) and evaluate one model from it. */
+export function evaluateResponse(env: unknown, scenario: Scenario, expected: { provider: string; model: string }): Evaluation {
   checkScenario(scenario);
-  const ref = expected ?? { provider: "", model: "" };
-  if (!isO(env) || !isO(env.meta) || !isO(env.data)) return unreadableEvaluation(ref, "envelope");
-  if (env.meta.contract_version !== 2) return unreadableEvaluation(ref, "meta.contract_version", String(env.meta.contract_version));
-  if (!isInstant(env.meta.generated_at)) return unreadableEvaluation(ref, "meta.generated_at");
-  if (expected && (env.data.provider !== expected.provider || env.data.model !== expected.model)) return unreadableEvaluation(ref, "data", "mismatch");
-  return evaluate(env.data as unknown as EntryJSON, env.meta.generated_at, scenario);
+  if (!isO(env) || !isO(env.meta) || !isO(env.data)) return unreadableEvaluation(expected, "envelope");
+  if (env.meta.contract_version !== 3) return unreadableEvaluation(expected, "meta.contract_version", String(env.meta.contract_version));
+  if (!isInstant(env.meta.generated_at)) return unreadableEvaluation(expected, "meta.generated_at");
+  if (env.data.provider !== expected.provider || !Array.isArray(env.data.readings)) return unreadableEvaluation(expected, "data", "mismatch");
+  const found = (env.data.readings as unknown[]).find((r) => isO(r) && r.model === expected.model && r.listing_only !== true);
+  if (!found) return unreadableEvaluation(expected, "data", "mismatch");
+  return evaluate(expected.provider, found as unknown as ReadingJSON, env.meta.generated_at, scenario);
 }
 
-/** Evaluate all strategies, exact break-even gap map, and closed forms for one entry and scenario. */
-export function evaluate(entry: EntryJSON, generatedAt: string, scenario: Scenario): Evaluation {
+/** Evaluate all strategies, exact break-even gap map, and closed forms for one v3 reading and scenario. */
+export function evaluate(provider: string, reading: ReadingJSON, generatedAt: string, scenario: Scenario): Evaluation {
   checkScenario(scenario);
-  const ref = isO(entry) ? { provider: isS(entry.provider) ? entry.provider : "", model: isS(entry.model) ? entry.model : "" } : { provider: "", model: "" };
-  const bad = isInstant(generatedAt) ? badEntry(entry) : "meta.generated_at";
+  const ref = { provider: isS(provider) ? provider : "", model: isO(reading) && isS(reading.model) ? reading.model : "" };
+  const bad = isInstant(generatedAt) ? badReading(provider, reading) : "meta.generated_at";
   if (bad) return unreadableEvaluation(ref, bad);
 
   const { workload: w, chosen, basis, through, at } = scenario;
   const { prompt: P, fresh: U, output: O, turns: T, burst: B, gap_s: G, within_s: g, growth } = w;
   const fixed = growth === "fixed", isDoc = basis === DOC;
-  const { pricing, cache, recommended_api: recApi, source_conflicts: sc, status } = entry;
-  const { text: rates, withheld } = pricing.rates, noText = !rates.length;
+  const cache = expandCache(reading.cache);
+  const recApi = reading.apis?.[0] ?? null;
+  const rates = reading.price?.text ?? [];
+  const billingTable = reading.price?.billing ?? [];
+  const conditions = reading.price?.conditions ?? [];
+  const noText = !rates.length;
   const cf = Object.fromEntries(CHOICES.flatMap((k) => chosen[k] !== undefined ? [[k, chosen[k]]] : []));
-  const eCav = bag<CaveatCode>(), eUnk = bag<UnknownCode>(), confs = new Set(sc);
+  const eCav = bag<CaveatCode>(), eUnk = bag<UnknownCode>();
 
-  if (status !== null) eCav.add("entry_status", "status", status);
-  pricing.conditions.forEach((s) => eCav.add("price_conditions", "pricing.conditions", s));
-  for (const q of ["price", "cache_short", "cache_long"] as const) if (confs.has(q)) eCav.add("source_conflict", q);
+  conditions.forEach((s) => eCav.add("price_conditions", "price.conditions", s));
 
-  const billing = select(pricing.billing, cf);
-  if (billing === "included") eCav.add("included_in_plan", "pricing.billing", SUBSCRIPTION_DISCLAIMER);
-  else if (!billing && pricing.billing.length) {
-    const bd = diag(pricing.billing, 0, normalizeFacts(cf), (v) => v);
+  const billing = select(billingTable, cf);
+  if (billing === "included") eCav.add("included_in_plan", "price.billing", SUBSCRIPTION_DISCLAIMER);
+  else if (!billing && billingTable.length) {
+    const bd = diag(billingTable, 0, normalizeFacts(cf), (v) => v);
     if (bd instanceof Set && bd.has("billing_mode")) eCav.add("billing_mode_needed", "billing_mode");
   }
-  const reference = pricing.reference?.status === KNOWN ? pricing.reference.ref : null;
+  const reference = reading.price?.reference?.status === KNOWN ? reading.price.reference.ref : null;
   if (noText) eUnk.add("no_text_rates", TEXT_F);
 
   const pIds = cache.support !== "no" ? profileOrder(cache) : [];
@@ -347,31 +378,39 @@ export function evaluate(entry: EntryJSON, generatedAt: string, scenario: Scenar
   const base = { ...(recApi ? { api: recApi } : {}), ...cf };
   const noTok = fixed ? !P : !P && !U && !O;
   const pMeta = pIds.map((id) => {
-    const { rely_on_s: rely, stamp, documented: doc, through: thr } = cache.profiles[id]!;
-    const reg = regimeOf(entry, id, cf, at);
+    const pr = cache.profiles[id]!;
+    const rely = pr.rely_on_s ?? null;
+    const docS = pr.retention_s ?? null;
+    const src = pr.source ?? null;
+    const dt = pr.date ?? null;
+    const thr = pr.through ?? {};
+    const reg = regimeOf(recApi, cache, id, cf, at);
     const via = !isDoc && through !== null && Object.hasOwn(thr, through);
-    const sec = isDoc ? doc.documented : via ? thr[through]! : rely;
+    const sec = isDoc ? docS : via ? thr[through]!.rely_on_s : rely;
     const life: Lifetime | null = sec === null ? null : {
-      seconds: sec, basis, source: isDoc ? DOC : stamp.source ?? UNK,
-      date: isDoc ? null : stamp.date, through: via ? through : null, ping_every_s: pingInterval(sec),
+      seconds: sec,
+      basis,
+      source: isDoc ? DOC : src ?? UNK,
+      date: isDoc ? null : dt,
+      through: via ? through : null,
+      ping_every_s: pingInterval(sec),
     };
     const pc = bag<CaveatCode>();
     const both = (c: CaveatCode, t: string | null = null) => { pc.add(c, id, t); eCav.add(c, id, t); };
     if (life) {
-      if (!isDoc && !via && stamp.source !== MEAS) pc.add("lifetime_not_measured", id, stamp.source);
+      if (!isDoc && !via && src !== MEAS) pc.add("lifetime_not_measured", id, src);
       if (via && through) pc.add("through_client", id, through);
       if (!sec) pc.add("lifetime_zero", id);
     }
-    if (stamp.source === MEAS && rely !== null && doc.documented !== null && rely < doc.documented) both("measured_below_documented", stamp.date);
-    if (doc.status === "contradicted") both("documented_contradicted");
+    if (src === MEAS && rely !== null && docS !== null && rely < docS) both("measured_below_documented", dt);
     if (reg?.imp) both("implicit_cache");
     if (noTok) pc.add("nothing_to_cache", "prompt");
     const facts: Record<string, unknown> = { ...(reg ? reg.facts : base), at };
-    return { id, reg, life, cavs: pc.list, facts, res: resolverOf(rates, withheld, facts, at, generatedAt, id) };
+    return { id, reg, life, cavs: pc.list, facts, res: resolverOf(rates, facts, at, generatedAt, id) };
   });
 
   const hasInter = T > B, isInter = (i: number) => i > 0 && i % B === 0;
-  const noneFacts = { ...base, at }, noneRes = resolverOf(rates, withheld, noneFacts, at, generatedAt, null);
+  const noneFacts = { ...base, at }, noneRes = resolverOf(rates, noneFacts, at, generatedAt, null);
   const strategies: StrategyResult[] = [], mapRows: MapRow[] = [], totals = new Map<StrategyId, bigint>();
 
   const score = (b: Bracket, cnt: readonly [number, number, number, number], pid: string | null, unk?: ReturnType<typeof bag<UnknownCode>>["add"], cav?: ReturnType<typeof bag<CaveatCode>>["add"]) => {
@@ -413,11 +452,8 @@ export function evaluate(entry: EntryJSON, generatedAt: string, scenario: Scenar
     const stop = (state: "unknown" | "not_applicable") =>
       void strategies.push({ id, profile: pid, state, total: null, parts: null, counts: null, unknown: unk.list, caveats: cav.list, lifetime: life, facts, cards: [] });
 
-    if (confs.has("price")) cav.add("source_conflict", "price");
-    if (pid && pid === cache.short_profile && confs.has("cache_short")) cav.add("source_conflict", "cache_short");
-    if (pid && pid === cache.long_profile && confs.has("cache_long")) cav.add("source_conflict", "cache_long");
     const nf = normalizeFacts(facts); delete nf.at;
-    if ([...rates, ...withheld].some((r) => (r.when.utc_window || r.when.date_range) && match(r.when, nf) !== false)) {
+    if (rates.some((r) => (r.when.utc_window || r.when.date_range) && match(r.when, nf) !== false)) {
       cav.add("time_dependent_rates", "at", at); eCav.add("time_dependent_rates", "at", at);
     }
     if (!k && pMeta.some((p) => p.reg?.imp)) cav.add("implicit_cache");

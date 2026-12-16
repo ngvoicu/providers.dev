@@ -2,10 +2,10 @@ import { join } from "node:path";
 import { z } from "zod";
 import { UnknownReasonSchema } from "../../src/core/contract/values.ts";
 import type { Index } from "../../src/core/entries.ts";
-import type { CacheReasons } from "../../src/core/v2/proof-report/types.ts";
+import type { CacheReasons } from "../../src/core/v3/proof-report/types.ts";
 import { readJsonIfExists } from "./files.ts";
 
-// Build input only, like promotion-notes.json. Neither entries nor readings in v2 carry these reasons.
+// Build input only, like promotion-notes.json. Neither entries nor readings in v3 carry these reasons.
 export const CACHE_REASONS_FILE = "cache-reasons.json";
 
 export function cacheReasonsOf(index: Index): Record<string, CacheReasons> {
@@ -24,7 +24,7 @@ const reasons = z.record(z.string(), z.strictObject({
 }));
 
 /** Older snapshots have no file and supply no explanations. */
-export function loadCacheReasons(v2Dir: string): Record<string, CacheReasons> {
-  const file = readJsonIfExists(join(v2Dir, CACHE_REASONS_FILE));
+export function loadCacheReasons(v3Dir: string): Record<string, CacheReasons> {
+  const file = readJsonIfExists(join(v3Dir, CACHE_REASONS_FILE));
   return file === undefined ? {} : reasons.parse(file);
 }

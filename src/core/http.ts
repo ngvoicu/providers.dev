@@ -4,7 +4,7 @@ import type { Meta } from "./schema.ts";
 
 /** What the API answers from: the bundle's data, and the files of the build. */
 export interface ApiData extends BundleData {
-  /** A file of the build, such as /data/v2/… or /data/benchmarks/working-day.json. Null when missing. */
+  /** A file of the build, such as /data/v3/… or /data/benchmarks/working-day.json. Null when missing. */
   asset(path: string): Promise<Response | null>;
 }
 

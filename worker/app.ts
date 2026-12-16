@@ -16,8 +16,8 @@ import { isSitePage, siteRoute, type ProductSite } from "../src/core/product-sit
 import { movedToProvimux, PROVIMUX } from "../src/core/provimux-site.ts";
 import { pageRoute } from "../src/core/served-pages.ts";
 import { movedToTeamVsSolo, TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
-import { handleCatalogEntries, handlePublicData, handleV2, isV2, retiredV1Response, type readingDirectory } from "../src/core/v2/api.ts";
-import { INTERNAL_CATALOG_ENTRIES, isPrivateV2Asset, isRetiredV1, normalizeAssetPath } from "../src/core/v2/routes.ts";
+import { handleCatalogEntries, handlePublicData, handleV3, isV3, retiredV1Response, type readingDirectory } from "../src/core/v3/api.ts";
+import { INTERNAL_CATALOG_ENTRIES, isEliminatedV2, isPrivateV3Asset, isRetiredV1, normalizeAssetPath } from "../src/core/v3/routes.ts";
 import type { Meta } from "../src/core/schema.ts";
 
 export interface Env { ASSETS: AssetBinding }
@@ -171,10 +171,10 @@ async function answer(request: Request, env: Env, bundle: () => BundleData, dire
   // The support page and anything of a product site's build live on that site's subdomain only.
   const moved = movedToProvimux(url) ?? movedToPiCacheKeeper(url) ?? movedToTeamVsSolo(url);
   if (moved) return new Response(null, { status: 301, headers: { Location: moved } });
-  // Implementation assets are internal: private /data/v2/** always answers 404, never 410 or 200.
-  if (isPrivateV2Asset(url.pathname)) return new Response(null, { status: 404 });
+  // Implementation assets are internal: private /data/v3/** and eliminated /api/v2/** & /data/v2/** always answer 404.
+  if (isPrivateV3Asset(url.pathname) || isEliminatedV2(url.pathname)) return new Response(null, { status: 404 });
   if (isRetiredV1(url.pathname)) return retiredV1Response(request);
-  const v2 = isV2(url.pathname);
+  const v3 = isV3(url.pathname);
   const catalog = url.pathname === INTERNAL_CATALOG_ENTRIES;
   const data = url.pathname.startsWith("/data/");
   const page = isPage(url.pathname);
@@ -186,7 +186,7 @@ async function answer(request: Request, env: Env, bundle: () => BundleData, dire
   if (isInternalBuildPath(url.pathname) || (normalizedPath !== null && isInternalBuildPath(normalizedPath))) {
     return new Response(request.method === "HEAD" ? null : "Not found", { status: 404 });
   }
-  if (!v2 && !catalog && !data && !page && !sitemap && !agents && /\.[a-z0-9]+$/i.test(url.pathname)) {
+  if (!v3 && !catalog && !data && !page && !sitemap && !agents && /\.[a-z0-9]+$/i.test(url.pathname)) {
     // A file of the site's root (robots.txt, the icons). Build-internal files (.html, .gz, .deflate) and encoded/traversal
     // paths are not addresses of the site; a missing file gets an empty 404, as before the pages were files.
     if (normalizedPath === null || /\.(html|gz|deflate)$/i.test(url.pathname) || /\.(html|gz|deflate)$/i.test(normalizedPath)) {
@@ -201,7 +201,7 @@ async function answer(request: Request, env: Env, bundle: () => BundleData, dire
   }
   try {
     const snapshot = apiData(bundle(), env, url.origin);
-    if (v2) return await handleV2(request, snapshot, directory);
+    if (v3) return await handleV3(request, snapshot, directory);
     if (catalog) return await handleCatalogEntries(request, snapshot, directory);
     if (url.pathname === "/llms.txt" || sitemap) {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
@@ -219,7 +219,7 @@ async function answer(request: Request, env: Env, bundle: () => BundleData, dire
     return await servedPage(request, env, snapshot.meta);
   } catch {
     // A temporary failure: 503 with Retry-After, never cached.
-    const jsonError = v2 || catalog;
+    const jsonError = v3 || catalog;
     const headers: Record<string, string> = {
       "Cache-Control": "no-store",
       "Retry-After": String(RETRY_AFTER_S),

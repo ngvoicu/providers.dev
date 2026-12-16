@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { expect } from "vitest";
+import { loadProofDataset } from "../scripts/lib/proof-dataset.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { MARK } from "../src/core/page-shell.ts";
@@ -21,10 +22,18 @@ export async function initPagesFixture(): Promise<PagesFixture> {
   const dataDir = tempDataDir();
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
   writeAuthored(dataDir);
-  expect(publish({ dataDir, rootDir: ROOT, now, v2: true }).errors).toEqual([]);
-  const deps = depsFrom(join(dataDir, "published"));
+  expect(publish({ dataDir, rootDir: ROOT, now, v3: true }).errors).toEqual([]);
+  const published = join(dataDir, "published");
+  const deps = depsFrom(published);
   const api = (path: string) => askApi(path, deps);
-  const pageDeps = (read = api): PageDeps => ({ api: read, shell: async () => new Response(shell), site: "https://providers.dev", now });
+  const pageDeps = (read = api): PageDeps => ({
+    api: read,
+    shell: async () => new Response(shell),
+    site: "https://providers.dev",
+    now,
+    withheld: deps.withheld,
+    proofDataset: async () => loadProofDataset(published),
+  });
   const page = (path: string, read = api) => builtPage(path, pageDeps(read));
   return { dataDir, deps, api, pageDeps, page };
 }

@@ -1,14 +1,15 @@
-// The price an entry's page prints is the price /api/v2/readings/<provider> gives the tools that read providers.dev,
+// The price an entry's page prints is the price /api/v3/readings/<provider> gives the tools that read providers.dev,
 // rate by rate (RRC-01, RRC-02). Not only its source and its date (scripts/lib/page-api-parity.ts): every rate of every
 // condition. Three checks, each over every entry:
 //
-// 1. The tables. The reading's `pricing` (each row of each rate table in its order, with its condition and its value;
-//    the billing table; the reference and its rates; the stamp; the conditions) is the pricing the page's own entry
-//    compiles to (`pageTables`, src/core/v2/entries.ts). A rate changed, a row moved, dropped or added, a withheld
-//    meter, a billing or a reference that is not the entry's: each is a difference, named by its row.
+// 1. The tables. The reading's `price` (each row of each rate table in its order, with its condition and its value;
+//    the billing table; the reference and its rates; the stamp; the conditions; plus build-time withheld meters) is
+//    what the page's own entry compiles to (`pageTables`, src/core/v3/entries.ts + projection.ts). A rate changed, a
+//    row moved, dropped or added, a withheld meter, a billing or a reference that is not the entry's: each is a
+//    difference, named by its row.
 // 2. The values. The page's own rules (`pricing.rules`, the rules its Price section prints), read in their listed order
 //    as the page reads them (a set replaces the rate of its charge in its unit, a multiply scales it), give at a request
-//    the price the API's tables give at the same request (src/core/v2/select.ts). The requests: the base one (standard
+//    the price the API's tables give at the same request (src/core/v3/select.ts). The requests: the base one (standard
 //    tier, not batch, global region, an empty context, no cache lifetime asked, at the publication time) and the
 //    request of every row of every rate table of the reading and of every rule of the page (batch or not, each service
 //    tier, each region, a context just above each threshold, each cache write lifetime, each dated change). The
@@ -31,19 +32,37 @@ import { covers, lifetimeKey, product } from "../../src/core/policies.ts";
 import type { Condition, PricingRule, ResultingRate } from "../../src/core/policy-contract.ts";
 import { METER_ORDER, meterLabel, meterRank, ownPrice, PERIOD_LABEL } from "../../src/core/render/words.ts";
 import { ext, type Catalog } from "../../src/core/schema.ts";
-import { durationId, scopesOf } from "../../src/core/v2/conditions.ts";
-import type { Predicate, ReadingJSON } from "../../src/core/v2/contract.ts";
-import { entryBuilder } from "../../src/core/v2/entries.ts";
-import { evaluateReading } from "../../src/core/v2/readings.ts";
-import { intersect } from "../../src/core/v2/rules.ts";
-import { match, REQUEST_OPTIONS, select, structuralKey, writePrice } from "../../src/core/v2/select.ts";
+import { durationId, scopesOf } from "../../src/core/v3/conditions.ts";
+import type { CardJSON, Predicate, PriceJSON, ReadingJSON } from "../../src/core/v3/contract.ts";
+import type { WithheldJSON } from "../../src/core/v3/internal-contract.ts";
+import { entryBuilder } from "../../src/core/v3/entries.ts";
+import { projectCache, projectPrice } from "../../src/core/v3/projection.ts";
+import { evaluateReading } from "../../src/core/v3/readings.ts";
+import { intersect } from "../../src/core/v3/rules.ts";
+import { expandCache, match, REQUEST_OPTIONS, select, structuralKey, writePrice } from "../../src/core/v3/select.ts";
 import { between, markdownCell, markdownTile, plain, tileValue, withoutWarnings } from "./rendered-values.ts";
 
-type Reading = ReadingJSON["readings"][number];
-export type ReadingPricing = Reading["pricing"];
-type Rates = ReadingPricing["rates"];
-type Card = NonNullable<Rates["text"][number]["value"]>;
+type Reading = ReadingJSON;
+export interface ReadingPricing {
+  price: Reading["price"];
+  withheld: readonly WithheldJSON[];
+}
+interface Rates {
+  text: NonNullable<PriceJSON["text"]>;
+  other: NonNullable<PriceJSON["other"]>;
+  withheld: readonly WithheldJSON[];
+}
+type Card = CardJSON;
 type Row<T> = { when: Predicate; value: T };
+
+const ratesOf = (
+  price: Pick<PriceJSON, "text" | "other"> | undefined,
+  withheld: readonly WithheldJSON[] = [],
+): Rates => ({
+  text: price?.text ?? [],
+  other: price?.other ?? [],
+  withheld,
+});
 
 /** What of an entry's page the price checks read: its summary, as the page prints it. */
 export type PricePage = Pick<Summary, "ref" | "access" | "pricing" | "price_in" | "price_out" | "request_controls">;
@@ -81,11 +100,11 @@ export const emptyPriceParity = (): PriceParity => ({
 // ---- 1. The tables
 
 /**
- * The `pricing` /api/v2/readings must serve for each entry, by ref: what the page's own entry (the entry its page is
- * made from, /api/v1/entries/<ref>) compiles to, as the publication compiles it (src/core/v2/entries.ts).
+ * The `price` /api/v3/readings must serve for each entry (plus build-time withheld meters), by ref: what the page's
+ * own entry compiles to, as the publication compiles and projects it (src/core/v3/entries.ts + projection.ts).
  */
 export function pageTables(catalog: Catalog, generatedAt: string, datasetVersion: string) {
-  const build = entryBuilder(catalog, { contract_version: 2, dataset_version: datasetVersion, generated_at: generatedAt });
+  const build = entryBuilder(catalog, { contract_version: 3, dataset_version: datasetVersion, generated_at: generatedAt });
   const pricing = new Map<string, ReadingPricing>();
   const cache = new Map<string, Reading["cache"]>();
   const authored = new Map<string, PricePage["pricing"]>();
@@ -93,8 +112,13 @@ export function pageTables(catalog: Catalog, generatedAt: string, datasetVersion
     for (const model of Object.values(models)) {
       const { data } = build({ provider, model, listing: null, listedAt: null });
       const ref = `${provider}/${model.id}`;
-      pricing.set(ref, JSON.parse(JSON.stringify(data.pricing)) as ReadingPricing);
-      cache.set(ref, data.cache);
+      const projectedPrice = projectPrice(data);
+      const projectedCache = projectCache(data);
+      pricing.set(ref, {
+        price: projectedPrice === undefined ? undefined : (JSON.parse(JSON.stringify(projectedPrice)) as Reading["price"]),
+        withheld: data.pricing.rates.withheld,
+      });
+      cache.set(ref, projectedCache);
       authored.set(ref, ext(model).pricing);
     }
   }
@@ -130,7 +154,7 @@ function tableDifferences<T>(field: string, page: readonly Row<T>[], api: readon
 
 const cardParts = (card: Card | null): Record<string, unknown> => (card === null ? { card: null } : {
   input: card.input, output: card.output, cache_read: card.cache_read,
-  ...Object.fromEntries(Object.entries(card.cache_write).map(([key, value]) => [`cache_write[${JSON.stringify(key)}]`, value])),
+  ...Object.fromEntries(Object.entries(card.cache_write ?? {}).map(([key, value]) => [`cache_write[${JSON.stringify(key)}]`, value])),
 });
 const meterKey = (meter: Rates["other"][number]): string => `${meter.meter} (${meter.currency ?? "no currency"} per ${meter.per ?? "?"} ${meter.unit ?? "unit unknown"})`;
 
@@ -151,20 +175,30 @@ function ratesDifferences(field: string, page: Rates, api: Rates, push: (item: P
   if (structuralKey(a) !== structuralKey(b)) push({ field: `${field}.withheld`, page: said(page.withheld), api: said(api.withheld) });
 }
 
-/** Check 1: the differences of the served pricing from the pricing the page's own entry compiles to. */
+/** Check 1: the differences of the served price from the price the page's own entry compiles to. */
 export function pricingDifferences(page: ReadingPricing, api: ReadingPricing): PriceDifference[] {
   const found: PriceDifference[] = [];
   const push = (item: PriceDifference): void => void found.push(item);
-  ratesDifferences("pricing.rates", page.rates, api.rates, push);
-  tableDifferences("pricing.billing", page.billing, api.billing, (value) => ({ value }), push);
-  const ref = (pricing: ReadingPricing) => (pricing.reference === null ? null : { status: pricing.reference.status, ref: pricing.reference.ref, ...(pricing.reference.status === "unknown" ? { reason: pricing.reference.reason } : {}) });
-  if (structuralKey(ref(page)) !== structuralKey(ref(api))) push({ field: "pricing.reference", page: said(ref(page)), api: said(ref(api)) });
-  const pageRates = page.reference?.status === "known" ? page.reference.rates : undefined;
-  const apiRates = api.reference?.status === "known" ? api.reference.rates : undefined;
-  if (pageRates && apiRates) ratesDifferences("pricing.reference.rates", pageRates, apiRates, push);
-  else if (pageRates || apiRates) push({ field: "pricing.reference.rates", page: pageRates ? "the reference's own rates" : "none", api: apiRates ? "the reference's own rates" : "none" });
-  if (structuralKey(page.stamp) !== structuralKey(api.stamp)) push({ field: "pricing.stamp", page: said(page.stamp), api: said(api.stamp) });
-  if (structuralKey(page.conditions) !== structuralKey(api.conditions)) push({ field: "pricing.conditions", page: said(page.conditions), api: said(api.conditions) });
+  ratesDifferences("price", ratesOf(page.price, page.withheld), ratesOf(api.price, api.withheld), push);
+  tableDifferences("price.billing", page.price?.billing ?? [], api.price?.billing ?? [], (value) => ({ value }), push);
+  const ref = (p: Reading["price"]) => {
+    const r = p?.reference;
+    if (!r) return null;
+    return r.status === "known" ? { status: r.status, ref: r.ref } : { status: r.status, reason: r.reason };
+  };
+  if (structuralKey(ref(page.price)) !== structuralKey(ref(api.price))) push({ field: "price.reference", page: said(ref(page.price)), api: said(ref(api.price)) });
+  const refRates = (p: Reading["price"]): Rates | undefined => {
+    const r = p?.reference;
+    if (r?.status !== "known") return undefined;
+    return (r.text?.length ?? 0) > 0 || (r.other?.length ?? 0) > 0 ? ratesOf(r) : undefined;
+  };
+  const pageRates = refRates(page.price);
+  const apiRates = refRates(api.price);
+  if (pageRates && apiRates) ratesDifferences("price.reference", pageRates, apiRates, push);
+  else if (pageRates || apiRates) push({ field: "price.reference.rates", page: pageRates ? "the reference's own rates" : "none", api: apiRates ? "the reference's own rates" : "none" });
+  const stamp = (p: Reading["price"]) => ({ source: p?.source ?? null, date: p?.date ?? null });
+  if (structuralKey(stamp(page.price)) !== structuralKey(stamp(api.price))) push({ field: "price.stamp", page: said(stamp(page.price)), api: said(stamp(api.price)) });
+  if (structuralKey(page.price?.conditions ?? []) !== structuralKey(api.price?.conditions ?? [])) push({ field: "price.conditions", page: said(page.price?.conditions ?? []), api: said(api.price?.conditions ?? []) });
   return found;
 }
 
@@ -291,11 +325,18 @@ function applying(pricing: Summary["pricing"], slot: Slot, request: PriceRequest
     && holds(rule.when, request, slot.key) !== false);
 }
 
-/** The API's price of a charge at a request: the first row of its table that holds (src/core/v2/select.ts). Null = none. */
+/** The API's price of a charge at a request: the first row of its table that holds (src/core/v3/select.ts). Null = none. */
 function apiValue(rates: Rates, slot: Slot, request: PriceRequest): number | null {
   if (isText(slot)) {
     const field = slot.meter.slice(5) as "input" | "output" | "cache_read" | "cache_write";
-    return select(rates.text, request, (card) => (card === null ? null : field === "cache_write" ? (Object.hasOwn(card.cache_write, slot.key ?? "*") ? card.cache_write[slot.key ?? "*"] ?? null : null) : card[field]));
+    return select(rates.text, request, (card) => {
+      if (card === null) return null;
+      if (field === "cache_write") {
+        const writes = card.cache_write ?? {};
+        return Object.hasOwn(writes, slot.key ?? "*") ? writes[slot.key ?? "*"] ?? null : null;
+      }
+      return card[field];
+    });
   }
   const meter = rates.other.find((item) => item.meter === slot.meter && item.currency === slot.currency && item.unit === slot.unit && item.per === slot.per);
   return meter ? select(meter.rates, slot.key === null ? request : { ...request, cache_hint: slot.key }) : null;
@@ -348,12 +389,14 @@ function rowRequest(base: PriceRequest, when: Predicate, generatedAt: string): P
  * Exercise the entry's compiled decisions and the served ones at the same requests, crossing compatible price
  * rows with the regime guards. Include bare hints (including keyed writes) as well as options sent on the wire.
  */
-export function cacheDifferences(page: Pick<Reading, "pricing" | "cache">, reading: Reading, base: PriceRequest, count: (write: number | null) => void): PriceDifference[] {
+export function cacheDifferences(page: Pick<Reading, "price" | "cache">, reading: Reading, base: PriceRequest, count: (write: number | null) => void): PriceDifference[] {
   const found: PriceDifference[] = [];
-  tableDifferences("cache.regimes", page.cache.regimes, reading.cache.regimes, (profile) => ({ profile }), (item) => found.push(item));
+  const pageCache = expandCache(page.cache);
+  const apiCache = expandCache(reading.cache);
+  tableDifferences("cache.regimes", pageCache.regimes, apiCache.regimes, (profile) => ({ profile }), (item) => found.push(item));
   const requests = new Map<string, PriceRequest>();
-  const rows = [...page.pricing.rates.text, ...reading.pricing.rates.text];
-  const guards: Predicate[] = [{}, ...page.cache.regimes.map(({ when }) => when), ...reading.cache.regimes.map(({ when }) => when)];
+  const rows = [...(page.price?.text ?? []), ...(reading.price?.text ?? [])];
+  const guards: Predicate[] = [{}, ...pageCache.regimes.map(({ when }) => when), ...apiCache.regimes.map(({ when }) => when)];
   for (const hint of new Set(rows.flatMap(({ value }) => Object.keys(value?.cache_write ?? {})))) {
     if (hint !== "*") guards.push({ cache_hint: hint });
   }
@@ -365,7 +408,7 @@ export function cacheDifferences(page: Pick<Reading, "pricing" | "cache">, readi
       if (!when) continue;
       const request = rowRequest(base, when, base.at);
       if (!request) continue;
-      const apis = request.api ? [request.api] : Object.keys(reading.apis);
+      const apis = request.api ? [request.api] : (reading.apis ?? []);
       const options = request.request_option || !needsOption ? [request.request_option] : [undefined, ...REQUEST_OPTIONS];
       for (const api of apis.length ? apis : [undefined]) {
         for (const option of options) {
@@ -376,9 +419,9 @@ export function cacheDifferences(page: Pick<Reading, "pricing" | "cache">, readi
     }
   }
   for (const facts of requests.values()) {
-    const id = select(page.cache.regimes, facts);
-    const profile = id === null ? undefined : page.cache.profiles[id];
-    const write = select(page.pricing.rates.text, facts, (card) => writePrice(card, id ?? "*"));
+    const id = select(pageCache.regimes, facts);
+    const profile = id === null ? undefined : pageCache.profiles[id];
+    const write = select(page.price?.text ?? [], facts, (card) => writePrice(card, id ?? "*"));
     const api = evaluateReading(reading, facts, base.at);
     count(api.price[3] ?? null);
     for (const [field, a, b] of [
@@ -493,15 +536,16 @@ function ended(condition: Condition | null, generatedAt: string): boolean {
  * Check 2 over one entry: the page's figure of every charge at every request against the API's. `count` counts each
  * charge compared in its category; the differences are returned.
  */
-export function priceValueDifferences(page: PricePage, reading: Reading, generatedAt: string, record: (category: PriceCount, api: number | null) => void): PriceDifference[] {
+export function priceValueDifferences(page: PricePage, reading: Reading, withheld: readonly WithheldJSON[], generatedAt: string, record: (category: PriceCount, api: number | null) => void): PriceDifference[] {
   const found: PriceDifference[] = [];
   const pricing = page.pricing;
   const rules = pricing.rules ?? [];
-  const { text, other, withheld } = reading.pricing.rates;
+  const rates = ratesOf(reading.price, withheld);
+  const { text, other } = rates;
   const base = baseRequest(page, generatedAt);
   const intro = pricing.introductory && pricing.introductory.list_from > generatedAt.slice(0, 10) ? pricing.introductory : null;
-  const reference = pricing.billing === "reference" && reading.pricing.reference?.status === "known";
-  const offered = new Set((reading.controls.service_tier.options ?? []).map((option) => option.value));
+  const reference = pricing.billing === "reference" && reading.price?.reference?.status === "known";
+  const offered = new Set(reading.service_tiers ?? []);
 
   // The requests: the base one, every row's of every table, every rule's of the page; each again on the list day of an
   // introductory price, whose rates the page states from that day.
@@ -526,13 +570,13 @@ export function priceValueDifferences(page: PricePage, reading: Reading, generat
   const lifetimes = pageLifetimes(rules);
   for (const item of lifetimes.values()) slot(item);
   const pageKeys = [...lifetimes.values()].filter((item) => item.meter === "text.cache_write").map((item) => item.key!);
-  const profiles = new Set(Object.keys(reading.cache.profiles));
+  const profiles = new Set(Object.keys(expandCache(reading.cache).profiles));
 
   // Every withheld meter of the reading is a rule of the page whose condition reads what no request fact says, and
   // every such rule of the page is withheld: the API says null for it, and says why.
   for (const item of withheld) {
     if (!rules.some((rule) => covers(rule.meter, item.meter) && item.fields.every((field) => fieldsRead(rule.when).has(field)))) {
-      found.push({ field: `pricing.rates.withheld ${item.meter} (${item.fields.join(", ")})`, page: "no rule of the page reads these fields", api: `withheld ${whenText(item.when)}` });
+      found.push({ field: `price.withheld ${item.meter} (${item.fields.join(", ")})`, page: "no rule of the page reads these fields", api: `withheld ${whenText(item.when)}` });
     }
   }
   for (const rule of rules) {
@@ -545,7 +589,7 @@ export function priceValueDifferences(page: PricePage, reading: Reading, generat
 
   for (const request of requests.values()) {
     for (const charge of slots.values()) {
-      const api = apiValue(reading.pricing.rates, charge, request);
+      const api = apiValue(rates, charge, request);
       const count = (category: PriceCount) => record(category, api);
       // A subscription's login: no batch, no region of its own, only the service tiers its controls offer.
       const login = page.access === "subscription";
@@ -713,7 +757,7 @@ function receivedPrice({ text, other, withheld }: Rates): string {
   if (keys.length) price = `${plural(text.length, "text rate rule")}, by ${keys.map((key) => names[key] ?? key).join(", ")}`;
   else if (card) {
     const money = (amount: number | null) => amount === null ? "Unknown" : usdUnrounded(amount);
-    const writes = Object.entries(card.cache_write).map(([key, amount]) => money(amount) + (key === "*" ? "" : ` (${key})`));
+    const writes = Object.entries(card.cache_write ?? {}).map(([key, amount]) => money(amount) + (key === "*" ? "" : ` (${key})`));
     price = `Input ${money(card.input)} · Output ${money(card.output)} · Cache read ${money(card.cache_read)}`;
     if (writes.length) price += " · Cache write " + writes.join(", ");
     price += " per 1M tokens";
@@ -771,12 +815,14 @@ function outsideWindows(rates: Rates, at: string): string {
  * Check 3 over one entry: HTML figures against the API at the request each stands for, and Markdown cells
  * against those figures. Count the two formats separately: one cell may hold multiple charges.
  */
-export function renderedPriceDifferences(html: string, page: PricePage, reading: Reading, generatedAt: string, figure: (markdown?: boolean) => void, markdown: string | null = null, authored = page.pricing): PriceDifference[] {
+export function renderedPriceDifferences(html: string, page: PricePage, reading: Reading, withheld: readonly WithheldJSON[], generatedAt: string, figure: (markdown?: boolean) => void, markdown: string | null = null, authored = page.pricing): PriceDifference[] {
   const found: PriceDifference[] = [];
   const text = withoutWarnings(html);
-  const reference = reading.pricing.reference;
+  const ownRates = ratesOf(reading.price, withheld);
+  const reference = reading.price?.reference;
+  const refHasRates = reference?.status === "known" && ((reference.text?.length ?? 0) > 0 || (reference.other?.length ?? 0) > 0);
   // The page quotes the API's list, including regions and tiers the login's own table cannot offer.
-  const rates = page.pricing.billing === "reference" && reference?.status === "known" && reference.rates ? reference.rates : reading.pricing.rates;
+  const rates = page.pricing.billing === "reference" && refHasRates ? ratesOf(reference, withheld) : ownRates;
   const intro = authored.introductory && authored.introductory.list_from > generatedAt.slice(0, 10) ? authored.introductory : null;
   // The page prints the price from the list day of an introductory price that has not ended (the API's price that
   // day), and the price of a request no conditional rate applies to: at an hour outside every window of the tables.
@@ -833,7 +879,7 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
   // The winning value in Provenance is the list pair. Used by describes the actual reading.
   const priceRows = markdown?.split("\n").filter((line) => line.startsWith("| Price"));
   const provenance = between(text, '<th scope="row">Price</th><td data-label="Value">', "</td>");
-  const received = between(text, '<th scope="row">Price<div class="hint"><code>pricing.rates</code>, <code>pricing.stamp</code></div></th><td data-label="Received">', "</td>");
+  const received = between(text, '<th scope="row">Price<div class="hint"><code>price</code></div></th><td data-label="Received">', "</td>");
   const pair = ["text.input", "text.output"].map((meter) => apiValue(rates, textSlot(meter), base)
     ?? (held(meter, base) ? authoredBase.find((rate) => rate.meter === meter)?.amount ?? null : null));
   const winning = pair.every((amount) => amount === null) ? (page.pricing.billing === "not_applicable" ? "In plan" : "Unknown")
@@ -841,7 +887,7 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
     : pair.map((amount) => amount === null ? "–" : usdUnrounded(amount)).join(" / ") + " input / output, per 1M tokens";
   checkWords("Provenance price", provenance && plain(provenance), markdownCell(priceRows?.find((line) => line.startsWith("| Price |"))), winning);
   checkWords("Used by price", received && plain(received.split('<div class="hint">')[0]!),
-    markdownCell(priceRows?.find((line) => line.startsWith("| Price<br>`pricing.rates`")))?.split("<br>")[0], receivedPrice(reading.pricing.rates));
+    markdownCell(priceRows?.find((line) => line.startsWith("| Price<br>`price`")))?.split("<br>")[0], receivedPrice(ownRates));
   const priceTile = tileValue(text, "Price");
   if (priceTile === null) found.push({ field: "rendered price tile", page: "missing", api: "price" });
   else md("price tile", markdownTile(markdown ?? "", "Price"), priceTile);
@@ -919,7 +965,7 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
       priceLines[0]?.split(" · until ")[1], instantText(next.at));
     const charges = [...next.rates].sort((a, b) => meterRank(a.meter) - meterRank(b.meter)).map((rate) => {
       const slot = quotedSlot(rate, rate);
-      const amount = isText(slot) && rates === reading.pricing.rates && slot.key === null
+      const amount = isText(slot) && rates === ownRates && slot.key === null
         ? evaluated.price[TEXT.indexOf(slot.meter)] ?? null : apiValue(rates, slot, request);
       return { label: quoteLabel(slot), slot, amount: amount === null && held(slot.meter, request) ? rate.amount : amount, detail: "" };
     });
@@ -1013,7 +1059,7 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
     const request = conditionRequest(baseRequest(page, listDay), row.when, generatedAt);
     const fields = fieldsRead(row.when);
     if (fields.has("utc_hours") || fields.has("utc_days")) {
-      const instant = scopesOf(row.when, Object.keys(reading.apis), listDay)
+      const instant = scopesOf(row.when, reading.apis ?? [], listDay)
         .map(({ when }) => when.utc_window && instantOf(when, listDay))
         .find((at) => at && holds(row.when, { ...request, at }, null) !== false);
       if (!instant) {
@@ -1056,10 +1102,10 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
   const listed = page.pricing.billing === "reference" && reference?.status === "known" ? escapeHtml(reference.ref) : null;
   figure();
   if ((named?.[2] ?? null) !== listed || (named && named[1] !== escapeHtml(entryHref(named[2]!)))) {
-    found.push({ field: "rendered reference", page: named ? `API list prices of ${named[2]}` : "no reference price", api: reference?.status === "known" ? `pricing.reference.ref ${reference.ref}` : `pricing.reference ${said(reference)}` });
+    found.push({ field: "rendered reference", page: named ? `API list prices of ${named[2]}` : "no reference price", api: reference?.status === "known" ? `price.reference.ref ${reference.ref}` : `price.reference ${said(reference)}` });
   }
   // What the page says is withheld (Used by): every withheld meter of the reading, with its fields.
-  for (const item of reading.pricing.rates.withheld) {
+  for (const item of withheld) {
     figure();
     if (!text.includes(`<code>${escapeHtml(item.meter)}</code> (${escapeHtml(item.fields.join(", "))})`)) found.push({ field: `rendered withheld ${item.meter}`, page: "not said to be withheld", api: `withheld (${item.fields.join(", ")})` });
   }
@@ -1069,12 +1115,12 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
 /** The API's billing of a request that names nothing, as the page's `pricing.billing` says it. */
 export function billingDifference(page: PricePage, reading: Reading): PriceDifference | null {
   const expected = { per_use: "per_use", reference: "included", not_applicable: "included", unknown: null }[page.pricing.billing];
-  const api = select(reading.pricing.billing, { billing_mode: page.access === "subscription" ? "included" : undefined });
-  const reference = reading.pricing.reference;
-  if (api !== expected) return { field: "pricing.billing", page: `billing ${page.pricing.billing}`, api: said(api) };
-  if (page.access !== "subscription" && reference !== null) return { field: "pricing.reference", page: "an API entry: no reference", api: said(reference) };
+  const api = select(reading.price?.billing ?? [], { billing_mode: page.access === "subscription" ? "included" : undefined });
+  const reference = reading.price?.reference ?? null;
+  if (api !== expected) return { field: "price.billing", page: `billing ${page.pricing.billing}`, api: said(api) };
+  if (page.access !== "subscription" && reference !== null) return { field: "price.reference", page: "an API entry: no reference", api: said(reference) };
   if (page.pricing.billing === "reference" && page.pricing.reference_ref !== null && (reference?.status !== "known" || reference.ref !== page.pricing.reference_ref)) {
-    return { field: "pricing.reference", page: `API list prices of ${page.pricing.reference_ref}`, api: said(reference) };
+    return { field: "price.reference", page: `API list prices of ${page.pricing.reference_ref}`, api: said(reference) };
   }
   return null;
 }

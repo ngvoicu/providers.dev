@@ -19,9 +19,9 @@ import { MAX_LIMIT, parseQuery } from "../src/core/query.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import type { Catalog } from "../src/core/schema.ts";
 import { FILES_FIRST } from "../src/core/served-pages.ts";
-import { readingDirectory } from "../src/core/v2/api.ts";
+import { readingDirectory } from "../src/core/v3/api.ts";
 type ReadingDirectory = ReturnType<typeof readingDirectory>;
-import { V2_PATHS, v2Generation } from "../src/core/v2/routes.ts";
+import { V3_PATHS, v3Generation } from "../src/core/v3/routes.ts";
 import { siteWorker } from "../worker/app.ts";
 import { PI_CACHE_KEEPER } from "../src/core/pi-cache-keeper-site.ts";
 import { PROVIMUX } from "../src/core/provimux-site.ts";
@@ -69,15 +69,15 @@ function counting(root: string): { assets: AssetBinding; work: Omit<Work, "statu
   return { assets, work };
 }
 
-/** Load the v2 directory (meta + index) from a published directory. */
+/** Load the v3 directory (meta + index) from a published directory. */
 function directoryOf(publishedDir: string): ReadingDirectory {
   return readingDirectory(
-    readFileSync(join(publishedDir, "v2", "meta.json"), "utf8"),
-    readFileSync(join(publishedDir, "v2", "index.json"), "utf8"),
+    readFileSync(join(publishedDir, "v3", "meta.json"), "utf8"),
+    readFileSync(join(publishedDir, "v3", "index.json"), "utf8"),
   );
 }
 
-/** One request through the Worker, over a bundle, v2 directory and built folder: its status and its work. */
+/** One request through the Worker, over a bundle, v3 directory and built folder: its status and its work. */
 async function ask(root: string, bundle: BundleData, directory: ReadingDirectory, path: string, headers: Record<string, string> = {}): Promise<Work> {
   const { assets, work } = counting(root);
   const started = performance.now();
@@ -97,7 +97,7 @@ const goQuery = (values: Record<string, string>): string => Object.keys(values).
 const NO_RUN = "/data/benchmarks/working-day/runs/2026-01-01-no-run.json";
 const NO_SCENARIO = "/data/benchmarks/working-day/scenarios/0.0.json";
 /** The paths a route may answer 404 on. */
-const MISSING = ["/nothing", "/api/v2/readings/nobody", "/api/v2/providers/nobody", "/data/v2/meta.json", "/data/v2/examples.json", NO_RUN, NO_SCENARIO];
+const MISSING = ["/nothing", "/api/v3/readings/nobody", "/api/v2/meta", "/api/v2/entries", "/data/v3/meta.json", "/data/v3/examples.json", "/data/v2/meta.json", NO_RUN, NO_SCENARIO];
 /** Retired legacy v1 endpoints that must answer 410 Gone with zero asset reads. */
 const RETIRED = [
   "/api/v1/meta", "/api/v1/openapi.json", "/api/v1/catalog", "/api/v1/facets", "/api/v1/entries", "/api/v1/listings",
@@ -110,30 +110,23 @@ function routes(index: Index, root: string): string[] {
   const benchmark = JSON.parse(readFileSync(join(root, "data", "benchmarks", "working-day.json"), "utf8")) as { index: { run: string }[]; scenarios: { version: string }[] };
   const run = benchmark.index[0] ? `/data/benchmarks/working-day/runs/${benchmark.index[0].run}.json` : NO_RUN;
   const scenario = benchmark.scenarios[0] ? `/data/benchmarks/working-day/scenarios/${benchmark.scenarios[0].version}.json` : NO_SCENARIO;
-  const entry = index.entries[0]!;
   const provider = index.providers[0]!.id;
-  const enc = (ref: string): string => ref.split("/").map(encodeURIComponent).join("/");
   return [
-    // API v2 routes.
-    "/api/v2/meta", "/api/v2/openapi.json", "/api/v2/docs/api", "/api/v2/examples.json",
-    `/api/v2/entries?limit=${MAX_LIMIT}`,
-    `/api/v2/entries/${enc(entry.ref)}`,
-    `/api/v2/entries/${enc(entry.ref)}?expand=evidence,evaluations`,
-    "/api/v2/entries?max_age_months=6&sort=price_in",
-    `/api/v2/providers?limit=${MAX_LIMIT}`,
-    `/api/v2/providers/${provider}`,
-    "/api/v2/providers/nobody",
-    `/api/v2/readings/${provider}`,
-    "/api/v2/readings/nobody",
+    // API v3 routes (all 6).
+    "/api/v3/meta", "/api/v3/openapi.json", "/api/v3/examples.json", "/api/v3/planning",
+    `/api/v3/entries?limit=${MAX_LIMIT}`,
+    "/api/v3/entries?max_age_months=6&sort=price_in",
+    `/api/v3/readings/${provider}`,
+    "/api/v3/readings/nobody",
     // First-party client queries (provimux, pi-cache-keeper, groundtruth, deploy gate).
-    `/api/v2/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: "0" })}`,
-    `/api/v2/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: "200" })}`,
-    `/api/v2/entries?provider=${provider}&limit=200&offset=0`,
+    `/api/v3/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: "0" })}`,
+    `/api/v3/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: "200" })}`,
+    `/api/v3/entries?provider=${provider}&limit=200&offset=0`,
     // Live public /data/* assets.
     "/data/NOTICE.txt", "/data/LICENSE-pi.txt", "/data/LICENSE-models.dev.txt",
     "/data/benchmarks/working-day.json", run, scenario,
-    // Private v2 assets (must stay 404, 0 reads) and retired legacy v1 endpoints (must answer 410, 0 reads).
-    "/data/v2/meta.json", "/data/v2/examples.json",
+    // Eliminated v2 routes, private v3 assets (must stay 404, 0 reads), and retired legacy v1 endpoints (410, 0 reads).
+    "/api/v2/meta", "/api/v2/entries", "/data/v3/meta.json", "/data/v3/examples.json", "/data/v2/meta.json",
     ...RETIRED,
     // The pages and root files the Worker answers.
     "/", "/evidence/", "/docs/api/", "/docs/methodology/", "/index.html.md", "/sitemap.xml", "/sitemap-entries-1.xml", "/llms.txt", "/.well-known/api-catalog", "/favicon.svg", "/nothing",
@@ -165,7 +158,7 @@ beforeAll(async () => {
   // The working-day benchmark: run 1 as groundtruth published it (tests/workday.test.ts).
   mkdirSync(join(dataDir, "sources"), { recursive: true });
   writeFileSync(join(dataDir, "sources", "workday.json"), readFileSync(join(ROOT, "tests", "fixtures", "workday.json")));
-  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z"), v2: true }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z"), v3: true }).errors).toEqual([]);
   root = tempDataDir();
   mkdirSync(join(root, "reference-content", "docs"), { recursive: true });
   for (const document of DOCUMENTS) writeFileSync(join(root, "reference-content", "docs", `${document}.json`), JSON.stringify({ title: document, description: document, lead: document, toc: [], body_html: "<p>…</p>" }));
@@ -175,9 +168,9 @@ beforeAll(async () => {
 }, 120_000);
 
 describe("the work of every route", () => {
-  it("covers every path of API v2", () => {
+  it("covers every path of API v3", () => {
     const asked = routes(deps.index, root).map((path) => path.split("?")[0]!);
-    for (const path of Object.values(V2_PATHS)) {
+    for (const path of Object.values(V3_PATHS)) {
       const pattern = new RegExp(`^${path.replace(/\{model\}/g, ".+").replace(/\{[a-z]+\}/g, "[^/]+")}$`);
       expect(asked.some((item) => pattern.test(item)), path).toBe(true);
     }
@@ -186,26 +179,25 @@ describe("the work of every route", () => {
   it("no route reads more than 45 files, parses more than 512 KB, or reads a legacy summary file", async () => {
     const { work, broken } = await workOf(root, deps, directory, deps.index);
     expect(broken).toEqual([]);
-    const hasExamples = existsSync(join(root, "data", "v2", "examples.json"));
+    const hasExamples = existsSync(join(root, "data", "v3", "examples.json"));
     for (const [path, done] of work) {
       if (RETIRED.includes(path)) expect([path, done.status, done.reads]).toEqual([path, 410, []]);
-      else if (path.startsWith("/data/v2/")) expect([path, done.status, done.reads]).toEqual([path, 404, []]);
-      else if (path === "/api/v2/examples.json" && !hasExamples) expect([path, done.status]).toEqual([path, 503]);
+      else if (path.startsWith("/data/v3/") || path.startsWith("/data/v2/") || path.startsWith("/api/v2/")) expect([path, done.status, done.reads]).toEqual([path, 404, []]);
+      else if (path === "/api/v3/examples.json" && !hasExamples) expect([path, done.status]).toEqual([path, 503]);
       else if (![...MISSING, "/favicon.svg"].includes(path)) expect([path, done.status]).toEqual([path, 200]);
     }
     // The fixture has a run and a scenario of the working-day benchmark, so neither is missing here.
     expect([...work.keys()].filter((path) => path === NO_RUN || path === NO_SCENARIO)).toEqual([]);
-    expect(work.get("/api/v2/readings/nobody")!.status).toBe(404);
+    expect(work.get("/api/v3/readings/nobody")!.status).toBe(404);
   });
 
-  it("answers v2 meta, entries, providers, NOTICE.txt, retired v1, and private /data/v2/ with zero asset reads", async () => {
+  it("answers v3 meta, entries, NOTICE.txt, retired v1, eliminated v2, and private /data/v3/ with zero asset reads", async () => {
     const provider = deps.index.providers[0]!.id;
-    const generation = v2Generation(deps.meta);
+    const generation = v3Generation(deps.meta);
     for (const path of [
-      "/api/v2/meta", "/data/NOTICE.txt", "/api/v2/entries?limit=200", "/_catalog/entries?limit=50",
-      `/api/v2/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: "0" })}`,
-      `/api/v2/entries?provider=${provider}&limit=200&offset=0`,
-      "/api/v2/providers", `/api/v2/providers/${provider}`,
+      "/api/v3/meta", "/data/NOTICE.txt", "/api/v3/entries?limit=200", "/_catalog/entries?limit=50",
+      `/api/v3/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: "0" })}`,
+      `/api/v3/entries?provider=${provider}&limit=200&offset=0`,
     ]) {
       const done = await ask(root, deps, directory, path);
       expect([path, done.status, done.reads]).toEqual([path, 200, []]);
@@ -214,7 +206,7 @@ describe("the work of every route", () => {
       const done = await ask(root, deps, directory, path);
       expect([path, done.status, done.reads]).toEqual([path, 410, []]);
     }
-    for (const path of ["/data/v2/meta.json", `/data/v2/${generation}/openapi.json`]) {
+    for (const path of ["/data/v3/meta.json", `/data/v3/${generation}/openapi.json`, "/api/v2/meta", "/data/v2/meta.json"]) {
       const done = await ask(root, deps, directory, path);
       expect([path, done.status, done.reads]).toEqual([path, 404, []]);
     }
@@ -226,12 +218,12 @@ describe("the work of every route", () => {
     const i32Sort = vi.spyOn(Int32Array.prototype, "sort");
     try {
       for (const path of [
-        "/api/v2/entries",
-        "/api/v2/entries?q=a&sort=name&limit=200",
-        "/api/v2/entries?sort=release_date&order=desc",
-        "/api/v2/entries?sort=price_in&order=asc&cache=yes",
-        "/api/v2/entries?limit=50&q=provider%20model",
-        "/api/v2/entries?limit=50&provider=provider-01&q=model",
+        "/api/v3/entries",
+        "/api/v3/entries?q=a&sort=name&limit=200",
+        "/api/v3/entries?sort=release_date&order=desc",
+        "/api/v3/entries?sort=price_in&order=asc&cache=yes",
+        "/api/v3/entries?limit=50&q=provider%20model",
+        "/api/v3/entries?limit=50&provider=provider-01&q=model",
         "/_catalog/entries?sort=verified&order=desc&limit=50",
       ]) {
         const done = await ask(root, deps, directory, path);
@@ -269,18 +261,9 @@ describe("the work of every route", () => {
     }
   });
 
-  it("reads one private v2 shard for an entry and parses only it", async () => {
-    const generation = v2Generation(deps.meta);
-    for (const entry of deps.index.entries.slice(0, 50)) {
-      const done = await ask(root, deps, directory, `/api/v2/entries/${entry.ref.split("/").map(encodeURIComponent).join("/")}`);
-      expect([entry.ref, done.status, done.reads]).toEqual([entry.ref, 200, [`/data/v2/${generation}/entries/${entry.provider}/${entry.shard}.json`]]);
-      expect(parsedBytes(done)).toBeLessThanOrEqual(SHARD_BYTES);
-    }
-  });
-
-  it("passes v2 readings and public benchmark/licence assets through unparsed", async () => {
+  it("passes v3 readings, planning, openapi, and public benchmark/licence assets through unparsed", async () => {
     const provider = deps.index.providers[0]!.id;
-    for (const path of [`/api/v2/readings/${provider}`, "/api/v2/openapi.json", "/data/LICENSE-pi.txt", "/data/benchmarks/working-day.json"]) {
+    for (const path of [`/api/v3/readings/${provider}`, "/api/v3/planning", "/api/v3/openapi.json", "/data/LICENSE-pi.txt", "/data/benchmarks/working-day.json"]) {
       const done = await ask(root, deps, directory, path, { "Accept-Encoding": "gzip" });
       expect([path, done.status, done.reads.length, done.parsed]).toEqual([path, 200, 1, {}]);
     }
@@ -306,7 +289,7 @@ describe("the work of every route", () => {
 describe("the product hosts", () => {
   it("never serve an API or data file: they are answered from their own folder before the API, and read nothing outside it", async () => {
     for (const { host, assets: folder } of [PROVIMUX, PI_CACHE_KEEPER, TEAMVSSOLO]) {
-      for (const path of ["/api.json", "/api.json.deflate", "/api/v1/catalog", "/api/v2/meta", "/api/v2/entries", "/_catalog/entries", "/data/v2/examples.json", "/data/index.json", "/data/index.json.gz", "/data/catalog.json", "/data/catalog.json.gz", "/data/index.json.deflate"]) {
+      for (const path of ["/api.json", "/api.json.deflate", "/api/v1/catalog", "/api/v3/meta", "/api/v3/entries", "/api/v2/meta", "/_catalog/entries", "/data/v3/examples.json", "/data/index.json", "/data/index.json.gz", "/data/catalog.json", "/data/catalog.json.gz", "/data/index.json.deflate"]) {
         const { assets, work } = counting(root);
         const response = await siteWorker(() => { throw new Error("A product host read the dataset."); }).fetch(new Request(`https://${host}${path}`, { headers: { "Accept-Encoding": "gzip" } }), { ASSETS: assets });
         await response.arrayBuffer();
@@ -383,9 +366,8 @@ describe("the Worker runtime import fence", () => {
   const FORBIDDEN_MODULES = new Set([
     "src/core/schema.ts",
     "src/core/contract.ts",
-    "src/core/v2/contract.ts",
+    "src/core/v3/contract.ts",
     "src/core/openapi.ts",
-    "src/core/v2/openapi.ts",
     "src/core/api.ts",
     "src/core/pages.ts",
     "src/core/render.ts",
@@ -406,7 +388,7 @@ describe("the Worker runtime import fence", () => {
 
   function isForbiddenRuntimeUrl(url: string): boolean {
     return url.includes("/node_modules/")
-      || /\/src\/core\/(?:v2\/)?(?:schema|contract|openapi)(?:\.ts$|\/)/.test(url)
+      || /\/src\/core\/(?:v3\/)?(?:schema|contract|openapi)(?:\.ts$|\/)/.test(url)
       || /\/src\/core\/(?:pages|render|resolve|crawl|workday|calculator-page|resources|bundle|llms|api)(?:\.ts$|\/)/.test(url);
   }
 
@@ -455,7 +437,7 @@ describe("the Worker runtime import fence", () => {
 
   it("reaches zero node_modules, node:*, or schema/build-only modules from worker/index.ts", () => {
     const violations = collectWorkerImportViolations(
-      ["worker/index.ts", "worker/app.ts", "worker/bundle.ts", "src/core/v2/api.ts"],
+      ["worker/index.ts", "worker/app.ts", "worker/bundle.ts", "src/core/v3/api.ts"],
       valueImportsOf,
       (target) => existsSync(join(ROOT, target)),
     );
@@ -470,19 +452,19 @@ describe("the Worker runtime import fence", () => {
       "src/core/resolve/state.ts",
     ]) {
       const graph = new Map<string, string[]>([
-        ["worker/index.ts", ["src/core/v2/api.ts"]],
-        ["src/core/v2/api.ts", [madeUpTarget]],
+        ["worker/index.ts", ["src/core/v3/api.ts"]],
+        ["src/core/v3/api.ts", [madeUpTarget]],
       ]);
       const violations = collectWorkerImportViolations(
         ["worker/index.ts"],
         (file) => graph.get(file) ?? [],
         (target) => graph.has(target),
       );
-      expect(violations, madeUpTarget).toEqual([`src/core/v2/api.ts -> ${madeUpTarget}`]);
+      expect(violations, madeUpTarget).toEqual([`src/core/v3/api.ts -> ${madeUpTarget}`]);
       expect(isForbiddenRuntimeUrl(`file:///repo/${madeUpTarget}`), madeUpTarget).toBe(true);
     }
-    expect(isForbiddenModule("src/core/v2/api.ts")).toBe(false);
-    expect(isForbiddenRuntimeUrl("file:///repo/src/core/v2/api.ts")).toBe(false);
+    expect(isForbiddenModule("src/core/v3/api.ts")).toBe(false);
+    expect(isForbiddenRuntimeUrl("file:///repo/src/core/v3/api.ts")).toBe(false);
   });
 
   it("evaluates no Zod or schema module when importing worker/app.ts at runtime", () => {
@@ -505,8 +487,8 @@ describe("the Worker runtime import fence", () => {
 // The build `npm run build` made (Publish and Check build before they check): the real data, files and bundle.
 const built = join(ROOT, "dist");
 const published = join(ROOT, "data", "published");
-describe.skipIf(!existsSync(join(built, "data", "v2")) || !existsSync(join(published, "bundle")))("the work of every route on the build in dist/", () => {
-  it("holds: no route reads more than 45 files, parses more than 512 KB, or reads a legacy summary file; retired v1 and private v2 do zero reads", async () => {
+describe.skipIf(!existsSync(join(built, "data", "v3")) || !existsSync(join(published, "bundle")))("the work of every route on the build in dist/", () => {
+  it("holds: no route reads more than 45 files, parses more than 512 KB, or reads a legacy summary file; retired v1, eliminated v2, and private v3 do zero reads", async () => {
     const index = JSON.parse(readFileSync(join(published, "site", "data", "index.json"), "utf8")) as Index;
     const bundle = bundleData(published);
     const liveDirectory = directoryOf(published);
@@ -514,13 +496,13 @@ describe.skipIf(!existsSync(join(built, "data", "v2")) || !existsSync(join(publi
     expect(broken).toEqual([]);
     for (const [path, done] of work) {
       if (RETIRED.includes(path)) expect([path, done.status, done.reads]).toEqual([path, 410, []]);
-      else if (path.startsWith("/data/v2/")) expect([path, done.status, done.reads]).toEqual([path, 404, []]);
+      else if (path.startsWith("/data/v3/") || path.startsWith("/data/v2/") || path.startsWith("/api/v2/")) expect([path, done.status, done.reads]).toEqual([path, 404, []]);
       else if (!MISSING.includes(path)) expect(done.status, path).toBeLessThan(400);
     }
     for (const provider of PROVIMUX_LISTINGS) {
-      const done = await ask(built, bundle, liveDirectory, `/api/v2/readings/${provider}`, { "Accept-Encoding": "gzip" });
+      const done = await ask(built, bundle, liveDirectory, `/api/v3/readings/${provider}`, { "Accept-Encoding": "gzip" });
       expect([provider, done.status, done.reads.length, done.parsed]).toEqual([provider, 200, 1, {}]);
     }
-    for (const offset of ["0", "200"]) expect(work.get(`/api/v2/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset })}`)!.reads).toEqual([]);
+    for (const offset of ["0", "200"]) expect(work.get(`/api/v3/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset })}`)!.reads).toEqual([]);
   }, 300_000);
 });

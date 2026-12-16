@@ -6,8 +6,9 @@ import { join } from "node:path";
 import { stringify } from "yaml";
 import type { z } from "zod";
 import { handleApi, modelsFor, type ApiData } from "../src/core/api.ts";
-import { handleCatalogEntries, handleV2, isV2, readingDirectory } from "../src/core/v2/api.ts";
-import { INTERNAL_CATALOG_ENTRIES, V2_ASSETS, v2Generation } from "../src/core/v2/routes.ts";
+import { handleCatalogEntries, handleV3, isV3, readingDirectory } from "../src/core/v3/api.ts";
+import type { WithheldJSON } from "../src/core/v3/internal-contract.ts";
+import { INTERNAL_CATALOG_ENTRIES, V3_ASSETS, v3Generation } from "../src/core/v3/routes.ts";
 import { fromIndex } from "../src/core/bundle.ts";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
 import {
@@ -757,22 +758,27 @@ export function fetchReturning(body: string, init: ResponseInit = { status: 200,
 }
 
 /** The API's data as the Worker has it (its bundle and the build's files), with the index in full for the tests to read. */
-export type Deps = ApiData & { index: Index; v2?: ReturnType<typeof readingDirectory> | undefined };
+export type Deps = ApiData & {
+  index: Index;
+  v3?: ReturnType<typeof readingDirectory> | undefined;
+  withheld?: Record<string, WithheldJSON[]>;
+  publishedDir?: string;
+};
 
 /** The files of a published folder as the Worker reads them, the reference documents as stand-ins. */
 export function publishedAsset(publishedDir: string, generation?: string): ApiData["asset"] {
-  const v2Dir = join(publishedDir, "v2");
-  const v2Prefix = generation ? `${V2_ASSETS}/${generation}/` : null;
+  const v3Dir = join(publishedDir, "v3");
+  const v3Prefix = generation ? `${V3_ASSETS}/${generation}/` : null;
   return async (path) => {
     if ((DOCUMENTS as readonly string[]).some((name) => path === `/reference-content/docs/${name}.json`)) {
       return new Response(JSON.stringify(FIXTURE_DOCUMENT));
     }
-    if (path === `${V2_ASSETS}/examples.json`) {
-      const file = join(v2Dir, "examples.json");
+    if (path === `${V3_ASSETS}/examples.json`) {
+      const file = join(v3Dir, "examples.json");
       return existsSync(file) ? new Response(readFileSync(file)) : null;
     }
-    if (v2Prefix && path.startsWith(v2Prefix)) {
-      const file = join(v2Dir, path.slice(v2Prefix.length));
+    if (v3Prefix && path.startsWith(v3Prefix)) {
+      const file = join(v3Dir, path.slice(v3Prefix.length));
       return existsSync(file) ? new Response(readFileSync(file)) : null;
     }
     const file = join(publishedDir, "site", path);
@@ -783,20 +789,22 @@ export function publishedAsset(publishedDir: string, generation?: string): ApiDa
 /** A published folder as the API reads it: the bundle it wrote, and its files. */
 export function depsFrom(publishedDir: string): Deps {
   const index = JSON.parse(readFileSync(join(publishedDir, "site", "data", "index.json"), "utf8")) as Index;
-  const v2Meta = join(publishedDir, "v2", "meta.json");
-  const v2Index = join(publishedDir, "v2", "index.json");
-  const v2 = existsSync(v2Meta)
-    ? readingDirectory(readFileSync(v2Meta, "utf8"), existsSync(v2Index) ? readFileSync(v2Index, "utf8") : undefined)
+  const v3Meta = join(publishedDir, "v3", "meta.json");
+  const v3Index = join(publishedDir, "v3", "index.json");
+  const v3Withheld = join(publishedDir, "v3", "withheld.json");
+  const v3 = existsSync(v3Meta)
+    ? readingDirectory(readFileSync(v3Meta, "utf8"), existsSync(v3Index) ? readFileSync(v3Index, "utf8") : undefined)
     : undefined;
-  return { ...bundleData(publishedDir), asset: publishedAsset(publishedDir, v2Generation(index)), index, v2 };
+  const withheld = existsSync(v3Withheld) ? (JSON.parse(readFileSync(v3Withheld, "utf8")) as Record<string, WithheldJSON[]>) : undefined;
+  return { ...bundleData(publishedDir), asset: publishedAsset(publishedDir, v3Generation(index)), index, v3, withheld, publishedDir };
 }
 
-/** Dispatch `/api/v2/`, internal `/_catalog/entries`, or build-time `/api/v1/` against a test publication's `Deps`. */
+/** Dispatch `/api/v3/`, internal `/_catalog/entries`, or build-time `/api/v1/` against a test publication's `Deps`. */
 export function askApi(path: string, deps: Deps, site = "https://providers.dev"): Promise<Response> {
   const request = new Request(`${site}${path}`);
   const { pathname } = new URL(request.url);
-  if (pathname === INTERNAL_CATALOG_ENTRIES) return handleCatalogEntries(request, deps, deps.v2);
-  return isV2(pathname) ? handleV2(request, deps, deps.v2) : handleApi(request, deps);
+  if (pathname === INTERNAL_CATALOG_ENTRIES) return handleCatalogEntries(request, deps, deps.v3);
+  return isV3(pathname) ? handleV3(request, deps, deps.v3) : handleApi(request, deps);
 }
 
 /** The data of another index or meta over the same files: the bundle the build would write of them. */

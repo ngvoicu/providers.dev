@@ -39,9 +39,11 @@ import { modelExt, newestDate, provExt, publishEvidence, publishProvenance, type
 /** What step 6 reads: the state, and what the steps before it made. */
 export type EntryShared = ResolveState & Evaluated & IntroductoryFolds & EntrySources & { providerWide: ReadonlyMap<PublishedModel, ReadonlySet<string>> };
 
+const PROMOTIONAL_PROSE = /\b(?:introductory|promotional)\b/i;
+
 /** 6. Deterministic order, and every record published with all of its keys. */
 export function publishCatalog(shared: EntryShared): Catalog {
-  const { catalog, issues, controlDeclarations, effortStatements } = shared;
+  const { catalog, issues, controlDeclarations, effortStatements, pricePromotional, promotionalRefs } = shared;
   const sorted: Catalog = {};
   for (const id of Object.keys(catalog).sort()) {
     const provider = catalog[id] as PublishedProvider;
@@ -68,6 +70,25 @@ export function publishCatalog(shared: EntryShared): Catalog {
         const stated = docsEffort(silenced.file, silenced.record)?.value;
         if (stated !== undefined && stated !== effortMade.effort.default) issues.push({ level: "notice", code: "provider-docs-not-applied", target: `${ref}#effort.default`, message: `provider-docs not applied to ${ref}: it has a hand override. ${silenced.file.name} states the default effort ${stated}; the entry has ${effortMade.effort.default ?? "none"}.` });
       }
+      const publishedPricing = safe.price.source === "provider-docs" && docsPricing ? withConditions(docsPricing, pricing) : pricing;
+      const isPromotional = publishedPricing.rules !== null && (pricePromotional.has(model) || pricePromotional.has(priced));
+      if (isPromotional) promotionalRefs.add(ref);
+      if (pricePromotional.has(model) && publishedPricing.rules === null) {
+        issues.push({
+          level: "warning",
+          code: "promotional-unused",
+          target: `${ref}#pricing`,
+          message: `An override marks ${ref} promotional, but the entry has no published price rules. Remove \`promotional: true\`.`,
+        });
+      }
+      if (!isPromotional && publishedPricing.rules !== null && (publishedPricing.conditions ?? []).some((text) => PROMOTIONAL_PROSE.test(text))) {
+        issues.push({
+          level: "error",
+          code: "promotional-unflagged",
+          target: `${ref}#pricing`,
+          message: `Price conditions for ${ref} describe promotional or introductory pricing without \`promotional: true\` on the override rule.`,
+        });
+      }
       // One fixed set of keys, in one order, on every entry.
       const published: ModelExtension = {
         origin: extension.origin,
@@ -77,7 +98,7 @@ export function publishCatalog(shared: EntryShared): Catalog {
         cache,
         // The price itself is the price of its source, whole (D5): where that is the provider's documentation, the
         // documented price, with the conditions providers.dev states beside it and their evidence.
-        pricing: safe.price.source === "provider-docs" && docsPricing ? withConditions(docsPricing, pricing) : pricing,
+        pricing: publishedPricing,
         // The deprecated mirrors of the reference price, laid once the whole catalog is published (src/core/reference.ts).
         api_twin: null,
         api_twin_unknown_reason: null,

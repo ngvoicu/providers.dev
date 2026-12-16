@@ -35,7 +35,7 @@ describe("catalogRow and trimmed Worker summaries.bin", () => {
     const dataDir = tempDataDir();
     await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
     writeAuthored(dataDir);
-    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z"), v2: true }).errors).toEqual([]);
+    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z"), v3: true }).errors).toEqual([]);
 
     const published = join(dataDir, "published");
     const origSummaries = readFileSync(join(bundleDir(published), BUNDLE_FILES.summaries));

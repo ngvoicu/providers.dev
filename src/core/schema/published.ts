@@ -158,6 +158,8 @@ export interface Issue {
   code:
     | "orphan-override"
     | "unknown-reason-unused"
+    | "promotional-unflagged"
+    | "promotional-unused"
     | "orphan-observation"
     | "excluded-observation"
     | "served-run-missing"

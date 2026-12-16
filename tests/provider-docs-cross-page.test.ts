@@ -10,8 +10,9 @@ import { checkTableDocsSet } from "../src/core/provider-docs/model-tables.ts";
 import type { FetchedDocPage } from "../src/core/provider-docs/page-text.ts";
 import { resolve } from "../src/core/resolve.ts";
 import { AccessRules, OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
-import { entryBuilder } from "../src/core/v2/entries.ts";
-import { evaluateReading } from "../src/core/v2/readings.ts";
+import { entryBuilder } from "../src/core/v3/entries.ts";
+import { projectReading } from "../src/core/v3/projection.ts";
+import { evaluateReading } from "../src/core/v3/readings.ts";
 import { ROOT } from "./helpers.ts";
 
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
@@ -557,11 +558,12 @@ describe("Gemini caching headings stating a billing rule, as published", () => {
       additions: [], routes: {}, upstreamDate: "2026-12-11",
     });
     const at = day + "T12:00:00Z";
-    const build = entryBuilder(catalog, { generated_at: at, contract_version: 2, dataset_version: "test" }, upstream);
+    const build = entryBuilder(catalog, { generated_at: at, contract_version: 3, dataset_version: "test" }, upstream);
     return Object.fromEntries(scheduled.map((id) => {
       const entry = build({ provider: "google", model: catalog.google!.models[id]!, listing: null, listedAt: null }).data;
+      const reading = projectReading({ ...entry, offers: [], entry: true }, false);
       const rates = (batch: boolean) =>
-        evaluateReading({ ...entry, offers: [], pi: [], entry: true } as never, { api: "interactions", service_tier: "standard", batch, at }, at).price;
+        evaluateReading(reading, { api: "interactions", service_tier: "standard", batch, at }, at).price;
       return [id, { stamp: [entry.pricing.stamp.source, entry.pricing.stamp.date], standard: rates(false), batch: rates(true) }];
     }));
   }

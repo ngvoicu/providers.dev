@@ -10,8 +10,9 @@ import { checkTableDocsSet } from "../src/core/provider-docs/model-tables.ts";
 import type { FetchedDocPage } from "../src/core/provider-docs/page-text.ts";
 import { resolve } from "../src/core/resolve.ts";
 import { AccessRules, ext, OverrideFile, type OverrideRule, type UpstreamCatalog } from "../src/core/schema.ts";
-import { entryBuilder } from "../src/core/v2/entries.ts";
-import { evaluateReading, type ModelReading } from "../src/core/v2/readings.ts";
+import { entryBuilder } from "../src/core/v3/entries.ts";
+import { projectReading } from "../src/core/v3/projection.ts";
+import { evaluateReading } from "../src/core/v3/readings.ts";
 import { ROOT } from "./helpers.ts";
 
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
@@ -41,7 +42,7 @@ function checked(today: string, sentence = TTL): ProviderDocsCheckFile {
 function build(stored: ProviderDocsCheckFile | undefined, rules = overrides, docs = [file]) {
   const { catalog, issues } = resolve({ upstream, access, overrides: [rules], providerDocs: docs, ...(stored ? { providerDocsCheck: stored } : {}), additions: [], routes: {}, upstreamDate: IMPORTED });
   const at = "2026-12-22T12:00:00Z";
-  const make = entryBuilder(catalog, { generated_at: at, contract_version: 2, dataset_version: "test" }, upstream);
+  const make = entryBuilder(catalog, { generated_at: at, contract_version: 3, dataset_version: "test" }, upstream);
   return {
     issues,
     model: (id: string) => ext(catalog.alibaba!.models[id]!),
@@ -88,13 +89,14 @@ describe.each(changes)("withdrawing $label", ({ sentence, withdrawn }) => {
       .toEqual(withdrawn.map((quantity) => ref + "#" + quantity));
     expect(built.issues.filter((issue) => issue.target === ref + "#safe.cache_short" || issue.target === ref + "#safe.cache_long")).toEqual([]);
 
-    // v2: each profile relies on no more than it retains, and writes at its own price.
+    // v3: each profile relies on no more than it retains, and writes at its own price.
     const entry = built.entry(id);
+    const reading = projectReading({ ...entry, offers: [], entry: true }, false);
     expect(entry.cache.profiles["5m"]).toMatchObject({ retention_s: 300, rely_on_s: 300, stamp: { source: of("cache_short").source } });
     expect(entry.cache.profiles["1h"]).toMatchObject({ retention_s: 3600, rely_on_s: 3600, stamp: { source: of("cache_long").source } });
     for (const api of ["messages", "responses", "chat-completions"]) {
       for (const [cache_hint, seconds, write] of [["none", 300, writes["5m"]], ["5m", 300, writes["5m"]], ["1h", 3600, writes["1h"]]] as const) {
-        const quote = evaluateReading({ ...entry, offers: [] } as unknown as ModelReading, { api, cache_hint, request_option: "cache:explicit", at: built.at }, built.at);
+        const quote = evaluateReading(reading, { api, cache_hint, request_option: "cache:explicit", at: built.at }, built.at);
         expect([quote.retention_s, quote.rely_on_s, quote.price.at(-1)], `${api} ${cache_hint}`).toEqual([seconds, seconds, write]);
       }
     }

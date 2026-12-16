@@ -4,7 +4,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ROOT } from "./helpers.ts";
 
-const SELECT = "src/core/v2/select.ts";
+const SELECT = "src/core/v3/select.ts";
 const DECIMAL = "src/core/calc-decimal.ts";
 const CALC = "src/core/calc.ts";
 const CALC_URL = "src/core/calc-url.ts";

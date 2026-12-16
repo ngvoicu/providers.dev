@@ -12,15 +12,15 @@ import { calculatorHref, entryHref } from "../src/core/format.ts";
 import { PI_CACHE_KEEPER_SITE } from "../src/core/pi-cache-keeper-site.ts";
 import { PROVIMUX_SITE } from "../src/core/provimux-site.ts";
 import { pageRoute, WORKER_PAGES } from "../src/core/served-pages.ts";
-import type { EntryJSON, SummaryJSON } from "../src/core/v2/contract.ts";
+import type { ProviderReadingsJSON, ReadingJSON, SummaryJSON } from "../src/core/v3/contract.ts";
 import { ROOT, askApi, depsFrom } from "./helpers.ts";
 
 /** The script's budget: 44 KiB (45,056 B) as served without compression, 18 KiB (18,432 B) gzipped. */
 const BUDGET = { raw: 45_056, gzip: 18_432 };
 
-function fixture(ref: string): { at: string; data: EntryJSON } {
-  const raw = JSON.parse(readFileSync(join(ROOT, "tests/fixtures/calc/entries", `${ref.replaceAll("/", "__")}.json`), "utf8")) as { meta: { generated_at: string }; data: EntryJSON };
-  return { at: raw.meta.generated_at, data: raw.data };
+function fixture(ref: string): { provider: string; at: string; data: ReadingJSON; env: { meta: { contract_version: number; generated_at: string }; data: ProviderReadingsJSON } } {
+  const raw = JSON.parse(readFileSync(join(ROOT, "tests/fixtures/calc/entries", `${ref.replaceAll("/", "__")}.json`), "utf8")) as { meta: { contract_version: number; generated_at: string }; data: ProviderReadingsJSON };
+  return { provider: raw.data.provider, at: raw.meta.generated_at, data: raw.data.readings[0]!, env: raw };
 }
 
 describe("the calculator's page (src/core/calculator-page.ts)", () => {
@@ -81,8 +81,8 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
     expect([PROVIMUX_SITE, PI_CACHE_KEEPER_SITE]).toEqual(["https://provimux.providers.dev", "https://pi-cache-keeper.providers.dev"]);
     // Every parameter of the address has a row.
     for (const name of ["entry", "compare", "preset", "prompt", "new", "out", "turns", "gap", "burst", "within", "growth", "basis", "through", "tier", "region", "billing", "option", "batch"]) expect(method, name).toContain(`<code>${name}</code>`);
-    expect(method).toContain(`<code>GET /api/v2/entries</code> to find an entry (the words typed as <code>q</code>, and the first of them as <code>provider</code> with the others as <code>q</code>, ${SEARCH_LIMIT} entries each)`);
-    expect(method).toContain("GET /api/v2/entries/{provider}/{model}");
+    expect(method).toContain(`<code>GET /api/v3/entries</code> to find an entry (the words typed as <code>q</code>, and the first of them as <code>provider</code> with the others as <code>q</code>, ${SEARCH_LIMIT} entries each)`);
+    expect(method).toContain("GET /api/v3/readings/{provider}");
     // No entity a markdown twin would write as another character.
     expect(page.html.match(/&(?!amp;|lt;|gt;|quot;|#39;)[a-z0-9#]+;/gi)).toBeNull();
   });
@@ -103,29 +103,29 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
   it("links an entry's page only where the calculator, opened as the link opens it, prices a cache strategy", () => {
     const priced = ["anthropic/claude-opus-5-5", "openai/gpt-6.2-sol", "claude-subscription/claude-sonnet-5-5", "concentrate/gpt-6-sol"];
     const not = ["apiko/claude-opus-5-5", "kenari/hy4-flash", "meta/muse-ember-1.0"];
-    for (const ref of priced) expect([ref, pricesCacheStrategy(fixture(ref).data, fixture(ref).at)]).toEqual([ref, true]);
-    for (const ref of not) expect([ref, pricesCacheStrategy(fixture(ref).data, fixture(ref).at)]).toEqual([ref, false]);
+    for (const ref of priced) { const f = fixture(ref); expect([ref, pricesCacheStrategy(f.provider, f.data, f.at)]).toEqual([ref, true]); }
+    for (const ref of not) { const f = fixture(ref); expect([ref, pricesCacheStrategy(f.provider, f.data, f.at)]).toEqual([ref, false]); }
 
     // A cache strategy of misses only has a total without a cache-read price. That alone is no link: with the read
     // price unknown, the default session still prices the five-minute cache (its gap outlasts it), and no turn of it is read.
-    const { data, at } = fixture("anthropic/claude-opus-5-5");
-    const noRead = { ...data, pricing: { ...data.pricing, rates: { ...data.pricing.rates, text: data.pricing.rates.text.map((row) => ({ ...row, value: row.value ? { ...row.value, cache_read: null } : null })) } } } as EntryJSON;
-    const opened = evaluate(noRead, at, { workload: DEFAULT_WORKLOAD, chosen: resolveChosen(frame(noRead), {}).chosen, basis: DEFAULT_BASIS, through: null, at });
+    const { provider, data, at } = fixture("anthropic/claude-opus-5-5");
+    const noRead: ReadingJSON = { ...data, price: { ...data.price, text: data.price!.text!.map((row) => ({ ...row, value: row.value ? { ...row.value, cache_read: null } : null })) } };
+    const opened = evaluate(provider, noRead, at, { workload: DEFAULT_WORKLOAD, chosen: resolveChosen(frame(noRead), {}).chosen, basis: DEFAULT_BASIS, through: null, at });
     expect(opened.strategies.filter((strategy) => strategy.state === "known").map((strategy) => [strategy.id, strategy.counts?.hits])).toEqual([["none", 0], ["cache:5m", 0]]);
-    expect(pricesCacheStrategy(noRead, at)).toBe(false);
+    expect(pricesCacheStrategy(provider, noRead, at)).toBe(false);
     // An entry with 0 < cache_write < input (storage surcharge excluding base input) is withheld, so it is NOT linked.
     const carbon = fixture("openrouter/google/gemini-4-carbon");
-    const zero = evaluate(carbon.data, carbon.at, { workload: DEFAULT_WORKLOAD, chosen: resolveChosen(frame(carbon.data), {}).chosen, basis: DEFAULT_BASIS, through: null, at: carbon.at });
+    const zero = evaluate(carbon.provider, carbon.data, carbon.at, { workload: DEFAULT_WORKLOAD, chosen: resolveChosen(frame(carbon.data), {}).chosen, basis: DEFAULT_BASIS, through: null, at: carbon.at });
     expect(zero.best).toEqual(["none"]);
     expect(zero.strategies.find((strategy) => strategy.id === "cache:5m")).toMatchObject({ state: "unknown", total: null });
-    expect(pricesCacheStrategy(carbon.data, carbon.at)).toBe(false);
+    expect(pricesCacheStrategy(carbon.provider, carbon.data, carbon.at)).toBe(false);
     // A lifetime of 0 s with valid cache_write >= input has no hit at any gap and is priced whole without a read price.
     const validZero = structuredClone(data);
-    validZero.cache.profiles["5m"]!.rely_on_s = 0;
-    validZero.cache.profiles["1h"]!.rely_on_s = 0;
-    const zeroOk = evaluate(validZero, at, { workload: DEFAULT_WORKLOAD, chosen: resolveChosen(frame(validZero), {}).chosen, basis: DEFAULT_BASIS, through: null, at });
+    validZero.cache!.profiles!["5m"]!.rely_on_s = 0;
+    validZero.cache!.profiles!["1h"]!.rely_on_s = 0;
+    const zeroOk = evaluate(provider, validZero, at, { workload: DEFAULT_WORKLOAD, chosen: resolveChosen(frame(validZero), {}).chosen, basis: DEFAULT_BASIS, through: null, at });
     expect(zeroOk.strategies.filter((strategy) => strategy.id !== "none" && strategy.state === "known").map((strategy) => [strategy.id, strategy.lifetime?.seconds, strategy.counts?.hits])).toEqual([["cache:5m", 0, 0], ["cache:1h", 0, 0]]);
-    expect(pricesCacheStrategy(validZero, at)).toBe(true);
+    expect(pricesCacheStrategy(provider, validZero, at)).toBe(true);
   });
 
   it("asks the search twice, the words and the first word as a provider, and lists the nearest match first", () => {
@@ -133,18 +133,18 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
     expect(searchPaths("")).toEqual([]);
     expect(searchPaths("//")).toEqual([]);
     expect(searchPaths(" / / ")).toEqual([]);
-    expect(searchPaths("openai gpt-6.2-sol")).toEqual([`/api/v2/entries?limit=${SEARCH_LIMIT}&q=openai%20gpt-6.2-sol`, `/api/v2/entries?limit=${SEARCH_LIMIT}&provider=openai&q=gpt-6.2-sol`]);
+    expect(searchPaths("openai gpt-6.2-sol")).toEqual([`/api/v3/entries?limit=${SEARCH_LIMIT}&q=openai%20gpt-6.2-sol`, `/api/v3/entries?limit=${SEARCH_LIMIT}&provider=openai&q=gpt-6.2-sol`]);
     // The id typed whole asks the same: a `/` parts words as a space does.
     expect(searchPaths("openai/gpt-6.2-sol")).toEqual(searchPaths("openai gpt-6.2-sol"));
-    expect(searchPaths("OpenRouter/google/gemini-3.8-flash")[1]).toBe(`/api/v2/entries?limit=${SEARCH_LIMIT}&provider=openrouter&q=google%20gemini-3.8-flash`);
+    expect(searchPaths("OpenRouter/google/gemini-3.8-flash")[1]).toBe(`/api/v3/entries?limit=${SEARCH_LIMIT}&provider=openrouter&q=google%20gemini-3.8-flash`);
     // Single model words send one request instead of firing a wasted ?provider= lookup.
     for (const word of ["claude", "opus", "sonnet", "gpt-6"]) {
-      expect(searchPaths(word), word).toEqual([`/api/v2/entries?limit=${SEARCH_LIMIT}&q=${encodeURIComponent(word)}`]);
+      expect(searchPaths(word), word).toEqual([`/api/v3/entries?limit=${SEARCH_LIMIT}&q=${encodeURIComponent(word)}`]);
     }
     // Crowded single-word providers still issue the parallel provider request.
-    expect(searchPaths("openai")).toEqual([`/api/v2/entries?limit=${SEARCH_LIMIT}&q=openai`, `/api/v2/entries?limit=${SEARCH_LIMIT}&provider=openai`]);
+    expect(searchPaths("openai")).toEqual([`/api/v3/entries?limit=${SEARCH_LIMIT}&q=openai`, `/api/v3/entries?limit=${SEARCH_LIMIT}&provider=openai`]);
     // A first word that can be no provider id is asked as words only, and what is typed is encoded.
-    expect(searchPaths("gpt&x=1 <b>")).toEqual([`/api/v2/entries?limit=${SEARCH_LIMIT}&q=gpt%26x%3D1%20%3Cb%3E`]);
+    expect(searchPaths("gpt&x=1 <b>")).toEqual([`/api/v3/entries?limit=${SEARCH_LIMIT}&q=gpt%26x%3D1%20%3Cb%3E`]);
     expect(SEARCH_LIMIT).toBeLessThanOrEqual(200);
 
     const row = (id: string, canonical: string | null = null) => ({ provider: id.slice(0, id.indexOf("/")), model: id.slice(id.indexOf("/") + 1), canonical_id: canonical });
@@ -159,7 +159,7 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
     expect(ids(rankMatches("openai gpt-6.2-sol", [[...words, ...own], own]))).toHaveLength(5);
     expect(rankMatches("", [[], []])).toEqual([]);
     // An answer the model cannot read is no reason for a build to fail: no link.
-    expect(pricesCacheStrategy({} as EntryJSON, "2026-12-07T00:00:00Z")).toBe(false);
+    expect(pricesCacheStrategy("bad", {} as ReadingJSON, "2026-12-07T00:00:00Z")).toBe(false);
   });
 
   it("handles slash-only search input as empty and tolerates single-request failures via Promise.allSettled", async () => {
@@ -288,7 +288,7 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
       expect(fetched).toEqual([]);
       responder = async () => new Response(JSON.stringify({ data: [sample("anthropic", "claude-opus-5-5")], total: 1 }), { status: 200 });
       await vi.advanceTimersByTimeAsync(160);
-      expect(fetched).toEqual([`/api/v2/entries?limit=${SEARCH_LIMIT}&q=claude`]);
+      expect(fetched).toEqual([`/api/v3/entries?limit=${SEARCH_LIMIT}&q=claude`]);
       // Normalized cache key deduplicates spacing/casing variants.
       fetched.length = 0;
       await typeAndFlush("  CLAUDE  ");
@@ -324,12 +324,12 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
       expect(count.textContent).toBe("The search could not be loaded.");
       // Selecting via Enter cancels pending debounce timer so no stale search request fires after choose().
       fetched.length = 0;
-      responder = async () => new Response(JSON.stringify({ meta: { contract_version: 2, generated_at: "2026-12-08T00:00:00Z" }, data: fixture("openai/gpt-6.2-sol").data }), { status: 200 });
+      responder = async () => new Response(JSON.stringify(fixture("openai/gpt-6.2-sol").env), { status: 200 });
       q.value = "openai/gpt-6.2-sol";
       q.dispatch("input");
       for (const fn of keyListeners.get("keydown") ?? []) fn({ key: "Enter", target: q, preventDefault: () => undefined });
       await vi.advanceTimersByTimeAsync(400);
-      expect(fetched).toEqual(["/api/v2/entries/openai/gpt-6.2-sol"]);
+      expect(fetched).toEqual(["/api/v3/readings/openai"]);
 
       // Invalid #calc-burst clears on switching to "even" and on #calc-reset.
       namedItem("pattern").value = "bursts";
@@ -360,7 +360,7 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
 });
 
 describe("the calculator in the build in dist/", () => {
-  const built = join(ROOT, "dist"), published = join(ROOT, "data", "published", "v2");
+  const built = join(ROOT, "dist"), published = join(ROOT, "data", "published", "v3");
   const ready = existsSync(join(built, "calculator", "index.html")) && existsSync(join(built, "_astro")) && existsSync(join(published, "meta.json"));
 
   it.skipIf(!ready)("has one script for the calculator, within its budget, that the page's own script loads only on that page", () => {
@@ -396,13 +396,14 @@ describe("the calculator in the build in dist/", () => {
   it.skipIf(!ready)("puts the link on exactly the entry pages whose entry prices a cache strategy, worked out from the publication", { timeout: 300_000 }, () => {
     const at = (JSON.parse(readFileSync(join(published, "meta.json"), "utf8")) as { generated_at: string }).generated_at;
     const want = new Set<string>(), all: string[] = [];
-    for (const provider of readdirSync(join(published, "entries"))) {
-      for (const shard of readdirSync(join(published, "entries", provider))) {
-        for (const entry of Object.values(JSON.parse(readFileSync(join(published, "entries", provider, shard), "utf8")) as Record<string, EntryJSON>)) {
-          const ref = `${entry.provider}/${entry.model}`;
-          all.push(ref);
-          if (pricesCacheStrategy(entry, at)) want.add(ref);
-        }
+    for (const file of readdirSync(join(published, "readings"))) {
+      if (!file.endsWith(".json")) continue;
+      const { data } = JSON.parse(readFileSync(join(published, "readings", file), "utf8")) as { data: ProviderReadingsJSON };
+      for (const reading of data.readings) {
+        if (reading.listing_only) continue;
+        const ref = `${data.provider}/${reading.model}`;
+        all.push(ref);
+        if (pricesCacheStrategy(data.provider, reading, at)) want.add(ref);
       }
     }
     const differing: string[] = [];
@@ -445,18 +446,17 @@ describe("the calculator in the build in dist/", () => {
 
     // The case that could not be chosen: the words match every reseller of the model, and the first page of the
     // API's own order, the one page the script asked for before, ends before the provider named.
-    const words = await (await askApi("/api/v2/entries?q=openai%20gpt-6.2-sol&limit=20", deps)).json() as { data: SummaryJSON[]; total: number };
+    const words = await (await askApi("/api/v3/entries?q=openai%20gpt-6.2-sol&limit=20", deps)).json() as { data: SummaryJSON[]; total: number };
     expect(words.total).toBeGreaterThan(20);
     expect(words.data.map((row) => `${row.provider}/${row.model}`)).not.toContain("openai/gpt-6.2-sol");
     const found = await search("openai gpt-6.2-sol");
     expect(found.ids[0]).toBe("openai/gpt-6.2-sol");
     expect(found.total).toBe(words.total);
     // Every entry of the two providers whose page links to the calculator, the nine that were out of reach among them.
-    const linked = (provider: string): string[] => entries.filter((entry) => entry.provider === provider).map((entry) => `${entry.provider}/${entry.model}`).filter((id) => {
-      const shards = readdirSync(join(published, "entries", provider)).map((shard) => JSON.parse(readFileSync(join(published, "entries", provider, shard), "utf8")) as Record<string, EntryJSON>);
-      const full = shards.flatMap((shard) => Object.values(shard)).find((entry) => `${entry.provider}/${entry.model}` === id);
-      return full !== undefined && pricesCacheStrategy(full, at);
-    });
+    const linked = (provider: string): string[] => {
+      const shard = (JSON.parse(readFileSync(join(published, "readings", `${provider}.json`), "utf8")) as { data: ProviderReadingsJSON }).data;
+      return shard.readings.filter((r) => !r.listing_only && pricesCacheStrategy(provider, r, at)).map((r) => `${provider}/${r.model}`);
+    };
     const openai = linked("openai"), moonshot = linked("moonshotai");
     expect(openai).toEqual(expect.arrayContaining(["openai/gpt-6.2-astra", "openai/gpt-6.2-sol"]));
     expect(openai.length).toBeGreaterThanOrEqual(7);

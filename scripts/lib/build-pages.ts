@@ -19,23 +19,25 @@ import { renderPage, type PageDeps } from "../../src/core/pages.ts";
 import type { Meta } from "../../src/core/schema.ts";
 import { sitePages, type TakenFile } from "../../src/core/site-files.ts";
 import { WORKDAY, WORKDAY_METHOD, workdayRunHref } from "../../src/core/workday-view.ts";
-import { handleCatalogEntries, handleV2, isV2, readingDirectory } from "../../src/core/v2/api.ts";
-import { openapi as v2Openapi } from "../../src/core/v2/openapi.ts";
-import { INTERNAL_CATALOG_ENTRIES, V2_ASSETS, V2_PATHS, v2Generation } from "../../src/core/v2/routes.ts";
+import { handleCatalogEntries, handleV3, isV3, readingDirectory } from "../../src/core/v3/api.ts";
+import type { WithheldJSON } from "../../src/core/v3/internal-contract.ts";
+import { DEFAULT_PROOF_SCOPE, scopeProviders, type ProofDataset } from "../../src/core/v3/proof-report.ts";
+import { INTERNAL_CATALOG_ENTRIES, V3_ASSETS, v3Generation } from "../../src/core/v3/routes.ts";
 import type { WorkdayBenchmark } from "../../src/core/workday.ts";
 import { readJsonIfExists } from "./files.ts";
 import { loadDevinPageCheck } from "./devin-check.ts";
-import { loadCacheReasons } from "./proof-cache.ts";
+import { loadProofDataset } from "./proof-dataset.ts";
+import { WITHHELD_FILE } from "./publish-v3.ts";
 import { articleRecords } from "./article-drafts.ts";
 import { publishedData } from "./bundle-files.ts";
 import { deadEntryLinks, linkAddress } from "./entry-links.ts";
 
 /** Public files from data/published/site/ still linked by live pages (licences and working-day benchmark JSON). */
 const PLACED_SITE_DATA = ["data/LICENSE-models.dev.txt", "data/LICENSE-pi.txt", "data/benchmarks"] as const;
-/** What a former build placed (legacy v1 data, snapshot folder and pointer) or this one places again. */
+/** What a former build placed (legacy v1/v2 data, snapshot folder and pointer) or this one places again. */
 const PLACED_BEFORE = ["data", "api.json", "api.json.gz", "api.json.deflate", "snapshots", "current.json", "_headers", "404.html", "llms.txt"];
 
-/** Place only the live Worker assets into dist/: private /data/v2/…, licences, and working-day benchmark JSON. */
+/** Place only the live Worker assets into dist/: private /data/v3/…, licences, and working-day benchmark JSON. */
 export function placeData(published: string, dist: string): void {
   for (const name of PLACED_BEFORE) rmSync(join(dist, name), { recursive: true, force: true });
   const site = join(published, "site");
@@ -46,45 +48,50 @@ export function placeData(published: string, dist: string): void {
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(source, destination, { recursive: true });
   }
-  const v2 = join(published, "v2");
-  if (existsSync(v2)) {
-    const meta = JSON.parse(readFileSync(join(v2, "meta.json"), "utf8")) as Meta;
-    const target = join(dist, "data/v2");
-    const generation = join(target, v2Generation(meta));
-    for (const asset of ["entries", "evidence", "evaluations", "readings", "openapi.json", "docs-api.txt"]) {
-      cpSync(join(v2, asset), join(generation, asset), { recursive: true });
+  const v3 = join(published, "v3");
+  if (existsSync(v3)) {
+    const meta = JSON.parse(readFileSync(join(v3, "meta.json"), "utf8")) as Meta;
+    const target = join(dist, "data/v3");
+    const generation = join(target, v3Generation(meta));
+    for (const asset of ["readings", "planning.json", "openapi.json"]) {
+      cpSync(join(v3, asset), join(generation, asset), { recursive: true });
     }
-    const fixture = join(v2, "examples.json");
+    const fixture = join(v3, "examples.json");
     if (existsSync(fixture)) cpSync(fixture, join(target, "examples.json"));
   }
 }
 
 /** The answers every page reads, kept once for the whole build. */
-const REPEATED = new Set(["/api/v1/meta", "/api/v1/facets"]);
-let cachedV2Openapi: string | undefined;
-const fallbackV2Openapi = (): Response => new Response((cachedV2Openapi ??= JSON.stringify(v2Openapi())), { headers: { "Content-Type": "application/json; charset=utf-8" } });
+const REPEATED = new Set(["/api/v1/meta", "/api/v1/facets", "/api/v3/meta"]);
 
 /** The API over a publication as the build reads it: data from the published folder, the documents from dist/. */
-export function publishedApi(published: string, dist: string): { deps: ApiData & { index: Index }; api: (path: string) => Promise<Response>; promotionNotes: PromotionNote[] | undefined; devinCheck: DevinPageCheckSnapshot | null } {
+export function publishedApi(published: string, dist: string): {
+  deps: ApiData & { index: Index };
+  api: (path: string) => Promise<Response>;
+  promotionNotes: PromotionNote[] | undefined;
+  withheld: Readonly<Record<string, readonly WithheldJSON[]>>;
+  devinCheck: DevinPageCheckSnapshot | null;
+  proofDataset: () => Promise<ProofDataset>;
+} {
   const site = join(published, "site");
-  const v2Dir = join(published, "v2");
-  const hasV2 = existsSync(v2Dir);
+  const v3Dir = join(published, "v3");
+  const hasV3 = existsSync(v3Dir);
   // The index in full, for what the build lists of it (the pages, the sitemaps); the API answers from the bundle.
   const index = JSON.parse(readFileSync(join(site, "data", "index.json"), "utf8")) as Index;
-  const v2Prefix = `${V2_ASSETS}/${v2Generation(index)}/`;
+  const v3Prefix = `${V3_ASSETS}/${v3Generation(index)}/`;
   const deps = {
     ...publishedData(published, (path) => {
       if (path.startsWith("/reference-content/")) return join(dist, path);
-      if (hasV2 && path === `${V2_ASSETS}/examples.json`) return join(v2Dir, "examples.json");
-      if (hasV2 && path.startsWith(v2Prefix)) return join(v2Dir, path.slice(v2Prefix.length));
+      if (hasV3 && path === `${V3_ASSETS}/examples.json`) return join(v3Dir, "examples.json");
+      if (hasV3 && path.startsWith(v3Prefix)) return join(v3Dir, path.slice(v3Prefix.length));
       return join(site, path);
     }),
     index,
   };
-  const v2Meta = join(v2Dir, "meta.json");
-  const v2Index = join(v2Dir, "index.json");
-  const directory = hasV2 && existsSync(v2Meta)
-    ? readingDirectory(readFileSync(v2Meta, "utf8"), existsSync(v2Index) ? readFileSync(v2Index, "utf8") : undefined)
+  const v3Meta = join(v3Dir, "meta.json");
+  const v3Index = join(v3Dir, "index.json");
+  const directory = hasV3 && existsSync(v3Meta)
+    ? readingDirectory(readFileSync(v3Meta, "utf8"), existsSync(v3Index) ? readFileSync(v3Index, "utf8") : undefined)
     : undefined;
   const kept = new Map<string, Promise<{ status: number; headers: [string, string][]; body: string }>>();
   const api = async (path: string): Promise<Response> => {
@@ -92,10 +99,7 @@ export function publishedApi(published: string, dist: string): { deps: ApiData &
       const request = new Request(new URL(path, SITE));
       const { pathname } = new URL(request.url);
       if (pathname === INTERNAL_CATALOG_ENTRIES) return handleCatalogEntries(request, deps, directory);
-      if (isV2(pathname)) {
-        if (!hasV2 && pathname === V2_PATHS.openapi) return Promise.resolve(fallbackV2Openapi());
-        return handleV2(request, deps, directory);
-      }
+      if (isV3(pathname)) return handleV3(request, deps, directory);
       return handleApi(request, deps);
     };
     if (!REPEATED.has(path)) return ask();
@@ -107,9 +111,11 @@ export function publishedApi(published: string, dist: string): { deps: ApiData &
     const { status, headers, body } = await answer;
     return new Response(body, { status, headers });
   };
-  const promotionNotes = readJsonIfExists<PromotionNote[]>(join(published, "v2/promotion-notes.json"));
+  const promotionNotes = readJsonIfExists<PromotionNote[]>(join(v3Dir, "promotion-notes.json"));
+  const withheld = readJsonIfExists<Record<string, WithheldJSON[]>>(join(v3Dir, WITHHELD_FILE)) ?? {};
   const devinCheck = loadDevinPageCheck(resolve(published, ".."));
-  return { deps, api, promotionNotes, devinCheck };
+  const proofDataset = async () => loadProofDataset(published, { providers: scopeProviders(DEFAULT_PROOF_SCOPE), devinCheck });
+  return { deps, api, promotionNotes, withheld, devinCheck, proofDataset };
 }
 
 /**
@@ -240,7 +246,7 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   removeArticlePages(dist);
   // The working-day benchmark's pages too: a run that left the data must answer 404.
   rmSync(join(dist, "benchmarks"), { recursive: true, force: true });
-  const { deps, api, promotionNotes, devinCheck: loadedDevinCheck } = publishedApi(published, dist);
+  const { deps, api, promotionNotes, withheld, devinCheck: loadedDevinCheck } = publishedApi(published, dist);
   const devinCheck = options.devinCheck !== undefined ? options.devinCheck : loadedDevinCheck;
   const articles = compiledArticles(dist);
   const astroDir = join(dist, "_astro");
@@ -249,8 +255,20 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
     : [];
   if (proofCss.length > 1) throw new Error(`Expected at most one proof stylesheet in ${astroDir}, found ${proofCss.join(", ")}.`);
   const proofStylesheet = proofCss.length === 1 ? `/_astro/${proofCss[0]}` : undefined;
-  const cacheReasons = loadCacheReasons(join(published, "v2"));
-  const pageDeps: PageDeps = { api, promotionNotes, cacheReasons, ...(devinCheck ? { devinCheck } : {}), shell: async () => new Response(shell), articles: async () => articles, site: SITE, now: options.now ?? (() => new Date()), workdayListed: options.workdayListed ?? WORKDAY_LISTED, ...(proofStylesheet ? { proofStylesheet } : {}) };
+  const proofDataset = async () => loadProofDataset(published, { providers: scopeProviders(DEFAULT_PROOF_SCOPE), devinCheck });
+  const pageDeps: PageDeps = {
+    api,
+    promotionNotes,
+    withheld,
+    proofDataset,
+    ...(devinCheck ? { devinCheck } : {}),
+    shell: async () => new Response(shell),
+    articles: async () => articles,
+    site: SITE,
+    now: options.now ?? (() => new Date()),
+    workdayListed: options.workdayListed ?? WORKDAY_LISTED,
+    ...(proofStylesheet ? { proofStylesheet } : {}),
+  };
   const write = (file: string, text: string): void => {
     const path = join(dist, file);
     mkdirSync(dirname(path), { recursive: true });

@@ -7,15 +7,13 @@ import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { publishedApi } from "../scripts/lib/build-pages.ts";
 import { loadProofDataset } from "../scripts/lib/proof-dataset.ts";
-import { loadCacheReasons } from "../scripts/lib/proof-cache.ts";
 import { FIXED_PAGES, SITE } from "../src/core/crawl.ts";
 import { entryHref, escapeHtml } from "../src/core/format.ts";
 import { renderPage } from "../src/core/pages.ts";
 import { PROOF, proofHtml } from "../src/core/proof-view.ts";
 import { ObservedFile, type ObservedRun } from "../src/core/schema/observed.ts";
 import { WORKER_PAGES } from "../src/core/served-pages.ts";
-import { proofDataset, scopeProviders } from "../src/core/v2/proof-api.ts";
-import { buildProofReport, CELL_STATUSES, DEFAULT_PROOF_SCOPE, PROOF_QUANTITIES, type CellStatus, type ProofCell, type ProofReport, type ProofRow } from "../src/core/v2/proof-report.ts";
+import { buildProofReport, CELL_STATUSES, DEFAULT_PROOF_SCOPE, PROOF_QUANTITIES, scopeProviders, type CellStatus, type ProofCell, type ProofReport, type ProofRow } from "../src/core/v3/proof-report.ts";
 import { ROOT } from "./helpers.ts";
 import { htmlText, markdownText } from "./page-text.ts";
 
@@ -52,9 +50,7 @@ it("only exempts Meta's exact evidence links from the plan wording check", () =>
 
 const dist = join(ROOT, "dist");
 const published = join(ROOT, "data/published");
-const cacheReasons = loadCacheReasons(join(published, "v2"));
-const { whole, pinned } = scopeProviders(DEFAULT_PROOF_SCOPE);
-const dataset = loadProofDataset(join(published, "v2"), { providers: [...whole, ...pinned.keys()] });
+const dataset = loadProofDataset(published, { providers: scopeProviders(DEFAULT_PROOF_SCOPE) });
 const report = buildProofReport(dataset, DEFAULT_PROOF_SCOPE);
 const rows = report.groups.flatMap((group) => group.rows);
 const cellsOf = (row: ProofRow): ProofCell[] => PROOF_QUANTITIES.map((quantity) => row.cells[quantity]);
@@ -77,22 +73,15 @@ const cellHtmls = (row: string): string[] => row.split("<td ").slice(1);
 const count = (text: string, part: string): number => text.split(part).length - 1;
 
 describe("the report behind the page", () => {
-  it("is the same made from the API's answers as from the published folder", async () => {
-    const { api, devinCheck } = publishedApi(published, dist);
-    const asked: string[] = [];
-    const apiDataset = await proofDataset((path) => { asked.push(path); return api(path); }, DEFAULT_PROOF_SCOPE, cacheReasons);
-    const viaApi = buildProofReport(devinCheck ? { ...apiDataset, devin_check: devinCheck } : apiDataset, DEFAULT_PROOF_SCOPE);
-    expect(viaApi).toEqual(report);
-    // Public addresses only, each of the API: what a reader can ask for too.
-    expect(asked.every((path) => path.startsWith("/api/v2/"))).toBe(true);
-    expect(asked).toContain("/api/v2/meta");
-    expect(asked).toContain("/api/v2/entries/anthropic/claude-opus-5-5?expand=evidence,evaluations");
+  it("is the same through publishedApi's build-time proofDataset loader as direct loadProofDataset", async () => {
+    const { proofDataset } = publishedApi(published, dist);
+    const viaLoader = buildProofReport(await proofDataset(), DEFAULT_PROOF_SCOPE);
+    expect(viaLoader).toEqual(report);
   });
 
-  it("names the entries the publication lacks instead of failing or leaving them out", async () => {
-    // A publication with its meta and nothing else: every pinned entry is a row, none is proved.
-    const { api } = publishedApi(published, dist);
-    const bare = buildProofReport(await proofDataset((path) => (path === "/api/v2/meta" ? api(path) : Promise.resolve(new Response(null, { status: 404 })))), DEFAULT_PROOF_SCOPE);
+  it("names the entries the publication lacks instead of failing or leaving them out", () => {
+    // A dataset with meta and no entries: every pinned entry is a row, none is proved.
+    const bare = buildProofReport({ meta: dataset.meta, entries: [] }, DEFAULT_PROOF_SCOPE);
     const pins = DEFAULT_PROOF_SCOPE.groups.flatMap((group) => group.entries).length;
     expect(bare.summary.total_rows).toBe(pins);
     expect(bare.summary.missing_scope_rows).toBe(pins);
@@ -103,8 +92,16 @@ describe("the report behind the page", () => {
     expect(count(html, "not in the dataset")).toBe(pins);
   });
 
-  it("stops on an answer that is neither a success nor a missing resource", async () => {
-    await expect(proofDataset(() => Promise.resolve(new Response(null, { status: 500 })))).rejects.toThrow("/api/v2/meta answered 500");
+  it("answers 503 when the proofDataset loader rejects", async () => {
+    const { api } = publishedApi(published, dist);
+    const res = await renderPage(PROOF, {
+      api,
+      proofDataset: () => Promise.reject(new Error("proof dataset unavailable")),
+      shell: () => Promise.resolve(new Response("<html><head><title></title></head><body><main></main></body></html>")),
+      site: SITE,
+      now: () => new Date(),
+    });
+    expect(res.status).toBe(503);
   });
 });
 
@@ -192,9 +189,9 @@ describe.skipIf(!existsSync(join(dist, "docs/proof/index.html")))("the page buil
   it("is the page this report makes, and its twin is that page as markdown", async () => {
     // Compared as a yes or no: a difference in a page this long would print the whole page.
     expect(page.includes(proofHtml(report))).toBe(true);
-    const { api, devinCheck } = publishedApi(published, dist);
+    const { api, withheld, proofDataset } = publishedApi(published, dist);
     const shell = readFileSync(join(dist, "site-shell/index.html"), "utf8");
-    const made = await renderPage(PROOF, { api, cacheReasons, ...(devinCheck ? { devinCheck } : {}), shell: () => Promise.resolve(new Response(shell)), site: SITE, now: () => new Date() });
+    const made = await renderPage(PROOF, { api, withheld, proofDataset, shell: () => Promise.resolve(new Response(shell)), site: SITE, now: () => new Date() });
     expect(made.status).toBe(200);
     expect(made.markdown === markdown).toBe(true);
     // What the page says, the twin says: the words outside tables, and each table cell by cell.
@@ -456,9 +453,9 @@ describe("the Worker", () => {
   it("bundles nothing of the proof report or its page, through any import", () => {
     const starts = [
       ...readdirSync(join(ROOT, "worker")).filter((file) => file.endsWith(".ts")).map((file) => join(ROOT, "worker", file)),
-      join(ROOT, "src/core/v2/api.ts"),
-      join(ROOT, "src/core/v2/routes.ts"),
-      join(ROOT, "src/core/v2/worker-index.ts"),
+      join(ROOT, "src/core/v3/api.ts"),
+      join(ROOT, "src/core/v3/routes.ts"),
+      join(ROOT, "src/core/v3/worker-index.ts"),
     ];
     const files = [...reached(starts)].map((file) => file.slice(ROOT.length + 1));
     expect(files).toContain("worker/index.ts");

@@ -29,11 +29,11 @@ import { WORKDAY_LISTED } from "./crawl.ts";
 import { DOCUMENTS, type CanonicalModel, type CanonicalModelDetail, type Correction, type CacheEvaluationRecord, type Documentation, type Facets, type LimitEvaluationRecord } from "./resources.ts";
 import { NS, type Meta, type ModelExtension } from "./schema.ts";
 import type { DevinPageCheckSnapshot } from "./devin-check.ts";
-import type { EntryJSON, ReadingJSON } from "./v2/contract.ts";
-import { proofDataset } from "./v2/proof-api.ts";
-import { buildProofReport, DEFAULT_PROOF_SCOPE } from "./v2/proof-report.ts";
-import type { CacheReasons } from "./v2/proof-report/types.ts";
-import { INTERNAL_CATALOG_ENTRIES } from "./v2/routes.ts";
+import type { Meta as V3Meta, ProviderReadingsJSON, ReadingJSON } from "./v3/contract.ts";
+import type { PairJSON, WithheldJSON } from "./v3/internal-contract.ts";
+import { buildProofReport, type ProofDataset } from "./v3/proof-report.ts";
+import { INTERNAL_CATALOG_ENTRIES, V3_PATHS } from "./v3/routes.ts";
+import type { z } from "zod";
 
 export interface PageDeps {
   /** Dispatch the same HTTP handler used by external API callers, over the publication being built. */
@@ -43,6 +43,10 @@ export interface PageDeps {
   articles?(): Promise<readonly Article[]>;
   /** Authored display changes for citations with dated promotion terms. */
   promotionNotes?: readonly PromotionNote[] | undefined;
+  /** Build-time withheld rate explanations per `provider/model` (off the public v3 wire). */
+  withheld?: Readonly<Record<string, readonly WithheldJSON[]>>;
+  /** Build-time proof dataset loader for `/docs/proof/` (reads build artifacts directly, zero HTTP shard bloat). */
+  proofDataset?: () => ProofDataset | Promise<ProofDataset>;
   site: string;
   now(): Date;
   /** Whether the working-day benchmark's pages may be indexed: WORKDAY_LISTED of src/core/crawl.ts, unless a test says. */
@@ -51,8 +55,6 @@ export interface PageDeps {
   proofStylesheet?: string;
   /** Optional stored Devin live-page check snapshot (`data/sources/devin-page-check.json`). */
   devinCheck?: DevinPageCheckSnapshot | null;
-  /** Authored explanations for unknown lifetimes from the same publication as the API. */
-  cacheReasons?: Readonly<Record<string, CacheReasons>>;
 }
 /**
  * A page: its title, description and body, its canonical address (built from the ids the API returns, never from the
@@ -87,14 +89,14 @@ const RAW_JSON_FOLDS = new Set(["Show the full entry as published", "Response sc
 interface Made { status: number; meta: Meta | undefined; view: View }
 
 /**
- * The entries' readings of a provider's `/api/v2/readings/<provider>`, by model, kept for the few providers read last:
+ * The entries' readings of a provider's `/api/v3/readings/<provider>`, by model, kept for the few providers read last:
  * the build makes an entry page after another, a provider's together, and each reads its provider's readings for its
- * section Used by. Null where the publication answers no readings for the provider.
+ * calculator link and section Used by. Throws loudly if readings are missing so Used by / withheld can never silently vanish.
  */
 const READINGS_KEPT = 4;
-const readingsKept = new WeakMap<PageDeps, Map<string, Promise<Map<string, Reading> | null>>>();
-function entryReadings(deps: PageDeps, provider: string): Promise<Map<string, Reading> | null> {
-  const kept = readingsKept.get(deps) ?? new Map<string, Promise<Map<string, Reading> | null>>();
+const readingsKept = new WeakMap<PageDeps, Map<string, Promise<{ generatedAt: string; readings: Map<string, Reading> }>>>();
+function entryReadings(deps: PageDeps, provider: string): Promise<{ generatedAt: string; readings: Map<string, Reading> }> {
+  const kept = readingsKept.get(deps) ?? new Map<string, Promise<{ generatedAt: string; readings: Map<string, Reading> }>>();
   readingsKept.set(deps, kept);
   const found = kept.get(provider);
   if (found) {
@@ -103,14 +105,34 @@ function entryReadings(deps: PageDeps, provider: string): Promise<Map<string, Re
     return found;
   }
   const read = (async () => {
-    const response = await deps.api(`/api/v2/readings/${provider}`);
-    if (!response.ok) return null;
-    const { data } = await response.json() as { data: ReadingJSON };
-    return new Map(data.readings.filter((reading) => reading.entry).map((reading) => [reading.model, reading]));
+    const response = await deps.api(`/api/v3/readings/${encodeURIComponent(provider)}`);
+    if (!response.ok) throw new Error(`Missing /api/v3/readings/${provider} (status ${response.status}) while rendering entry page.`);
+    const { meta, data } = await response.json() as { meta: { generated_at: string }; data: ProviderReadingsJSON };
+    return {
+      generatedAt: meta.generated_at,
+      readings: new Map(data.readings.filter((reading) => !reading.listing_only).map((reading) => [reading.model, reading])),
+    };
   })();
   kept.set(provider, read);
   while (kept.size > READINGS_KEPT) kept.delete(kept.keys().next().value!);
   return read;
+}
+
+/** Derive Pi lookup pairs for one non-listing-only entry directly from `meta.directory.pi_routes`. */
+function piPairsForEntry(
+  provider: string,
+  reading: ReadingJSON,
+  piRoutes: readonly z.infer<typeof V3Meta>["directory"]["pi_routes"][number][],
+): PairJSON[] {
+  const ids = [...new Set([reading.model, ...(reading.variants ?? [])])];
+  const pairs: PairJSON[] = [];
+  for (const route of piRoutes) {
+    for (const sign_in of ["api_key", "login"] as const) {
+      if (!route[sign_in]?.includes(provider)) continue;
+      for (const model of ids) pairs.push({ provider: route.pi_provider, sign_in, model });
+    }
+  }
+  return pairs;
 }
 
 /** The maker of the pages of one publication: the page at an address, from the API's answers only. */
@@ -227,17 +249,22 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         const canonical = entryHref(summary.ref);
         // Where `{address}.md` is the page of another entry (an id ending in .md), the page has no markdown version.
         const taken = (await deps.api(`/api/v1${canonical}.md`)).ok;
-        // The link to the calculator, on the entries it prices a cache strategy for: asked of the model itself, over
-        // the entry as /api/v2 serves it (the owner's decision of 2026-12-07). A publication without v2 has no link.
-        const v2 = await deps.api(`/api/v2${canonical}`);
-        const priced = v2.ok ? await v2.json() as { meta: { generated_at: string }; data: EntryJSON } : null;
-        const calculator = priced !== null && pricesCacheStrategy(priced.data, priced.meta.generated_at);
-        // What the tools that read providers.dev receive for the entry: its reading in /api/v2/readings/<provider>.
-        const readings = priced === null ? null : await entryReadings(deps, summary.provider);
-        const usedBy: UsedBy | undefined = readings === null ? undefined : { reading: readings.get(summary.model) ?? null };
+        // The link to the calculator and section Used by read /api/v3/readings/<provider> + /api/v3/meta directly.
+        // Fail loudly if the v3 reading or meta is missing so Used by, withheld notes, or calculator links never vanish silently.
+        const [v3MetaRes, shard] = await Promise.all([deps.api(V3_PATHS.meta), entryReadings(deps, summary.provider)]);
+        if (!v3MetaRes.ok) throw new Error(`Missing ${V3_PATHS.meta} (status ${v3MetaRes.status}) while rendering ${summary.ref}.`);
+        const v3Meta = await v3MetaRes.json() as z.infer<typeof V3Meta>;
+        const reading = shard.readings.get(summary.model);
+        if (!reading) throw new Error(`Missing v3 reading for ${summary.ref} in /api/v3/readings/${summary.provider}.`);
+        const calculator = pricesCacheStrategy(summary.provider, reading, shard.generatedAt);
+        const usedBy: UsedBy = {
+          reading,
+          pi: piPairsForEntry(summary.provider, reading, v3Meta.directory.pi_routes),
+          withheld: deps.withheld?.[summary.ref] ?? [],
+        };
         const inherited = (entry[NS] as unknown as ModelExtension).inherited;
         const inheritedLink = inherited ? await inheritedHref(inherited, summary.canonical_id, meta) : null;
-        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, today, promotionNotes: deps.promotionNotes, cache_ages_s: meta.cache_ages_s, pi: meta.pi, calculator, ...(usedBy ? { usedBy } : {}), inheritedHref: inheritedLink }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
+        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, today, promotionNotes: deps.promotionNotes, cache_ages_s: meta.cache_ages_s, pi: meta.pi, calculator, usedBy, inheritedHref: inheritedLink }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
       } else if (path === "/evidence") {
         const [corrections, added, cache, measured] = await Promise.all([
           all<Correction>("/api/v1/corrections"),
@@ -292,14 +319,15 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         const canonical = workdayRunHref(run.id);
         view = { ...about, ...hidden, canonical, html: workdayRunHtml(run, scenario, names), ld: catalogPage(absolute(canonical), about, { crumbs: [["The working-day benchmark", absolute(WORKDAY)], [about.title.split(" · ")[0]!, absolute(canonical)]] }) };
       } else if (path === "/docs/api") {
-        const openapi = await read<OpenApiDocument>("/api/v2/openapi.json");
+        const openapi = await read<OpenApiDocument>(V3_PATHS.openapi);
         const about = apiDocsMeta(openapi.info);
         view = { ...about, html: openapiHtml(openapi), canonical: "/docs/api/", ld: documentGraph(absolute("/docs/api/"), about, "API", true, webApi(openapi.info)) };
       } else if (path === PROOF.slice(0, -1)) {
-        // "How we know": the proof report, built here from the API's answers (src/core/v2/proof-api.ts). It prints the
-        // dataset's version and no publication time, so the file changes only when the data does.
+        // "How we know": the proof report, built directly from in-memory build artifacts (zero HTTP shard bloat).
+        // It prints the dataset's version and no publication time, so the file changes only when the data does.
+        if (!deps.proofDataset) throw new Error("Missing proofDataset loader for /docs/proof/.");
         const about = proofMeta({ title: PROOF_TITLE, description: PROOF_DESCRIPTION });
-        const dataset = await proofDataset(deps.api, DEFAULT_PROOF_SCOPE, deps.cacheReasons);
+        const dataset = await deps.proofDataset();
         view = { ...about, html: proofHtml(buildProofReport(deps.devinCheck ? { ...dataset, devin_check: deps.devinCheck } : dataset)), canonical: PROOF, ...(deps.proofStylesheet ? { stylesheet: deps.proofStylesheet } : {}), ld: documentGraph(absolute(PROOF), about, PROOF_TITLE, true) };
       } else if (path.startsWith("/docs/") && (DOCUMENTS as readonly string[]).includes(path.slice("/docs/".length)) && path !== "/docs/support" && path !== `/docs/${WORKDAY_DOCUMENT}`) {
         // The support document is in the API; its page is on provimux.providers.dev (the Worker sends /support/ there).

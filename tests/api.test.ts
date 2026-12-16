@@ -30,7 +30,7 @@ import { canonicalModels, inputWindowRange, listEvaluations, withoutEntries } fr
 import { listsPrice, splitRef } from "../src/core/resolve.ts";
 import type { Listing, ListingSource } from "../src/core/listings.ts";
 import { ext, type Catalog, type Meta, type ModelExtension } from "../src/core/schema.ts";
-import { COUNTING_RULES, builtPage, depsFrom, depsOf, type Deps, fetchReturning, fixturePi, fixtureUpstream, contractProblems, inputWindowRuleBreaks, lifetimeRuleBreaks, piShort, ROOT, safeBreaks, summaryOf, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import { COUNTING_RULES, askApi, builtPage, depsFrom, depsOf, type Deps, fetchReturning, fixturePi, fixtureUpstream, contractProblems, inputWindowRuleBreaks, lifetimeRuleBreaks, piShort, ROOT, safeBreaks, summaryOf, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 
 let deps: Deps;
 let published: string;
@@ -42,7 +42,7 @@ beforeAll(async () => {
   writeFixtureLimits(dataDir);
   // The working-day benchmark: run 1 as groundtruth published it (tests/workday.test.ts).
   copyFileSync(join(ROOT, "tests", "fixtures", "workday.json"), join(dataDir, "sources", "workday.json"));
-  const report = publish({ dataDir, rootDir: ROOT });
+  const report = publish({ dataDir, rootDir: ROOT, v3: true });
   expect(report.errors).toEqual([]);
   published = join(dataDir, "published");
   deps = depsFrom(published);
@@ -1141,10 +1141,11 @@ describe("entry pages", () => {
   const shell = `<html><head><title>${MARK.title}</title><meta name="description" content="${MARK.description}">${MARK.head}</head><body><div id="entry">${MARK.html}</div></body></html>`;
   const page = (path: string, pageShell = shell, index = deps.index): Promise<Response> =>
     builtPage(path, {
-      api: (path) => handleApi(new Request(`https://providers.dev${path}`), index === deps.index ? deps : depsOf(index, deps.meta, deps.asset)),
+      api: (reqPath) => (index === deps.index ? askApi(reqPath, deps) : reqPath.startsWith("/api/v3/") ? askApi(reqPath, deps) : handleApi(new Request(`https://providers.dev${reqPath}`), depsOf(index, deps.meta, deps.asset))),
       site: "https://providers.dev",
       now: () => new Date("2026-11-13T12:00:00Z"),
       shell: async () => new Response(pageShell),
+      withheld: deps.withheld,
     });
 
   it("marks For comparison the limit evaluations whose item the API publishes with chosen false, and no other", async () => {
@@ -1169,8 +1170,8 @@ describe("entry pages", () => {
     expect(html).toContain("context window 500,000 tokens");
     expect(html).toContain("<h1>Model 4</h1>");
     expect(html).not.toContain("%%PAGE");
-    // The page is the API's entry, drawn: the address of the same entry in the API is on it.
-    expect(html).toContain("/api/v2/entries/provider-02/lab/model-4");
+    // The page is the API's entry, drawn: the address of the same provider readings in the API is on it.
+    expect(html).toContain("/api/v3/readings/provider-02");
   });
 
   it("makes the not-found page for an entry that does not exist", async () => {

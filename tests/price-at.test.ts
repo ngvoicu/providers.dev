@@ -8,7 +8,6 @@ import { parse as parseYaml, stringify } from "yaml";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { handleApi } from "../src/core/api.ts";
 import { buildIndex, summarize, type Summary } from "../src/core/entries.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import { MARK } from "../src/core/page-shell.ts";
@@ -20,7 +19,7 @@ import { OverrideFile } from "../src/core/schema.ts";
 import { foldIntroductory } from "../src/core/introductory.ts";
 import type { PriceTier } from "../src/core/safe.ts";
 import { openapi } from "../src/core/openapi.ts";
-import { builtPage, depsFrom, type Deps, extensionOf, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { askApi, builtPage, depsFrom, type Deps, extensionOf, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const at = (instant: string): number => Date.parse(instant);
 const date = (op: "gte" | "gt" | "lt" | "lte" | "eq", value: string): Condition => ({ kind: "predicate", field: "request.date", op, value });
@@ -361,10 +360,10 @@ async function builtAt(instant: string): Promise<Deps> {
   writeAuthored(dir);
   mkdirSync(join(dir, "authored", "overrides"), { recursive: true });
   writeFileSync(join(dir, "authored", "overrides", "added-login.yaml"), stringify({ provider: "added-login", rules: [{ ...swe2, models: ["lab/model-2"] }] }));
-  expect(publish({ dataDir: dir, rootDir: ROOT, now }).errors).toEqual([]);
+  expect(publish({ dataDir: dir, rootDir: ROOT, now, v3: true }).errors).toEqual([]);
   return depsFrom(join(dir, "published"));
 }
-const api = (deps: Deps, path: string) => handleApi(new Request(`${SITE}${path}`), deps);
+const api = (deps: Deps, path: string) => askApi(path, deps, SITE);
 const page = async (deps: Deps, path: string, instant: string): Promise<string> =>
   (await builtPage(path, { api: (p) => api(deps, p), shell: async () => new Response(shell), site: SITE, now: () => new Date(instant) })).text();
 const plain = (html: string): string => html.replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/\s+/g, " ");
