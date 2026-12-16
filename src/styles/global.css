@@ -3400,6 +3400,226 @@
     font-weight: inherit;
   }
 
+  /* A picker (Picker.astro): one choice for the whole article, a row of buttons over what it changes first, in the
+     look of the calculator's. The attribute hidden keeps it out of sight until its script runs. */
+  .art-picker {
+    min-width: 0;
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+  }
+  .art-picker legend {
+    margin-bottom: 0.45rem;
+    padding: 0;
+    color: var(--fg);
+    font-size: var(--text-small);
+    font-weight: 560;
+  }
+  .art-picker-choices {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px;
+    max-width: 24rem;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  .art-picker label {
+    position: relative;
+    display: flex;
+  }
+  .art-picker input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .art-picker label span {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.3rem;
+    padding: 0.2rem 0.3rem;
+    border-radius: 6px;
+    color: var(--fg-soft);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+  .art-picker input:checked + span {
+    background: var(--brand-bg);
+    box-shadow: inset 0 0 0 1px var(--brand-line);
+    color: var(--brand);
+    font-weight: 560;
+  }
+  .art-picker input:focus-visible + span {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  .art-picker > .hint {
+    margin-top: 0.4rem;
+  }
+  /* The row of a table that answers its question, in the colour of a good outcome; a line under a row's name */
+  .article-body table.facts tr.art-best > * {
+    color: var(--measured);
+  }
+  .article-body table.facts tbody th .hint {
+    display: block;
+    margin-top: 0.15rem;
+  }
+
+  /* What a prompt cache can reuse, drawn: two requests part by part, and under the second the parts that match the
+     first and the part that is new. On a phone the names of the requests take a line of their own. */
+  .art-prefix {
+    display: grid;
+    grid-template-columns: 7.5rem 1.7fr 1fr 1fr 2.1fr;
+    gap: 0.4rem;
+    align-items: center;
+    font-size: var(--text-small);
+    line-height: 1.25;
+    text-align: center;
+  }
+  .art-prefix > span {
+    display: grid;
+    place-items: center;
+    min-height: 2.9rem;
+    padding: 0.3rem 0.35rem;
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--fg-soft);
+    font-weight: 520;
+  }
+  .art-prefix > .art-prefix-name {
+    justify-items: start;
+    padding: 0;
+    background: none;
+    color: var(--fg);
+    text-align: left;
+  }
+  .art-prefix > .art-prefix-same {
+    background: var(--measured-bg);
+    color: var(--measured);
+  }
+  .art-prefix > .art-prefix-new {
+    background: var(--brand-bg);
+    color: var(--brand);
+  }
+  .art-prefix > :is(.art-prefix-gap, .art-prefix-brace) {
+    background: none;
+  }
+  .art-prefix > .art-prefix-brace {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.3rem;
+    min-height: 0;
+    padding: 0;
+    font-weight: 560;
+  }
+  .art-prefix-brace::before {
+    content: "";
+    height: 0.4rem;
+    border: 1.5px solid currentColor;
+    border-top: 0;
+    opacity: 0.7;
+  }
+  .art-prefix > .art-prefix-brace.art-prefix-same {
+    grid-column: 2 / 5;
+  }
+  .art-prefix > .art-prefix-brace.art-prefix-new {
+    grid-column: 5 / 6;
+  }
+  @media (max-width: 639px) {
+    .art-prefix {
+      grid-template-columns: 1.75fr 0.9fr 0.9fr 2fr;
+      gap: 0.3rem;
+      font-size: 0.8rem;
+    }
+    .art-prefix > span {
+      min-height: 3.1rem;
+      padding-inline: 0.2rem;
+      overflow-wrap: anywhere;
+    }
+    .art-prefix > .art-prefix-name {
+      grid-column: 1 / -1;
+      min-height: 0;
+      padding-top: 0.25rem;
+    }
+    .art-prefix > .art-prefix-gap {
+      display: none;
+    }
+    .art-prefix > .art-prefix-brace.art-prefix-same {
+      grid-column: 1 / 4;
+    }
+    .art-prefix > .art-prefix-brace.art-prefix-new {
+      grid-column: 4 / 5;
+    }
+  }
+
+  /* A cache's minutes from the request on, drawn: the times over a bar of five minutes, what each stretch is under it */
+  .art-clock {
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+  .art-clock-times {
+    position: relative;
+    height: 1.6rem;
+    color: var(--muted);
+    font-weight: 560;
+  }
+  .art-clock-times span {
+    position: absolute;
+    top: 0;
+  }
+  .art-clock-times span:nth-child(1) {
+    left: 0;
+  }
+  .art-clock-times span:nth-child(2) {
+    left: 80%;
+    transform: translateX(-50%);
+  }
+  .art-clock-times span:nth-child(3) {
+    right: 0;
+    color: var(--warn);
+  }
+  /* On a phone the last minute is too narrow for two times: the middle one ends at its tick instead */
+  @media (max-width: 639px) {
+    .art-clock-times span:nth-child(2) {
+      transform: translateX(-100%);
+    }
+  }
+  .art-clock-bar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .art-clock-bar i {
+    height: 1.1rem;
+    border-radius: 3px;
+    background: color-mix(in oklab, var(--brand) 70%, var(--bg));
+  }
+  .art-clock-bar i:last-child {
+    background: var(--warn);
+  }
+  .art-clock-parts {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.45rem;
+    color: var(--fg);
+    font-weight: 540;
+  }
+  .art-clock-parts span:last-child {
+    color: var(--warn);
+    text-align: right;
+  }
+
   /* A day as a ledger (Timeline.astro): time runs down; a row is as tall as its stretch is long, within reason; the
      rail beside the names is solid through work and dotted through a break. */
   table.day {

@@ -5,11 +5,14 @@
 // `head`: the names of the two columns, for readers who do not see the bars.
 // `items`: `label`, `value` (the number the bar is drawn from), `text` (the amount as written, "$7.39", "1 h"), an
 //   optional `note` under the label, `series` (1 to 4: the colour, the same as in a timeline), and, so that the amount
-//   can be checked, `href` with `kind`, `source` and `date` as on an <Ev>.
-// The caption is the `caption` prop, or the slot `caption` where it holds a link.
+//   can be checked, `href` with `kind`, `source` and `date` as on an <Ev>. `picked` makes the amount follow the
+//   article's <Picker>, as a <Picked> text does; the bars keep their lengths.
+// The caption is the `caption` prop, or the slot `caption` where it holds a link. The slot `controls` sits above the
+// rows: the article's <Picker>, where the rows are what it changes first.
 import type { EvidenceKind } from "../../core/articles.ts";
+import Picked from "./Picked.astro";
 
-interface Item { label: string; value: number; text: string; note?: string; series?: 1 | 2 | 3 | 4; href?: string; kind?: EvidenceKind; source?: string; date?: string }
+interface Item { label: string; value: number; text: string; picked?: Record<string, string>; note?: string; series?: 1 | 2 | 3 | 4; href?: string; kind?: EvidenceKind; source?: string; date?: string }
 interface Props { id?: string; caption?: string; head: [string, string]; items: Item[] }
 
 const { id, caption, head, items } = Astro.props;
@@ -18,6 +21,7 @@ const share = (value: number): string => `${most > 0 ? Math.max(0, (value / most
 ---
 <figure class="art-figure art-bars" id={id} data-number="figure">
   <div class="art-figure-body">
+    <slot name="controls" />
     <table class="bars">
       <thead class="sr-only"><tr><th scope="col">{head[0]}</th><th scope="col">{head[1]}</th></tr></thead>
       <tbody>
@@ -27,7 +31,9 @@ const share = (value: number): string => `${most > 0 ? Math.max(0, (value / most
             <td class={`bars-s${item.series ?? 1}`}>
               <span class="bars-cell">
                 <span class="bars-bar" aria-hidden="true"><i style={`width:${share(item.value)}`}></i></span>
-                <span class="bars-value">{item.href ? <a class="ev" href={item.href} data-ev={item.kind ?? "entry"} data-source={item.source} data-date={item.date}>{item.text}</a> : item.text}</span>
+                <span class="bars-value">{item.href
+                  ? <a class="ev" href={item.href} data-ev={item.kind ?? "entry"} data-source={item.source} data-date={item.date}>{item.picked ? <Picked text={item.text} picked={item.picked} /> : item.text}</a>
+                  : item.picked ? <Picked text={item.text} picked={item.picked} /> : item.text}</span>
               </span>
             </td>
           </tr>

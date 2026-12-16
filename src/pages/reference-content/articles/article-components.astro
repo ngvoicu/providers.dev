@@ -9,6 +9,8 @@ import Fold from "../../../components/articles/Fold.astro";
 import KeyFigure from "../../../components/articles/KeyFigure.astro";
 import KeyFigures from "../../../components/articles/KeyFigures.astro";
 import Note from "../../../components/articles/Note.astro";
+import Picked from "../../../components/articles/Picked.astro";
+import Picker from "../../../components/articles/Picker.astro";
 import Quote from "../../../components/articles/Quote.astro";
 import Ref from "../../../components/articles/Ref.astro";
 import Table from "../../../components/articles/Table.astro";
@@ -170,6 +172,21 @@ const day = { href: DAY, kind: "measured", source: "pi-cache-keeper, a measured 
     ]}
     caption="The same scripted day in four setups, at OpenAI's list prices."
   />
+  <p>
+    A picker lets the reader choose one value for the whole article, here the size of a chat. Every amount that follows it, in a bar or in the text, then shows its value for
+    the size picked. It appears only where its script runs: without it, and in the markdown version, the article reads as written.
+  </p>
+  <Bars
+    id="sizes"
+    head={["What happens to the chat", "What it costs"]}
+    items={[
+      { label: "Read from the cache", value: 0.2, text: "$0.04", picked: { "50000": "$0.01", "200000": "$0.04", "500000": "$0.10" }, series: 3, href: OPUS },
+      { label: "Written to the five-minute cache", value: 5, text: "$1.00", picked: { "50000": "$0.25", "200000": "$1.00", "500000": "$2.50" }, series: 2, href: OPUS },
+    ]}
+  >
+    <Picker slot="controls" label="Size of the chat, in tokens" choices={[{ value: "50000", label: "50,000" }, { value: "200000", label: "200,000" }, { value: "500000", label: "500,000" }]} chosen="200000" />
+    <Fragment slot="caption">A chat of <Picked text="200,000" picked={{ "50000": "50,000", "200000": "200,000", "500000": "500,000" }} /> tokens with Claude Opus 5.5 at Anthropic.</Fragment>
+  </Bars>
 
   <h2 id="timeline">A day as a timeline</h2>
   <p>
@@ -197,7 +214,7 @@ const day = { href: DAY, kind: "measured", source: "pi-cache-keeper, a measured 
   >
     <Fragment slot="caption">
       One working day, 1 December 2026, in two setups: the running cost at the end of each stretch, at OpenAI's list prices. Each row gives the total at the point of the day{" "}
-      <Ev href={DAY} kind="measured" backs="Every amount of Figure 3">the write-up</Ev> lists for its end.
+      <Ev href={DAY} kind="measured" backs="Every amount of Figure 4">the write-up</Ev> lists for its end.
     </Fragment>
   </Timeline>
   <p>

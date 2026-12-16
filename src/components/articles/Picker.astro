@@ -1,0 +1,16 @@
+---
+// One choice the reader makes for the whole article, a size of chat for instance: a few values side by side, one of
+// them picked as the page is written. Every <Picked> text of the article, and every <Bars> item with `picked`, then
+// shows its text for the value picked; what is between the tags is said under the buttons. The picker appears only
+// where its script runs (src/client/picker.ts): a reader without it, the markdown version and the feed read the
+// article as written. One per article.
+interface Props { label: string; choices: { value: string; label: string }[]; chosen: string }
+const { label, choices, chosen } = Astro.props;
+---
+<fieldset class="art-picker" data-picker hidden>
+  <legend>{label}</legend>
+  <div class="art-picker-choices">
+    {choices.map((choice) => <label><input type="radio" name="art-picker" value={choice.value} checked={choice.value === chosen} /><span>{choice.label}</span></label>)}
+  </div>
+  <slot />
+</fieldset>

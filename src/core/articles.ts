@@ -245,10 +245,16 @@ export function articleHead(site: string, article: Article | null): string {
 const xml = (text: string): string => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 const instant = (value: string): string => `${value}T00:00:00Z`;
 
-/** An article's text as a feed carries it: every address in full, since a reader shows it away from its page. */
+/** A picker (src/components/articles/Picker.astro): hidden until its script runs, which no feed reader does. */
+const PICKER = /<fieldset\b[^>]*\bdata-picker\b[^>]*>[\s\S]*?<\/fieldset>/g;
+
+/**
+ * An article's text as a feed carries it: every address in full, since a reader shows it away from its page, and no
+ * picker, since a reader may drop the `hidden` that keeps it out of sight.
+ */
 function feedContent(article: Article, site: string): string {
   const base = new URL(articleHref(article.slug), site).toString();
-  return article.body_html.replace(/\s(href|src)="([^"]*)"/g, (_whole, name: string, value: string) => {
+  return article.body_html.replace(PICKER, "").replace(/\s(href|src)="([^"]*)"/g, (_whole, name: string, value: string) => {
     let address = value;
     try { address = new URL(unescape(value), base).toString(); } catch { /* left as written */ }
     return ` ${name}="${e(address)}"`;

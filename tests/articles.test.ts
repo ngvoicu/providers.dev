@@ -104,6 +104,14 @@ describe("an article's text, finished", () => {
     ];
     expect(publishedArticles(list).map((one) => one.slug)).toEqual(["newer", "b-same-day", "older"]);
   });
+
+  it("feeds its text without the picker, which only the page's script shows, and keeps the texts it picks", () => {
+    const picker = '<fieldset class="art-picker" data-picker hidden><legend>Size</legend><div class="art-picker-choices"><label><input type="radio" name="art-picker" value="1" checked><span>One</span></label></div><p class="hint">It changes <a href="#day">Figure 1</a>.</p></fieldset>';
+    const picked = `<span data-picked="{&quot;1&quot;:&quot;$1&quot;}">$1</span>`;
+    const feed = atomFeed([finishArticle(source({ html: `<p>Before.</p>${picker}<p>It costs ${picked}.</p><p>After.</p>` }))], "https://providers.dev");
+    expect(feed).toContain("&lt;p&gt;Before.&lt;/p&gt;&lt;p&gt;It costs &lt;span data-picked=");
+    expect(feed).not.toMatch(/fieldset|data-picker|art-picker|radio|legend/);
+  });
 });
 
 // ---- the section built into a site
@@ -420,7 +428,7 @@ describe("the articles of the build in dist/", () => {
     const draft = drafts.find((article) => article.slug === "article-components");
     expect(draft?.draft).toBe(true);
     const html = draft!.body_html;
-    for (const part of ['class="key-figures"', 'class="art-quote"', 'class="note art-note"', 'class="art-fold"', 'class="art-figure art-table"', 'class="art-figure art-bars"', 'class="art-figure art-wide art-day"', '<table class="day day-of-2">', 'class="ev ev-entry"', 'class="ev ev-measured"', 'class="ev ev-documented"', '<section class="art-evidence">', "<b>Figure 3.</b>", "<b>Table 2.</b>", "<pre>", "<ol>", "<ul>"]) expect([part, html.includes(part)]).toEqual([part, true]);
+    for (const part of ['class="key-figures"', 'class="art-quote"', 'class="note art-note"', 'class="art-fold"', 'class="art-figure art-table"', 'class="art-figure art-bars"', '<fieldset class="art-picker" data-picker hidden>', "<span data-picked=", 'class="art-figure art-wide art-day"', '<table class="day day-of-2">', 'class="ev ev-entry"', 'class="ev ev-measured"', 'class="ev ev-documented"', '<section class="art-evidence">', "<b>Figure 3.</b>", "<b>Table 2.</b>", "<pre>", "<ol>", "<ul>"]) expect([part, html.includes(part)]).toEqual([part, true]);
     // No words run together where a component ends: a number, then the next word.
     expect(/<\/a>[A-Za-z]/.test(html)).toBe(false);
     // Its page as a build made with drafts writes it, whatever this build holds.

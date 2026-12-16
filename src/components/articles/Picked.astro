@@ -1,0 +1,7 @@
+---
+// A text that follows the article's <Picker>: `text` as the page is written, for the value picked there at first, and
+// `picked`, the text for each of the picker's values.
+interface Props { text: string; picked: Record<string, string> }
+const { text, picked } = Astro.props;
+---
+<span data-picked={JSON.stringify(picked)}>{text}</span>
