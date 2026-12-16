@@ -9068,13 +9068,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0,
+      "price": 0.07,
       "cache": {
-       "read": 0
+       "read": 0.002
       }
      },
      "output": {
-      "price": 0
+      "price": 0.35
      }
     }
    },

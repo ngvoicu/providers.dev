@@ -700,10 +700,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.62206
+      "price": 0.49024
      },
      "output": {
-      "price": 1.5028
+      "price": 1.5027
      }
     }
    },
@@ -777,10 +777,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06
+      "price": 0.12
      },
      "output": {
-      "price": 0.24
+      "price": 0.48
      }
     }
    },

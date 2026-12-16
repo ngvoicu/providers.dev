@@ -2081,7 +2081,8 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -9620,8 +9621,7 @@
    "canonical_id": "openai/gpt-6-luna-healthcare",
    "release_date": "2026-12-11",
    "limit": {
-    "context": 1050000,
-    "input": 922000,
+    "context": 922000,
     "output": 128000
    },
    "capabilities": {
@@ -9640,12 +9640,12 @@
     "temperature": true,
     "top_k": false,
     "top_p": true,
-    "structured_output": false,
+    "structured_output": true,
     "prompt_cache_key": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": true,
@@ -9699,7 +9699,12 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -9711,6 +9716,12 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
      }
     }
    },
@@ -10173,19 +10184,18 @@
    "canonical_id": "openai/gpt-6.1-terra-healthcare",
    "release_date": "2026-12-11",
    "limit": {
-    "context": 1050000,
-    "input": 922000,
+    "context": 922000,
     "output": 128000
    },
    "capabilities": {
     "temperature": true,
     "top_k": false,
     "top_p": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": true,
@@ -10239,7 +10249,12 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -10251,6 +10266,12 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
      }
     }
    },
@@ -10823,19 +10844,18 @@
    "canonical_id": "openai/gpt-6.3-astra-healthcare",
    "release_date": "2026-12-11",
    "limit": {
-    "context": 1050000,
-    "input": 922000,
+    "context": 922000,
     "output": 128000
    },
    "capabilities": {
     "temperature": false,
     "top_k": false,
     "top_p": false,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": true,
@@ -10888,7 +10908,18 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/webm",
+     "audio/ogg",
+     "audio/pcm"
     ],
     "output": [
      "text"
@@ -10900,6 +10931,12 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
      }
     }
    },
@@ -12816,10 +12853,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.64524
+      "price": 0.64398
      },
      "output": {
-      "price": 3.226198
+      "price": 3.2199
      }
     }
    },
@@ -14437,13 +14474,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.135,
       "cache": {
-       "read": 0.0075
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.54
      }
     }
    },
@@ -14794,10 +14831,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.32262
+      "price": 0.32199
      },
      "output": {
-      "price": 0.43016
+      "price": 0.42932
      }
     }
    },
@@ -17773,10 +17810,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.16131
+      "price": 0.160995
      },
      "output": {
-      "price": 0.86032
+      "price": 0.85864
      }
     }
    },

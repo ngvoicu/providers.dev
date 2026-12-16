@@ -10812,13 +10812,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.60178,
+      "price": 0.49024,
       "cache": {
-       "read": 0.22
+       "read": 0.23
       }
      },
      "output": {
-      "price": 1.5028
+      "price": 1.5027
      }
     }
    },
@@ -11459,13 +11459,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.036,
+      "price": 0.045,
       "cache": {
-       "read": 0.01
+       "read": 0.0025
       }
      },
      "output": {
-      "price": 0.5
+      "price": 0.25
      }
     },
     "multipliers": [
@@ -18747,13 +18747,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0765,
+      "price": 0.09,
       "cache": {
-       "read": 0.03825
+       "read": 0.045
       }
      },
      "output": {
-      "price": 0.2295
+      "price": 0.27
      }
     }
    },
@@ -23341,6 +23341,7 @@
    "type": "chat",
    "family": "muse-ember",
    "canonical_id": "meta/muse-ember-1.1",
+   "status": "deprecated",
    "release_date": "2026-12-08",
    "limit": {
     "context": 1048576,
@@ -31170,6 +31171,116 @@
    "open_weights": true,
    "last_updated": "2026-08",
    "recommended_api": "transcriptions"
+  },
+  "nvidia/nemotron-3.5-decision-8b": {
+   "id": "nvidia/nemotron-3.5-decision-8b",
+   "name": "Nemotron 3.5 Decision 8B",
+   "description": "Compact open decision model that returns choices, yes/no probabilities and rubric scores for routing, triage and agent gating",
+   "type": "decision",
+   "family": "nemotron-decision",
+   "canonical_id": "nvidia/nemotron-3.5-decision-8b",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 131072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.042
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/openrouter/decisions"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-15",
+   "recommended_api": "systemone"
+  },
+  "nvidia/nemotron-3.5-decision-8b:free": {
+   "id": "nvidia/nemotron-3.5-decision-8b:free",
+   "name": "Nemotron 3.5 Decision 8B (free)",
+   "description": "Compact open decision model that returns choices, yes/no probabilities and rubric scores for routing, triage and agent gating",
+   "type": "decision",
+   "family": "nemotron-decision",
+   "canonical_id": "nvidia/nemotron-3.5-decision-8b",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 131072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/openrouter/decisions"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-15",
+   "recommended_api": "systemone"
   },
   "nvidia/nemotron-3.5-embed-1b": {
    "id": "nvidia/nemotron-3.5-embed-1b",
@@ -46479,13 +46590,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.074,
+      "price": 0.085,
       "cache": {
-       "read": 0.067
+       "read": 0.0765
       }
      },
      "output": {
-      "price": 0.109
+      "price": 0.125
      }
     }
    },
@@ -47231,13 +47342,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.117,
+      "price": 0.12,
       "cache": {
-       "read": 0.105
+       "read": 0.108
       }
      },
      "output": {
-      "price": 0.878
+      "price": 0.9
      }
     }
    },
@@ -48580,7 +48691,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": true,
@@ -48629,7 +48740,17 @@
       "opencodeai": "@opencode/ai/providers/openrouter"
      },
      "capabilities": {
-      "system_updates": true
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
      }
     },
     "responses": {
@@ -48637,6 +48758,18 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
      }
     },
     "messages": {
@@ -48644,6 +48777,18 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
      }
     }
    },

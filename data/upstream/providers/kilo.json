@@ -3564,8 +3564,8 @@
    "canonical_id": "deepseek/deepseek-chat",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 163840,
-    "output": 16384
+    "context": 128000,
+    "output": 16000
    },
    "capabilities": {
     "temperature": true,
@@ -3584,10 +3584,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.32
+      "price": 0.2574
      },
      "output": {
-      "price": 0.89
+      "price": 1.0287
      }
     }
    },
@@ -4425,13 +4425,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.77585,
+      "price": 0.49024,
       "cache": {
-       "read": 0.2
+       "read": 0.23
       }
      },
      "output": {
-      "price": 1.5652
+      "price": 1.5027
      }
     }
    },
@@ -4498,13 +4498,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.55,
+      "price": 1.32,
       "cache": {
-       "read": 0.3
+       "read": 0.044
       }
      },
      "output": {
-      "price": 2
+      "price": 3.96
      }
     }
    },
@@ -4950,13 +4950,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.3,
       "cache": {
-       "read": 0.003
+       "read": 0.006
       }
      },
      "output": {
-      "price": 0.6
+      "price": 1.2
      }
     }
    },
@@ -8733,6 +8733,62 @@
    "last_updated": "2026-03-25",
    "recommended_api": "chat-completions"
   },
+  "google/lyria-4": {
+   "id": "google/lyria-4",
+   "name": "Google: Lyria 4",
+   "description": "Full-length songs are priced at $0.10 per song. Lyria 4 is Google's music generation model, available through the Gemini API. Generate full-length songs (45 seconds to 5 minutes) in 48...",
+   "type": "chat",
+   "family": "lyria",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio"
+    ],
+    "output": [
+     "text",
+     "audio"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
+   "recommended_api": "chat-completions"
+  },
   "gryphe/mythomax-l2-13b": {
    "id": "gryphe/mythomax-l2-13b",
    "name": "MythoMax 13B",
@@ -10931,13 +10987,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0,
+      "price": 0.07,
       "cache": {
-       "read": 0
+       "read": 0.002
       }
      },
      "output": {
-      "price": 0,
+      "price": 0.35,
       "reasoning": 0
      }
     },
@@ -12066,13 +12122,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.09,
       "cache": {
-       "read": 0.015
+       "read": 0.0075
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.45
      }
     }
    },
@@ -18285,7 +18341,7 @@
      }
     },
     "web_search": {
-     "price": 14
+     "price": 10
     }
    },
    "modalities": {
@@ -18700,14 +18756,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 8,
+      "price": 10,
       "cache": {
-       "read": 0.8,
-       "write": 10
+       "read": 1,
+       "write": 12.5
       }
      },
      "output": {
-      "price": 40,
+      "price": 60,
       "reasoning": 0
      }
     },
@@ -24425,7 +24481,7 @@
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
-    "output": 81920
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -26022,6 +26078,88 @@
    "last_updated": "2026-08-26",
    "recommended_api": "chat-completions"
   },
+  "qwen/qwen3.8-flash-next": {
+   "id": "qwen/qwen3.8-flash-next",
+   "name": "Qwen: Qwen3.8 Flash Next",
+   "description": "Qwen3.8-Flash-Next is the open-weight multimodal reasoning model from Alibaba's Qwen team that the hosted Qwen3.8 Flash is built on. It accepts text, image, and video input and has a native...",
+   "type": "chat",
+   "family": "qwen-flash",
+   "canonical_id": "alibaba/qwen3.8-flash-next",
+   "release_date": "2026-08-27",
+   "limit": {
+    "context": 262144,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 0.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-27",
+   "recommended_api": "chat-completions"
+  },
   "qwen/qwen3.8-max": {
    "id": "qwen/qwen3.8-max",
    "name": "Qwen: Qwen 3.8 Max",
@@ -26849,13 +26987,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.125,
       "cache": {
-       "read": 0.05
+       "read": 0.015
       }
      },
      "output": {
-      "price": 1
+      "price": 0.4
      }
     }
    },
@@ -27835,6 +27973,65 @@
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
+  "scaledown/toolcall-fast:free": {
+   "id": "scaledown/toolcall-fast:free",
+   "name": "ScaleDown: Toolcall Fast (free)",
+   "description": "Toolcall-Fast is the same Constrained Decoding Model (CDM) as ScaleDown Toolcall, with input capped at 100k tokens so it responds with lower latency. It is constrained to the tools you...",
+   "type": "chat",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 100000,
+    "output": 90000
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
+   "recommended_api": "chat-completions"
+  },
   "scaledown/toolcall:free": {
    "id": "scaledown/toolcall:free",
    "name": "ScaleDown: Toolcall (free)",
@@ -28048,9 +28245,9 @@
    "canonical_id": "stepfun/step-5",
    "release_date": "2026-12-01",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
     "input": 1000000,
-    "output": 64000
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -31626,13 +31823,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.4,
+      "price": 0.9394,
       "cache": {
-       "read": 0.26
+       "read": 0.17446
       }
      },
      "output": {
-      "price": 4.4
+      "price": 2.9524
      }
     }
    },
@@ -32965,13 +33162,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.3,
       "cache": {
-       "read": 0.003
+       "read": 0.006
       }
      },
      "output": {
-      "price": 0.6
+      "price": 1.2
      }
     }
    },
@@ -33108,13 +33305,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.55,
+      "price": 1.32,
       "cache": {
-       "read": 0.3
+       "read": 0.044
       }
      },
      "output": {
-      "price": 2
+      "price": 3.96
      }
     }
    },
