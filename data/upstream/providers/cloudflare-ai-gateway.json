@@ -8218,6 +8218,70 @@
    "last_updated": "2026-10-15",
    "recommended_api": "workers-ai-run"
   },
+  "klingai/kling-v4-5-preview": {
+   "id": "klingai/kling-v4-5-preview",
+   "name": "Kling 4.5 Preview",
+   "description": "Preview of Kling 4.5 that generates 3 to 45 seconds of video with native dialogue, music and sound in one pass, with a 480p draft mode",
+   "type": "video",
+   "family": "kling",
+   "canonical_id": "kuaishou/kling-v4.5-preview",
+   "status": "beta",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.197,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         }
+        },
+        "price": 0.049
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-14",
+   "recommended_api": "workers-ai-run"
+  },
   "klingai/kling-v4-flash": {
    "id": "klingai/kling-v4-flash",
    "name": "Kling 4.0 Flash",
@@ -10226,6 +10290,7 @@
       "opencodeai": "@opencode/ai/providers/cloudflare-ai-gateway"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -10328,6 +10393,7 @@
       "opencodeai": "@opencode/ai/providers/cloudflare-ai-gateway"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"

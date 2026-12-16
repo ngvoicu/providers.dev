@@ -1104,6 +1104,62 @@
    "last_updated": "2026-06-02",
    "recommended_api": "chat-completions"
   },
+  "nvidia/nemotron-3.5-decision-8b": {
+   "id": "nvidia/nemotron-3.5-decision-8b",
+   "name": "Nemotron 3.5 Decision 8B",
+   "description": "Compact open decision model that returns choices, yes/no probabilities and rubric scores for routing, triage and agent gating",
+   "type": "decision",
+   "family": "nemotron-decision",
+   "canonical_id": "nvidia/nemotron-3.5-decision-8b",
+   "status": "beta",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 131072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://integrate.api.nvidia.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-15",
+   "recommended_api": "systemone"
+  },
   "nvidia/nemotron-3.5-embed-1b": {
    "id": "nvidia/nemotron-3.5-embed-1b",
    "name": "Nemotron 3.5 Embed 1B",

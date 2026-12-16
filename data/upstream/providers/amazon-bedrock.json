@@ -5098,6 +5098,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -11442,7 +11443,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "service_tier": [
      "flex",
@@ -11509,7 +11510,6 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/responses"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -11551,7 +11551,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "service_tier": [
      "flex",
@@ -11618,7 +11618,6 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/responses"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -11661,7 +11660,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "service_tier": [
      "flex",
@@ -11727,7 +11726,6 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/responses"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -15536,6 +15534,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -15774,6 +15773,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -15993,6 +15993,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -18057,7 +18058,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "service_tier": [
      "flex",
@@ -18119,7 +18120,6 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/responses"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -18264,7 +18264,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "service_tier": [
      "flex",
@@ -18326,7 +18326,6 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/responses"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -18566,6 +18565,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -18688,6 +18688,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -19167,6 +19168,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -26325,6 +26327,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -26438,6 +26441,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -26540,6 +26544,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false

@@ -189,13 +189,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.4,
+      "price": 0.35,
       "cache": {
        "read": 0.15
       }
      },
      "output": {
-      "price": 3
+      "price": 2.5
      }
     }
    },
@@ -335,13 +335,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.13,
+      "price": 0.06,
       "cache": {
-       "read": 0.05
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.27
+      "price": 0.18
      }
     }
    },
@@ -403,7 +403,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.31,
+      "price": 1.27,
       "cache": {
        "read": 0.044
       }
@@ -582,6 +582,78 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1214": {
+   "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "description": "DeepSeek V4.1 Flash 1214 is a multimodal coding and reasoning model with a 1M-token context window and parallel tool calling.",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.003
+      }
+     },
+     "output": {
+      "price": 0.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.inference.wandb.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "google/gemma-4-26B-A4B-it": {

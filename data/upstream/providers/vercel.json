@@ -12204,6 +12204,7 @@
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -12313,7 +12314,8 @@
      "image/jpeg",
      "image/png",
      "image/gif",
-     "image/webp"
+     "image/webp",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -17385,6 +17387,59 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-11",
+   "recommended_api": "decisions"
+  },
+  "google/gemini-decision-2": {
+   "id": "google/gemini-decision-2",
+   "name": "Gemini Decision 2",
+   "description": "Gemini Decision 2 is Google's next-generation evaluation model for classification, routing, and scoring, delivering higher accuracy and lower latency than Gemini Decision 1. It answers up to 1,000 structured Boolean, Choice, and Score questions per call with calibrated probabilities and confidence values across text, images, video, audio, and PDFs (with configurable visual resolution) up to a 262,144-token context window.",
+   "type": "decision",
+   "family": "gemini-decision",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 262144
+   },
+   "capabilities": {
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "decisions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
    "recommended_api": "decisions"
   },
   "google/gemini-embedding-001": {
@@ -24732,6 +24787,7 @@
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -30192,7 +30248,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.25
+      "price": 3
      },
      "output": {
       "price": 5
@@ -30200,7 +30256,7 @@
     },
     "audio": {
      "input": {
-      "price": 1.25
+      "price": 3
      }
     }
    },
@@ -30262,7 +30318,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.5
+      "price": 6
      },
      "output": {
       "price": 10
@@ -30270,7 +30326,7 @@
     },
     "audio": {
      "input": {
-      "price": 2.5
+      "price": 6
      }
     }
    },
@@ -33999,7 +34055,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 10
     }
    },
    "modalities": {
@@ -34537,10 +34593,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 5,
       "cache": {
-       "read": 0.4,
-       "write": 5
+       "read": 0.5,
+       "write": 6.25
       },
       "overrides": [
        {
@@ -34549,16 +34605,16 @@
           "gt": 272000
          }
         },
-        "price": 8,
+        "price": 10,
         "cache": {
-         "read": 0.8,
-         "write": 10
+         "read": 1,
+         "write": 12.5
         }
        }
       ]
      },
      "output": {
-      "price": 20,
+      "price": 30,
       "overrides": [
        {
         "when": {
@@ -34566,7 +34622,7 @@
           "gt": 272000
          }
         },
-        "price": 30
+        "price": 45
        }
       ]
      }
@@ -34761,10 +34817,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 8,
+      "price": 10,
       "cache": {
-       "read": 0.8,
-       "write": 10
+       "read": 1,
+       "write": 12.5
       },
       "overrides": [
        {
@@ -34773,16 +34829,16 @@
           "gt": 272000
          }
         },
-        "price": 16,
+        "price": 20,
         "cache": {
-         "read": 1.6,
-         "write": 20
+         "read": 2,
+         "write": 25
         }
        }
       ]
      },
      "output": {
-      "price": 40,
+      "price": 60,
       "overrides": [
        {
         "when": {
@@ -34790,7 +34846,7 @@
           "gt": 272000
          }
         },
-        "price": 60
+        "price": 90
        }
       ]
      }
@@ -50238,6 +50294,7 @@
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -51198,6 +51255,7 @@
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",

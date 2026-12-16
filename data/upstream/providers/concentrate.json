@@ -1701,6 +1701,62 @@
    "last_updated": "2026-10-01",
    "recommended_api": "systemone"
   },
+  "clef-2": {
+   "id": "clef-2",
+   "name": "Clef 2",
+   "description": "Cloudflare's second-generation open-weight decision model that returns probabilities for typed choice, score and yes/no questions about text or images",
+   "type": "decision",
+   "family": "clef",
+   "canonical_id": "cloudflare/clef-2",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 65536
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.24
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-11",
+   "recommended_api": "systemone"
+  },
   "clef-flash": {
    "id": "clef-flash",
    "name": "Clef Flash",
@@ -10215,6 +10271,86 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-03",
+   "recommended_api": "responses"
+  },
+  "minimax-m4-highspeed": {
+   "id": "minimax-m4-highspeed",
+   "name": "MiniMax-M4-Highspeed",
+   "description": "High-speed MiniMax-M4 with the same performance and about 2-3x output speed",
+   "type": "chat",
+   "family": "minimax-m",
+   "canonical_id": "minimax/MiniMax-M4-Highspeed",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1000000,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.6,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 6.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "responses": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-14",
    "recommended_api": "responses"
   },
   "ministral-3-3b": {
