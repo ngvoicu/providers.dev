@@ -325,7 +325,6 @@ describe("pi-cache-keeper's page", () => {
       "The table's dollar figures are Nico Bailon's, from his runs for pi-cached-compaction",
       "The first row is a reconstruction.", "The $0.19 is the recorded token use at Anthropic API rates. Pi's compaction did not run: the ~$1.40 is his estimate.",
       "In his tests the estimate of the tokens Pi would send came out 2–12% high, so the saving reads a few points better than the real one.",
-      "The $5.33 for a cold restart of the 667k chat is his calculation at the one-hour write price.",
       "counted over whole chats, recent messages included.", "The tests count what goes in; none compared the summaries.",
       "he ran these for pi-cached-compaction on 2026-10-21, with Pi 1.3.0, and pi-cache-keeper compacts from the cache the way his extension does. The two sessions where Pi's compaction cost less are in the table.",
       // His own pages, at the commit of his release.

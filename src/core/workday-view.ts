@@ -181,10 +181,12 @@ export function workdayIndexHtml(benchmark: WorkdayBenchmark, names: WorkdayName
         row.caveats ? `<a href="${e(workdayRunHref(row.run))}#caveats">${plural(row.caveats, "caveat")}</a>` : "",
         row.not_run ? `<a href="${e(workdayRunHref(row.run))}#not-run">${exact(row.not_run)} not run</a>` : "",
       ].filter(Boolean).join(" · ");
-      const why = record ? `<ul class="wd-why">${[...record.caveats.map((item) => item.text), ...record.not_run.map((item) => `${item.what}: ${item.reason}`)].map((text) => `<li>${e(text)}</li>`).join("")}</ul>` : "";
+      // Why a run is in no comparison, in the run's own words: folded, since one run's caveats can outweigh the whole list.
+      const reasons = record ? [...record.caveats.map((item) => item.text), ...record.not_run.map((item) => `${item.what}: ${item.reason}`)] : [];
+      const why = reasons.length ? `<details class="wd-fold"><summary>Why it is in no comparison</summary><ul class="wd-why">${reasons.map((text) => `<li>${e(text)}</li>`).join("")}</ul></details>` : "";
       return `<tr><th scope="row" data-label="Run"><a href="${e(workdayRunHref(row.run))}"><time datetime="${e(row.date)}">${e(dayText(row.date))}</time></a><div class="hint">${row.kind === "calibration" ? "Calibration" : "Benchmark"} · scenario ${e(row.scenario)}</div></th>
         <td data-label="Model and route">${e(model.text)}<div class="hint">${routeWords(names, row)}</div></td>
-        <td class="span-row wd-minis" data-label="The day's cost per setup">${arms}</td>
+        <td class="span-row" data-label="The day's cost per setup"><div class="wd-minis">${arms}</div></td>
         <td class="span-row" data-label="In the comparisons">${notes}${why}</td></tr>`;
     }).join("");
     return `<h3 id="scenario-${e(major)}">Scenario ${e(major)}.x</h3><div class="scroll"><table class="facts stack-phone wd-runs"><thead><tr><th>Run</th><th>Model and route</th><th>The day's cost per setup</th><th>In the comparisons</th></tr></thead><tbody>${rows}</tbody></table></div>`;

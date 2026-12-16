@@ -74,9 +74,11 @@
     background: radial-gradient(ellipse at center, color-mix(in srgb, var(--brand) 16%, transparent), transparent 68%);
     pointer-events: none;
   }
-  /* The text, then the drawing; side by side from 1100px */
+  /* The text, then the drawing; side by side from 1100px. The one column never grows past the page: the install
+     command, which does not wrap, would widen it on a phone */
   .pmx-hero-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2.25rem;
   }
   @media (min-width: 1100px) {
@@ -152,6 +154,16 @@
     white-space: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+  /* On a narrow phone the command is set a size smaller, so that it shows whole beside its button */
+  @media (max-width: 400px) {
+    .pmx-command {
+      gap: 0.5rem;
+      padding-left: 0.7rem;
+    }
+    .pmx-command code {
+      font-size: 0.8rem;
+    }
   }
   .pmx-prompt {
     color: var(--muted);

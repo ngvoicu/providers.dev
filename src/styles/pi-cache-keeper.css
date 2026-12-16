@@ -97,9 +97,10 @@
   .pck-eyebrow::before {
     background: var(--pck);
   }
-  /* The hero: what it is and the install line, beside one measured session */
+  /* The hero: what it is and the install line, beside one measured session. The one column never grows past the page */
   .pck-hero-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2.25rem;
   }
   @media (min-width: 1000px) {

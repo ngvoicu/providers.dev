@@ -145,7 +145,7 @@ const commands: { name: string; text: string }[] = [
 const settings: { name: string; value: string; text: string }[] = [
   { name: "compactAtPercent", value: "90", text: "With Pi's automatic compaction on: after a turn, compact once the chat fills this share of the model's input capacity; <code>0</code> turns it off." },
   { name: "compactAtTokens", value: "0", text: "Also compact once the context holds this many tokens, on any model, whichever comes first; <code>0</code> turns it off." },
-  { name: "compactBeforeExpiry", value: "true", text: "Compact 20 s before the cache expires, when Pi is open and idle and the cache's lifetime is known. Skipped if the cache cannot be used." },
+  { name: "compactBeforeExpiry", value: "true", text: "Compact 20 s before the cache expires, when Pi is open and idle and the model's last answer agrees with how long its cache lasts. Skipped if the cache cannot be used." },
   { name: "minContextTokens", value: "140000", text: "The smallest chat compacted before the cache expires; a smaller one is left to expire." },
   { name: "keepWarmMinutes", value: "0", text: "Try to keep the cache warm for up to this many minutes after Pi goes idle (up to 1440). At most as many refreshes as one cache miss pays for, counted at the start of each idle period, and none once they have written 10% of the context. <code>0</code> turns it off." },
   { name: "cacheRetention", value: '"long"', text: 'Ask for the longer cache in interactive sessions (2× writes on Anthropic and Kimi); <code>"short"</code> keeps Pi\'s default. The same for every session.' },
@@ -324,8 +324,8 @@ const providers: { name: string; cached: string; countdown: string; early: strin
         </p>
       </div>
       <p class="hint pck-numbers-more">
-        The six rows are <a href={nicoCosts}>Nico's cost table</a>; the runs are in <a href={nicoTests}>Nico's live tests</a>. The $5.33 for a cold restart of the 667k chat is his
-        calculation at the one-hour write price. Our run, with its raw usage: <a href={`${docs}/reference.md#measured-costs`}>Measured by us</a>.
+        The six rows are <a href={nicoCosts}>Nico's cost table</a>; the runs are in <a href={nicoTests}>Nico's live tests</a>.
+        Our run, with its raw usage: <a href={`${docs}/reference.md#measured-costs`}>Measured by us</a>.
       </p>
     </div>
   </section>
@@ -486,7 +486,7 @@ const providers: { name: string; cached: string; countdown: string; early: strin
         <div class="pck-anatomy-line">
           <span class="pck-part"><code>cache warm · 41m left</code><span class="pck-part-label">The countdown</span></span>
           <span class="pck-part-sep" aria-hidden="true">·</span>
-          <span class="pck-part is-note"><code>keep-warm 2h until 16:40, $0.36 spent of $2.07</code><span class="pck-part-label">Keep-warm, or what went wrong</span></span>
+          <span class="pck-part is-note"><code>keep-warm 2h until 16:40, 2 of 11 refreshes</code><span class="pck-part-label">Keep-warm, or what went wrong</span></span>
           <span class="pck-part-sep" aria-hidden="true">·</span>
           <span class="pck-part is-values"><code>long 1h (in use) · short 5m · sent 1h · api $3/$15 per M</code><span class="pck-part-label">The values in use</span></span>
         </div>

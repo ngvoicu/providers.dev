@@ -285,7 +285,9 @@ A ping is sent every `I` seconds of a gap:
 
     I = min( floor(0.9 * L), L - 10 )          n(gap) = ceil(gap / I) - 1   pings in one gap
 
-This is Pi's rule (warm at 90% of the lifetime, at least 10 s before it ends) and pi-cache-keeper's. `L = 300`
+This is Pi's rule (warm at 90% of the lifetime, at least 10 s before it ends). pi-cache-keeper 0.13.5 times its
+refreshes by its own: 5% of the lifetime before it ends, at least 25 s before (275 s on five minutes, 3,420 s on
+an hour). The method text names both. `L = 300`
 gives 270, `L = 3600` gives 3,240, `L = 150` gives 135. Where `I < 30` (any `L` under 40, zero included)
 keep-warm is `not_applicable`: nobody pings more than twice a minute. A gap of at most `I` needs no ping, and the
 strategy then costs what `cache:{profile}` costs; the page says "no ping needed" and shows the tie.
@@ -757,10 +759,10 @@ In order, all inside the site's shell:
    modelled), the URL parameters, the endpoints. This is the part the markdown twin keeps: `src/core/markdown.ts`
    drops `form`, `input`, `select` and `script`, so the twin is the method and the parameters, which is what an
    agent can use.
-5. Two links in the method text, each a plain statement: the ping rule is the one pi-cache-keeper applies in Pi
-   (to its page), and a gateway that sets the cache lifetime per request is Provimux (to its page). No other
-   mention, no call to action. `PCAL-03` takes the two addresses from `src/core/pi-cache-keeper-site.ts` and
-   `src/core/provimux-site.ts`.
+5. Two links in the method text, each a plain statement: pi-cache-keeper times its refreshes by its own rule and
+   sends at most as many as one miss pays for (to its page), and a gateway that sets the cache lifetime per request
+   is Provimux (to its page). No other mention, no call to action. `PCAL-03` takes the two addresses from
+   `src/core/pi-cache-keeper-site.ts` and `src/core/provimux-site.ts`.
 
 Side by side: the entries are columns of one strategies table on a wide screen and one table each under 720 px.
 A strategy that an entry does not have is an empty cell with "no such lifetime", not "unknown". There is no
@@ -950,7 +952,7 @@ day's Worker request count the day after against the day before.
 | D2 | A menu item | Yes, "Calculator" after "Evidence": a tool nobody finds is not used. It changes the menu of every page once and needs the 320 px check on all page kinds. | No menu item; linked from entry pages and `/docs/api/` only. |
 | D3 | A link on entry pages | One link in the "Prompt caching" section of every entry, the same on all 6,825 (`AGENTS.md`: the same rows on every entry). It changes every entry page and twin once. For 96% of entries it leads to a page that says what is missing. | Only on the entries with a cache profile (2,458): better aim, but entries then differ in shape, which `AGENTS.md` rules out today. Or no link. |
 | D4 | Strictness | As section 4: no assumption fills a hole. | A reader's own assumption ("take the write price as the input price"), entered by hand and marked on every number it touches. More entries answer; the page then prints numbers the publication does not support. Not in the first version. |
-| D5 | The ping interval | `min(0.9 L, L - 10)`: what Pi and pi-cache-keeper do, 270 s on five minutes, break-even at 108 minutes. | 285 s, which is what the spec's "114 min" implies; it matches no client in the publication. |
+| D5 | The ping interval | `min(0.9 L, L - 10)`: what Pi does (pi-cache-keeper 0.13.5 fires at 275 s), 270 s on five minutes, break-even at 108 minutes. | 285 s, which is what the spec's "114 min" implies; it matches no client in the publication. |
 | D6 | "A read restarts the lifetime" | Assume it, say it on every result that needs it. | Offer a switch to a lifetime that only a write restarts. It doubles the model's cases for a fact the publication does not hold. |
 | D7 | Rates that depend on the hour | One instant, the reader's now, stated on the page. A shared link can show another total at another hour, for 101 entries. | An `at` parameter in the URL; or unknown for those entries. |
 | D8 | `billing_mode` on the four `claude-subscription` entries | No default: the reader chooses, and until then neither the plan sentence nor "cost" is shown. | Default to `included`, the first row. |
