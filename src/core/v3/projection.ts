@@ -147,6 +147,13 @@ export function projectCache(reading: Pick<InternalReadingJSON, "provider" | "mo
   if (alwaysShort && c.regimes[0]!.value !== c.short_profile) halt("unconditional regime != short_profile", reading);
   if (!alwaysShort && c.regimes.length === 0) halt("profiles without regimes", reading);
 
+  const options = k.options ?? [];
+  // Note: `k.support === "unsupported"` with empty `options`/`default` is valid when `c.support === "yes"`
+  // (e.g. models with implicit caching only whose `cache.retention` request parameter is unsupported); v3
+  // intentionally omits `cache.retention` in that case. Halt if `options` or `default` disagree with `k.support`.
+  if ((k.support === "supported") !== (options.length > 0)) halt("retention support without options", reading);
+  if (k.support !== "supported" && k.default.length > 0) halt("retention default without supported retention", reading);
+
   const builtProfiles = Object.fromEntries(
     Object.entries(c.profiles).map(([id, profile]) => [id, projectProfile(profile, reading)]),
   );
@@ -158,7 +165,7 @@ export function projectCache(reading: Pick<InternalReadingJSON, "provider" | "mo
     profileKeys[0] === "implicit" &&
     !some(builtProfiles.implicit!) &&
     c.long_profile === null &&
-    (k.options?.length ?? 0) === 0
+    options.length === 0
   ) {
     return { support: "yes" };
   }
@@ -168,8 +175,6 @@ export function projectCache(reading: Pick<InternalReadingJSON, "provider" | "mo
   if (c.long_profile !== null) out.long_profile = c.long_profile;
   if (!alwaysShort) out.regimes = c.regimes;
 
-  const options = k.options ?? [];
-  if ((k.support === "supported") !== (options.length > 0)) halt("retention support without options", reading);
   if (options.length > 0) {
     const defRows = k.default;
     let explicitNull = false;
@@ -203,7 +208,7 @@ export function projectReading(reading: Omit<InternalReadingJSON, "comparison" |
     if (reading.offers.length !== 1 || !offer) halt("offers.length !== 1", reading);
     if (offer.id !== reading.model) halt("offer.id !== reading.model", reading);
     if (offer.aliases.length > 0) halt("offer.aliases non-empty", reading);
-    if (offer.removed_on !== null) halt("offer.removed_on non-null", reading);
+    // Note: `offer.removed_on` stays build-time internal for planning, proof, and detail views; omit from Reading.
     const linked = offer.entry?.provider === reading.provider && offer.entry.model === reading.model;
     if (reading.entry !== linked) halt("unlinked entry mismatch", reading);
   } else {

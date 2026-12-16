@@ -10,6 +10,7 @@ import { captureBlockTtls, forecastClaudeBlock, observeClaudeAnswer, settleClaud
 import { AnsweredAttempt, Examples, Facts, Meta, One, PlanningResponse, ProviderReadings, Snapshot, type ExampleCase, type ReadingJSON } from "../src/core/v3/contract.ts";
 import type { InternalProviderReadingsJSON, InternalReadingJSON } from "../src/core/v3/internal-contract.ts";
 import { piInput } from "../src/core/v3/entries.ts";
+import { buildPlanning } from "../src/core/v3/planning.ts";
 import { assertPiParity, derivePiPairs, projectProviderReadings, projectReading } from "../src/core/v3/projection.ts";
 import { evaluateReading, readingRegistration } from "../src/core/v3/readings.ts";
 import { v3Generation } from "../src/core/v3/routes.ts";
@@ -54,7 +55,6 @@ describe("v3 worked readings", () => {
     expect(fixture.cases.filter(({ id }) => id.startsWith("gemini-2027-partial-"))).toHaveLength(11);
     if (fixture.dataset_version === meta.dataset_version) {
       for (const data of fixture.providers) {
-        if (data.provider === "fixture_client_through") continue;
         expect(data.readings.map(({ model }) => model)).toEqual(
           providerSchema.parse(JSON.parse(read(`v3/readings/${data.provider}.json`))).data.readings.map(({ model }) => model),
         );
@@ -320,9 +320,46 @@ describe("v3 publisher projection invariant halts", () => {
     withAlias.offers[0]!.aliases = ["m1-alias"];
     expect(() => projectReading(withAlias)).toThrow(/offer\.aliases non-empty/);
 
+    // Non-null offer.removed_on does NOT halt projection: omitted from public Reading, preserved in buildPlanning.
     const withRemoved = baseInternal();
     withRemoved.offers[0]!.removed_on = "2026-12-10";
-    expect(() => projectReading(withRemoved)).toThrow(/offer\.removed_on non-null/);
+    const projectedRemoved = projectReading(withRemoved);
+    expect("removed_on" in projectedRemoved).toBe(false);
+    const plannedRemoved = buildPlanning(
+      { contract_version: 3, dataset_version: "test", generated_at: "2026-12-16T00:00:00Z" },
+      [{ provider: "acme", listing: { basis: "models.dev", listed_at: "2026-12-01" }, readings: [withRemoved] }],
+    );
+    expect(plannedRemoved.data.providers[0]!.listing[0]!.removed_on).toBe("2026-12-10");
+
+    // Implicit cache with unsupported cache.retention control cleanly omits cache.retention; invalid options/default halt.
+    const unsupportedRetention = baseInternal();
+    unsupportedRetention.cache = {
+      support: "yes",
+      short_profile: "implicit",
+      long_profile: null,
+      profiles: {
+        implicit: {
+          retention_s: null,
+          rely_on_s: null,
+          evaluation_count: 0,
+          stamp: { source: null, date: null },
+          documented: { documented: null, status: null, pi: null, pi_standing: "silent" },
+          measured_with: [],
+          hit_rate_inside: null,
+          through: {},
+          checks: [],
+        },
+      },
+      regimes: [{ when: {}, value: "implicit" }],
+    };
+    unsupportedRetention.controls["cache.retention"] = { support: "unsupported", default: [], options: [] };
+    expect(projectReading(unsupportedRetention).cache).toEqual({ support: "yes" });
+    const badUnsupportedDefault = structuredClone(unsupportedRetention);
+    badUnsupportedDefault.controls["cache.retention"].default = [{ when: {}, value: "implicit" }];
+    expect(() => projectReading(badUnsupportedDefault)).toThrow(/retention default without supported retention/);
+    const badUnsupportedOptions = structuredClone(unsupportedRetention);
+    badUnsupportedOptions.controls["cache.retention"].options = [{ value: "5m", profile: "5m", when: {}, settings: [] }];
+    expect(() => projectReading(badUnsupportedOptions)).toThrow(/retention support without options/);
 
     const withMaxAtLeast = baseInternal();
     withMaxAtLeast.limit_notes.max_output.at_least = true;

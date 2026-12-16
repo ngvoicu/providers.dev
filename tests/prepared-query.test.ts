@@ -132,13 +132,13 @@ describe("prepare and runPrepared", () => {
   });
 
   const livePublished = join(ROOT, "data", "published");
-  it.skipIf(!existsSync(join(livePublished, "v2", "index.json")) || !existsSync(join(livePublished, "bundle", "rows.txt")))(
+  it.skipIf(!existsSync(join(livePublished, "v3", "index.json")) || !existsSync(join(livePublished, "bundle", "rows.txt")))(
     "matches runQuery on the full published catalog for the query matrix, calculator pairs, and 100 generated queries",
     () => {
       const bundle = bundleData(livePublished);
       const directory = readingDirectory(
-        readFileSync(join(livePublished, "v2", "meta.json"), "utf8"),
-        readFileSync(join(livePublished, "v2", "index.json"), "utf8"),
+        readFileSync(join(livePublished, "v3", "meta.json"), "utf8"),
+        readFileSync(join(livePublished, "v3", "index.json"), "utf8"),
       );
       const catalog = directory.catalog(bundle)!;
 

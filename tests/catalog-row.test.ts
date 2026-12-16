@@ -71,7 +71,7 @@ describe("catalogRow and trimmed Worker summaries.bin", () => {
   }, 60_000);
 
   const livePublished = join(ROOT, "data", "published");
-  it.skipIf(!existsSync(join(livePublished, "bundle", BUNDLE_FILES.summaries)) || !existsSync(join(livePublished, "v2", "index.json")))(
+  it.skipIf(!existsSync(join(livePublished, "bundle", BUNDLE_FILES.summaries)) || !existsSync(join(livePublished, "v3", "index.json")))(
     "renders byte-identical rowHtml across every entry of data/published/ when placed in worker/generated/",
     () => {
       const full = fromBundle(readBundle(livePublished));
