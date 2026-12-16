@@ -185,7 +185,7 @@ const groups: { id: string; title: string; promise: string; rows: Row[] }[] = [
       {
         topic: "Prices and cache lifetimes",
         cpa: "A cost meter or a cache keeper has to know each provider's prices and cache lifetimes itself.",
-        pmx: "<code>GET /v1/models</code> with header <code>X-Provimux-Protocol: 3</code> returns <code>gateway_protocol: 3</code> and, per model and account under <code>accounts[].forecast</code>, the providers.dev entries your own answers named (<code>answered</code>), the one Provimux expects (<code>expected</code>), what cache default it adds (<code>adds</code>), and <code>billing_mode</code>. Your tool reads published prices, cache lifetimes and limits from providers.dev's v2 readings itself; no price or lifetime is inline in the list, and an unmapped entry gets <code>null</code>, never a guess. A client that does not ask gets the list as before. Provimux keeps its own copy of providers.dev v2 readings on disk (sending nothing about your accounts or requests); <code>models.published-lists: false</code> stops it contacting providers.dev at all.",
+        pmx: "<code>GET /v1/models</code> with header <code>X-Provimux-Protocol: 3</code> returns <code>gateway_protocol: 3</code> and, per model and account under <code>accounts[].forecast</code>, the providers.dev entries your own answers named (<code>answered</code>), the one Provimux expects (<code>expected</code>), what cache default it adds (<code>adds</code>), and <code>billing_mode</code>. Your tool reads published prices, cache lifetimes and limits from providers.dev's v3 readings itself; no price or lifetime is inline in the list, and an unmapped entry gets <code>null</code>, never a guess. A client that does not ask gets the list as before. Provimux keeps its own copy of providers.dev v3 readings on disk (sending nothing about your accounts or requests); <code>models.published-lists: false</code> stops it contacting providers.dev at all.",
       },
       {
         topic: "Model lists for API keys",
@@ -545,7 +545,7 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
       </figure>
       <ul class="pmx-list pmx-savings-list">
         <li>
-          <strong>Estimates, said to be estimates.</strong> Valued at the base list prices published in providers.dev v2 readings for the entry each answer named
+          <strong>Estimates, said to be estimates.</strong> Valued at the base list prices published in providers.dev v3 readings for the entry each answer named
           (at the API list price providers.dev publishes for it, with cache writes at the lifetime the usage reports). A request whose answer named no entry, or whose entry has no published price, is counted and left out of the amounts. Long-context tiers are not applied. The worth of caching is net of what writing the cache cost, so it can
           be negative.
         </li>
@@ -561,7 +561,7 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
           share: <em>Prompt caching through Provimux was worth $972 this month at base API list prices.</em>
         </li>
         <li>
-          <strong>No extra request.</strong> Prices come from the providers.dev v2 readings Provimux already holds (<code>models.published-lists</code>). OpenRouter's public model list is no longer downloaded.
+          <strong>No extra request.</strong> Prices come from the providers.dev v3 readings Provimux already holds (<code>models.published-lists</code>). OpenRouter's public model list is no longer downloaded.
           No key and nothing about your installation or requests is sent.
         </li>
       </ul>
@@ -694,19 +694,19 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
           unavailable.
         </p>
         <p class="hint pmx-pi-prices">
-          Every limit, service tier, cache lifetime and price Pi counts with comes directly from providers.dev's <code>/api/v2/readings/{"{provider}"}</code> API,
+          Every limit, service tier, cache lifetime and price Pi counts with comes directly from providers.dev's <code>/api/v3/readings/{"{provider}"}</code> API,
           matched to the entry Provimux's Protocol 3 forecast or turn receipt names (never guessed from the model name). A model providers.dev has no price for counts as 0.{" "}
-          <a href="https://github.com/ngvoicu/pi-provimux#how-providersdev-apiv2-readings--pricing-work">Prices in Pi, in full</a>
+          <a href="https://github.com/ngvoicu/pi-provimux#how-providersdev-apiv3-readings--pricing-work">Prices in Pi, in full</a>
         </p>
         <ul class="pmx-list">
           <li><strong>Where each model comes from, in its name:</strong> <code>Claude Opus 5.5 · Anthropic api, fallback OpenRouter api</code>. <code>api</code> is an API key. Keys of the same priority are joined by <code>or</code>, and the others follow <code>fallback</code>, highest priority first.</li>
           <li><strong>Which service answered, in the footer,</strong> after each answer: <code>answered: OpenRouter api</code>. This needs Provimux 8.1.1-pmx.1 or newer.</li>
-          <li><strong>The price and cache lifetimes of what really answered, for pi-cache-keeper:</strong> after a fallback, pi-cache-keeper (0.13.0 or newer) shares the same <code>providers.dev</code> v2 readings catalog and post-completion turn outcomes over <code>provimux:bridge:v3</code>, so its footer shows the answering account's published values instead of unknown. pi-provimux takes the <code>providers.dev</code> entry from the Protocol 3 receipt and looks up its published price and cache lifetimes; an answer with no entry has none, never a guess. This needs Provimux <span class="whitespace-nowrap">8.1.15-pmx.2</span> or newer.</li>
+          <li><strong>The price and cache lifetimes of what really answered, for pi-cache-keeper:</strong> after a fallback, pi-cache-keeper (0.13.0 or newer) shares the same <code>providers.dev</code> v3 readings catalog and post-completion turn outcomes over <code>provimux:bridge:v4</code>, so its footer shows the answering account's published values instead of unknown. pi-provimux takes the <code>providers.dev</code> entry from the Protocol 3 receipt and looks up its published price and cache lifetimes; an answer with no entry has none, never a guess. This needs Provimux <span class="whitespace-nowrap">8.1.15-pmx.2</span> or newer.</li>
           <li><strong>Back to your first account:</strong> <code>/provimux-route</code> shows which of your accounts this conversation is on, whether that is a fallback, and whether a higher-priority account is free again; the check sends nothing to a model and costs nothing. <code>/provimux-route release</code> moves the conversation back: it first says what the move may cost (the next message may read the whole conversation once without cache) and asks. This needs Provimux <span class="whitespace-nowrap">8.1.7-pmx.4</span> or newer, with session affinity on.</li>
           <li><strong>Claude models in Claude's own format</strong> (<code>/v1/messages</code>) where it is safe: with Pi's long cache retention, that brings Anthropic's 1-hour prompt cache.</li>
           <li><strong>Pi waits while you change the server:</strong> <code>/pause</code> holds each new request Pi sends, in every Pi window with pi-provimux, until <code>/continue</code>, and the footer says <code>paused · /continue</code> meanwhile.</li>
           <li><strong>Quicker answers when you want them:</strong> <code>/fast</code> and <code>/ultrafast</code> turn a faster service tier on or off for Codex-format models whose <code>providers.dev</code> entry offers it across candidate accounts, and say what they turned on or off and which tier they ask for. A faster tier can cost more.</li>
-          <li><strong>Updated models and readings staged for next start:</strong> <code>/provimux-refresh</code> fetches the live model list, Protocol 3 accounts and <code>providers.dev</code> v2 readings, saves them for the next Pi start and reports what changed without mutating the running session's models. <a href="https://github.com/ngvoicu/pi-provimux#slash-commands--ui-footers">Every command, explained</a></li>
+          <li><strong>Updated models and readings staged for next start:</strong> <code>/provimux-refresh</code> fetches the live model list, Protocol 3 accounts and <code>providers.dev</code> v3 readings, saves them for the next Pi start and reports what changed without mutating the running session's models. <a href="https://github.com/ngvoicu/pi-provimux#slash-commands--ui-footers">Every command, explained</a></li>
         </ul>
         <div class="pmx-code">
           <pre><code>pi install npm:pi-provimux</code></pre>

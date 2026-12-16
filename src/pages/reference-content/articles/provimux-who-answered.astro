@@ -42,7 +42,7 @@ const P = {
   receipts: provimux(".github/provimux/design/prices-and-cache/openapi.yaml#L31-L48", "protocol 3: when a receipt is sent, openapi.yaml, lines 31 to 48"),
   receiptFields: provimux(".github/provimux/design/prices-and-cache/openapi.yaml#L253-L302", "protocol 3: the receipt’s fields, openapi.yaml, lines 253 to 302"),
   piFooter: piProvimux("README.md#footer-indicators", "README: Footer indicators"),
-  piPrices: piProvimux("README.md#how-providersdev-apiv2-readings--pricing-work", "README: readings and pricing"),
+  piPrices: { href: "https://github.com/ngvoicu/pi-provimux#how-providersdev-apiv3-readings--pricing-work", kind: "documented" as const, source: "pi-provimux, README: readings and pricing", date: READ },
   consoleRow: models("31-the-closed-row", "a model’s row"),
   consoleExclude: models("65-a-rows-exclude", "Exclude"),
   charged: openRouter("cookbook/administration/usage-accounting#cost-breakdown", "Usage accounting: cost"),

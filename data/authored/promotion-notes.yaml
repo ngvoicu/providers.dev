@@ -1,5 +1,5 @@
 # Display dates for historical quotes in the v1 publication. Match the source and the start of its note.
-# From each UTC instant, v2 evidence and entry pages use the replacement. A missing note keeps the archived source link.
+# From each UTC instant, v3 evidence and entry pages use the replacement. A missing note keeps the archived source link.
 - url: https://docs.devin.ai/desktop/models
   starts_with:
     - "Devin's models page gives the list price as $3.00 per million input tokens, $15.00 per million output tokens and $0.30 per million cache reads. SWE-2 is free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans (this does not apply to Devin cloud sessions); on trial plans, it costs $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads through December 31, 2026 (Pacific time)"

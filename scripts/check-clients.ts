@@ -1,6 +1,13 @@
 // npm run check:clients: consistency check over providers.dev's /api/v3/* readings.
 // Reports API version, dataset version, each client checkout's pinned examples.json SHA-256 checksum,
-// gateway `adds: null` rows, and (when client seams + gateway answers are supplied) route/case differences.
+// gateway `adds: null` rows, and route/case differences.
+// The Provimux column reads the gateway's negotiated protocol-3 list (or a saved one); a gateway given that serves no
+// list, or of which nothing is compared, fails the run. With no gateway (--header-only alone) it is not read.
+// The two Pi columns (unless --header-only) read each checkout through its own production functions, in an isolated
+// process that refuses every request: pi-cache-keeper's shownValues on every route, pi-provimux's combineRoute,
+// piCostOf and toPiModel on a gateway's routes. Both are compared with providers.dev's own expectation
+// (scripts/lib/clients-check/pi-expected.ts); a missing function, case, column or field fails the run (exit 2), and so
+// does a full run that compares no positive value in a column. --only states which cases each column compared.
 // Sends no model request, reads no credential, never touches ~/.pi, and refuses ports 8317 and 8787.
 // Not part of `npm run check` or Publish: run by hand.
 //
@@ -14,10 +21,6 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { splitRef } from "../src/core/reading.ts";
-import type { ReadingJSON } from "../src/core/v3/contract.ts";
-import { derivePiPairs } from "../src/core/v3/projection.ts";
-import { evaluateReading } from "../src/core/v3/readings.ts";
-import { expandCache } from "../src/core/v3/select.ts";
 import {
   collectExamplesChecksums,
   datasetFromV3,
@@ -25,29 +28,33 @@ import {
   loadV3Answers,
   loadV3Published,
   saveV3Answers,
+  verifiedSnapshot,
   type V3Answers,
 } from "./lib/clients-check/answers.ts";
-import { SEAMS, type Job, type JobResult } from "./lib/clients-check/client-runner.ts";
+import { CLIENT_MODULES, type Job, type JobResult } from "./lib/clients-check/client-runner.ts";
+import { COLUMNS, FAILING, NO_EXPECTED, NOT_LISTED, type Column } from "./lib/clients-check/compare.ts";
+import { loadGatewayAnswers, readScratchGateway, savedAnswer, SCRATCH_ACCOUNTS, sourceText, type GatewayAnswers, type GatewayRow } from "./lib/clients-check/gateway.ts";
 import {
-  COLUMNS,
-  differenceOf,
-  FAILING,
-  FIELDS,
-  NO_EXPECTED,
-  NOT_LISTED,
-  PI_INPUT_KINDS,
-  ZERO_IS_UNKNOWN,
-  type Cell,
-  type Column,
-  type ColumnValues,
-  type Field,
-  type ValueField,
-} from "./lib/clients-check/compare.ts";
-import { loadGatewayAnswers, readScratchGateway, SCRATCH_ACCOUNTS, type GatewayAnswers } from "./lib/clients-check/gateway.ts";
-import { addsNullRows, contract2Differences, contract2Rows, provimuxEntryOf } from "./lib/clients-check/provimux-names.ts";
-import { emptyCounts, reportText, type Difference, type Report } from "./lib/clients-check/report.ts";
-import { GROUPS, routesOf, unreachedSubscriptions, type CheckedRoute, type Group } from "./lib/clients-check/routes.ts";
-import type { Route, Situation } from "./lib/reference-reader.ts";
+  appliesTo,
+  assertUniqueCases,
+  COLUMN_FIELDS,
+  countCase,
+  coverageProblems,
+  differencesOf,
+  emptyCoverage,
+  expectedCells,
+  PI_COLUMNS,
+  readResults,
+  type CaseResult,
+  type PiCase,
+  type PiColumn,
+  type PiCoverage,
+} from "./lib/clients-check/pi-columns.ts";
+import { expectedOf, readingIndex, requestOf, type PiRoute } from "./lib/clients-check/pi-expected.ts";
+import { accountMarkerProblems, addsNullRows, gatewayDifferences, gatewayRows, provimuxColumn, provimuxEntryOf, rowCounts, unroutedRows } from "./lib/clients-check/provimux-names.ts";
+import { emptyCounts, reportText, type Difference, type PiHeader, type Report } from "./lib/clients-check/report.ts";
+import { GROUPS, routesOf, unreachedSubscriptions, type Group } from "./lib/clients-check/routes.ts";
+import type { Route } from "./lib/reference-reader.ts";
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..");
 const log = (line: string) => process.stderr.write(`${line}\n`);
@@ -88,139 +95,52 @@ function head(dir: string): string {
   }
 }
 
-function sameValue(a: Cell, b: Cell): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
+/** A route as the Pi columns read it: each gateway account with the billing mode the gateway states (none here: null). */
+function piRouteOf(route: Route): PiRoute {
+  return route.kind === "provimux"
+    ? { kind: "provimux", model: route.model, accounts: route.accounts.map((account) => ({ ...account, billing_mode: null })) }
+    : route;
 }
 
-interface ScopedReading {
-  provider: string;
-  reading: ReadingJSON;
-}
+/**
+ * The request facts every case is read with, the same for providers.dev and both clients, stated because the routes do
+ * not have them: the global region, and on Alibaba's entries the implicit cache. They are listed in the report apart
+ * from what is published.
+ */
+const SYNTHETIC = { region: "global", alibabaImplicitCache: true } as const;
 
-/** Combine per-account v3 readings into a single expected cell map for a route and situation. */
-function expectedFromV3(
-  byRef: ReadonlyMap<string, ScopedReading>,
-  piMap: ReadonlyMap<string, ScopedReading[]>,
-  generatedAt: string,
-  route: Route,
-  situation: Situation,
-): Record<ValueField, Cell> {
-  const empty: Record<ValueField, Cell> = {
-    access: null,
-    billing: null,
-    price_from: null,
-    "price.input": null,
-    "price.output": null,
-    "price.cache_read": null,
-    "price.cache_write": null,
-    window: null,
-    max_output: null,
-    lifetime_s: null,
-    long_retention: null,
-    reasoning_levels: null,
-    input_kinds: null,
+/** The request facts the cases were given that nothing published states, counted: listed apart in the report. */
+function syntheticSummary(cases: readonly PiCase[]): PiHeader["synthetic"] {
+  const count = (values: Array<string | null>) => {
+    const out: Record<string, number> = {};
+    for (const value of values) out[value ?? "none"] = (out[value ?? "none"] ?? 0) + 1;
+    return out;
   };
-  const targets: Array<{ provider: string; reading: ReadingJSON; adds: Record<string, string> | null; client: string | null }> = [];
-  if (route.kind === "provimux") {
-    for (const account of route.accounts) {
-      const refs = account.answered.length > 0 ? account.answered : account.expected ? [account.expected] : [];
-      if (refs.length === 0) return empty;
-      for (const ref of refs) {
-        const scoped = byRef.get(ref);
-        if (!scoped) return empty;
-        targets.push({ provider: scoped.provider, reading: scoped.reading, adds: account.adds, client: "agent+cliproxyapi" });
-      }
-    }
-  } else {
-    const signIn = route.kind === "pi_key" ? "api_key" : "login";
-    const found = piMap.get(`${route.pi_provider}\0${signIn}\0${route.pi_model}`) ?? [];
-    for (const scoped of found) targets.push({ provider: scoped.provider, reading: scoped.reading, adds: {}, client: "pi" });
-  }
-  if (targets.length === 0) return empty;
-
-  const evals = targets.map(({ provider, reading, adds, client }) => {
-    const unknownRewrite = adds === null;
-    const addedHint = adds?.["cache.retention"];
-    const cacheHint = unknownRewrite ? "none" : (situation.lifetime ?? addedHint ?? "none");
-    const facts = {
-      at: situation.at,
-      api: situation.api ?? reading.apis?.[0] ?? undefined,
-      service_tier: situation.service_tier ?? "standard",
-      batch: false,
-      input_tokens: situation.input_tokens,
-      region: "global",
-      cache_hint: cacheHint,
-      billing_mode: reading.access === "subscription" ? "included" : undefined,
-      ...(provider === "alibaba" || provider === "alibaba-cn" ? { request_option: "cache:implicit" } : {}),
-    };
-    const out = evaluateReading(reading, facts, generatedAt, client, unknownRewrite);
-    const longId = expandCache(reading.cache).long_profile;
-    return {
-      access: out.access,
-      billing: out.billing,
-      price_from: out.reference_ref,
-      "price.input": out.price[0] ?? null,
-      "price.output": out.price[1] ?? null,
-      "price.cache_read": out.price[2] ?? null,
-      "price.cache_write": out.price[3] ?? null,
-      window: out.limits.input_window,
-      max_output: out.limits.max_output,
-      lifetime_s: out.rely_on_s,
-      long_retention: longId,
-      reasoning_levels: out.registration.effort_levels,
-      input_kinds: out.registration.input_kinds,
-    } satisfies Record<ValueField, Cell>;
-  });
-
-  const shared = (field: ValueField): Cell => {
-    const first = evals[0]![field];
-    return evals.every((item) => sameValue(item[field], first)) ? first : null;
-  };
-  const intersectList = (field: "reasoning_levels" | "input_kinds"): string[] | null => {
-    const lists = evals.map((item) => item[field]);
-    if (lists.some((item) => !Array.isArray(item))) return null;
-    const typed = lists as string[][];
-    const common = typed[0]!.filter((value) => typed.every((list) => list.includes(value)));
-    if (common.length === 0) return typed.every((list) => list.length === 0) ? [] : null;
-    return common;
-  };
-  const minNum = (field: "lifetime_s"): number | null => {
-    const nums = evals.map((item) => item[field]);
-    return nums.every((value): value is number => typeof value === "number") ? Math.min(...nums) : null;
-  };
-  const maxNum = (field: "price.cache_write"): number | null => {
-    const nums = evals.map((item) => item[field]);
-    return nums.every((value): value is number => typeof value === "number") ? Math.max(...nums) : null;
-  };
+  const accounts = cases.flatMap((one) => (one.route.kind === "provimux" ? one.route.accounts : []));
   return {
-    access: shared("access"),
-    billing: shared("billing"),
-    price_from: shared("price_from"),
-    "price.input": shared("price.input"),
-    "price.output": shared("price.output"),
-    "price.cache_read": shared("price.cache_read"),
-    "price.cache_write": maxNum("price.cache_write"),
-    window: shared("window"),
-    max_output: shared("max_output"),
-    lifetime_s: minNum("lifetime_s"),
-    long_retention: shared("long_retention"),
-    reasoning_levels: intersectList("reasoning_levels"),
-    input_kinds: intersectList("input_kinds"),
+    cases: cases.length,
+    region: count(cases.map((one) => one.request.region)),
+    request_option: count(cases.map((one) => one.request.request_option)),
+    api: count(cases.map((one) => one.request.api)),
+    billing_mode_stated: accounts.filter((account) => account.billing_mode !== null).length,
+    gateway_accounts: accounts.length,
+    claude_block: cases.filter((one) => one.request.claude_block !== null).length,
   };
 }
 
 async function main(): Promise<number> {
   const headerOnly = args["header-only"];
   if (!headerOnly) {
-    for (const [option, dir, [file]] of [
-      ["--pi-provimux", args["pi-provimux"], SEAMS.piProvimux],
-      ["--pi-cache-keeper", args["pi-cache-keeper"], SEAMS.piCacheKeeper],
+    for (const [option, dir, modules] of [
+      ["--pi-provimux", args["pi-provimux"], CLIENT_MODULES.pi_provimux],
+      ["--pi-cache-keeper", args["pi-cache-keeper"], CLIENT_MODULES.pi_cache_keeper],
     ] as const) {
       if (!existsSync(join(dir, "node_modules"))) {
         throw new Error(`${option} ${dir}: no checkout with dependencies installed (npm ci); pass --header-only to check v3 metadata, examples.json checksums, and adds: null`);
       }
-      if (!existsSync(join(dir, file))) {
-        throw new Error(`${option} ${dir}: no ${file} seam; pass --header-only to verify v3 metadata, examples.json checksums, and gateway adds: null without legacy seams`);
+      const absent = Object.keys(modules).filter((file) => !existsSync(join(dir, file)));
+      if (absent.length > 0) {
+        throw new Error(`${option} ${dir}: no ${absent.join(", ")}, which the check reads the client through; pass --header-only to verify v3 metadata, examples.json checksums, and gateway adds: null without the clients`);
       }
     }
     if (!args["gateway-answers"] && !args.provimux) {
@@ -259,45 +179,76 @@ async function main(): Promise<number> {
   const gateway: GatewayAnswers | null = args["gateway-answers"]
     ? loadGatewayAnswers(resolve(args["gateway-answers"]))
     : args.provimux
-      ? await readScratchGateway(resolve(args.provimux), log, { port: args.port ? Number(args.port) : undefined, keyModels })
+      ? await readScratchGateway(resolve(args.provimux), log, {
+          port: args.port ? Number(args.port) : undefined,
+          keyModels,
+          readings: { meta: v3.meta, readings: v3.readings },
+        })
       : null;
 
   saveV3Answers(join(out, "providers.dev"), v3);
-  if (gateway) writeFileSync(join(out, "provimux-entries.json"), `${JSON.stringify(gateway)}\n`);
+  // What the gateway served, as served, with where it came from: --gateway-answers reads it back.
+  if (gateway) writeFileSync(join(out, "provimux-entries.json"), `${JSON.stringify(savedAnswer(gateway))}\n`);
 
   const allRoutes = routesOf(dataset, v3.piModels);
   const routes = args.only ? routesOf(dataset, v3.piModels, args.only) : allRoutes;
-  log(`${routes.length} routes, ${routes.reduce((sum, one) => sum + one.cases.length, 0)} cases`);
+  if (routes.length === 0) throw new Error(`--only ${args.only ?? ""}: no route is in that scope (name a provider, a Pi provider or a ref)`);
+  log(`${routes.length} routes, ${routes.reduce((sum, one) => sum + one.cases.length, 0)} cases${args.only ? ` (--only ${args.only})` : ""}`);
 
-  let clients: JobResult = {};
+  // Every case, with the request all three readers are given; a route id twice, or a case twice, stops the run.
+  const snapshot = verifiedSnapshot(v3);
+  if (!snapshot) throw new Error("the v3 answers were not verified as one snapshot: they cannot be handed to the clients");
+  const index = readingIndex(v3.meta, v3.readings);
+  const cases: PiCase[] = routes.flatMap((checked) => {
+    const route = piRouteOf(checked.route);
+    return checked.cases.map(({ label, situation }) => ({ id: checked.id, group: checked.group, label, route, request: requestOf(index, route, situation, SYNTHETIC) }));
+  });
+  assertUniqueCases(cases);
+  const coverage = Object.fromEntries(PI_COLUMNS.map((column) => {
+    const expectedCases = cases.filter((one) => appliesTo(one.route, column)).length;
+    return [column, emptyCoverage(headerOnly ? "not run" : expectedCases === 0 ? "no case in scope" : "compared", expectedCases)];
+  })) as Record<PiColumn, PiCoverage>;
+
+  let results: CaseResult[] | null = null;
+  let catalogs: JobResult["catalogs"] | null = null;
   if (!headerOnly) {
+    // The clients' job folder: this run's own, removed however the job ends (a failed process, a result that cannot be
+    // read), never anything else of TMPDIR, nor --out.
     const scratch = mkdtempSync(join(tmpdir(), "check-clients-pi-"));
-    mkdirSync(join(scratch, "home"));
-    mkdirSync(join(scratch, "agent"));
-    const job: Job = {
-      answersDir: join(out, "providers.dev"),
-      piProvimux: resolve(args["pi-provimux"]),
-      piCacheKeeper: resolve(args["pi-cache-keeper"]),
-      routes,
-      out: join(scratch, "result.json"),
-    };
-    writeFileSync(join(scratch, "job.json"), JSON.stringify(job));
-    const run = spawnSync(process.execPath, ["--no-warnings", join(ROOT, "scripts", "lib", "clients-check", "client-runner.ts"), join(scratch, "job.json")], {
-      env: { PATH: process.env.PATH ?? "", HOME: join(scratch, "home"), PI_CODING_AGENT_DIR: join(scratch, "agent"), TMPDIR: scratch },
-      stdio: ["ignore", "inherit", "inherit"],
-      maxBuffer: 1 << 30,
-    });
-    if (run.status !== 0) throw new Error(`the clients' process failed (${run.status ?? run.signal})`);
-    clients = JSON.parse(readFileSync(job.out, "utf8")) as JobResult;
-    rmSync(scratch, { recursive: true, force: true });
+    try {
+      mkdirSync(join(scratch, "home"));
+      mkdirSync(join(scratch, "agent"));
+      const job: Job = {
+        answersDir: join(out, "providers.dev"),
+        snapshot,
+        piProvimux: resolve(args["pi-provimux"]),
+        piCacheKeeper: resolve(args["pi-cache-keeper"]),
+        cases,
+        out: join(scratch, "result.json"),
+      };
+      writeFileSync(join(scratch, "job.json"), JSON.stringify(job));
+      const run = spawnSync(process.execPath, ["--no-warnings", join(ROOT, "scripts", "lib", "clients-check", "client-runner.ts"), join(scratch, "job.json")], {
+        env: { PATH: process.env.PATH ?? "", HOME: join(scratch, "home"), PI_CODING_AGENT_DIR: join(scratch, "agent"), TMPDIR: scratch },
+        stdio: ["ignore", "inherit", "inherit"],
+        maxBuffer: 1 << 30,
+      });
+      if (run.status !== 0) throw new Error(`the clients' process failed (${run.status ?? run.signal})`);
+      const raw = JSON.parse(readFileSync(job.out, "utf8")) as JobResult;
+      results = readResults(cases, raw);
+      catalogs = raw.catalogs;
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
   }
 
-  const addsNull = gateway?.entries_answer ? addsNullRows(gateway.entries_answer) : null;
-  const provimuxLabel = gateway?.gateway.commit
-    ? `${gateway.gateway.version ?? ""} ${gateway.gateway.commit}`.trim()
-    : args["gateway-answers"]
-      ? `saved answer ${args["gateway-answers"]}`
-      : head(args["provimux-repo"]);
+  const list = gateway?.list ?? null;
+  const addsNull = list ? addsNullRows(list) : null;
+  const version = gateway ? `${gateway.gateway.version ?? ""} ${gateway.gateway.commit ?? ""}`.trim() : "";
+  const provimuxLabel = !gateway
+    ? `checkout ${head(args["provimux-repo"])}`
+    : gateway.source.kind === "saved"
+      ? `saved answer${version ? ` stating ${version}` : ""}`
+      : version || "of no version line";
 
   const report: Report = {
     header: {
@@ -306,12 +257,13 @@ async function main(): Promise<number> {
       dataset_version: v3.meta.dataset_version,
       generated_at: v3.meta.generated_at,
       provimux: provimuxLabel,
-      contract: gateway?.entries_answer?.contract ?? null,
+      gateway: { state: "not read", reason: null, protocol: null, source: null, served_sha256: null, rows: null, unrouted: null },
       pi_provimux: head(args["pi-provimux"]),
       pi_cache_keeper: head(args["pi-cache-keeper"]),
       examples_sha256: checksums,
       adds_null: addsNull,
       run_at: new Date().toISOString(),
+      pi: { scope: args.only ?? null, columns: { pi_provimux: { ...coverage.pi_provimux, problems: [] }, pi_cache_keeper: { ...coverage.pi_cache_keeper, problems: [] } }, synthetic: syntheticSummary(cases), tracked: [], catalogs: null },
     },
     table: Object.fromEntries(
       GROUPS.map((group) => [
@@ -327,76 +279,102 @@ async function main(): Promise<number> {
       "Header examples.json SHA-256 checksums compare each client repository's pinned fixture against /api/v3/examples.json.",
       "Gateway account rows with adds: null (unknown rewrite reach) are counted and sampled directly in the header instead of being skipped silently.",
       ...(headerOnly
-        ? ["Ran with --header-only: verified /api/v3/* metadata, client examples.json checksums, route inventory, and any supplied gateway answer without spawning Pi extensions."]
+        ? ["Ran with --header-only: verified /api/v3/* metadata, client examples.json checksums, route inventory, and any supplied gateway answer. Neither Pi column was run: their cells are unread."]
         : [
-            "pi-provimux is read through its registeredValues and pi-cache-keeper through its shownValues (the seam), the functions each extension reads its values through.",
-            "A client's 0 agrees with unknown and with 0: Pi needs a number and writes 0 where it has none. Kinds of input are compared as sets, on text and image only; levels are compared as sets.",
+            `Each client reads the saved answers once, through its own readings code (parseMeta, parseProviderReadings, createReadingsCatalog), into a catalog of the snapshot the run verified with every provider of the directory. pi-cache-keeper is read through shownValues on every route (${COLUMN_FIELDS.pi_cache_keeper.join(", ")}). pi-provimux is read on a gateway's routes only: its estimate (combineRoute: ${COLUMN_FIELDS.pi_provimux.filter((field) => !field.startsWith("model.")).join(", ")}), compared as it is, and the model it registers in Pi (toPiModel with piCostOf's cost, the tier of the case's input: ${COLUMN_FIELDS.pi_provimux.filter((field) => field.startsWith("model.")).join(", ")}).`,
+            "providers.dev's value: each candidate evaluated by src/core/v3/readings.ts evaluateReading with its own account's adds and billing mode; one candidate keeps every meter it states; several (R8) give the smallest limit and lifetime, the whole card of the dearest (none where an input is unknown), agreed scalars and shared list items; a candidate nothing is known of leaves every value unknown. Never a client's code.",
+            "A 0 agrees with unknown only in the six numbers of the model pi-provimux registers in Pi (Pi needs a number); its estimate and every pi-cache-keeper value are compared as they are, null apart from 0 and []. Lists compare as sets. The model's levels are Pi's (none, minimal, low, medium, high, xhigh, max), none where the levels are unknown; its kinds of input are piInput's.",
           ]),
       `Provimux names: "${NO_EXPECTED}" and "${NOT_LISTED}" are listed without failing the run; "not held" fails.`,
+      ...(gateway?.protocol === "protocol 3"
+        ? ["Provimux names reads gateway protocol 3 (GET /v1/models with X-Provimux-Protocol: 3): per account, the forecast's answered entries, else its expected one, and what it adds. A forecast that is null (withheld) or cannot be read is never taken for an entry: it is missing. billing_mode is not compared."]
+        : gateway?.protocol === "contract 2"
+          ? ["Provimux names reads contract 2 (GET /v1/models?include=entries) of a gateway older than protocol 3."]
+          : []),
     ],
   };
 
-  const piByRef = derivePiPairs(v3.readings, v3.meta.directory.pi_routes);
-  const byRef = new Map<string, ScopedReading>();
-  const piMap = new Map<string, ScopedReading[]>();
-  for (const provider of v3.readings) {
-    for (const reading of provider.readings) {
-      const ref = `${provider.provider}/${reading.model}`;
-      const scoped: ScopedReading = { provider: provider.provider, reading };
-      if (!reading.listing_only) byRef.set(ref, scoped);
-      for (const pair of piByRef.get(ref) ?? []) {
-        const key = `${pair.provider}\0${pair.sign_in}\0${pair.model}`;
-        const list = piMap.get(key) ?? [];
-        list.push(scoped);
-        piMap.set(key, list);
-      }
-    }
-  }
-
   const casesOf = new Map<string, number>();
+  const markers = list ? accountMarkerProblems(list) : new Map<GatewayRow, string>();
+  const readRows = new Set<GatewayRow>();
+  const inScope = new Set<string>();
+  let provimuxRoutes = 0;
   const add = (difference: Difference) => {
     report.differences.push(difference);
     report.counts[difference.column][difference.group][difference.kind] += 1;
     if (FAILING.has(difference.kind)) (report.table[difference.group].columns[difference.column] as number) += 1;
   };
-  const compare = (column: Exclude<Column, "provimux">, checked: CheckedRoute, label: string, expected: Record<ValueField, Cell>, got: ColumnValues) => {
-    for (const field of FIELDS) {
-      if (!Object.hasOwn(got.values, field)) continue;
-      const cell = expected[field];
-      const want = field === "input_kinds" && Array.isArray(cell) ? cell.filter((kind) => PI_INPUT_KINDS.has(kind)) : cell;
-      const have = got.values[field as Field] ?? null;
-      const kind = differenceOf(want, have, ZERO_IS_UNKNOWN.has(field));
-      if (kind) add({ kind, column, group: checked.group, route: checked.id, case: label, field, expected: want, got: have });
+
+  // The Pi columns: each applicable column of each case, every field, against providers.dev's expectation.
+  const tracked = new Map<string, PiHeader["tracked"][number]>();
+  if (results) {
+    for (const [i, one] of cases.entries()) {
+      const expected = expectedOf(index, one.route, one.request);
+      const date = one.label.startsWith("at ") ? tracked.get(one.label) ?? { label: one.label, cases: 0, failing: { pi_provimux: 0, pi_cache_keeper: 0 } } : null;
+      if (date) {
+        date.cases += 1;
+        tracked.set(one.label, date);
+      }
+      for (const column of PI_COLUMNS) {
+        const got = results[i]![column];
+        if (!got) continue;
+        const want = expectedCells(column, expected);
+        const differences = differencesOf(column, want, got);
+        countCase(coverage[column], column, expected, want, got, differences);
+        for (const { field, kind, expected: wanted, got: had } of differences) {
+          add({ kind, column, group: one.group, route: one.id, case: one.label, field, expected: wanted, got: had });
+          if (date) date.failing[column] += 1;
+        }
+      }
     }
-  };
+  }
 
   for (const checked of routes) {
     report.table[checked.group].routes += 1;
     report.table[checked.group].cases += checked.cases.length;
     casesOf.set(`${checked.group} ${checked.id}`, checked.cases.length);
-    if (!headerOnly) {
-      for (const { label, situation } of checked.cases) {
-        const expected = expectedFromV3(byRef, piMap, v3.meta.generated_at, checked.route, situation);
-        const client = clients[checked.id]?.[label];
-        if (READS.pi_provimux.has(checked.group) && client?.pi_provimux) compare("pi_provimux", checked, label, expected, client.pi_provimux);
-        if (READS.pi_cache_keeper.has(checked.group) && client?.pi_cache_keeper) compare("pi_cache_keeper", checked, label, expected, client.pi_cache_keeper);
-      }
-    }
     const ref = READS.provimux.has(checked.group) ? provimuxEntryOf(checked.route) : null;
-    if (ref && gateway?.entries_answer) {
-      const rows = contract2Rows(dataset, gateway.entries_answer, ref);
+    if (ref) {
+      provimuxRoutes += 1;
+      inScope.add(splitRef(ref)?.provider ?? "");
+    }
+    if (ref && list) {
+      const rows = gatewayRows(dataset, list, ref);
+      for (const one of rows) readRows.add(one.row);
       const account = SCRATCH_ACCOUNTS[splitRef(ref)?.provider ?? ""];
       if (rows.length === 0) {
         add({ kind: account?.vendorList ? NOT_LISTED : "not held", column: "provimux", group: checked.group, route: checked.id, case: "every case", field: null, expected: null, got: null });
       }
-      for (const one of contract2Differences(dataset, ref, rows, account?.choice === true)) {
+      for (const one of gatewayDifferences(dataset, ref, rows, account?.choice === true, markers)) {
         add({ ...one, column: "provimux", group: checked.group, route: checked.id });
       }
     }
   }
-  if (gateway && !gateway.entries_answer) {
-    report.notes.push("Provimux names: the gateway did not answer /v1/models?include=entries, so the column is empty.");
+  // The rows no route read: one that names another provider's entry fails; the others are counted and shown.
+  const unrouted = list ? unroutedRows(dataset, list, readRows, inScope) : null;
+  for (const one of unrouted?.differences ?? []) add({ ...one, column: "provimux" });
+  const column = provimuxColumn(gateway, { routes: provimuxRoutes, rowsRead: readRows.size });
+  report.header.gateway = {
+    state: column.state,
+    reason: column.reason,
+    protocol: gateway?.protocol ?? null,
+    source: gateway ? sourceText(gateway) : null,
+    served_sha256: gateway?.served_sha256 ?? null,
+    rows: list ? { ...rowCounts(list), read_by_routes: readRows.size } : null,
+    unrouted: unrouted?.summary ?? null,
+  };
+  if (column.state === "not read") report.notes.push(`Provimux names: not read. ${column.reason ?? ""}; nothing of the gateway is compared, and the run neither passes nor fails on it.`);
+  else if (column.fails) report.notes.push(`Provimux names: ${column.state}, ${column.reason ?? ""}. A gateway was given, so the run fails: nothing of it was compared.`);
+
+  const piProblems: string[] = [];
+  for (const column of PI_COLUMNS) {
+    const problems = coverageProblems(column, coverage[column], !args.only);
+    report.header.pi!.columns[column] = { ...coverage[column], problems };
+    piProblems.push(...problems.map((problem) => `${column}: ${problem}`));
   }
+  report.header.pi!.tracked = [...tracked.values()];
+  report.header.pi!.catalogs = catalogs;
+  if (piProblems.length > 0) report.notes.push(`The Pi columns' coverage does not show they ran (${piProblems.join("; ")}): the run fails.`);
 
   const text = reportText(report, casesOf);
   writeFileSync(join(out, "report.txt"), text);
@@ -405,7 +383,7 @@ async function main(): Promise<number> {
   process.stdout.write(`${text.split("\n").slice(0, 60).join("\n")}\n`);
   log(`\nThe report: ${join(out, "report.txt")} (and report.json); the v3 answers it read: ${join(out, "providers.dev")}.`);
   const checksumMismatch = [checksums.provimux, checksums.pi_provimux, checksums.pi_cache_keeper].some((sha) => sha !== null && sha !== checksums.site);
-  return report.differences.some((one) => FAILING.has(one.kind)) || checksumMismatch ? 1 : 0;
+  return report.differences.some((one) => FAILING.has(one.kind)) || checksumMismatch || column.fails || piProblems.length > 0 ? 1 : 0;
 }
 
 main().then(

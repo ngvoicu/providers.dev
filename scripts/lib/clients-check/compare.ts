@@ -2,7 +2,7 @@
 // read from its readings by the API guide's five steps, field by field.
 import type { Values } from "../../../src/core/reading.ts";
 
-/** provimux: what Provimux names (contract 2), the entries it names and what it adds; then the two Pi extensions. */
+/** provimux: what Provimux names (gateway protocol 3), the entries it names and what it adds; then the two Pi extensions. */
 export type Column = "provimux" | "pi_provimux" | "pi_cache_keeper";
 export const COLUMNS: readonly Column[] = ["provimux", "pi_provimux", "pi_cache_keeper"];
 export const COLUMN_LABELS: Record<Column, string> = { provimux: "Provimux names", pi_provimux: "pi-provimux", pi_cache_keeper: "pi-cache-keeper" };
@@ -11,10 +11,14 @@ export type Field =
   | "access" | "billing" | "price_from"
   | "price.input" | "price.output" | "price.cache_read" | "price.cache_write"
   | "window" | "max_output" | "lifetime_s" | "long_retention" | "reasoning_levels" | "input_kinds"
-  /** Contract 2: the entry the gateway names or expects, and a value it adds by control id ("adds.cache.retention"). */
-  | "entry" | `adds.${string}`;
+  /** The gateway's identity: the entry it names or expects, the account its row is (its marker), and a value it adds by control id ("adds.cache.retention"). */
+  | "entry" | "account" | `adds.${string}`
+  /** A Pi client's identity: the entries its values are read from. */
+  | "entries"
+  /** pi-provimux: the model it registers in Pi (model.cost.input, model.contextWindow, ...), beside its nullable estimate. */
+  | `model.${string}`;
 /** The values of section 1, which the reader gives. */
-export type ValueField = Exclude<Field, "entry" | `adds.${string}`>;
+export type ValueField = Exclude<Field, "entry" | "account" | `adds.${string}` | "entries" | `model.${string}`>;
 export const FIELDS: readonly ValueField[] = ["access", "billing", "price_from", "price.input", "price.output", "price.cache_read", "price.cache_write", "window", "max_output", "lifetime_s", "long_retention", "reasoning_levels", "input_kinds"];
 
 /** A client's value of a field: a number, a word, a list, or null for unknown. */
@@ -23,9 +27,9 @@ export type Cell = number | string | string[] | null;
 export interface ColumnValues { values: Partial<Record<Field, Cell>> }
 
 /**
- * Contract 2's two kinds that do not fail: an account where Provimux's routing leaves a choice states no expected entry
- * (D2), and no answer has named one yet; and an entry whose model the scratch gateway's made-up login lists nowhere,
- * because that login's list is only the vendor's.
+ * The Provimux column's two kinds that do not fail: an account where Provimux's routing leaves a choice states no
+ * expected entry (D2), and no answer has named one yet; and an entry whose model the scratch gateway's made-up login
+ * lists nowhere, because that login's list is only the vendor's.
  */
 export const NO_EXPECTED = "no expected (routing leaves a choice)";
 export const NOT_LISTED = "not listed in the scratch gateway";
@@ -70,6 +74,11 @@ export function differenceOf(expected: Cell, got: Cell, zeroIsUnknown = false): 
 
 /** The fields where a client of Pi writes 0 for unknown. */
 export const ZERO_IS_UNKNOWN: ReadonlySet<Field> = new Set(["price.input", "price.output", "price.cache_read", "price.cache_write", "window", "max_output"]);
+/**
+ * The six numbers a model registered in Pi must have (pi-provimux's model.cost and its two limits): the only cells where
+ * a 0 may stand for unknown. pi-provimux's nullable estimate and every pi-cache-keeper value are compared as they are.
+ */
+export const PI_MODEL_ZERO_IS_UNKNOWN: ReadonlySet<Field> = new Set(["model.cost.input", "model.cost.output", "model.cost.cacheRead", "model.cost.cacheWrite", "model.contextWindow", "model.maxTokens"]);
 /** The kinds of input Pi has: a client of Pi is compared on these only. */
 export const PI_INPUT_KINDS: ReadonlySet<string> = new Set(["text", "image"]);
 

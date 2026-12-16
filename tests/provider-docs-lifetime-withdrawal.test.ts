@@ -1,6 +1,6 @@
 // A lifetime the live page contradicts is withdrawn on its own profile: the other lifetime keeps its profile, its
 // documented value and its date, and the withdrawn one falls back to the next source (D7), through the safe values,
-// the cache record, the v2 profiles and evaluated quotes, and back again once the page confirms it.
+// the cache record, the v3 profiles and evaluated quotes, and back again once the page confirms it.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

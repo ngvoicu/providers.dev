@@ -214,7 +214,7 @@ function lifetimesOf(summary: Summary): LifetimeOf[] {
   const seen = new Map<string, Asked>();
   for (const option of control?.options ?? []) {
     if (option.value === null) continue;
-    // An advisory option (`attributes.advisory`) gives its lifetime only where its regime holds (v2 `cache.regimes`: the
+    // An advisory option (`attributes.advisory`) gives its lifetime only where its regime holds (v3 `cache.regimes`: the
     // request format and the request's own facts); elsewhere the request silently gets the default. A reading here
     // cannot say where, so the option is not offered as a lifetime: no request could rely on it.
     if (option.attributes?.advisory === true) continue;

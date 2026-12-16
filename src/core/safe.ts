@@ -818,8 +818,8 @@ const NUMBER_QUANTITIES = ["input_window", "max_output", "cache_short", "cache_l
 
 /**
  * The quantities pi.dev is a source of. Not the cache lifetimes (the truth standard, 2026-12-11): no client is given a
- * lifetime pi.dev alone states (the v2 projection selects no such profile), so a page shows none either. pi's
- * `prompt_cache` stays in its statements and its pi values (`evidence.pi_values`, the profile's `documented.pi` in v2),
+ * lifetime pi.dev alone states (the v3 projection selects no such profile), so a page shows none either. pi's
+ * `prompt_cache` stays in its statements and its pi values (`evidence.pi_values`, the profile's `documented.pi` in v3),
  * where it is compared with the value, and is never the value nor a statement of it.
  */
 const PI_QUANTITIES: readonly NumberQuantity[] = ["input_window", "max_output"];

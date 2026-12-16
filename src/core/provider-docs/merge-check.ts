@@ -189,7 +189,7 @@ export function mergeDocsCheckFile(
   return { file, changed };
 }
 
-/** A set as /api/v2/meta lists it (`provider_docs`). Every key always present; exact contract shape. */
+/** A set as /api/v3/meta lists it (`provider_docs`). Every key always present; exact contract shape. */
 export interface ProviderDocsMeta {
   id: string;
   name: string;

@@ -121,7 +121,7 @@ export const MetaSchema = z
           .strictObject({ last_attempt_at: z.string().nullable(), last_attempt_ok: z.boolean().nullable(), last_error: z.string().nullable() })
           .describe("The last attempt to fetch the discovery file. All null = none is recorded. A failed attempt keeps the last good file."),
       })
-      .describe("The provider model lists (exposed via /api/v2/readings/{provider}) and the discovery file they read. Since 1.5.0."),
+      .describe("The provider model lists (exposed via /api/v3/readings/{provider}) and the discovery file they read. Since 1.5.0."),
     provider_docs: z
       .array(
         z.strictObject({

@@ -33,8 +33,8 @@ const READS = 45;
 /** The most bytes of files one request may parse. */
 const PARSED = 512 * 1024;
 /** Provimux's two sets (its modellists package): the entries' providers and the listings' providers. */
-const PROVIMUX_FIGURES = ["anthropic", "antigravity", "claude-subscription", "devin", "github-copilot", "google", "google-vertex", "meta-subscription", "openai", "openai-codex", "openrouter", "xai"];
-const PROVIMUX_LISTINGS = ["antigravity", "claude-subscription", "devin", "github-copilot", "google", "google-vertex", "kimi-code-plan-global", "meta-subscription", "openai-codex", "xai"];
+const PROVIMUX_FIGURES = ["anthropic", "antigravity", "claude-subscription", "devin", "github-copilot", "google", "google-ai-ultra", "google-vertex", "meta-subscription", "openai", "openai-codex", "openrouter", "xai"];
+const PROVIMUX_LISTINGS = ["antigravity", "claude-subscription", "devin", "github-copilot", "google", "google-ai-ultra", "google-vertex", "kimi-code-plan-global", "meta-subscription", "openai-codex", "xai"];
 
 /** What one request did: the files it read, the bytes it parsed, the bytes it passed through unparsed. */
 interface Work { status: number; reads: string[]; parsed: Record<string, number>; passed: number; ms: number }

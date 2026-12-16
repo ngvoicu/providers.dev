@@ -2,8 +2,8 @@
 // section 6), so that an entry is checked on the day it is published.
 import { entriesOf, splitRef, type Dataset, type GatewayAccount, type Route, type Situation } from "../reference-reader.ts";
 
-/** The login providers Provimux's map names (its figures_map.go): a request it sent with a login's token. */
-export const PROVIMUX_LOGIN_PROVIDERS = ["claude-subscription", "openai-codex", "github-copilot", "antigravity", "devin", "meta-subscription"] as const;
+/** The login providers Provimux's map names (its entry_map.go): a request it sent with a login's token. */
+export const PROVIMUX_LOGIN_PROVIDERS = ["claude-subscription", "openai-codex", "github-copilot", "antigravity", "devin", "meta-subscription", "google-ai-ultra"] as const;
 /** The API-key providers it names: those it asks providers.dev for, then the seven it names and does not ask for yet. */
 export const PROVIMUX_KEY_PROVIDERS = ["anthropic", "openai", "google", "google-vertex", "xai", "openrouter", "deepseek", "moonshotai", "mistral", "groq", "cerebras", "fireworks-ai", "togetherai"] as const;
 /**
@@ -40,32 +40,66 @@ interface Summary {
 }
 interface PiProvider { pi_provider: string; api_key: { providers: string[] } | null; login: { providers: string[] } | null }
 
+/** One option of a request control, as the facts of a situation: a lifetime or a service tier, never both. */
+type Option = Pick<Situation, "lifetime" | "service_tier">;
+
 const account = (access: GatewayAccount["access"], ref: string | null, provider: string): GatewayAccount => ({ access, answered: ref ? [ref] : [], expected: null, adds: access === "login" ? (PROVIMUX_ADDS[provider] ?? {}) : {} });
 
-/** The situations one entry's own data distinguishes, each varied alone from the base situation. */
+/**
+ * The situations the data of a route's entries distinguishes. First each fact varied alone from the base situation:
+ * one token above each size threshold, each cache.retention and service_tier option, the date of each next change.
+ * Then every threshold, at the threshold and one token above it, with no option and with each option alone. The
+ * thresholds and options are those of every entry the route reaches. A lifetime is never asked with a service tier,
+ * and a date only at no input with no option. A situation already there is not added again: a threshold of 0 is the
+ * base situation, and one token above a threshold is the next threshold where they are adjacent.
+ */
 function casesOf(summaries: Summary[], at: string): Case[] {
   const base: Situation = { input_tokens: 0, lifetime: null, service_tier: null, at };
-  const cases: Case[] = [{ label: "base", situation: base }];
-  const seen = new Set(["base"]);
+  const cases: Case[] = [];
+  const labels = new Set<string>();
+  const facts = new Set<string>();
   const add = (label: string, situation: Situation) => {
-    if (seen.has(label)) return;
-    seen.add(label);
+    const key = JSON.stringify([situation.input_tokens, situation.lifetime, situation.service_tier, situation.at]);
+    if (labels.has(label) || facts.has(key)) return;
+    labels.add(label);
+    facts.add(key);
     cases.push({ label, situation });
   };
+  add("base", base);
+  const thresholds = new Set<number>();
+  const options = new Map<string, Option>();
   for (const summary of summaries) {
     const statement = summary.safe.price.sources.find((one) => one.source === summary.safe.price.source);
     const tiers = summary.price_at_publication.tiers ?? statement?.tiers ?? [];
-    for (const tier of [...tiers].sort((a, b) => a.input_tokens_above - b.input_tokens_above)) add(`input > ${tier.input_tokens_above}`, { ...base, input_tokens: tier.input_tokens_above + 1 });
+    for (const tier of [...tiers].sort((a, b) => a.input_tokens_above - b.input_tokens_above)) {
+      thresholds.add(tier.input_tokens_above);
+      add(`input > ${tier.input_tokens_above}`, { ...base, input_tokens: tier.input_tokens_above + 1 });
+    }
     for (const control of summary.request_controls.items) {
       for (const option of control.options ?? []) {
         // A null value is no value: the base situation is that case.
         if (option.value === null) continue;
-        if (control.id === "cache.retention") add(`lifetime ${String(option.value)}`, { ...base, lifetime: String(option.value) });
-        if (control.id === "service_tier") add(`tier ${String(option.value)}`, { ...base, service_tier: String(option.value) });
+        const value = String(option.value);
+        let label: string;
+        let asked: Option;
+        if (control.id === "cache.retention") [label, asked] = [`lifetime ${value}`, { lifetime: value, service_tier: null }];
+        else if (control.id === "service_tier") [label, asked] = [`tier ${value}`, { lifetime: null, service_tier: value }];
+        else continue;
+        if (!options.has(label)) options.set(label, asked);
+        add(label, { ...base, ...asked });
       }
     }
     const change = summary.price_at_publication.next_change;
     if (change) add(`at ${change.at}`, { ...base, at: change.at });
+  }
+  // Each threshold at its edge: with no option, then with each option alone.
+  const sizes = [...thresholds].sort((a, b) => a - b);
+  const prefixed: Array<[string, Option]> = [["", { lifetime: null, service_tier: null }], ...[...options].map(([label, asked]): [string, Option] => [`${label}, `, asked])];
+  for (const [prefix, asked] of prefixed) {
+    for (const size of sizes) {
+      add(`${prefix}input = ${size}`, { ...base, ...asked, input_tokens: size });
+      add(`${prefix}input > ${size}`, { ...base, ...asked, input_tokens: size + 1 });
+    }
   }
   return cases;
 }

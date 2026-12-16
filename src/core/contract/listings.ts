@@ -56,7 +56,7 @@ export const ListingModelSchema = z
     id: z.string().min(1).describe("The id a request names on this access method."),
     name: z.string().nullable().describe("The name from the first source that states one; where none does, the id (its source is then the first of listed_by). Never taken from the vendor's list."),
     owner: z.string().nullable().describe("The lab that makes the model. Null = not stated."),
-    entry: z.strictObject({ provider: z.string(), model: z.string() }).nullable().describe("The catalog entry for this model on this provider, as in /api/v2/entries/{provider}/{model}. Null = listed, not an entry of the catalog."),
+    entry: z.strictObject({ provider: z.string(), model: z.string() }).nullable().describe("The catalog entry for this model on this provider, as in /api/v3/entries/{provider}/{model}. Null = listed, not an entry of the catalog."),
     canonical: z.string().nullable().describe("canonical_id of that entry. Null without an entry, or where the entry names none."),
     released: z.string().nullable().describe("The release date as the source writes it. Null = not stated."),
     context_window: z.int().positive().nullable().describe("Tokens: the window input and output share. Null = not stated; never 0. Where the entry has a measured input window, never from listed or pi.dev (since 1.6.1)."),

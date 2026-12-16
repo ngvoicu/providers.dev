@@ -3,12 +3,12 @@ import { HttpUrl } from "../http-url.ts";
 import type { ProviderDocsFile, Quoted } from "./file.ts";
 import { isoDate, pageId } from "./file.ts";
 
-/** What a check of the live page last found (the /api/v2/meta contract enum). Until the check runs, every page is `unchecked`. */
+/** What a check of the live page last found (the /api/v3/meta contract enum). Until the check runs, every page is `unchecked`. */
 export const PAGE_STATUSES = ["confirmed", "differs", "unreadable", "unchecked"] as const;
 
 export type PageStatus = (typeof PAGE_STATUSES)[number];
 
-/** Detailed per-page check outcome stored in data/sources/provider-docs.json (maps into PAGE_STATUSES for /api/v2/meta). */
+/** Detailed per-page check outcome stored in data/sources/provider-docs.json (maps into PAGE_STATUSES for /api/v3/meta). */
 export const PAGE_OUTCOMES = ["confirmed", "changed", "fetch_failed", "unreadable", "unchecked"] as const;
 
 export type PageOutcome = (typeof PAGE_OUTCOMES)[number];

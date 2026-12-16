@@ -3,9 +3,9 @@
 provider: vercel
 rules:
   # Fable 5.2's two lifetimes: five minutes by default, one hour where a Responses request sets cache_ttl "1h" together
-  # with top-level caching: "auto". Both are stated here, so the entry's page and /api/v2/readings/vercel give the same
+  # with top-level caching: "auto". Both are stated here, so the entry's page and /api/v3/readings/vercel give the same
   # hour; the `select` rule below gives the request control that asks for it. Nothing about this entry is written into
-  # the API's projection (src/core/v2/cache.ts).
+  # the API's projection (src/core/v3/cache.ts).
   - models: [anthropic/claude-fable-5.2]
     set:
       capabilities:
@@ -56,7 +56,7 @@ rules:
   # The one-hour option is the only one a request asks for: five minutes is the default. Where the request is not a
   # Responses request, or does not set caching: "auto" with the option's cache_ttl, it gets the default: the field is
   # advisory (`advisory: true`), never refused. The option's settings are what a request sends for it; top-level
-  # caching: "auto" is also a fact of the request the hour holds for (request_option "caching:auto" in v2).
+  # caching: "auto" is also a fact of the request the hour holds for (request_option "caching:auto" in v3).
   - select: { cache_mode: explicit, cache_ttl: ["5m", "1h"] }
     reason: Vercel's prompt caching page names the field that asks for the 1-hour cache, and where it applies.
     evidence: &source

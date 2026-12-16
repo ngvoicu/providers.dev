@@ -1,8 +1,8 @@
-// The permanent guard of the truth standard (2026-12-11): what an entry's page prints is what /api/v2/readings gives
+// The permanent guard of the truth standard (2026-12-11): what an entry's page prints is what /api/v3/readings gives
 // the tools that read providers.dev (scripts/lib/page-api-parity.ts). Over a fixture's publication on every run, and
 // over every entry of the published dataset where `npm run data` has run (as it has before `npm run check` in the
 // build). The one difference allowed is labelled in the API itself: a limit the page leaves Unknown that the reading
-// fills from the provider's model listing (`limit_notes.<field>.source` "listing"). No entry is excepted by name.
+// fills from the provider's model listing (`limits.<field>.source` "listing"). No entry is excepted by name.
 //
 // The price is the same rate by rate (scripts/lib/price-parity.ts, RRC-01/02), not only by its source and date: the
 // reading's tables are what the page's own entry compiles to, the page's own rules give the API's price at every

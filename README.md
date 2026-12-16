@@ -1531,64 +1531,142 @@ ones that need nothing of a request when it makes the readings (`src/core/readin
 
 ### The clients' consistency check
 
-`npm run check:clients` puts four columns side by side for every model and route in scope, logins as much as keys:
-what providers.dev publishes (its readings, `/api/v1/readings/{provider}`, read by the guide's five steps in
-`src/core/reading.ts`; saved beside the answers it read, and made from them with the build's function where a saved
-folder of answers holds none), what a scratch Provimux names (the entries it expects and
-what it adds, contract 2), what pi-provimux would register in Pi, and what pi-cache-keeper would show. It reports
-every difference: `guessed` (providers.dev has no value, the client has one), `differs`, `missing` (the client shows
-unknown), `not held` (Provimux's account lists no model under the entry's names), and two kinds listed but not
-failing: `no expected (routing leaves a choice)` and `not listed in the scratch gateway` (below). It is run by hand,
-and before each client's release; it is not part of `npm run check` nor of `Publish`, since it needs the other
-repositories and a gateway.
+`npm run check:clients` puts three clients beside providers.dev's own expectation, for every model and route in scope,
+logins as much as keys. providers.dev's side is its v3 publication (`/api/v3/*`: the meta, the entries, every
+provider's readings, `examples.json`), each case read with `evaluateReading` (`src/core/v3/readings.ts`) and the choice
+among several readings, R8 (`scripts/lib/clients-check/pi-expected.ts`); never a client's code. The columns:
+
+- **Provimux names**, identity only: on each made-up account of a gateway, the entry its forecast's answers named, else
+  the one it expects, and what it adds (`cache.retention`). It reads Provimux's gateway protocol 3, negotiated on
+  `GET /v1/models` with the header `X-Provimux-Protocol: 3`. That is the gateway's protocol, not the API's contract:
+  the report's first line gives providers.dev's own (`API v… (contract 3)`), its second what the gateway served. A
+  gateway older than protocol 3 served the same per account as its own "contract 2" on `GET /v1/models?include=entries`;
+  that is asked only where the negotiated request answers a list that is not protocol 3, and is reported as `contract 2:
+  a gateway older than protocol 3`. A 406, or the stock list only, is no list.
+- **pi-provimux**, on a gateway's routes only (`extensions/readings/index.ts`, `extensions/model-prices.ts`,
+  `extensions/model-map.ts`): its estimate, `combineRoute` at the case's request, compared as it is: a list of
+  entries and four prices, where each price, the window, output limit, effort levels and input kinds may be unknown
+  (null); and some fields of the model `toPiModel` makes from `combineRoute` and `piCostOf` asked at zero input with
+  the case's other facts, so no estimate at the case's size can stand in for a lost tier. `piCostOf`'s result is
+  checked for its shape only (four rates of 0 or more, each tier the same with a whole `inputTokensAbove`) before
+  `toPiModel` is called, and the model's cost the same way after. Of that cost, the rates of the tier the case's input
+  selects (the highest `inputTokensAbove` strictly below it, in any order; else the base rates) are compared with
+  providers.dev's price for the case, so a tier is compared only in a case above it. Then `contextWindow`,
+  `maxTokens`, `input`; `reasoning`, a boolean; the levels Pi offers, as the check works them out (only off without
+  reasoning; with it, off to high unless mapped to null, `xhigh` and `max` only if mapped to a level); and the entries
+  of `thinkingLevelMap` that map to a level (not the null ones), key and value, against providers.dev's Pi levels
+  each mapped to itself, `off=none` only where `none` is one of them, so a swap differs. With no Pi level but `none`,
+  unknown or empty included, the model is expected without reasoning, offering only off; the estimate keeps null,
+  `[]` and `["none"]` apart. A required value missing or malformed stops the run (exit 2); a null where unknown is
+  allowed, or no `thinkingLevelMap`, does not. The rest of the registered model is not compared.
+- **pi-cache-keeper**, on every route: what `shownValues` (`shown.ts`) gives (entries, access, the four prices,
+  window, output limit, lifetime, the long-retention option), the values its footer and keep-warm work from. The footer
+  as drawn, its reference valuation, savings and actual keep-warm decisions are not checked.
+
+Each Pi client makes its own catalog of the run's saved answers, once, with its own `parseMeta`,
+`parseProviderReadings` and `createReadingsCatalog`; the catalog must be of the snapshot the run verified and hold
+every provider of the directory. They run in a process of their own whose `HOME`, `PI_CODING_AGENT_DIR` and `TMPDIR`
+are temporary and whose `fetch` refuses every request; Pi is not started. The request facts nothing publishes (the
+region, a cache option, the request's API) are the same for all three readers and are listed in the report apart. A
+difference is `guessed` (providers.dev has no value, the client has one), `differs`, `missing` (the client shows
+unknown) or `not held` (the account lists no model under the entry's names), and fails the run; `no expected (routing
+leaves a choice)` and `not listed in the scratch gateway` are listed and do not. A 0 agrees with unknown only in the six
+numbers of the model registered in Pi, which must be numbers; elsewhere null, 0 and `[]` stay apart. There is no list
+of accepted differences: a known one fails until it is fixed.
+
+It is run by hand, and before each client's release; it is not part of `npm run check` nor of `Publish`, since it
+needs the other repositories. A run is evidence about the commits it names, not a permission: an exit 0 authorises no
+publish and no release, and `Publish` does not wait for it.
 
 ```
-npm run check:clients -- --provimux <Provimux binary> [--port <port>] \
+npm run check:clients -- [--published <v3 folder> | --dataset <save> | --api <url>] \
+                         [--provimux <Provimux binary> [--port <port>] | --gateway-answers <file>] \
                          [--pi-provimux ../pi-provimux] [--pi-cache-keeper ../pi-cache-keeper] \
-                         [--out <folder>] [--json <file>] [--only <provider or provider/model>]
-npm run check:clients -- --dataset <folder>/providers.dev --gateway-answers <folder>/provimux-entries.json   # offline
+                         [--provimux-repo ../provimux] [--header-only] [--only <provider, Pi provider or ref>] \
+                         [--out <folder>] [--json <file>]
 ```
 
-- **What it needs:** Node 24, this repository with `npm ci`, pi-provimux and pi-cache-keeper checked out at the
-  commits to check, each with its dependencies installed (by default the folders beside this one), and a Provimux
-  binary. The network, for `GET` to providers.dev and Pi's catalog (`https://pi.dev/api/models`, for the routes of a
-  Pi model no entry is for), and for the gateway's own reads.
-- **The scratch gateway:** the script starts the binary in a temporary folder (also its `HOME`) with a
-  configuration it writes: a client key made for the run, `models.answered-by` on, no management key, a free port on
-  127.0.0.1 or the one `--port` names. It never uses 8317 or 8787. It reads its model list with entries
-  (`/v1/models?include=entries`, contract 2) until every made-up account that offers a model has its rows and two
-  reads agree, and stops it.
-- **Made-up accounts:** contract 2 states an entry per account, so the gateway gets one account of each kind its map
-  names, with no credential (`check-clients-not-a-credential`) and a proxy of its own: a sink on 127.0.0.1 (the port
-  after `--port`) that closes every connection, so nothing an account would send leaves the machine. Each key offers
-  exactly providers.dev's entries at its provider; a login offers the gateway's catalog.
-- **The Provimux column:** for each entry, every model its provider's made-up account lists under the entry's names
-  (its id, its listing row's id, aliases and variants): the entry the row expects against the entry itself (R2), and
-  what it adds against the options of the entry's control (R5); where a row has answers, the entries they named
-  stand for `expected` (R2). `expected` is null by design where the gateway's routing leaves a choice (Antigravity,
-  Devin, Copilot, Meta, Vertex), and for an entry of a request kind whose answer names no entry (its `type` speech,
-  audio or image: xAI's text-to-speech sends no model): such an entry is `no expected (routing leaves a choice)`
-  (D2), not failing, until an answer names one; an answer naming another entry fails. A login whose list is only the
-  vendor's (Copilot, Antigravity) lists nothing in a scratch gateway: `not listed in the scratch gateway`, not
-  failing. Contract 1 (Provimux's figures) is not read: it goes in 8.1.8-pmx.4.
-- **The two extensions** are read through their seams, `registeredValues` (pi-provimux, `extensions/registered.ts`)
-  and `shownValues` (pi-cache-keeper, `shown.ts`), the functions each reads its values through. A checkout without
-  its seam is refused.
-- **Nothing of the user's:** it sends no model request and reads no credential. The two extensions run in a process
-  of their own whose `HOME` and Pi folder (`PI_CODING_AGENT_DIR`) are temporary, so `~/.pi` is neither read nor
-  written, and whose `fetch` refuses every request.
-- **The routes** are worked out from the data on the day: Pi with a key (every entry with a Pi block at a provider
-  its Pi provider's key reaches), Pi with a login, Provimux on a login and on a key (the providers its map names),
-  a login with its API fallback as two accounts of one name, and models with no entry, which must show nothing. Each
-  is checked once per case its entry's data distinguishes: below and above each price tier, each lifetime its
-  control names, each service tier, and the instant of its next dated price change.
-- **The report:** `report.txt` and `report.json` in `--out` (a temporary folder if not given), with the answers it
-  read (`providers.dev/`, `provimux-entries.json`) for an offline run of the same data. A table of routes, cases and
-  differences per column, logins and keys on rows of their own; the counts by kind; the subscription entries no route
-  reaches; then one line per difference, `guessed` first, the kinds that do not fail last. It says how many fail, per
-  column and in all. The exit code is 1 where any difference fails, 2 where the run could not be made (a checkout
-  missing or without its seam, a gateway that answers nothing). `--gateway`, to read a user's own running gateway,
-  is not built yet.
+- **providers.dev's answers:** `--published`, a built v3 publication (`data/published/v3`, from `npm run data`), with
+  Pi's models from this repository's `data/pi/providers/` (one file per Pi provider the directory routes, each
+  required); `--dataset`, a save of an earlier run (`<out>/providers.dev`); else `GET` of `--api` (by default
+  `https://providers.dev`), with `Cache-Control: no-cache`, and Pi's catalog from `https://pi.dev/api/models` unless
+  `--header-only`. Each is verified as one generation of one publication: every envelope (the index, each entries
+  page, each readings answer) states the meta's `contract_version` (3), `dataset_version` and `generated_at`; every
+  provider of the directory has exactly one readings shard, listing-only ones too, of its own models, each once; the
+  entries are exactly the readings without `listing_only: true`. `examples.json` keeps its own sha256 pin. Anything else
+  stops the run, naming the file or address.
+- **The gateway:** `--provimux`, a scratch gateway (below), read directly; or `--gateway-answers`, a saved answer: a
+  protocol-3 list as a gateway served it, an earlier run's `provimux-entries.json`, or a contract-2 answer saved before
+  protocol 3 (`{"entries_answer": {"contract": 2, …}}`). A saved `"entries_answer": null`, a saved run that read no
+  list, or a model list with no accounts reads as a gateway that served none; any other file stops the run. The report
+  says where the list came from: `read from <binary>`, or `saved <file> (<form>, sha256 <first 12>)` and what that save
+  was read from.
+- **The scratch gateway:** the binary, started in a temporary folder (also its `HOME`) with a configuration the script
+  writes: a client key made for the run, `models.answered-by` on, a free port on 127.0.0.1 or `--port`'s (never 8317
+  or 8787), Provimux's format-2 readings cache (`readings/current.json`) seeded from the verified v3 publication so the
+  gateway runs on the exact same dataset version with `requests.proxy-url` pointed at the sink, and one made-up account
+  of each kind its map names, with no credential (`check-clients-not-a-credential`) and a proxy of its own, a sink on
+  127.0.0.1 that closes every connection, so nothing leaves the machine. Each key offers exactly providers.dev's entries
+  at its provider; a login offers the gateway's catalog, and one whose list is only the vendor's (Copilot, Antigravity)
+  offers none. The list is read until every account that offers a model has its rows and two reads agree, for up to
+  120 s. One that never settles is compared as last read, its source marked `(never settled: the list as last read)`, an
+  account still without rows `not held`; no list in that time is no list. A run of `--published` or `--dataset` with
+  `--provimux` or `--gateway-answers` needs no network.
+- **The clients:** `--pi-provimux` and `--pi-cache-keeper` (by default the folders beside this one), at the commits to
+  check, with `npm ci` done. A full run without one, or without a file or function above, stops. `--provimux-repo` is
+  read for its `examples.json` and, with no gateway, its commit.
+- **Header only, or in full:** `--header-only` needs no client and no gateway. It verifies the publication, compares
+  each checkout's pinned `examples.json` with the publication's where it finds one (a mismatch fails; a checkout with
+  none shows `missing` and is skipped), works out the routes and, if a
+  gateway answer is given, compares the Provimux names column in full, which can fail the run. With no gateway that
+  column is `not read: … metadata only` and neither passes nor fails. Neither Pi column runs: `not run
+  (--header-only)`, their cells `unread`. A full run needs both checkouts and a gateway. Each Pi column then states the
+  cases it compared of those in scope, its cells and how many positive values agree, and the run fails where a column
+  compared fewer cases than are in scope, none, or agreed on no positive value of a field it must show. `--only`
+  narrows the routes: a column that reads none of them says `no case in scope`, its cells `no case`, and the last two
+  rules wait for a full scope; an `--only` that selects no route stops the run.
+- **When Provimux names fails as a whole:** a gateway given that served no list (protocol 3 refused, the stock list
+  only, none in time, one that cannot be read, a saved run that read none) is `UNAVAILABLE`; a list with no account
+  row, a scope with no Provimux route, or one whose routes found no row of their account is `EMPTY`. Either fails the
+  run, and the column's cells say `unread`. A gateway given must not pass on a column that compared nothing, so this
+  holds where the scope's logins list only the vendor's models too (`--only github-copilot`). Within the column, a
+  forecast the gateway withholds (`null`) or one that cannot be read is `missing`, never taken for an entry; a marker
+  two accounts share, or two on one, `differs` on `account`; `billing_mode` is read, not compared. The rows no route
+  reads are counted by what they name: another provider's entry fails (`differs`); an unpublished entry of the row's
+  own provider is listed without failing, and no value, no price either, is read or inferred for it.
+- **Saving and replaying:** a run that completes its comparison (exit 0 or 1) leaves in `--out` (a temporary folder if
+  not given; `--json` writes the data again elsewhere) `report.txt`, `report.json` and what it read: `providers.dev/`,
+  its answers and then `snapshot.json`, their snapshot and each file's sha256; and, where a gateway was given,
+  `provimux-entries.json`, the body as served with its protocol, sha256 and source. Exit 2 does not say which files
+  were written: an early error can leave no report, while a failed `--json` write can leave both reports in `--out`.
+  Check the exit code even where the files exist. A save is read only through its `snapshot.json`: a file changed or
+  taken from another save stops the run, and the clients' process reads it again, bound to the snapshot the run
+  verified. To save without the clients, then replay offline:
+
+  ```
+  npm run check:clients -- --published data/published/v3 --header-only --out <folder>
+  npm run check:clients -- --dataset <folder>/providers.dev --gateway-answers <saved answer>
+  ```
+
+  The first run reads no gateway, so its folder has no `provimux-entries.json`: the replay's gateway answer is supplied
+  apart (a saved protocol-3 list, or another run's `provimux-entries.json`). A save from an API with `--header-only`
+  holds no Pi models (only a full run fetches Pi's catalog), so in full it has
+  no route of a Pi model with no entry; a save of `--published` holds this repository's.
+- **A folder saved before `snapshot.json`:** refused, exit 2, with `--header-only` too, as is a save cut short. Its
+  `entries.json` and `readings.json` state no snapshot, so nothing shows they are of one generation, and nothing
+  converts it. Save the publication again as above (or with `--api <url>` instead of `--published`) and replay the new
+  folder. That is the publication as it is now, not the one the old folder held. An old `provimux-entries.json` is
+  still read by `--gateway-answers`.
+- **The report:** a header (the API's version and contract, the dataset, what the gateway served, the clients'
+  commits, the `examples.json` checksums, the Provimux names line with its source, the rows no route reads, the rows
+  with `adds: null`, each Pi column's coverage, the request facts, the cases at each later dated price); then the
+  failing differences per group and column, the counts by kind, the subscription entries no route reaches, and one
+  line per difference.
+- **The exit code:** 1 where a difference fails, a pinned `examples.json` differs, the Provimux names column is
+  unavailable or empty, or a Pi column's coverage fails; 2 where the run could not be made (answers or a save refused,
+  a gateway file of no known form, a checkout, file or function missing, a client value it reads missing or malformed,
+  an `--only` with no route, a gateway that stops, an output it cannot write); else 0. `--gateway`, to read a user's
+  own running gateway, is not built.
 
 ## Deploying to Cloudflare
 
