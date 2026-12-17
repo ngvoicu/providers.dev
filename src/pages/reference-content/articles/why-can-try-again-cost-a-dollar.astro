@@ -308,5 +308,22 @@ const usd = (amount: number): string => `$${amount.toFixed(2)}`;
     <Ev {...P.openaiCaching} backs="30-minute and 12-hour cache writes on the Responses API">Responses API</Ev>, this model offers 30-minute and 12-hour cache writes.
   </p>
 
+  <h2 id="why-lifetimes-are-missing">Why most providers don’t tell you how long a cache lasts</h2>
+  <p>
+    Every decision above—whether to refresh, pay for a longer tier, or compact before expiry—depends on knowing two numbers: a model’s <strong>short</strong> cache lifetime
+    (like Anthropic’s 5 minutes) and any <strong>long</strong> option (like Anthropic’s 1 hour or OpenAI’s 12 hours). Outside Anthropic, OpenAI and a few explicit-caching APIs,
+    most providers publish a cached-input price without stating how long the cache actually lasts, or leave it at “best effort”. Even for the same model, the real lifetime can
+    differ across a direct API, a subscription and a router.
+  </p>
+  <p>
+    That is the gap <strong>providers.dev</strong> tries to close. It collects provider documentation with exact pages and read dates (<a href="/docs/proof/">How we know</a>),
+    runs direct timing probes to measure when caches actually hit and miss (<a href="/evidence/">Evidence</a>), and puts short lifetimes, long lifetimes, prices and limits into
+    one catalog, <a href="/calculator/">calculator</a> and <a href="/docs/api/">API</a>.
+  </p>
+  <p>
+    Every value is labeled by how it is known—<strong>measured</strong>, <strong>documented</strong>, or <strong>imported and unchecked</strong> (<a href="/docs/methodology/#kinds">Methodology</a>)—so
+    both people and tools like <a href="https://pi-cache-keeper.providers.dev/">pi-cache-keeper</a> can tell which lifetimes they can rely on before spending money on a refresh.
+  </p>
+
   <Note>Worked examples in US dollars, at the API rates read on 16 December 2026. Actual bills depend on the token counts each service reports.</Note>
 </Article>
