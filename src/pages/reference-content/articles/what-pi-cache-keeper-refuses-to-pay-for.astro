@@ -1,8 +1,8 @@
 ---
 // When is it worth keeping Pi's cache warm: how Pi's three break-handling options compare, when a refresh saves money
-// and when it stops, the five guards where pi-cache-keeper refuses to pay, what "imported" lifetimes mean (and what
-// still runs on them), and how to verify cache hits. Every place below was read on the day in READ; links to
-// pi-cache-keeper point to release 0.13.5 as tagged on GitHub.
+// and when it stops, the four guards where pi-cache-keeper refuses to pay, how cached compaction works, and how to
+// verify cache hits. Every place below was read on the day in READ; links to pi-cache-keeper point to release 0.13.5
+// as tagged on GitHub.
 import Article from "../../../layouts/Article.astro";
 import Bars from "../../../components/articles/Bars.astro";
 import Ev from "../../../components/articles/Ev.astro";
@@ -30,14 +30,10 @@ const P = {
   budget: keeper("docs/keep-warm.md#budget-timing-and-limits", "docs/keep-warm.md: Budget, timing, and limits"),
   responses: keeper("docs/keep-warm.md#provimux-guarded-warming--responses-warming", "docs/keep-warm.md: Provimux guarded warming & Responses warming"),
   transcript: keeper("docs/keep-warm.md#transcript-lines--notices", "docs/keep-warm.md: Transcript lines & notices"),
-  footer: keeper("docs/reference.md#footer-readout", "docs/reference.md: Footer readout"),
   compaction: keeper("docs/reference.md#compaction", "docs/reference.md: Compaction"),
   piWarmer: { href: "https://github.com/earendil-works/pi/blob/v1.9.0/packages/coding-agent/docs/settings.md#model-and-thinking", kind: "documented" as const, source: "Pi 1.9.0, its settings: cacheWarming", date: READ },
   caching: { href: "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", kind: "documented" as const, source: "Anthropic, Prompt caching", date: READ },
-  sources: site("/docs/methodology/#kinds", "providers.dev methodology: where values come from"),
   opusPrice: site("/entries/anthropic/claude-opus-5-5#price", "Claude Opus 5.5 at Anthropic, its entry: price"),
-  opusCache: site("/entries/anthropic/claude-opus-5-5#cache", "Claude Opus 5.5 at Anthropic, its entry: cache"),
-  routerCache: site("/entries/openrouter/anthropic/claude-opus-5.5#cache", "Claude Opus 5.5 at OpenRouter, its entry: cache"),
 };
 ---
 
@@ -45,7 +41,7 @@ const P = {
   published="2026-12-12"
   updated="2026-12-17"
   changes={[
-    { date: "2026-12-17", text: "Reorganized for clarity with a break-handling table, break-cost bar chart and source-kind table." },
+    { date: "2026-12-17", text: "Reorganized for clarity with a break-handling table and break-cost bar chart." },
     { date: "2026-12-15", text: "Rewritten around one question, with a new title (it was “What pi-cache-keeper refuses to pay for”) and an illustration. Every place it links to was read again." },
   ]}
   title="When is it worth keeping Pi’s cache warm?"
@@ -59,8 +55,8 @@ const P = {
   </p>
   <p>
     My Pi extension, <strong>pi-cache-keeper</strong>, has an opt-in refresher called <code>keep-warm</code> that sends a 1-token request shortly before expiry to reset the clock.
-    Because only you know when you’ll come back, <code>keep-warm</code> is <Ev {...P.quickStart} backs="keep-warm is off by default">off by default</Ev> and checks both the price
-    and how trustworthy the cache lifetime is before spending a cent.
+    Because only you know when you’ll come back, <code>keep-warm</code> is <Ev {...P.quickStart} backs="keep-warm is off by default">off by default</Ev> and checks the time left
+    and price before spending a cent.
   </p>
 
   <KeyFigures>
@@ -159,7 +155,7 @@ const P = {
     </ul>
   </Fold>
 
-  <h2 id="five-guards">Five reasons pi-cache-keeper refuses to pay</h2>
+  <h2 id="four-guards">Four reasons pi-cache-keeper refuses to pay</h2>
   <p>
     Before sending any paid refresh, the extension <Ev {...P.budget} backs="the estimates before a refresh">checks time left and cost</Ev>. It refuses when:
   </p>
@@ -168,7 +164,6 @@ const P = {
     <li><strong>A price is missing.</strong> Without full pricing, there is no way to tell whether a refresh saves money.</li>
     <li><strong>You are near a long-context price cliff.</strong> Within <Ev {...P.budget}>1%</Ev> of a higher price tier, it won’t risk pushing the prompt over the line.</li>
     <li><strong>Refreshes keep missing.</strong> After <Ev {...P.budget} backs="two misses in a row">two misses</Ev> in a row, it pauses warming on that model until you restart or resume.</li>
-    <li><strong>The cache lifetime is imported.</strong> Nobody has verified how long the cache actually lasts (explained next).</li>
   </ul>
 
   <Fold summary="If your chat goes through Provimux">
@@ -182,58 +177,13 @@ const P = {
     </p>
   </Fold>
 
-  <h2 id="imported-lifetimes">What “imported” means (and what still runs on it)</h2>
+  <h2 id="cached-compaction">Cached compaction (summaries)</h2>
   <p>
-    <code>pi-cache-keeper</code> reads cache lifetimes from providers.dev along with <Ev {...P.sources} backs="the sources of a lifetime">where each number came from</Ev>. If a
-    copied lifetime from <code>models.dev</code> or <code>pi.dev</code> is longer than reality, every paid refresh arrives too late and triggers a full write—so the extension
-    treats verified and imported lifetimes differently:
-  </p>
-
-  <Table id="source-kinds" caption="What pi-cache-keeper allows by cache-lifetime source." stack wide>
-    <thead>
-      <tr>
-        <th scope="col">Lifetime source</th>
-        <th scope="col">How it is known</th>
-        <th scope="col">Paid refresh (API)</th>
-        <th scope="col">Subscription refresh</th>
-        <th scope="col">Cached compaction</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th scope="row" data-label="Lifetime source"><code>measured</code></th>
-        <td data-label="How it is known">Timed hit/miss probe run by providers.dev</td>
-        <td data-label="Paid refresh (API)">Yes</td>
-        <td data-label="Subscription refresh">Yes</td>
-        <td data-label="Cached compaction">Yes</td>
-      </tr>
-      <tr>
-        <th scope="row" data-label="Lifetime source"><code>provider-docs</code> / <code>providers.dev</code></th>
-        <td data-label="How it is known">Verified from the provider’s own pages</td>
-        <td data-label="Paid refresh (API)">Yes</td>
-        <td data-label="Subscription refresh">Yes</td>
-        <td data-label="Cached compaction">Yes</td>
-      </tr>
-      <tr>
-        <th scope="row" data-label="Lifetime source">Imported (<code>models.dev</code> / <code>pi.dev</code>)</th>
-        <td data-label="How it is known">Copied from another catalog, not checked</td>
-        <td data-label="Paid refresh (API)"><Ev {...P.budget} backs="no refresh on an imported lifetime">No</Ev></td>
-        <td data-label="Subscription refresh">Yes (not billed per token)</td>
-        <td data-label="Cached compaction"><Ev {...P.compaction} backs="cached summaries on an imported lifetime">Yes</Ev></td>
-      </tr>
-    </tbody>
-  </Table>
-
-  <p>
-    Claude Opus 5.5 shows both cases: its five minutes on Anthropic’s API <Ev {...P.opusCache} backs="five minutes, measured">are measured</Ev> (paid refreshes allowed), while its
-    five minutes on OpenRouter come from <Ev {...P.routerCache} backs="five minutes, from models.dev">models.dev</Ev> (paid refreshes refused). Run <code>/cache-keeper</code> to
-    check your current route—an imported lifetime <Ev {...P.footer} backs="how an imported lifetime is shown">prints</Ev> <code>cache 5 min (imported from models.dev, not checked)</code>.
-  </p>
-  <p>
-    <strong>Cached compaction</strong> (summarizing older messages without changing the cached prefix, built on <Ev {...P.origins}>Nico Bailon’s</Ev>{" "}
-    <code>pi-cached-compaction</code>) is <Ev {...P.quickStart} backs="cached summaries are on by default">on by default</Ev>. Because a summary uses the cache that exists right
-    now rather than betting on a future expiry, imported lifetimes don’t block it—only a missing price does (in which case Pi runs its own summarizer if you asked for one, and an
-    automatic pre-expiry summary is cancelled).
+    <strong>Cached compaction</strong>—summarizing older messages while leaving the cached prefix untouched—is{" "}
+    <Ev {...P.quickStart} backs="cached summaries are on by default">on by default</Ev> (built on <Ev {...P.origins}>Nico Bailon’s</Ev> <code>pi-cached-compaction</code>). It
+    can run when a chat fills up or <Ev {...P.compaction} backs="cached summaries and pre-expiry compaction">just before a long idle chat expires</Ev>, reading the history from
+    cache instead of paying for a cold rewrite. If a model’s price is missing, Pi falls back to its own summarizer when you asked for one, and an automatic pre-expiry summary is
+    cancelled.
   </p>
 
   <h2 id="setup-and-verify">How to turn it on and verify it works</h2>
