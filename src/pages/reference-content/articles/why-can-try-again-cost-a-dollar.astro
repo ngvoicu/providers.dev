@@ -1,7 +1,7 @@
 ---
 // Why can "try again" cost a dollar: what a prompt cache reuses, when its minutes start, what keeping it warm through a
 // twelve-minute test run costs and when a refresh is wasted, what a summary costs at the end of the day, and how one
-// more token can change the price of a long request. A draft. Every amount is worked out below from the rates the
+// more token can change the price of a long request. Every amount is worked out below from the rates the
 // entries' pages state; the picker lets a reader see them for a shorter or a longer chat. Every place was read on the
 // day in READ; the links to Pi and pi-cache-keeper lead to released versions, the measurements to the groundtruth
 // commit that was read, as on GitHub.
@@ -35,6 +35,7 @@ const P = {
   api5m: measured("direct-2026-11-17/an-opus-5m-2026-11-17T12-22-39.md", "Claude Opus 5.5 on Anthropic’s API, five-minute cache, 17 November 2026"),
   api1h: measured("direct-2026-11-17/an-opus-1h-2026-11-17T12-22-44.md", "Claude Opus 5.5 on Anthropic’s API, one-hour cache, 17 November 2026"),
   plan5m: measured("parity-2026-12-05-claude/README.md#5-minute-windows-b1-b4-b6-b8", "the Claude subscription, five-minute windows, 5 and 6 December 2026"),
+  planSetup: measured("parity-2026-12-05-claude/README.md#setting-and-pinned-versions", "the Claude subscription, how the windows were set up, 5 and 6 December 2026"),
   piWarmer: documented(`${PI}/settings.md#model-and-thinking`, "Pi 1.10.0, its settings: cacheWarming"),
   piCompaction: documented(`${PI}/compaction.md`, "Pi 1.10.0, docs/compaction.md"),
   keeperCompaction: documented("https://github.com/ngvoicu/pi-cache-keeper/blob/v0.13.5/docs/reference.md#compaction", "pi-cache-keeper 0.13.5, docs/reference.md: Compaction"),
@@ -65,7 +66,7 @@ const tokens = bySize(count);
 ---
 
 <Article
-  draft
+  published="2026-12-17"
   title="Why can “try again” cost a dollar?"
   description="Two more words in a long chat can cost 4¢ or $1, depending on whether the provider still has it in its prompt cache. How the cache works, when keeping it warm pays and when it’s wasted."
   lead="The test fails for the third time. Your assistant has seen the files, the logs and every fix you’ve tried. You type two more words. How much will it cost to go through all that code again?"
@@ -164,7 +165,8 @@ const tokens = bySize(count);
         On the Claude subscription, on 5 December 2026, chats of 32,000 tokens with Claude Opus 5.5 on the five-minute cache, in Claude Code 2.1.335 and in Pi 1.7.0,
         were read back at{" "}
         <Ev {...P.plan5m} backs="read back at 4 minutes in 24 of 24 checks, missed at 6.5 minutes in 24 of 24">4 minutes</Ev> in all 24 checks, and missed at 6.5 minutes in
-        all 24.
+        all 24. The test <Ev {...P.planSetup} backs="Claude Code set to five minutes with CLAUDE_CODE_PROMPT_CACHE_TTL=5m; Pi at its default of five minutes">explicitly set Claude Code to five minutes</Ev>,
+        since its main conversation would otherwise get an hour within the plan’s allowance. Pi used its own default of five minutes.
       </li>
       <li>
         Claude Opus 5.5’s <Ev {...P.opusCache} backs="five minutes and an hour, both measured">entry</Ev> states both lifetimes as measured. No test waited exactly twelve
@@ -198,8 +200,9 @@ const tokens = bySize(count);
   <ul>
     <li><strong>You don’t come back.</strong> If you’re done with that chat, every refresh paid for nothing.</li>
     <li>
-      <strong>You come back after the refreshes stop.</strong> The cache expires anyway, and you pay for the refreshes and for the new write. At 200,000 tokens, each refresh
-      costs about 4¢ and a miss costs 96¢ more than a read. After 23 refreshes, they’ve cost nearly as much as the miss they were meant to save you.
+      <strong>You come back after the cache expires.</strong> The refreshes stopped, and five minutes after the last read the cache ran out. You pay for the refreshes and for
+      the new write. At 200,000 tokens, each refresh costs about 4¢ and a miss costs 96¢ more than a read. After 23 refreshes, they’ve cost nearly as much as the miss they
+      were meant to save you.
     </li>
     <li>
       <strong>Something already refreshes it.</strong> Pi, for one, has <Ev {...P.piWarmer} backs="Pi’s own refresher, on by default, for up to 30 minutes between runs">its own refresher</Ev>,
