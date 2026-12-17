@@ -479,6 +479,81 @@
    "last_updated": "2026-09-11",
    "recommended_api": "chat-completions"
   },
+  "fugu-max-v2-0": {
+   "id": "fugu-max-v2-0",
+   "name": "Fugu Max v2.0",
+   "description": "Orchestrates specialized models to balance quality and cost for coding, reasoning, and tool use",
+   "type": "chat",
+   "family": "fugu-max",
+   "canonical_id": "sakana/fugu-max-v2",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 4.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.empiriolabs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
+   "recommended_api": "chat-completions"
+  },
   "fugu-ultra-v1-0": {
    "id": "fugu-ultra-v1-0",
    "name": "Fugu Ultra v1.0",

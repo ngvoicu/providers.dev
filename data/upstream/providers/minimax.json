@@ -719,7 +719,7 @@
   "MiniMax-H3-Max": {
    "id": "MiniMax-H3-Max",
    "name": "MiniMax H3 Max",
-   "description": "Fast video model post-trained by fal.ai on MiniMax H3, with synchronized audio at 480p and 768p",
+   "description": "Fast video model post-trained by fal.ai on MiniMax H3, with synchronized audio at 480p, 768p and 1080p",
    "type": "video",
    "family": "minimax-h-max",
    "canonical_id": "minimax/MiniMax-H3-Max",
@@ -774,6 +774,14 @@
          }
         },
         "price": 0.05
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080P"
+         }
+        },
+        "price": 0.16
        }
       ]
      }
@@ -812,7 +820,7 @@
   "MiniMax-H3-Max-Turbo": {
    "id": "MiniMax-H3-Max-Turbo",
    "name": "MiniMax H3 Max Turbo",
-   "description": "Faster, lower-cost version of MiniMax H3 Max, post-trained by fal.ai on MiniMax H3, at 480p and 768p",
+   "description": "Faster, lower-cost version of MiniMax H3 Max, post-trained by fal.ai on MiniMax H3, at 480p, 768p and 1080p",
    "type": "video",
    "family": "minimax-h-max",
    "canonical_id": "minimax/MiniMax-H3-Max-Turbo",
@@ -867,6 +875,14 @@
          }
         },
         "price": 0.025
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080P"
+         }
+        },
+        "price": 0.08
        }
       ]
      }

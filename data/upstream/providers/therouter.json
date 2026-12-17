@@ -6,6 +6,74 @@
   "THEROUTER_API_KEY"
  ],
  "models": {
+  "anthropic/claude-haiku-4.5": {
+   "id": "anthropic/claude-haiku-4.5",
+   "name": "Claude Haiku 4.5",
+   "description": "Fast Claude lane for lightweight agents, office tasks, and responsive chat",
+   "type": "chat",
+   "family": "claude-haiku",
+   "canonical_id": "anthropic/claude-haiku-4-5",
+   "release_date": "2025-10-15",
+   "limit": {
+    "context": 200000,
+    "output": 8192
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.15
+     },
+     "output": {
+      "price": 5.75
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.therouter.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-02-28",
+   "last_updated": "2025-10-15",
+   "recommended_api": "chat-completions"
+  },
   "openai/gpt-4o-mini": {
    "id": "openai/gpt-4o-mini",
    "name": "GPT-4o mini",
@@ -34,10 +102,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.162
+      "price": 0.1725
      },
      "output": {
-      "price": 0.648
+      "price": 0.69
      }
     }
    },

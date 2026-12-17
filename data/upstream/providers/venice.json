@@ -84,6 +84,84 @@
    "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
+  "abliteration-abliterated-model-large-flash-v2": {
+   "id": "abliteration-abliterated-model-large-flash-v2",
+   "name": "Abliterated Large Flash v2",
+   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
+   "type": "chat",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.25,
+      "cache": {
+       "read": 0.125
+      }
+     },
+     "output": {
+      "price": 2.5
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.venice.ai/api/v1",
+     "sdk": {
+      "aisdk": "venice-ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/venice"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://api.venice.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-17",
+   "recommended_api": "chat-completions"
+  },
   "abliteration-abliterated-model-large-v2": {
    "id": "abliteration-abliterated-model-large-v2",
    "name": "Abliterated Large V2",
@@ -524,14 +602,7 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
+     "supported": true
     }
    },
    "cost": {
@@ -3105,6 +3176,7 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4-flash-0731",
+   "status": "deprecated",
    "release_date": "2026-07-31",
    "limit": {
     "context": 1000000,
@@ -3198,6 +3270,7 @@
    "type": "chat",
    "family": "deepseek-pro",
    "canonical_id": "deepseek/deepseek-v4-pro",
+   "status": "deprecated",
    "release_date": "2026-04-24",
    "limit": {
     "context": 1000000,
@@ -7358,13 +7431,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 2,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      },
      "output": {
-      "price": 5
+      "price": 10
      }
     },
     "web_search": {

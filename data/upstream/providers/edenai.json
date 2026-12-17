@@ -6042,10 +6042,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.17,
-      "cache": {
-       "read": 0.0153
-      }
+      "price": 0.17
      },
      "output": {
       "price": 0.54
@@ -6120,77 +6117,6 @@
      },
      "output": {
       "price": 0.64
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.edenai.run/v3",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-14",
-   "recommended_api": "chat-completions"
-  },
-  "glm-5.3-fast": {
-   "id": "glm-5.3-fast",
-   "name": "GLM-5.3 (glm-5.3-fast)",
-   "description": "Flagship GLM model for long-horizon coding, agents, and complex project delivery",
-   "type": "chat",
-   "family": "glm",
-   "canonical_id": "zhipuai/glm-5.3",
-   "release_date": "2026-08-14",
-   "limit": {
-    "context": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.1,
-      "cache": {
-       "read": 0.39
-      }
-     },
-     "output": {
-      "price": 6.6
      }
     }
    },
@@ -12506,13 +12432,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.24,
+      "price": 0.27,
       "cache": {
-       "read": 0.024
+       "read": 0.027
       }
      },
      "output": {
-      "price": 0.8
+      "price": 0.9
      }
     }
    },
@@ -12853,10 +12779,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.64398
+      "price": 0.64224
      },
      "output": {
-      "price": 3.2199
+      "price": 3.211201
      }
     }
    },
@@ -13133,84 +13059,6 @@
      "video/webm",
      "video/wmv",
      "video/3gpp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.edenai.run/v3",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-07-16",
-   "recommended_api": "chat-completions"
-  },
-  "kimi-k3-fast": {
-   "id": "kimi-k3-fast",
-   "name": "Kimi K3 (kimi-k3-fast)",
-   "description": "Multimodal Kimi model with 1M context and always-on thinking for long-horizon agent work",
-   "type": "chat",
-   "family": "kimi",
-   "canonical_id": "moonshotai/kimi-k3",
-   "release_date": "2026-07-16",
-   "limit": {
-    "context": 1048576,
-    "output": 1048576
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 4.5,
-      "cache": {
-       "read": 0.45
-      }
-     },
-     "output": {
-      "price": 22.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "image/bmp",
-     "image/heic",
-     "image/heif"
     ],
     "output": [
      "text"
@@ -14529,14 +14377,14 @@
    "canonical_id": "minimax/MiniMax-M4",
    "release_date": "2026-12-03",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
     "output": 262144
    },
    "capabilities": {
     "temperature": false,
     "top_k": false,
     "top_p": false,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -14831,10 +14679,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.32199
+      "price": 0.32112
      },
      "output": {
-      "price": 0.42932
+      "price": 0.42816
      }
     }
    },
@@ -17810,10 +17658,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.160995
+      "price": 0.16056
      },
      "output": {
-      "price": 0.85864
+      "price": 0.85632
      }
     }
    },

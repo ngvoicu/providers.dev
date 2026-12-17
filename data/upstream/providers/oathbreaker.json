@@ -208,11 +208,7 @@
       "low",
       "high",
       "max"
-     ],
-     "default": {
-      "type": "effort",
-      "value": "low"
-     }
+     ]
     }
    },
    "cost": {
@@ -296,11 +292,7 @@
       "low",
       "high",
       "max"
-     ],
-     "default": {
-      "type": "effort",
-      "value": "low"
-     }
+     ]
     }
    },
    "cost": {
@@ -384,11 +376,7 @@
       "low",
       "high",
       "max"
-     ],
-     "default": {
-      "type": "effort",
-      "value": "low"
-     }
+     ]
     }
    },
    "cost": {
@@ -400,7 +388,7 @@
       }
      },
      "output": {
-      "price": 9
+      "price": 7
      }
     }
    },
@@ -472,11 +460,7 @@
       "low",
       "high",
       "max"
-     ],
-     "default": {
-      "type": "effort",
-      "value": "low"
-     }
+     ]
     }
    },
    "cost": {

@@ -973,7 +973,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1040,7 +1040,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",

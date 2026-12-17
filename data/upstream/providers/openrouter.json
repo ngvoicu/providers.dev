@@ -10812,13 +10812,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.49024,
+      "price": 0.888188,
       "cache": {
-       "read": 0.23
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5027
+      "price": 1.5082
      }
     }
    },
@@ -11722,281 +11722,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.034,
       "cache": {
-       "read": 0.003
-      },
-      "overrides": [
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "sat",
-           "sun"
-          ]
-         }
-        },
-        "price": 0.15,
-        "cache": {
-         "read": 0.003
-        }
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "lt": "01:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 0.15,
-        "cache": {
-         "read": 0.003
-        }
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "01:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "04:00"
-           }
-          }
-         ]
-        },
-        "price": 0.3,
-        "cache": {
-         "read": 0.006
-        }
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "04:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "06:00"
-           }
-          }
-         ]
-        },
-        "price": 0.15,
-        "cache": {
-         "read": 0.003
-        }
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "06:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "10:00"
-           }
-          }
-         ]
-        },
-        "price": 0.3,
-        "cache": {
-         "read": 0.006
-        }
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "gte": "10:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 0.15,
-        "cache": {
-         "read": 0.003
-        }
-       }
-      ]
+       "read": 0.009
+      }
      },
      "output": {
-      "price": 0.6,
-      "overrides": [
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "sat",
-           "sun"
-          ]
-         }
-        },
-        "price": 0.6
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "lt": "01:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 0.6
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "01:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "04:00"
-           }
-          }
-         ]
-        },
-        "price": 1.2
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "04:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "06:00"
-           }
-          }
-         ]
-        },
-        "price": 0.6
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "06:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "10:00"
-           }
-          }
-         ]
-        },
-        "price": 1.2
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "gte": "10:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 0.6
-       }
-      ]
+      "price": 0.46
      }
     }
    },
@@ -17637,12 +17369,15 @@
    "description": "Decision model for typed evaluation of shared state",
    "type": "decision",
    "family": "gemini-decision",
+   "canonical_id": "google/gemini-decision-2",
    "release_date": "2026-12-15",
    "limit": {
     "context": 262144
    },
    "capabilities": {
     "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -17669,13 +17404,39 @@
    "modalities": {
     "input": [
      "text",
-     "image",
-     "audio",
-     "video",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "image/gif",
+     "image/bmp",
+     "image/tiff",
+     "audio/wav",
+     "audio/mp3",
+     "audio/mpeg",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/m4a",
+     "audio/opus",
+     "audio/webm",
+     "audio/l16",
+     "audio/alaw",
+     "audio/mulaw",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/webm",
+     "video/wmv",
+     "video/x-flv",
+     "video/3gpp",
      "application/pdf"
     ],
     "output": [
-     "text"
+     "decision"
     ]
    },
    "api": {
@@ -19539,8 +19300,9 @@
    "id": "google/lyria-4",
    "name": "Lyria 4",
    "description": "Speech generation model for controllable voice, narration, and audio delivery",
-   "type": "chat",
+   "type": "audio",
    "family": "lyria",
+   "canonical_id": "google/lyria-4",
    "release_date": "2026-12-15",
    "limit": {
     "context": 1048576,
@@ -19548,6 +19310,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -19571,11 +19335,13 @@
    "modalities": {
     "input": [
      "text",
-     "audio"
+     "audio/wav",
+     "audio/mp3"
     ],
     "output": [
      "text",
-     "audio"
+     "audio/mpeg",
+     "audio/wav"
     ]
    },
    "api": {
@@ -21582,6 +21348,81 @@
    "last_updated": "2026-09-24",
    "recommended_api": "systemone"
   },
+  "juice/juice-1": {
+   "id": "juice/juice-1",
+   "name": "Juice 1",
+   "description": "MagicPath design model that turns a page brief and optional reference images into one complete HTML page",
+   "type": "chat",
+   "family": "juice",
+   "canonical_id": "magicpath/juice-1",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 32000,
+    "output": 32000
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 3.2
+     },
+     "output": {
+      "price": 17.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
   "krea/k3-edit": {
    "id": "krea/k3-edit",
    "name": "K3 Edit",
@@ -21941,6 +21782,110 @@
    "open_weights": false,
    "last_updated": "2026-11-05",
    "recommended_api": "chat-completions"
+  },
+  "langchain/raven-1:free": {
+   "id": "langchain/raven-1:free",
+   "name": "raven-1 (free)",
+   "description": "Decision model for typed evaluation of shared state",
+   "type": "decision",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 5000000
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/openrouter/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "systemone"
+  },
+  "levanto/sage2": {
+   "id": "levanto/sage2",
+   "name": "Sage 2",
+   "description": "Decision model for typed evaluation of shared state",
+   "type": "decision",
+   "release_date": "2026-12-17",
+   "limit": {
+    "context": 32768
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/openrouter/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-17",
+   "recommended_api": "systemone"
   },
   "liquid/d1-ultra": {
    "id": "liquid/d1-ultra",
@@ -23334,14 +23279,13 @@
    "last_updated": "2026-11-09",
    "recommended_api": "chat-completions"
   },
-  "meta/muse-ember-1.1:free": {
-   "id": "meta/muse-ember-1.1:free",
-   "name": "Muse Ember 1.1 (free)",
+  "meta/muse-ember-1.1": {
+   "id": "meta/muse-ember-1.1",
+   "name": "Muse Ember 1.1",
    "description": "Open Llama multimodal model for image understanding and text reasoning",
    "type": "chat",
    "family": "muse-ember",
    "canonical_id": "meta/muse-ember-1.1",
-   "status": "deprecated",
    "release_date": "2026-12-08",
    "limit": {
     "context": 1048576,
@@ -23372,10 +23316,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0
+      "price": 0.07,
+      "cache": {
+       "read": 0.002
+      }
      },
      "output": {
-      "price": 0
+      "price": 0.35
      }
     }
    },
@@ -23646,6 +23593,65 @@
    },
    "open_weights": false,
    "last_updated": "2026-07-07",
+   "recommended_api": "images"
+  },
+  "meta/muse-image-2": {
+   "id": "meta/muse-image-2",
+   "name": "Muse Image 2",
+   "description": "Image generation and editing model with clean lettering that combines up to 10 input images",
+   "type": "image",
+   "family": "muse-image",
+   "canonical_id": "meta/muse-image-2.0",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.01
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "image/webp",
+     "image/png",
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
    "recommended_api": "images"
   },
   "meta/muse-spark-1.1": {
@@ -24071,6 +24077,9 @@
      "output": {
       "price": 4.25
      }
+    },
+    "web_search": {
+     "price": 2.5
     }
    },
    "modalities": {
@@ -24406,6 +24415,75 @@
    "knowledge": "2026-01-04",
    "last_updated": "2026-10-15",
    "recommended_api": "chat-completions"
+  },
+  "meta/muse-video-2": {
+   "id": "meta/muse-video-2",
+   "name": "Muse Video 2",
+   "description": "Video model with synchronized audio from text, reference images, video and audio, with edits and continuations",
+   "type": "video",
+   "family": "muse-video",
+   "canonical_id": "meta/muse-video-2.0",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "input": {
+      "unit": "second",
+      "price": 0.08
+     },
+     "output": {
+      "unit": "second",
+      "price": 0.08
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "video/quicktime",
+     "audio/mpeg",
+     "audio/wav",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mp4"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter/videos"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "videos"
   },
   "meta/muse-voice-transcribe-1.0": {
    "id": "meta/muse-voice-transcribe-1.0",
@@ -30890,7 +30968,7 @@
    "release_date": "2026-06-04",
    "limit": {
     "context": 262144,
-    "output": 16384
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -30915,13 +30993,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5,
+      "price": 0.3,
       "cache": {
-       "read": 0.1
+       "read": 0.06
       }
      },
      "output": {
-      "price": 2.2
+      "price": 1.2
      }
     }
    },
@@ -41968,6 +42046,63 @@
    "last_updated": "2026-09-25",
    "recommended_api": "chat-completions"
   },
+  "perplexity/guardian-1-decider": {
+   "id": "perplexity/guardian-1-decider",
+   "name": "Guardian 1 Decider",
+   "description": "Decision model for typed evaluation of shared state",
+   "type": "decision",
+   "family": "decider",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 262144
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.02
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/openrouter/decisions"
+     },
+     "compatibility": {
+      "media_input": "state"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "systemone"
+  },
   "perplexity/pplx-decider-flash-v1.2": {
    "id": "perplexity/pplx-decider-flash-v1.2",
    "name": "Decider Flash V1.2",
@@ -45357,7 +45492,7 @@
    "release_date": "2025-09",
    "limit": {
     "context": 262144,
-    "output": 16384
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -45376,7 +45511,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09
+      "price": 0.1,
+      "cache": {
+       "read": 0.07
+      }
      },
      "output": {
       "price": 1.1
@@ -45619,7 +45757,7 @@
    "release_date": "2025-09-23",
    "limit": {
     "context": 262144,
-    "output": 16384
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -45638,13 +45776,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2,
+      "price": 0.21,
       "cache": {
-       "read": 0.11
+       "read": 0.1
       }
      },
      "output": {
-      "price": 0.88
+      "price": 1.9
      }
     }
    },
@@ -46323,7 +46461,7 @@
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
-    "output": 65536
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -46343,13 +46481,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.065,
       "cache": {
-       "read": 0.05
+       "read": 0.0325
       }
      },
      "output": {
-      "price": 1
+      "price": 0.75
      }
     }
    },
@@ -46446,7 +46584,7 @@
    "release_date": "2026-02-15",
    "limit": {
     "context": 262144,
-    "output": 64000
+    "output": 81920
    },
    "capabilities": {
     "temperature": true,
@@ -46466,13 +46604,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.6,
+      "price": 0.45,
       "cache": {
-       "read": 0.12
+       "read": 0.22
       }
      },
      "output": {
-      "price": 3.6
+      "price": 3
      }
     }
    },
@@ -48671,131 +48809,6 @@
    "last_updated": "2026-08-26",
    "recommended_api": "chat-completions"
   },
-  "qwen/qwen3.8-flash-next": {
-   "id": "qwen/qwen3.8-flash-next",
-   "name": "Qwen3.8 Flash Next",
-   "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
-   "type": "chat",
-   "family": "qwen-flash",
-   "canonical_id": "alibaba/qwen3.8-flash-next",
-   "release_date": "2026-08-27",
-   "limit": {
-    "context": 262144,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true,
-     "budget": {}
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.15,
-      "cache": {
-       "read": 0.03
-      }
-     },
-     "output": {
-      "price": 0.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/bmp",
-     "image/jpeg",
-     "image/png",
-     "image/tiff",
-     "image/webp",
-     "image/heic",
-     "video/mp4",
-     "video/x-msvideo",
-     "video/x-matroska",
-     "video/quicktime",
-     "video/x-flv",
-     "video/x-ms-wmv"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "system_updates": true,
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-27",
-   "recommended_api": "chat-completions"
-  },
   "qwen/qwen3.8-max-0902": {
    "id": "qwen/qwen3.8-max-0902",
    "name": "Qwen3.8 Max 0902",
@@ -49213,13 +49226,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.024,
-      "cache": {
-       "read": 0.0012
-      }
+      "price": 0.02
      },
      "output": {
-      "price": 0.144
+      "price": 0.15
      }
     }
    },
@@ -50848,7 +50858,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.26,
       "cache": {
        "read": 0.04
       }
@@ -55424,6 +55434,63 @@
    "last_updated": "2026-10-14",
    "recommended_api": "systemone"
   },
+  "typesafe/jev-1.16": {
+   "id": "typesafe/jev-1.16",
+   "name": "Jev 1.16",
+   "description": "Decision model for typed evaluation of shared state",
+   "type": "decision",
+   "family": "jev",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 262144
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.021
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/openrouter/decisions"
+     },
+     "compatibility": {
+      "media_input": "state"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "systemone"
+  },
   "upstage/solar-decide": {
    "id": "upstage/solar-decide",
    "name": "Solar Decide",
@@ -58386,7 +58453,6 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-4.7",
-   "status": "deprecated",
    "release_date": "2025-12-22",
    "limit": {
     "context": 202752,
@@ -58867,13 +58933,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.9394,
+      "price": 1.4,
       "cache": {
-       "read": 0.17446
+       "read": 0.26
       }
      },
      "output": {
-      "price": 2.9524
+      "price": 4.4
      }
     }
    },
@@ -60870,281 +60936,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.034,
       "cache": {
-       "read": 0.003
-      },
-      "overrides": [
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "sat",
-           "sun"
-          ]
-         }
-        },
-        "price": 0.15,
-        "cache": {
-         "read": 0.003
-        }
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "lt": "01:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 0.15,
-        "cache": {
-         "read": 0.003
-        }
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "01:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "04:00"
-           }
-          }
-         ]
-        },
-        "price": 0.3,
-        "cache": {
-         "read": 0.006
-        }
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "04:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "06:00"
-           }
-          }
-         ]
-        },
-        "price": 0.15,
-        "cache": {
-         "read": 0.003
-        }
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "06:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "10:00"
-           }
-          }
-         ]
-        },
-        "price": 0.3,
-        "cache": {
-         "read": 0.006
-        }
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "gte": "10:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 0.15,
-        "cache": {
-         "read": 0.003
-        }
-       }
-      ]
+       "read": 0.009
+      }
      },
      "output": {
-      "price": 0.6,
-      "overrides": [
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "sat",
-           "sun"
-          ]
-         }
-        },
-        "price": 0.6
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "lt": "01:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 0.6
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "01:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "04:00"
-           }
-          }
-         ]
-        },
-        "price": 1.2
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "04:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "06:00"
-           }
-          }
-         ]
-        },
-        "price": 0.6
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "06:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "10:00"
-           }
-          }
-         ]
-        },
-        "price": 1.2
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "gte": "10:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 0.6
-       }
-      ]
+      "price": 0.46
      }
     }
    },
@@ -63767,6 +63565,63 @@
    "last_updated": "2026-09-11",
    "recommended_api": "chat-completions"
   },
+  "~perplexity/guardian-decider-latest": {
+   "id": "~perplexity/guardian-decider-latest",
+   "name": "Guardian Decider Latest",
+   "description": "Decision model for typed evaluation of shared state",
+   "type": "decision",
+   "family": "decider",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 262144
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.02
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/openrouter/decisions"
+     },
+     "compatibility": {
+      "media_input": "state"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
+   "recommended_api": "systemone"
+  },
   "~perplexity/pplx-decider-flash-latest": {
    "id": "~perplexity/pplx-decider-flash-latest",
    "name": "Decider Flash Latest",
@@ -63916,7 +63771,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.042
+      "price": 0.021
      },
      "output": {
       "price": 0

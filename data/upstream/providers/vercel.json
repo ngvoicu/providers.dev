@@ -17392,14 +17392,18 @@
   "google/gemini-decision-2": {
    "id": "google/gemini-decision-2",
    "name": "Gemini Decision 2",
-   "description": "Gemini Decision 2 is Google's next-generation evaluation model for classification, routing, and scoring, delivering higher accuracy and lower latency than Gemini Decision 1. It answers up to 1,000 structured Boolean, Choice, and Score questions per call with calibrated probabilities and confidence values across text, images, video, audio, and PDFs (with configurable visual resolution) up to a 262,144-token context window.",
+   "description": "Google's multimodal decision model that returns calibrated probabilities for up to 1,000 yes/no, choice and score questions over shared text, images, audio, video and PDFs",
    "type": "decision",
    "family": "gemini-decision",
+   "canonical_id": "google/gemini-decision-2",
    "release_date": "2026-12-15",
    "limit": {
     "context": 262144
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -17422,7 +17426,14 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "image/gif",
+     "image/bmp",
+     "image/tiff",
      "application/pdf"
     ],
     "output": [
@@ -17572,6 +17583,158 @@
    "knowledge": "2025-11",
    "last_updated": "2026-04-22",
    "recommended_api": "embeddings"
+  },
+  "google/gemini-live-1": {
+   "id": "google/gemini-live-1",
+   "name": "Gemini Live 1",
+   "description": "Realtime voice model for low-latency spoken conversations",
+   "type": "realtime",
+   "family": "gemini-live",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.75,
+      "cache": {
+       "read": 0.0375
+      }
+     },
+     "output": {
+      "price": 4.5
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 3
+     },
+     "output": {
+      "price": 12
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/pcm"
+    ],
+    "output": [
+     "text",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "realtime": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "realtime"
+  },
+  "google/gemini-live-duplex-1": {
+   "id": "google/gemini-live-duplex-1",
+   "name": "Gemini Live Duplex 1",
+   "description": "Realtime voice model for low-latency spoken conversations",
+   "type": "realtime",
+   "family": "gemini-live",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.075
+      }
+     },
+     "output": {
+      "price": 7.5
+     }
+    },
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.0015
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/pcm"
+    ],
+    "output": [
+     "text",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "realtime": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "realtime"
   },
   "google/gemini-nano-banana-2.1": {
    "id": "google/gemini-nano-banana-2.1",
@@ -18180,7 +18343,7 @@
    "canonical_id": "google/gemma-4-31b-it",
    "release_date": "2026-04-02",
    "limit": {
-    "context": 262144,
+    "context": 256000,
     "output": 131072
    },
    "capabilities": {
@@ -20288,6 +20451,81 @@
    "open_weights": false,
    "last_updated": "2026-12-12",
    "recommended_api": "speech"
+  },
+  "juice/juice-1": {
+   "id": "juice/juice-1",
+   "name": "Juice 1",
+   "description": "MagicPath design model that turns a page brief and optional reference images into one complete HTML page",
+   "type": "chat",
+   "family": "juice",
+   "canonical_id": "magicpath/juice-1",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 32000,
+    "output": 32000
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4
+     },
+     "output": {
+      "price": 22
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif",
+     "image/avif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
   },
   "klingai/kling-4.0": {
    "id": "klingai/kling-4.0",
@@ -22626,6 +22864,65 @@
    "last_updated": "2026-07-07",
    "recommended_api": "images"
   },
+  "meta/muse-image-2.0": {
+   "id": "meta/muse-image-2.0",
+   "name": "Muse Image 2.0",
+   "description": "Image generation and editing model with clean lettering that combines up to 10 input images",
+   "type": "image",
+   "family": "muse-image",
+   "canonical_id": "meta/muse-image-2.0",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.01
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "image/webp",
+     "image/png",
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "images"
+  },
   "meta/muse-spark-1.1": {
    "id": "meta/muse-spark-1.1",
    "name": "Muse Spark 1.1",
@@ -22884,131 +23181,6 @@
    "last_updated": "2026-08-05",
    "recommended_api": "chat-completions"
   },
-  "meta/muse-spark-1.2-contributor": {
-   "id": "meta/muse-spark-1.2-contributor",
-   "name": "Muse Spark 1.2 Contributor",
-   "description": "Muse Spark 1.2 at Contributor pricing: the same model, with inputs and outputs that may be used to train Meta's models",
-   "type": "chat",
-   "family": "muse-spark",
-   "status": "deprecated",
-   "release_date": "2026-08-05",
-   "limit": {
-    "context": 1048576,
-    "output": 1048576
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.002
-      }
-     },
-     "output": {
-      "price": 0.2
-     }
-    },
-    "web_search": {
-     "price": 2.5
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/gateway",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
-     },
-     "capabilities": {
-      "system_updates": true,
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/open-responses",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-08-05",
-   "recommended_api": "chat-completions"
-  },
   "meta/muse-spark-1.3": {
    "id": "meta/muse-spark-1.3",
    "name": "Muse Spark 1.3",
@@ -23067,132 +23239,6 @@
      "text",
      "image/jpeg",
      "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/gateway",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
-     },
-     "capabilities": {
-      "system_updates": true,
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/open-responses",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-09-02",
-   "recommended_api": "chat-completions"
-  },
-  "meta/muse-spark-1.3-contributor": {
-   "id": "meta/muse-spark-1.3-contributor",
-   "name": "Muse Spark 1.3 Contributor",
-   "description": "Muse Spark 1.3 at Contributor pricing: the same model, with inputs and outputs that may be used to train Meta's models",
-   "type": "chat",
-   "family": "muse-spark",
-   "status": "deprecated",
-   "release_date": "2026-09-02",
-   "limit": {
-    "context": 1048576,
-    "output": 1048576
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.002
-      }
-     },
-     "output": {
-      "price": 0.2
-     }
-    },
-    "web_search": {
-     "price": 2.5
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
      "image/gif",
      "image/webp",
      "application/pdf"
@@ -23389,6 +23435,70 @@
    "knowledge": "2026-01-04",
    "last_updated": "2026-10-15",
    "recommended_api": "chat-completions"
+  },
+  "meta/muse-video-2.0": {
+   "id": "meta/muse-video-2.0",
+   "name": "Muse Video 2.0",
+   "description": "Video model with synchronized audio from text, reference images, video and audio, with edits and continuations",
+   "type": "video",
+   "family": "muse-video",
+   "canonical_id": "meta/muse-video-2.0",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.08
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "video/quicktime",
+     "audio/mpeg",
+     "audio/wav",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mp4"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "videos"
   },
   "meta/muse-wonder-1.0": {
    "id": "meta/muse-wonder-1.0",
@@ -47643,7 +47753,7 @@
    "release_date": "2026-11-05",
    "limit": {
     "context": 1048576,
-    "output": 262144
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -47660,7 +47770,6 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "none",
       "minimal",
       "low",
       "medium",
@@ -48201,6 +48310,58 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-14",
+   "recommended_api": "decisions"
+  },
+  "typesafe-ai/jev-1.16.0": {
+   "id": "typesafe-ai/jev-1.16.0",
+   "name": "Jev 1.16.0",
+   "description": "Jev 1.16.0 is TypeSafe AI's System One evaluation model for fast, structured decisions in software. It evaluates shared state against typed questions and returns choices, scores, and boolean probabilities, supporting classification, routing, rubric-based assessment, and automated verification. Multiple questions can be evaluated in parallel within a single request.",
+   "type": "decision",
+   "family": "jev",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 32000
+   },
+   "capabilities": {
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.021
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "decisions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
    "recommended_api": "decisions"
   },
   "voyage/rerank-2.5": {

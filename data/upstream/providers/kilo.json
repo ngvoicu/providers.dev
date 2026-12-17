@@ -4425,13 +4425,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.49024,
+      "price": 0.888188,
       "cache": {
-       "read": 0.23
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5027
+      "price": 1.5082
      }
     }
    },
@@ -4950,13 +4950,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.034,
       "cache": {
-       "read": 0.006
+       "read": 0.009
       }
      },
      "output": {
-      "price": 1.2
+      "price": 0.46
      }
     }
    },
@@ -8737,8 +8737,9 @@
    "id": "google/lyria-4",
    "name": "Google: Lyria 4",
    "description": "Full-length songs are priced at $0.10 per song. Lyria 4 is Google's music generation model, available through the Gemini API. Generate full-length songs (45 seconds to 5 minutes) in 48...",
-   "type": "chat",
+   "type": "audio",
    "family": "lyria",
+   "canonical_id": "google/lyria-4",
    "release_date": "2026-12-15",
    "limit": {
     "context": 1048576,
@@ -8746,6 +8747,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -8769,11 +8772,13 @@
    "modalities": {
     "input": [
      "text",
-     "audio"
+     "audio/wav",
+     "audio/mp3"
     ],
     "output": [
      "text",
-     "audio"
+     "audio/mpeg",
+     "audio/wav"
     ]
    },
    "api": {
@@ -10960,7 +10965,7 @@
    "release_date": "2026-12-08",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 524288
    },
    "capabilities": {
     "temperature": true,
@@ -10993,85 +10998,11 @@
       }
      },
      "output": {
-      "price": 0.35,
-      "reasoning": 0
+      "price": 0.35
      }
     },
     "web_search": {
      "price": 2.5
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-08",
-   "recommended_api": "chat-completions"
-  },
-  "meta/muse-ember-1.1:free": {
-   "id": "meta/muse-ember-1.1:free",
-   "name": "Meta: Muse Ember 1.1 (free)",
-   "description": "Muse Ember 1.1 is a lightweight execution model from Meta and the successor to [Muse Ember](/meta/muse-ember). It is suited for high-volume coding and agent work, such as coding subtasks, document...",
-   "type": "chat",
-   "family": "muse-ember",
-   "canonical_id": "meta/muse-ember-1.1",
-   "release_date": "2026-12-08",
-   "limit": {
-    "context": 1048576,
-    "output": 524288
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
     }
    },
    "modalities": {
@@ -12122,13 +12053,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09,
+      "price": 0.15,
       "cache": {
-       "read": 0.0075
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.45
+      "price": 0.6
      }
     }
    },
@@ -13039,10 +12970,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.023,
-      "cache": {
-       "read": 0.015
-      }
+      "price": 0.029
      },
      "output": {
       "price": 0.03
@@ -14773,7 +14701,7 @@
    "release_date": "2026-06-04",
    "limit": {
     "context": 262144,
-    "output": 16384
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -23962,7 +23890,7 @@
    "release_date": "2025-09",
    "limit": {
     "context": 262144,
-    "output": 16384
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -24024,8 +23952,8 @@
    "canonical_id": "alibaba/qwen3-vl-235b-a22b-instruct",
    "release_date": "2025-09-23",
    "limit": {
-    "context": 262144,
-    "output": 16384
+    "context": 131072,
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -24481,7 +24409,7 @@
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
-    "output": 65536
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -24562,8 +24490,8 @@
    "canonical_id": "alibaba/qwen3.5-397b-a17b",
    "release_date": "2026-02-15",
    "limit": {
-    "context": 256000,
-    "output": 64000
+    "context": 262144,
+    "output": 81920
    },
    "capabilities": {
     "temperature": true,
@@ -26078,88 +26006,6 @@
    "last_updated": "2026-08-26",
    "recommended_api": "chat-completions"
   },
-  "qwen/qwen3.8-flash-next": {
-   "id": "qwen/qwen3.8-flash-next",
-   "name": "Qwen: Qwen3.8 Flash Next",
-   "description": "Qwen3.8-Flash-Next is the open-weight multimodal reasoning model from Alibaba's Qwen team that the hosted Qwen3.8 Flash is built on. It accepts text, image, and video input and has a native...",
-   "type": "chat",
-   "family": "qwen-flash",
-   "canonical_id": "alibaba/qwen3.8-flash-next",
-   "release_date": "2026-08-27",
-   "limit": {
-    "context": 262144,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.15,
-      "cache": {
-       "read": 0.03
-      }
-     },
-     "output": {
-      "price": 0.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/bmp",
-     "image/jpeg",
-     "image/png",
-     "image/tiff",
-     "image/webp",
-     "image/heic",
-     "video/mp4",
-     "video/x-msvideo",
-     "video/x-matroska",
-     "video/quicktime",
-     "video/x-flv",
-     "video/x-ms-wmv"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-27",
-   "recommended_api": "chat-completions"
-  },
   "qwen/qwen3.8-max": {
    "id": "qwen/qwen3.8-max",
    "name": "Qwen: Qwen 3.8 Max",
@@ -26512,7 +26358,7 @@
    "canonical_id": "alibaba/qwen4-35b-a3b",
    "release_date": "2026-12-04",
    "limit": {
-    "context": 1048576,
+    "context": 500000,
     "output": 65536
    },
    "capabilities": {
@@ -26538,13 +26384,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.024,
-      "cache": {
-       "read": 0.0012
-      }
+      "price": 0.04
      },
      "output": {
-      "price": 0.144
+      "price": 0.3
      }
     }
    },
@@ -31823,13 +31666,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.9394,
+      "price": 1.4,
       "cache": {
-       "read": 0.17446
+       "read": 0.26
       }
      },
      "output": {
-      "price": 2.9524
+      "price": 4.4
      }
     }
    },
@@ -33162,13 +33005,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.034,
       "cache": {
-       "read": 0.006
+       "read": 0.009
       }
      },
      "output": {
-      "price": 1.2
+      "price": 0.46
      }
     }
    },

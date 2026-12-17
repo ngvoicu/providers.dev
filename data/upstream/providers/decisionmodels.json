@@ -11,6 +11,7 @@
    "name": "REAX 1",
    "description": "Open decision model fine-tuned by Decision Models for text decisions: up to three typed noul, choice or score questions per request, answered with probabilities",
    "type": "decision",
+   "status": "deprecated",
    "release_date": "2026-10-21",
    "limit": {
     "context": 8192
@@ -64,6 +65,7 @@
    "name": "REAX 1.3",
    "description": "Open decision model by Decision Models for text decisions: one typed noul, choice or score question per request, answered with probabilities",
    "type": "decision",
+   "status": "deprecated",
    "release_date": "2026-11-03",
    "limit": {
     "context": 28672
@@ -110,6 +112,59 @@
    },
    "open_weights": true,
    "last_updated": "2026-11-03",
+   "recommended_api": "systemone"
+  },
+  "reax-1.5": {
+   "id": "reax-1.5",
+   "name": "REAX 1.5",
+   "description": "Open decision model hosted on Decision Models' EU tier for up to three typed noul, choice or score questions per text request, answered together with probabilities",
+   "type": "decision",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 28672
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.041
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.decisionmodels.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-15",
    "recommended_api": "systemone"
   },
   "s1-fast": {

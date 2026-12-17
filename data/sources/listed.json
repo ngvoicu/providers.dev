@@ -2,7 +2,7 @@
  "schema": 1,
  "providers": {
   "claude-subscription": {
-   "date": "2026-12-15",
+   "date": "2026-12-16",
    "client": "provimux",
    "models": [
     {
@@ -301,7 +301,7 @@
    ]
   },
   "devin": {
-   "date": "2026-12-15",
+   "date": "2026-12-16",
    "client": "provimux",
    "models": [
     {
@@ -564,6 +564,26 @@
     },
     {
      "id": "deepseek-v4-1-flash-1017",
+     "context_window": 1048576,
+     "max_output": 384000,
+     "input_modalities": [
+      "text",
+      "image"
+     ],
+     "output_modalities": [
+      "text"
+     ],
+     "reasoning": {
+      "levels": [
+       "none",
+       "low",
+       "high",
+       "max"
+      ]
+     }
+    },
+    {
+     "id": "deepseek-v4-1-flash-1214",
      "context_window": 1048576,
      "max_output": 384000,
      "input_modalities": [
@@ -1500,7 +1520,7 @@
    ]
   },
   "openai-codex": {
-   "date": "2026-12-15",
+   "date": "2026-12-16",
    "client": "provimux",
    "models": [
     {

@@ -745,7 +745,7 @@
     "top_k": false,
     "top_p": true,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2081,6 +2081,7 @@
    "type": "chat",
    "family": "kimi",
    "canonical_id": "moonshotai/kimi-k2.8-preview",
+   "status": "beta",
    "release_date": "2026-09-11",
    "limit": {
     "context": 1048576,

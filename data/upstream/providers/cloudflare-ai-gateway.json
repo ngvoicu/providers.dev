@@ -4132,6 +4132,74 @@
          ]
         },
         "price": 0.9676
+       },
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "1080p"
+           }
+          },
+          {
+           "input_video": {
+            "equals": false
+           }
+          }
+         ]
+        },
+        "price": 0.5686
+       },
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "4k"
+           }
+          },
+          {
+           "input_video": {
+            "equals": false
+           }
+          }
+         ]
+        },
+        "price": 0.9136
+       },
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "1080p"
+           }
+          },
+          {
+           "input_video": {
+            "equals": true
+           }
+          }
+         ]
+        },
+        "price": 2.3814
+       },
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "4k"
+           }
+          },
+          {
+           "input_video": {
+            "equals": true
+           }
+          }
+         ]
+        },
+        "price": 3.9464
        }
       ]
      }
@@ -17148,13 +17216,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.4,
+      "price": 1.68,
       "cache": {
-       "read": 0.26
+       "read": 0.312,
+       "write": 2.1
       }
      },
      "output": {
-      "price": 4.4
+      "price": 5.28
      }
     }
    },
@@ -17199,6 +17268,98 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-14",
+   "recommended_api": "chat-completions"
+  },
+  "z-ai/glm-5.3-flash": {
+   "id": "z-ai/glm-5.3-flash",
+   "name": "GLM-5.3-Flash",
+   "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
+   "type": "chat",
+   "family": "glm-flash",
+   "canonical_id": "zhipuai/glm-5.3-flash",
+   "release_date": "2026-08-26",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "video/mp4",
+     "video/x-matroska",
+     "video/quicktime",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1",
+     "sdk": {
+      "aisdk": "ai-gateway-provider",
+      "opencodeai": "@opencode/ai/providers/cloudflare-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/cloudflare-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-26",
    "recommended_api": "chat-completions"
   }
  }

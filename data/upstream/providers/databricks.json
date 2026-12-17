@@ -7202,6 +7202,140 @@
    "last_updated": "2025-06-05",
    "recommended_api": "embeddings"
   },
+  "databricks-qwen3-next-80b-a3b-instruct": {
+   "id": "databricks-qwen3-next-80b-a3b-instruct",
+   "name": "Qwen3-Next 80B-A3B Instruct",
+   "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3-next-80b-a3b-instruct",
+   "status": "beta",
+   "release_date": "2025-09",
+   "limit": {
+    "context": 262144,
+    "output": 10000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://${DATABRICKS_HOST}/ai-gateway/mlflow/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-09",
+   "recommended_api": "chat-completions"
+  },
+  "databricks-qwen35-122b-a10b": {
+   "id": "databricks-qwen35-122b-a10b",
+   "name": "Qwen3.5 122B-A10B",
+   "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3.5-122b-a10b",
+   "status": "beta",
+   "release_date": "2026-02-23",
+   "limit": {
+    "context": 262144,
+    "output": 25000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.22
+     },
+     "output": {
+      "price": 2.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://${DATABRICKS_HOST}/ai-gateway/mlflow/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-02-23",
+   "recommended_api": "chat-completions"
+  },
   "system.ai.claude-fable-5-2": {
    "id": "system.ai.claude-fable-5-2",
    "name": "Claude Fable 5.2",

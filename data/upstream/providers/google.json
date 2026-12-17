@@ -5748,6 +5748,92 @@
    "last_updated": "2026-11-11",
    "recommended_api": "gemini-decisions"
   },
+  "gemini-decision-2": {
+   "id": "gemini-decision-2",
+   "name": "Gemini Decision 2",
+   "description": "Google's multimodal decision model that returns calibrated probabilities for up to 1,000 yes/no, choice and score questions over shared text, images, audio, video and PDFs",
+   "type": "decision",
+   "family": "gemini-decision",
+   "canonical_id": "google/gemini-decision-2",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 262144,
+    "output": 1
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "image/gif",
+     "image/bmp",
+     "image/tiff",
+     "audio/wav",
+     "audio/mp3",
+     "audio/mpeg",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/m4a",
+     "audio/opus",
+     "audio/webm",
+     "audio/l16",
+     "audio/alaw",
+     "audio/mulaw",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/webm",
+     "video/wmv",
+     "video/x-flv",
+     "video/3gpp",
+     "application/pdf"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "gemini-decisions": {
+     "base_url": "https://generativelanguage.googleapis.com/v1beta",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/google/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
+   "recommended_api": "gemini-decisions"
+  },
   "gemini-embedding-001": {
    "id": "gemini-embedding-001",
    "name": "Gemini Embedding 001",
@@ -7990,6 +8076,64 @@
    },
    "open_weights": false,
    "last_updated": "2026-09-03",
+   "recommended_api": "generate-content"
+  },
+  "lyria-4": {
+   "id": "lyria-4",
+   "name": "Lyria 4",
+   "description": "Music generation and editing model for full-length 48 kHz stereo songs from text prompts and instrumental audio references, with multi-turn and stem edits",
+   "type": "audio",
+   "family": "lyria",
+   "canonical_id": "google/lyria-4",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/wav",
+     "audio/mp3"
+    ],
+    "output": [
+     "text",
+     "audio/mpeg",
+     "audio/wav"
+    ]
+   },
+   "api": {
+    "generate-content": {
+     "base_url": "https://generativelanguage.googleapis.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google"
+     }
+    },
+    "interactions": {
+     "base_url": "https://generativelanguage.googleapis.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
    "recommended_api": "generate-content"
   }
  }

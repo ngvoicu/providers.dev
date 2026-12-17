@@ -10834,6 +10834,9 @@
     "output": 524288
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": false,
     "top_p": true,
@@ -10858,10 +10861,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0
+      "price": 0.07,
+      "cache": {
+       "read": 0.002
+      }
      },
      "output": {
-      "price": 0
+      "price": 0.35
      }
     },
     "web_search": {

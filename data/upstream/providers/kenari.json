@@ -836,13 +836,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1806,
+      "price": 0.0903,
       "cache": {
-       "read": 0.0053
+       "read": 0.0026
       }
      },
      "output": {
-      "price": 0.3333
+      "price": 0.1667
      }
     }
    },
@@ -4012,6 +4012,77 @@
    "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
+  "kimi-k3-1-pro-abliterated": {
+   "id": "kimi-k3-1-pro-abliterated",
+   "name": "Kimi K3.1 Pro Abliterated",
+   "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
+   "type": "chat",
+   "family": "kimi-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "release_date": "2026-10-23",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.67,
+      "cache": {
+       "read": 0.1667
+      }
+     },
+     "output": {
+      "price": 5.56
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://kenari.id/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-23",
+   "recommended_api": "chat-completions"
+  },
   "lyria-3-5": {
    "id": "lyria-3-5",
    "name": "Lyria 3.5",
@@ -4718,78 +4789,6 @@
      },
      "output": {
       "price": 0.3056
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "image",
-     "application/pdf",
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-08",
-   "recommended_api": "chat-completions"
-  },
-  "muse-ember-1-1:free": {
-   "id": "muse-ember-1-1:free",
-   "name": "Muse Ember 1.1",
-   "description": "Muse Ember 1.1 is Meta's efficient reasoning model for high-volume agent work: tool calls, coding subtasks, routing, extraction, and document and image understanding. It improves agentic task completion over Muse Ember 1.0.",
-   "type": "chat",
-   "family": "muse-ember",
-   "canonical_id": "meta/muse-ember-1.1",
-   "release_date": "2026-12-08",
-   "limit": {
-    "context": 1048576,
-    "output": 524288
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
      }
     }
    },

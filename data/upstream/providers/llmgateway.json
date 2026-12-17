@@ -2228,13 +2228,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.32,
+      "price": 0.53,
       "cache": {
-       "read": 0.044
+       "read": 0.018
       }
      },
      "output": {
-      "price": 3.96
+      "price": 1.59
      }
     }
    },
@@ -5804,14 +5804,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.605,
+      "price": 0.55,
       "cache": {
-       "read": 0.154,
+       "read": 0.14,
        "write": 0
       }
      },
      "output": {
-      "price": 2.123
+      "price": 1.93
      }
     }
    },
@@ -6090,9 +6090,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.08,
+      "price": 0.05,
       "cache": {
-       "read": 0.01
+       "read": 0.03
       }
      },
      "output": {
@@ -11256,13 +11256,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.737,
+      "price": 0.63,
       "cache": {
-       "read": 0.143
+       "read": 0.13
       }
      },
      "output": {
-      "price": 3.08
+      "price": 2.6
      }
     }
    },
@@ -11536,13 +11536,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.7,
+      "price": 2.4,
       "cache": {
-       "read": 0.27
+       "read": 0.24
       }
      },
      "output": {
-      "price": 13.5
+      "price": 12
      }
     }
    },
@@ -11717,14 +11717,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.9,
+      "price": 1.8,
       "cache": {
-       "read": 0.19,
+       "read": 0.18,
        "write": 2
       }
      },
      "output": {
-      "price": 9.5
+      "price": 9
      }
     }
    },
@@ -13957,6 +13957,87 @@
    "last_updated": "2026-11-09",
    "recommended_api": "chat-completions"
   },
+  "muse-ember-1.1": {
+   "id": "muse-ember-1.1",
+   "name": "Muse Ember 1.1",
+   "description": "Muse Ember 1.1 is Meta's efficient reasoning model for high-volume agent work: tool calls, coding subtasks, routing, extraction, and document and image understanding. It improves agentic task completion over Muse Ember 1.0.",
+   "type": "chat",
+   "family": "muse-ember",
+   "canonical_id": "meta/muse-ember-1.1",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 1048576,
+    "output": 524288
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.07,
+      "cache": {
+       "read": 0.002
+      }
+     },
+     "output": {
+      "price": 0.35
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "application/pdf",
+     "audio/mpeg",
+     "audio/wav"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
+   "recommended_api": "chat-completions"
+  },
   "muse-glimmer-30b": {
    "id": "muse-glimmer-30b",
    "name": "Muse Glimmer 30B",
@@ -14195,80 +14276,6 @@
    "last_updated": "2026-08-05",
    "recommended_api": "chat-completions"
   },
-  "muse-spark-1.2-contributor": {
-   "id": "muse-spark-1.2-contributor",
-   "name": "Muse Spark 1.2 Contributor",
-   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
-   "type": "chat",
-   "family": "muse-spark",
-   "release_date": "2026-08-06",
-   "limit": {
-    "context": 1048576,
-    "output": 1048576
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.002
-      }
-     },
-     "output": {
-      "price": 0.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-08-06",
-   "recommended_api": "chat-completions"
-  },
   "muse-spark-1.3": {
    "id": "muse-spark-1.3",
    "name": "Muse Spark 1.3",
@@ -14327,80 +14334,6 @@
      "application/pdf",
      "audio/mpeg",
      "audio/wav"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-09-02",
-   "recommended_api": "chat-completions"
-  },
-  "muse-spark-1.3-contributor": {
-   "id": "muse-spark-1.3-contributor",
-   "name": "Muse Spark 1.3 Contributor",
-   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
-   "type": "chat",
-   "family": "muse-spark",
-   "release_date": "2026-09-02",
-   "limit": {
-    "context": 1048576,
-    "output": 1048576
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.002
-      }
-     },
-     "output": {
-      "price": 0.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
     ],
     "output": [
      "text"
@@ -16681,14 +16614,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.12,
       "cache": {
-       "read": 0.016,
+       "read": 0.014,
        "write": 0.2
       }
      },
      "output": {
-      "price": 0.47
+      "price": 0.39
      }
     }
    },

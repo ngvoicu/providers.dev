@@ -555,7 +555,7 @@
    "release_date": "2026-02-17",
    "limit": {
     "context": 1000000,
-    "output": 128000
+    "output": 64000
    },
    "capabilities": {
     "temperature": true,
@@ -1604,7 +1604,7 @@
    "release_date": "2026-04-02",
    "limit": {
     "context": 262144,
-    "output": 131072
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -2762,13 +2762,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 5,
       "cache": {
-       "read": 0.4
+       "read": 0.5
       }
      },
      "output": {
-      "price": 20
+      "price": 30
      }
     }
    },
@@ -2885,7 +2885,7 @@
    "release_date": "2026-04-17",
    "limit": {
     "context": 1000000,
-    "output": 32768
+    "output": 30000
    },
    "capabilities": {
     "temperature": true,
@@ -3258,7 +3258,7 @@
    "release_date": "2026-07-16",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 131072
    },
    "capabilities": {
     "temperature": false,
@@ -3476,7 +3476,7 @@
    "canonical_id": "alibaba/qwen3.8-max",
    "release_date": "2026-08-03",
    "limit": {
-    "context": 1000000,
+    "context": 262144,
     "output": 131072
    },
    "capabilities": {

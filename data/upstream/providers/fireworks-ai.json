@@ -1807,6 +1807,116 @@
     }
    }
   },
+  "accounts/fireworks/models/minimax-m4": {
+   "id": "accounts/fireworks/models/minimax-m4",
+   "name": "MiniMax-M4",
+   "description": "MiniMax flagship natively multimodal model for long-horizon coding and agentic tasks",
+   "type": "chat",
+   "family": "minimax-m",
+   "canonical_id": "minimax/MiniMax-M4",
+   "release_date": "2026-12-03",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.8,
+      "cache": {
+       "read": 0.05
+      }
+     },
+     "output": {
+      "price": 3.1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/fireworks"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-03",
+   "recommended_api": "chat-completions"
+  },
   "accounts/fireworks/models/muse-spark-open": {
    "id": "accounts/fireworks/models/muse-spark-open",
    "name": "Muse Spark Open",
@@ -1943,6 +2053,7 @@
    "type": "chat",
    "family": "nemotron-ultra",
    "canonical_id": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": "beta",
    "release_date": "2026-06-04",
    "limit": {
     "context": 262144,
@@ -3732,6 +3843,7 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "status": "beta",
    "release_date": "2026-12-14",
    "limit": {
     "context": 1048576,
@@ -6965,6 +7077,7 @@
    "type": "chat",
    "family": "kimi-pro",
    "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "status": "beta",
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,
@@ -7683,6 +7796,7 @@
    "type": "chat",
    "family": "nemotron-ultra",
    "canonical_id": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": "beta",
    "release_date": "2026-06-04",
    "limit": {
     "context": 262144,

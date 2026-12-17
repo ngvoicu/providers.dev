@@ -2202,13 +2202,13 @@
     "text"
    ],
    "cost": {
-    "input": 0.32,
-    "output": 0.89,
+    "input": 0.2574,
+    "output": 1.0287,
     "cacheRead": 0,
     "cacheWrite": 0
    },
-   "contextWindow": 163840,
-   "maxTokens": 16384,
+   "contextWindow": 128000,
+   "maxTokens": 16000,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -2541,7 +2541,7 @@
    ],
    "cost": {
     "input": 0.888188,
-    "output": 1.5075,
+    "output": 1.5082,
     "cacheRead": 0.2,
     "cacheWrite": 0
    },
@@ -2575,9 +2575,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.55,
-    "output": 2,
-    "cacheRead": 0.3,
+    "input": 0.66,
+    "output": 1.98,
+    "cacheRead": 0.022,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -2657,9 +2657,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.036,
-    "output": 0.5,
-    "cacheRead": 0.01,
+    "input": 0.045,
+    "output": 0.25,
+    "cacheRead": 0.0025,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -5162,10 +5162,10 @@
     "input": 0.1,
     "output": 0.5,
     "cacheRead": 0.004,
-    "cacheWrite": 0.125
+    "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 943718,
+   "maxTokens": 524288,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -5182,10 +5182,10 @@
     }
    }
   },
-  "meta/muse-ember-1.1:free": {
+  "meta/muse-ember-1.1": {
    "type": "chat",
-   "id": "meta/muse-ember-1.1:free",
-   "name": "Meta: Muse Ember 1.1 (free)",
+   "id": "meta/muse-ember-1.1",
+   "name": "Meta: Muse Ember 1.1",
    "api": "openai-completions",
    "baseUrl": "https://openrouter.ai/api/v1",
    "provider": "openrouter",
@@ -5204,13 +5204,13 @@
     "image"
    ],
    "cost": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
+    "input": 0.07,
+    "output": 0.35,
+    "cacheRead": 0.002,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 524288,
+   "maxTokens": 943718,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -12320,13 +12320,13 @@
     "image"
    ],
    "cost": {
-    "input": 0.14,
-    "output": 1,
-    "cacheRead": 0.05,
+    "input": 0.065,
+    "output": 0.75,
+    "cacheRead": 0.0325,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
-   "maxTokens": 81920,
+   "maxTokens": 131072,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -12392,9 +12392,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.085,
-    "output": 0.125,
-    "cacheRead": 0.0765,
+    "input": 0.074,
+    "output": 0.108,
+    "cacheRead": 0.066,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -13102,6 +13102,42 @@
     }
    }
   },
+  "qwen/qwen3.8-flash-next": {
+   "type": "chat",
+   "id": "qwen/qwen3.8-flash-next",
+   "name": "Qwen: Qwen3.8 Flash Next",
+   "api": "openai-completions",
+   "baseUrl": "https://openrouter.ai/api/v1",
+   "provider": "openrouter",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "cost": {
+    "input": 0.15,
+    "output": 0.5,
+    "cacheRead": 0.03,
+    "cacheWrite": 0
+   },
+   "contextWindow": 262144,
+   "maxTokens": 32768,
+   "compat": {
+    "thinkingFormat": "openrouter",
+    "supportsStrictMode": true,
+    "sendSessionAffinityHeaders": true
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   }
+  },
   "qwen/qwen3.8-max-0902": {
    "type": "chat",
    "id": "qwen/qwen3.8-max-0902",
@@ -13774,6 +13810,31 @@
     }
    }
   },
+  "scaledown/toolcall-fast:free": {
+   "type": "chat",
+   "id": "scaledown/toolcall-fast:free",
+   "name": "ScaleDown: Toolcall Fast (free)",
+   "api": "openai-completions",
+   "baseUrl": "https://openrouter.ai/api/v1",
+   "provider": "openrouter",
+   "reasoning": false,
+   "input": [
+    "text"
+   ],
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "contextWindow": 100000,
+   "maxTokens": 90000,
+   "compat": {
+    "thinkingFormat": "openrouter",
+    "supportsStrictMode": true,
+    "sendSessionAffinityHeaders": true
+   }
+  },
   "scaledown/toolcall:free": {
    "type": "chat",
    "id": "scaledown/toolcall:free",
@@ -13871,8 +13932,8 @@
     "cacheRead": 0.1,
     "cacheWrite": 0
    },
-   "contextWindow": 1000000,
-   "maxTokens": 64000,
+   "contextWindow": 1048576,
+   "maxTokens": 943718,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -14127,8 +14188,8 @@
     "image"
    ],
    "cost": {
-    "input": 0.3,
-    "output": 1,
+    "input": 0.15,
+    "output": 0.5,
     "cacheRead": 0.03,
     "cacheWrite": 0
    },
@@ -14297,9 +14358,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.01,
-    "output": 0.04,
-    "cacheRead": 0.001,
+    "input": 0.03,
+    "output": 0.12,
+    "cacheRead": 0.003,
     "cacheWrite": 0
    },
    "contextWindow": 524288,
@@ -15332,13 +15393,13 @@
     "image"
    ],
    "cost": {
-    "input": 0.042,
-    "output": 0.184,
-    "cacheRead": 0.041,
+    "input": 0.074,
+    "output": 0.24,
+    "cacheRead": 0.02,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 943718,
+   "maxTokens": 131072,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -16010,9 +16071,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.55,
-    "output": 2,
-    "cacheRead": 0.3,
+    "input": 0.66,
+    "output": 1.98,
+    "cacheRead": 0.022,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -16738,13 +16799,13 @@
     "image"
    ],
    "cost": {
-    "input": 0.042,
-    "output": 0.184,
-    "cacheRead": 0.041,
+    "input": 0.074,
+    "output": 0.24,
+    "cacheRead": 0.02,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 943718,
+   "maxTokens": 131072,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,

@@ -44,13 +44,36 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
+      "price": 0.03,
       "cache": {
-       "read": 0.01
-      }
+       "read": 0.003
+      },
+      "overrides": [
+       {
+        "when": {
+         "date": {
+          "gte": "2027-01-07"
+         }
+        },
+        "price": 0.08,
+        "cache": {
+         "read": 0.008
+        }
+       }
+      ]
      },
      "output": {
-      "price": 0.4
+      "price": 0.12,
+      "overrides": [
+       {
+        "when": {
+         "date": {
+          "gte": "2027-01-07"
+         }
+        },
+        "price": 0.32
+       }
+      ]
      }
     }
    },

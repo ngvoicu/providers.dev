@@ -356,6 +356,65 @@
    "last_updated": "2026-07-07",
    "recommended_api": "images"
   },
+  "muse-image-2.0": {
+   "id": "muse-image-2.0",
+   "name": "Muse Image 2",
+   "description": "Image generation and editing model with clean lettering that combines up to 10 input images",
+   "type": "image",
+   "family": "muse-image",
+   "canonical_id": "meta/muse-image-2.0",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.01
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "image/webp",
+     "image/png",
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://api.meta.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/meta/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "images"
+  },
   "muse-spark-1.1": {
    "id": "muse-spark-1.1",
    "name": "Muse Spark 1.1",
@@ -1023,6 +1082,74 @@
    "open_weights": false,
    "last_updated": "2026-09-02",
    "recommended_api": "responses"
+  },
+  "muse-video-2.0": {
+   "id": "muse-video-2.0",
+   "name": "Muse Video 2",
+   "description": "Video model with synchronized audio from text, reference images, video and audio, with edits and continuations",
+   "type": "video",
+   "family": "muse-video",
+   "canonical_id": "meta/muse-video-2.0",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "input": {
+      "unit": "second",
+      "price": 0.08
+     },
+     "output": {
+      "unit": "second",
+      "price": 0.08
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "video/quicktime",
+     "audio/mpeg",
+     "audio/wav",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mp4"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://api.meta.ai/v1",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/meta/videos"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "videos"
   },
   "muse-wonder-1.0": {
    "id": "muse-wonder-1.0",

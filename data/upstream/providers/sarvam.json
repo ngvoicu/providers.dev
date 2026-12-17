@@ -6,6 +6,68 @@
   "SARVAM_API_KEY"
  ],
  "models": {
+  "clef": {
+   "id": "clef",
+   "name": "Clef",
+   "description": "Cloudflare's open-weight decision model that returns probabilities for typed choice, score and yes/no questions about text or images",
+   "type": "decision",
+   "family": "clef",
+   "canonical_id": "cloudflare/clef",
+   "release_date": "2026-10-01",
+   "limit": {
+    "context": 65536
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.21276596
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.sarvam.ai/v2",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     },
+     "compatibility": {
+      "media_input": "root"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-01",
+   "recommended_api": "systemone"
+  },
   "deepseekv4.1-flash-1017": {
    "id": "deepseekv4.1-flash-1017",
    "name": "DeepSeek V4.1 Flash 1017",
@@ -26,6 +88,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
+    "store": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -84,8 +147,20 @@
       }
      },
      "compatibility": {
-      "max_tokens_field": "max_tokens",
       "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.sarvam.ai/v2",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
      }
     }
    },
@@ -114,6 +189,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
+    "store": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -172,8 +248,20 @@
       }
      },
      "compatibility": {
-      "max_tokens_field": "max_tokens",
       "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.sarvam.ai/v2",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
      }
     }
    },
@@ -181,6 +269,163 @@
    "knowledge": "2025-05",
    "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
+  },
+  "deepseekv4.1-flash-1214": {
+   "id": "deepseekv4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "output": 384000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "store": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.14893617,
+      "cache": {
+       "read": 0.00265957
+      }
+     },
+     "output": {
+      "price": 0.58510638
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.sarvam.ai/v2",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.sarvam.ai/v2",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
+  "embeddinggemma-2": {
+   "id": "embeddinggemma-2",
+   "name": "EmbeddingGemma 2",
+   "description": "Open multimodal embedding model for text, code, images, video and audio",
+   "type": "embedding",
+   "family": "gemma-embedding",
+   "canonical_id": "google/embeddinggemma-2",
+   "release_date": "2026-10-06",
+   "limit": {
+    "context": 8192,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0212766
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.sarvam.ai/v2",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-06",
+   "recommended_api": "embeddings"
   },
   "gemma4": {
    "id": "gemma4",
@@ -202,6 +447,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
+    "store": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -259,8 +505,20 @@
       }
      },
      "compatibility": {
-      "max_tokens_field": "max_tokens",
       "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.sarvam.ai/v2",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
      }
     }
    },
@@ -342,7 +600,6 @@
       }
      },
      "compatibility": {
-      "max_tokens_field": "max_tokens",
       "reasoning_field": "reasoning_content"
      }
     }
@@ -428,13 +685,109 @@
       }
      },
      "compatibility": {
-      "max_tokens_field": "max_tokens",
       "reasoning_field": "reasoning_content"
      }
     }
    },
    "open_weights": true,
    "last_updated": "2026-08-26",
+   "recommended_api": "chat-completions"
+  },
+  "qwen38-27b": {
+   "id": "qwen38-27b",
+   "name": "Qwen3.8 27B",
+   "description": "Dense 27B vision-language model for coding, agent tasks, and image and video understanding",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3.8-27b",
+   "release_date": "2026-08-14",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "store": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "default": {
+      "type": "toggle",
+      "value": true
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.19148936,
+      "cache": {
+       "read": 0.05319149
+      }
+     },
+     "output": {
+      "price": 2.44680851
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/tiff"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.sarvam.ai/v2",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.sarvam.ai/v2",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-14",
    "recommended_api": "chat-completions"
   },
   "sarvam-105b": {
@@ -457,6 +810,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
+    "store": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -511,8 +865,20 @@
       }
      },
      "compatibility": {
-      "max_tokens_field": "max_tokens",
       "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.sarvam.ai/v2",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
      }
     }
    },
@@ -540,6 +906,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
+    "store": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -576,6 +943,19 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://api.sarvam.ai/v2",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
      },
      "capabilities": {
       "tools": {

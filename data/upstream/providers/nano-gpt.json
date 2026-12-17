@@ -9551,6 +9551,140 @@
    "last_updated": "2026-12-09",
    "recommended_api": "chat-completions"
   },
+  "dealignai/deepseek-v4.1-flash-1214-uncensored": {
+   "id": "dealignai/deepseek-v4.1-flash-1214-uncensored",
+   "name": "DeepSeek V4.1 Flash 1214 Uncensored (DealignAI)",
+   "description": "DealignAI’s uncensored edition of DeepSeek V4.1 Flash 1214 supports text chat and tool calling. Reasoning is off by default. UncensuredAI confirms the 1214 release but does not report the exact checkpoint commit. Zero data retention applies.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 128000
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.01
+      }
+     },
+     "output": {
+      "price": 0.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "chat-completions"
+  },
+  "dealignai/deepseek-v4.1-flash-1214-uncensored:thinking": {
+   "id": "dealignai/deepseek-v4.1-flash-1214-uncensored:thinking",
+   "name": "DeepSeek V4.1 Flash 1214 Uncensored (DealignAI) Thinking",
+   "description": "DealignAI’s uncensored edition of DeepSeek V4.1 Flash 1214 supports text chat and tool calling. Reasoning is on by default. UncensuredAI confirms the 1214 release but does not report the exact checkpoint commit. Zero data retention applies.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 128000
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.01
+      }
+     },
+     "output": {
+      "price": 0.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "chat-completions"
+  },
   "dealignai/qwen4-35b-a3b-abliterated": {
    "id": "dealignai/qwen4-35b-a3b-abliterated",
    "name": "Qwen4 35B A3B Abliterated (DealignAI)",
@@ -10808,9 +10942,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
+      "price": 0.15,
       "cache": {
-       "read": 0.0042
+       "read": 0.003
       }
      },
      "output": {
@@ -12153,14 +12287,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.165,
       "cache": {
-       "read": 0.01,
-       "write": 0.15
+       "read": 0.011,
+       "write": 0.165
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.66
      }
     }
    },
@@ -12227,14 +12361,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.165,
       "cache": {
-       "read": 0.01,
-       "write": 0.15
+       "read": 0.011,
+       "write": 0.165
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.66
      }
     }
    },
@@ -19797,139 +19931,6 @@
    "last_updated": "2026-11-16",
    "recommended_api": "chat-completions"
   },
-  "lyber/ling-3.1-flash-abliterated": {
-   "id": "lyber/ling-3.1-flash-abliterated",
-   "name": "Ling 3.1 Flash Uncensored (Lyber)",
-   "description": "Lyber.ai's uncensored version of inclusionAI's Ling 3.1 Flash, served at NVFP4. Thinking is on by default and can be turned off. Supports tool calling (auto or none) and JSON schema output. No image input. Its behavior and response quality may differ from Ling 3.1 Flash.",
-   "type": "chat",
-   "release_date": "2026-12-02",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 262144
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.29,
-      "cache": {
-       "read": 0.029
-      }
-     },
-     "output": {
-      "price": 0.99
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-02",
-   "recommended_api": "chat-completions"
-  },
-  "lyber/ling-3.2-flash-abliterated": {
-   "id": "lyber/ling-3.2-flash-abliterated",
-   "name": "Ling 3.2 Flash Uncensored (Lyber)",
-   "description": "Lyber.ai's uncensored version of inclusionAI's Ling 3.2 Flash, served at NVFP4 with MTP on Lyber-managed GPU workers (not zero-data-retention qualified). Thinking is on by default and can be turned off. Supports tool calling, structured output and image input (up to 16 images per request). Its behavior and response quality may differ from Ling 3.2 Flash.",
-   "type": "chat",
-   "release_date": "2026-12-08",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 262144
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.232,
-      "cache": {
-       "read": 0.0232
-      }
-     },
-     "output": {
-      "price": 0.792
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-08",
-   "recommended_api": "chat-completions"
-  },
   "meganova-ai/manta-flash-1.0": {
    "id": "meganova-ai/manta-flash-1.0",
    "name": "Manta Flash 1.0",
@@ -21014,83 +21015,6 @@
    "last_updated": "2026-08-05",
    "recommended_api": "chat-completions"
   },
-  "meta/muse-spark-1.2-contributor": {
-   "id": "meta/muse-spark-1.2-contributor",
-   "name": "Muse Spark 1.2 Contributor (Data Used for Training)",
-   "description": "A much cheaper opt-in version of Muse Spark 1.2 with the same multimodal coding and agentic capabilities. Prompts and outputs sent to this Contributor model may be used by Meta for training and to improve its products; use the standard Muse Spark 1.2 model if you do not want your data used for training.",
-   "type": "chat",
-   "family": "muse-spark",
-   "release_date": "2026-08-05",
-   "limit": {
-    "context": 1000000,
-    "input": 1000000,
-    "output": 65536
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.002
-      }
-     },
-     "output": {
-      "price": 0.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "video/mp4",
-     "audio/mpeg",
-     "audio/wav",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-08-05",
-   "recommended_api": "chat-completions"
-  },
   "meta/muse-spark-1.3": {
    "id": "meta/muse-spark-1.3",
    "name": "Muse Spark 1.3",
@@ -21149,83 +21073,6 @@
      "application/pdf",
      "audio/mpeg",
      "audio/wav"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-09-02",
-   "recommended_api": "chat-completions"
-  },
-  "meta/muse-spark-1.3-contributor": {
-   "id": "meta/muse-spark-1.3-contributor",
-   "name": "Muse Spark 1.3 Contributor",
-   "description": "Meta's Muse Spark 1.3 Contributor is a frontier multimodal reasoning model for long-horizon coding and agentic workflows, with strong gains in computer use, browsing, professional tool use, codebase understanding, and million-token retrieval. It accepts text, images, audio, video, and files, supports tool calling and structured output, and always reasons before answering. Prompts and outputs may be used by Meta for training and to improve its products.",
-   "type": "chat",
-   "family": "muse-spark",
-   "release_date": "2026-09-02",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 943718
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.002
-      }
-     },
-     "output": {
-      "price": 0.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "video/mp4",
-     "audio/mpeg",
-     "audio/wav",
-     "application/pdf"
     ],
     "output": [
      "text"
@@ -28645,8 +28492,8 @@
    "family": "gpt-astra",
    "release_date": "2026-09-11",
    "limit": {
-    "context": 1050000,
-    "input": 1050000,
+    "context": 922000,
+    "input": 922000,
     "output": 128000
    },
    "capabilities": {
@@ -28673,14 +28520,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 10,
+      "price": 8,
       "cache": {
-       "read": 1,
-       "write": 12.5
+       "read": 0.4,
+       "write": 10
       }
      },
      "output": {
-      "price": 50
+      "price": 40
      }
     }
    },
@@ -28723,8 +28570,8 @@
    "family": "gpt",
    "release_date": "2026-05-03",
    "limit": {
-    "context": 1050000,
-    "input": 1050000,
+    "context": 922000,
+    "input": 922000,
     "output": 128000
    },
    "capabilities": {
@@ -28767,8 +28614,7 @@
      "text",
      "image/png",
      "image/jpeg",
-     "image/webp",
-     "application/pdf"
+     "image/webp"
     ],
     "output": [
      "text"
@@ -28801,8 +28647,8 @@
    "family": "gpt",
    "release_date": "2026-03-29",
    "limit": {
-    "context": 1050000,
-    "input": 1050000,
+    "context": 922000,
+    "input": 922000,
     "output": 128000
    },
    "capabilities": {
@@ -28829,14 +28675,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 10,
+      "price": 8,
       "cache": {
-       "read": 1,
-       "write": 12.5
+       "read": 0.4,
+       "write": 10
       }
      },
      "output": {
-      "price": 50
+      "price": 40
      }
     }
    },
@@ -29173,8 +29019,8 @@
    "family": "gpt-sol",
    "release_date": "2026-09-11",
    "limit": {
-    "context": 1050000,
-    "input": 1050000,
+    "context": 922000,
+    "input": 922000,
     "output": 128000
    },
    "capabilities": {
@@ -29217,8 +29063,7 @@
      "text",
      "image/png",
      "image/jpeg",
-     "image/webp",
-     "application/pdf"
+     "image/webp"
     ],
     "output": [
      "text"
@@ -39275,13 +39120,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.01,
+      "price": 0.03,
       "cache": {
-       "read": 0.001
+       "read": 0.003
       }
      },
      "output": {
-      "price": 0.04
+      "price": 0.12
      }
     }
    },
@@ -39349,13 +39194,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.01,
+      "price": 0.03,
       "cache": {
-       "read": 0.001
+       "read": 0.003
       }
      },
      "output": {
-      "price": 0.04
+      "price": 0.12
      }
     }
    },
@@ -43799,25 +43644,31 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "high",
+      "max"
+     ]
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.6,
+      "price": 1.4,
       "cache": {
-       "read": 0.2
+       "read": 0.26
       }
      },
      "output": {
-      "price": 1.1
+      "price": 4.4
      }
     }
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image",
+     "video"
     ],
     "output": [
      "text"

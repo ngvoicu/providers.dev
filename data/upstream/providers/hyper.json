@@ -330,13 +330,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.1,
+      "price": 1.2,
       "cache": {
-       "read": 0.035
+       "read": 0.06
       }
      },
      "output": {
-      "price": 3.25
+      "price": 3.6
      }
     }
    },
@@ -391,7 +391,12 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
     }
    },
    "cost": {
@@ -741,9 +746,13 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
+      "minimal",
       "low",
       "medium",
-      "high"
+      "high",
+      "xhigh",
+      "max"
      ]
     }
    },

@@ -1410,13 +1410,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.203,
+      "price": 0.204,
       "cache": {
        "read": 0.006
       }
      },
      "output": {
-      "price": 0.609
+      "price": 0.613
      }
     }
    },
@@ -1489,13 +1489,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.334,
+      "price": 0.204,
       "cache": {
-       "read": 0.085
+       "read": 0.006
       }
      },
      "output": {
-      "price": 1.337
+      "price": 0.613
      }
     }
    },
@@ -3195,13 +3195,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.511,
+      "price": 0.51,
       "cache": {
-       "read": 0.154
+       "read": 0.153
       }
      },
      "output": {
-      "price": 2.045
+      "price": 2.042
      }
     }
    },
@@ -3266,13 +3266,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
+      "price": 0.102,
       "cache": {
        "read": 0.018
       }
      },
      "output": {
-      "price": 0.35
+      "price": 0.358
      }
     }
    },
@@ -3314,7 +3314,7 @@
    "canonical_id": "zhipuai/glm-5.4",
    "release_date": "2026-11-23",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
     "output": 128000
    },
    "capabilities": {
@@ -3339,13 +3339,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.61,
+      "price": 1.429,
       "cache": {
-       "read": 0.162
+       "read": 0.265
       }
      },
      "output": {
-      "price": 5.06
+      "price": 4.492
      }
     }
    },
@@ -4971,6 +4971,88 @@
    "last_updated": "2026-11-17",
    "recommended_api": "chat-completions"
   },
+  "gpt-6.3-astra": {
+   "id": "gpt-6.3-astra",
+   "name": "GPT-6.3 Astra",
+   "description": "OpenAI's flagship reasoning model for complex coding, visual design, research and professional work, with native audio understanding.",
+   "type": "chat",
+   "family": "gpt-astra",
+   "canonical_id": "openai/gpt-6.3-astra",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 9.3,
+      "cache": {
+       "read": 0.465,
+       "write": 11.625
+      }
+     },
+     "output": {
+      "price": 46.496
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.cortecs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-05-18",
+   "last_updated": "2026-12-11",
+   "recommended_api": "chat-completions"
+  },
   "gpt-oss-120b": {
    "id": "gpt-oss-120b",
    "name": "GPT OSS 120B",
@@ -5361,13 +5443,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.843,
+      "price": 0.814,
       "cache": {
        "read": 0.169
       }
      },
      "output": {
-      "price": 3.698
+      "price": 3.705
      }
     }
    },
@@ -5442,13 +5524,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.666,
+      "price": 0.667,
       "cache": {
-       "read": 0.158
+       "read": 0.159
       }
      },
      "output": {
-      "price": 3.698
+      "price": 3.705
      }
     }
    },
@@ -7461,7 +7543,7 @@
       }
      },
      "output": {
-      "price": 0.634
+      "price": 0.635
      }
     }
    },
@@ -7540,7 +7622,7 @@
       }
      },
      "output": {
-      "price": 1.585
+      "price": 1.589
      }
     }
    },
@@ -8347,7 +8429,7 @@
       }
      },
      "output": {
-      "price": 0.634
+      "price": 0.635
      }
     }
    },
@@ -8492,13 +8574,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
+      "price": 0.102,
       "cache": {
-       "read": 0.04
+       "read": 0.041
       }
      },
      "output": {
-      "price": 0.4
+      "price": 0.409
      }
     }
    },
@@ -8687,7 +8769,7 @@
       }
      },
      "output": {
-      "price": 0.344
+      "price": 0.345
      }
     }
    },

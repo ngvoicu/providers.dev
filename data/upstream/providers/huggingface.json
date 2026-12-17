@@ -45,13 +45,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.78,
+      "price": 0.67,
       "cache": {
-       "read": 0.02574
+       "read": 0.02
       }
      },
      "output": {
-      "price": 2.34
+      "price": 2.2
      }
     }
    },
@@ -3105,13 +3105,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.071,
       "cache": {
-       "read": 0.0765
+       "read": 0.064
       }
      },
      "output": {
-      "price": 0.125
+      "price": 0.105
      }
     }
    },
@@ -3662,13 +3662,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.048,
+      "price": 0.045,
       "cache": {
-       "read": 0.0024
+       "read": 0.0023
       }
      },
      "output": {
-      "price": 0.288
+      "price": 0.268
      }
     }
    },
@@ -4091,9 +4091,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.35,
       "cache": {
-       "read": 0.05
+       "read": 0.06
       }
      },
      "output": {
@@ -4950,13 +4950,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.49024,
+      "price": 0.888188,
       "cache": {
-       "read": 0.23
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5027
+      "price": 1.5082
      }
     }
    },
@@ -5230,13 +5230,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.08,
+      "price": 0.051,
       "cache": {
-       "read": 0.006
+       "read": 0.0021
       }
      },
      "output": {
-      "price": 0.1
+      "price": 0.25
      }
     }
    },
@@ -5326,13 +5326,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.08,
+      "price": 0.035,
       "cache": {
-       "read": 0.006
+       "read": 0.001
       }
      },
      "output": {
-      "price": 0.1
+      "price": 0.22
      }
     }
    },
@@ -6046,6 +6046,7 @@
    "type": "chat",
    "family": "ling-flash",
    "canonical_id": "inclusionai/ling-3.0-flash",
+   "status": "deprecated",
    "release_date": "2026-07-23",
    "limit": {
     "context": 131072,
@@ -6131,6 +6132,7 @@
    "type": "chat",
    "family": "ling-flash",
    "canonical_id": "inclusionai/ling-3.0-flash-vl",
+   "status": "deprecated",
    "release_date": "2026-09-10",
    "limit": {
     "context": 131072,
@@ -6650,6 +6652,9 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -7307,6 +7312,9 @@
     "output": 262144
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": false,
     "top_p": false,
@@ -7322,7 +7330,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.6
+      "price": 0.6,
+      "cache": {
+       "read": 0.1
+      }
      },
      "output": {
       "price": 3
@@ -7613,13 +7624,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.45,
+      "price": 1.5,
       "cache": {
-       "read": 0.3
+       "read": 0.15
       }
      },
      "output": {
-      "price": 3.5
+      "price": 7.5
      }
     }
    },
