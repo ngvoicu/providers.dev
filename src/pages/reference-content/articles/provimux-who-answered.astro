@@ -1,13 +1,12 @@
 ---
-// One model, two API keys, which one answered: what a fallback in Provimux looks like from an editor, how to see which
-// account answered, which costs are estimates, and where the real charge is. Every place below was
-// read on the day in READ; the links to Provimux, its console and pi-provimux lead to released versions, as tagged on
-// GitHub. The console's Models page is cited from its design page: the README of provimux-ui 1.29.6-pmx.4 still
-// describes the page before it.
+// One model, two API keys, which one answered: how Provimux routes behind a virtual model name, how to trace which
+// account answered via headers or Protocol 3 receipts, what is an estimate vs a real bill, why fallbacks can trigger
+// cold caches, and how subscriptions differ from API keys. Every place below was read on the day in READ.
 import Article from "../../../layouts/Article.astro";
 import Ev from "../../../components/articles/Ev.astro";
 import Figure from "../../../components/articles/Figure.astro";
 import Fold from "../../../components/articles/Fold.astro";
+import Table from "../../../components/articles/Table.astro";
 
 /** The day every place below was read. */
 const READ = "2026-12-15";
@@ -56,18 +55,20 @@ const README = "https://github.com/ngvoicu/provimux/blob/v8.1.25-pmx.2/.github/R
 
 <Article
   published="2026-12-15"
+  updated="2026-12-17"
+  changes={[{ date: "2026-12-17", text: "Reorganized for clarity with a comparison table separating per-request attribution, estimates and provider bills." }]}
   title="One model, two API keys. Which one answered?"
-  description="Two API keys can sit behind one model name. How Provimux moves from one to the other, how to see which one answered, and what its cost estimates can’t tell you."
-  lead="Put two keys behind one model name, and your tools keep working when the first one can’t answer. You can still find out which one did."
+  description="Two API keys can sit behind one model name. How Provimux routes and falls back, how to see which account answered, and what is an estimate vs your real bill."
+  lead="Put two keys behind one model name and your editor keeps working when the first key hits a limit. Here is how Provimux falls back, how to see which account answered, and where the real charge lives."
 >
   <p>
-    Your editor asks for <code>opus</code>. Usually Anthropic answers. Today your Anthropic key hits its rate limit, so Provimux tries OpenRouter. Your editor still says{" "}
-    <code>opus</code>. So why is this request showing up on your OpenRouter bill?
+    Provimux is an open-source proxy you run locally or on <Ev {...P.team} backs="Provimux on a server for a team">a team server</Ev>, built on{" "}
+    <Ev {...P.builtOn}>CLIProxyAPI</Ev>. Your real provider keys stay inside Provimux; your editor only sees the proxy address, a{" "}
+    <Ev {...P.team}>client key</Ev> and a model name such as <code>opus</code>.
   </p>
   <p>
-    Because OpenRouter answered it. Provimux, the gateway I maintain, knows which key it used and <Ev {...P.whichAccount} backs="the account, named with the answer">says so</Ev> with the answer. In Pi, the pi-provimux extension shows the provider and
-    the kind of access in the footer: <Ev {...P.piFooter}><code>answered: OpenRouter api</code></Ev>. You have one OpenRouter API key here, so that’s the one.
-    If your editor doesn’t show it, it’s still in the headers of the response.
+    When your Anthropic key hits a rate limit (429), Provimux automatically tries OpenRouter while your editor still says <code>opus</code>. That is why a request can land on
+    your OpenRouter bill—and Provimux <Ev {...P.whichAccount} backs="the account, named with the answer">names the account</Ev> with every reply so you can trace it.
   </p>
 
   <Figure
@@ -77,21 +78,25 @@ const README = "https://github.com/ngvoicu/provimux/blob/v8.1.25-pmx.2/.github/R
     width={1344}
     height={756}
     alt="An editor asks Provimux for opus. Provimux tries Anthropic first, which refuses with a 429, then falls back to OpenRouter, which answers. Two separate things follow. A compatible client gets a receipt that says who answered. Savings adds the usage to the totals of all accounts."
-    caption="One request, as an example. Anthropic is first in line, but its key is rate-limited (429), so OpenRouter answers. Provimux writes a receipt for a client that asks for one, such as pi-provimux. Savings adds up the usage of all your accounts."
+    caption="Anthropic is tried first, returns 429, and Provimux falls back to OpenRouter. A compatible client (such as pi-provimux) receives a per-request receipt; Savings aggregates usage across all accounts."
   />
 
-  <h2>Your editor only has a client key</h2>
+  <h2 id="routing-and-fallback">How routing and fallback work</h2>
   <p>
-    You run Provimux yourself, on your own computer or on <Ev {...P.team} backs="Provimux on a server for a team">a server</Ev> your team can reach. It’s open source, built on <Ev {...P.builtOn}>CLIProxyAPI</Ev>. Your
-    Anthropic and OpenRouter keys stay in its config. Your editor gets the gateway’s address and a <Ev {...P.team}>client key</Ev>, a long random key you make up. Give each person
-    their own, and you can take one away without touching the others.
+    You map multiple provider models behind one <Ev {...P.virtualModels}>virtual model</Ev> name—here, Anthropic’s <code>claude-opus-5-5</code> first and OpenRouter’s{" "}
+    <code>anthropic/claude-opus-5.5</code> second. You can change the accounts behind <code>opus</code> later without reconfiguring any editor, revoke individual client keys
+    independently, and use the console’s Models page to inspect <Ev {...P.consoleRow} backs="the accounts behind a name">which accounts serve each name</Ev>,{" "}
+    <Ev {...P.consoleExclude} backs="excluding a model">exclude</Ev> raw models, or expose <Ev {...P.onlyVirtual}>only virtual models</Ev>.
   </p>
   <p>
-    You choose the name <code>opus</code> too. Provimux calls it <Ev {...P.virtualModels}>a virtual model</Ev>. Behind it you put Anthropic’s <code>claude-opus-5-5</code> and
-    OpenRouter’s <code>anthropic/claude-opus-5.5</code>, in the order you want them tried. You can change what’s behind the name later, and your editor goes on asking for{" "}
-    <code>opus</code>.
+    When the first key returns a 429, Provimux sends the request to <Ev {...P.adds} backs="the next key takes the request">the next key</Ev>, and OpenRouter{" "}
+    <Ev {...P.whichServes} backs="the next key answers while the first cools down">serves requests while Anthropic cools down</Ev> before Anthropic becomes first in line again.
+    If you turn on session affinity (<Ev {...P.affinity} backs="session affinity is off by default">off by default</Ev>), a conversation that fell back{" "}
+    <Ev {...P.sendBack} backs="a conversation stays on its key">stays on OpenRouter</Ev> even after Anthropic recovers—until you move it back manually or a quiet period lets it{" "}
+    <Ev {...P.goesBack} backs="a conversation goes back on its own">return on its own</Ev>.
   </p>
-  <Fold summary="The config for this example">
+
+  <Fold summary="Example config for two keys behind one name">
     <pre>{`api-keys:
   claude:
     - name: anthropic
@@ -111,49 +116,39 @@ const README = "https://github.com/ngvoicu/provimux/blob/v8.1.25-pmx.2/.github/R
         - name: anthropic/claude-opus-5.5
           alias: opus`}</pre>
     <p>
-      The key with the higher <code>priority</code> goes first. Provimux’s README has the rest: <a href={`${README}#install`}>how to install it</a> and{" "}
-      <a href={`${README}#your-accounts`}>how to add your accounts</a>.
+      Higher <code>priority</code> is tried first. See Provimux’s README to <a href={`${README}#install`}>install it</a> and{" "}
+      <a href={`${README}#your-accounts`}>add your accounts</a>.
     </p>
   </Fold>
 
-  <h2>When the first key can’t answer</h2>
+  <h2 id="who-answered">How to see which account answered</h2>
   <p>
-    Take that one request as an example. Provimux tries your Anthropic key first, and Anthropic refuses with a 429. So Provimux hands the request to{" "}
-    <Ev {...P.adds} backs="the next key takes the request">the next key</Ev>, and OpenRouter answers it. While the Anthropic key cools down, OpenRouter{" "}
-    <Ev {...P.whichServes} backs="the next key answers while the first cools down">takes over</Ev>. Then Anthropic is first in line again.
+    By default, response headers <Ev {...P.whichServes} backs="the provider and the kind of account, in the headers">name the provider</Ev>, whether it was an API key or login,
+    and an opaque account marker. The marker never reveals the key, and stays the same on every reply from that account so you can{" "}
+    <Ev {...P.whichAccount} backs="a marker for each account, which doesn’t reveal the key">tell two keys at the same provider apart</Ev>.
   </p>
   <p>
-    One setting changes that. With session affinity, which is <Ev {...P.affinity} backs="session affinity is off by default">off by default</Ev>, Provimux keeps each conversation on one key. A conversation that moved to
-    OpenRouter then <Ev {...P.sendBack} backs="a conversation stays on its key">stays there</Ev>, even after Anthropic recovers. You can send it back yourself, or set a quiet time after which{" "}
-    it <Ev {...P.goesBack} backs="a conversation goes back on its own">goes back</Ev> on its own.
+    Compatible clients can request a <Ev {...P.receipts} backs="a receipt on request">receipt</Ev> instead. In Pi, <code>pi-provimux</code> does this and prints the provider
+    and access kind in the footer: <Ev {...P.piFooter}><code>answered: OpenRouter api</code></Ev>. The receipt arrives at the end of a completed reply with the account marker
+    and providers.dev entry—written by Provimux from the request it dispatched, not confirmed by the upstream provider. Failed or cut-off replies{" "}
+    <Ev {...P.receipts} backs="none for an answer that fails">get no receipt</Ev>.
   </p>
 
-  <h2>Who answered this one?</h2>
-  <p>
-    By default, the response headers <Ev {...P.whichServes} backs="the provider and the kind of account, in the headers">name the provider</Ev> and say whether it was an API key or a login. For this request,
-    that’s OpenRouter and an API key. They also carry a marker for the account, the same on every answer it gives. If you have two keys at one provider, <Ev {...P.whichAccount} backs="a marker for each account, which doesn’t reveal the key">compare the markers</Ev> to tell which one
-    answered. Nobody can read a key from its marker.
-  </p>
-  <p>
-    A compatible client can ask for a <Ev {...P.receipts} backs="a receipt on request">receipt</Ev> instead. pi-provimux does. The receipt comes at the end of the answer, with the account’s marker and, when
-    Provimux can tell, the model’s entry on providers.dev. Provimux writes it from the request it sent, so it isn’t a confirmation from Anthropic or OpenRouter. An answer that
-    fails or is cut off <Ev {...P.receipts} backs="none for an answer that fails">gets none</Ev>.
-  </p>
-  <Fold summary="The headers, and what’s on a receipt">
-    <p>Without asking for anything, the headers include:</p>
+  <Fold summary="Response headers, receipt fields and curl check">
+    <p>Sent by default on every response:</p>
     <ul>
-      <li><code>X-CPA-AUTH-PROVIDER</code>: the provider, here <code>openai-compatible-openrouter</code>, after its name in the config;</li>
-      <li><code>X-CPA-AUTH-KIND</code>: <code>apikey</code>, or <code>oauth</code> for a login;</li>
-      <li><code>X-CPA-AUTH-HOST</code>: the host, here <code>openrouter.ai</code>;</li>
-      <li><code>X-Provimux-Account</code>: the account’s marker;</li>
-      <li><code>X-Provimux-Entry</code>: the model’s entry on providers.dev, such as <code>openrouter/anthropic/claude-opus-5.5</code>. It’s sent only when Provimux can identify the entry.</li>
+      <li><code>X-CPA-AUTH-PROVIDER</code> — the configured provider name, e.g. <code>openai-compatible-openrouter</code>;</li>
+      <li><code>X-CPA-AUTH-KIND</code> — <code>apikey</code> or <code>oauth</code>;</li>
+      <li><code>X-CPA-AUTH-HOST</code> — the upstream host, e.g. <code>openrouter.ai</code>;</li>
+      <li><code>X-Provimux-Account</code> — the opaque account marker;</li>
+      <li><code>X-Provimux-Entry</code> — the providers.dev entry (e.g. <code>openrouter/anthropic/claude-opus-5.5</code>), sent when Provimux can identify it.</li>
     </ul>
     <p>
-      A client that sends <code>X-Provimux-Protocol: 3</code> gets a request ID in place of the <code>X-Provimux</code> headers, and the receipt at the end.{" "}
-      <Ev {...P.receiptFields} backs="the receipt’s fields">Its fields</Ev> include the account, the entry, the cache lifetimes on the request, the tokens written to the cache and, for a subscription, whether
-      the plan covered the answer. A field Provimux can’t fill is <code>null</code>.
+      Clients sending <code>X-Provimux-Protocol: 3</code> get a request ID in place of the <code>X-Provimux</code> headers and a receipt at the end.{" "}
+      <Ev {...P.receiptFields} backs="the receipt’s fields">Receipt fields</Ev> cover the account, entry, requested cache lifetimes, tokens written to cache and (for a
+      subscription) whether the plan covered the reply; unknown fields are <code>null</code>.
     </p>
-    <p>To see them yourself, send a short message with curl. It prints them among a few other <code>X-</code> headers:</p>
+    <p>Check the headers directly with <code>curl</code>:</p>
     <pre>{`curl -si http://127.0.0.1:8317/v1/chat/completions \\
   -H "Authorization: Bearer <your client key>" \\
   -H "Content-Type: application/json" \\
@@ -161,59 +156,70 @@ const README = "https://github.com/ngvoicu/provimux/blob/v8.1.25-pmx.2/.github/R
   | grep -i "^x-"`}</pre>
   </Fold>
 
-  <h2>Which costs are only estimates</h2>
+  <h2 id="estimates-vs-bill">Estimates vs your real bill</h2>
   <p>
-    So OpenRouter answered. What that cost <Ev {...P.receiptFields} backs="no cost among them">isn’t on</Ev> the receipt. pi-provimux looks up the entry on providers.dev and works it out from{" "}
-    <Ev {...P.piPrices} backs="the cost at list prices, not your bill">list prices</Ev>. That’s an estimate, not your bill. When the receipt names no entry, a client should{" "}
-    <Ev {...P.whichEntry}>show no price</Ev> rather than guess one.
-  </p>
-  <p>
-    Savings, in Provimux’s web console, <Ev {...P.savings} backs="estimates at list prices">estimates</Ev> at list prices too. It adds up the usage of all your accounts by day and breaks it down by provider,
-    model and client key. You can see how much of this month went to OpenRouter, or to one person’s client key, but not this one request. Requests without a known price are
-    counted, but left out of the amounts. Two keys for the same provider and host are <Ev {...P.savings} backs="two keys of one provider counted together">counted together</Ev>, so Savings
-    can’t tell you which of two Anthropic keys spent more.
+    Attribution and billing live in different places. Knowing which tool shows an estimate versus an actual charge prevents surprises:
   </p>
 
-  <h2>Where the real charge is</h2>
+  <Table id="where-to-look" caption="What each place tells you—and what it cannot show." stack wide>
+    <thead>
+      <tr>
+        <th scope="col">Where you look</th>
+        <th scope="col">Scope</th>
+        <th scope="col">What it shows</th>
+        <th scope="col">What it cannot show</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row" data-label="Where you look">Headers / Protocol 3 receipt</th>
+        <td data-label="Scope">One request</td>
+        <td data-label="What it shows">Provider, access kind, account marker, providers.dev entry</td>
+        <td data-label="What it cannot show">Cost (<Ev {...P.receiptFields} backs="no cost among them">not on the receipt</Ev>)</td>
+      </tr>
+      <tr>
+        <th scope="row" data-label="Where you look">pi-provimux footer</th>
+        <td data-label="Scope">One request</td>
+        <td data-label="What it shows">Who answered + <Ev {...P.piPrices} backs="the cost at list prices, not your bill">list-price estimate</Ev> from providers.dev</td>
+        <td data-label="What it cannot show">Your actual invoice; <Ev {...P.whichEntry}>shows no price</Ev> if the entry is unknown</td>
+      </tr>
+      <tr>
+        <th scope="row" data-label="Where you look">Provimux Savings</th>
+        <td data-label="Scope">Daily / monthly totals</td>
+        <td data-label="What it shows"><Ev {...P.savings} backs="estimates at list prices">List-price estimates</Ev> by provider, model and client key, plus <Ev {...P.savings} backs="the cost OpenRouter reported">OpenRouter reported costs</Ev></td>
+        <td data-label="What it cannot show">Single requests, unpriced requests, or separate totals for <Ev {...P.savings} backs="two keys of one provider counted together">two keys on the same host</Ev></td>
+      </tr>
+      <tr>
+        <th scope="row" data-label="Where you look">Provider billing</th>
+        <td data-label="Scope">Account ledger</td>
+        <td data-label="What it shows">Real charges (e.g. <Ev {...P.activity} backs="your usage history">OpenRouter Activity</Ev>, Anthropic bill)</td>
+        <td data-label="What it cannot show">Which local client key sent the request</td>
+      </tr>
+    </tbody>
+  </Table>
+
   <p>
-    OpenRouter sends back <Ev {...P.charged} backs="the amount charged to your account">what it charged</Ev> with each answer. Savings adds those amounts up{" "}
-    <Ev {...P.savings} backs="the cost OpenRouter reported">separately</Ev>, beside its own estimate. To check the bill itself, open <Ev {...P.activity} backs="your usage history">Activity</Ev> on OpenRouter.
-  </p>
-  <p>
-    If Anthropic had answered, the charge would be on your Anthropic bill, and Savings would have only its estimate.
+    OpenRouter returns <Ev {...P.charged} backs="the amount charged to your account">the exact charge</Ev> with every reply, so Savings lists OpenRouter’s reported total beside
+    its own estimate. Anthropic does not return per-request cost, so for Anthropic traffic Savings only has its list-price estimate and the real total is on your Anthropic bill.
   </p>
 
-  <h2>A fallback can cost you a cache hit</h2>
+  <h2 id="fallback-cache-cost">Why a fallback can cost more than you expect</h2>
   <p>
-    The charge can also be higher than you expect. Anthropic’s prompt cache <Ev {...P.restart} backs="a conversation that changes accounts can meet a cold cache">doesn’t move</Ev> to OpenRouter with your conversation. OpenRouter may still
-    have a copy of its own from earlier. If it doesn’t, the first answer there can mean paying for the whole conversation again. I’ve
-    written about what that costs, and when a cache is worth keeping, in <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/">When is it worth keeping Pi’s cache warm?</a>
+    A prompt cache stays with the provider that created it. When a long chat falls back from Anthropic to OpenRouter, Anthropic’s cache{" "}
+    <Ev {...P.restart} backs="a conversation that changes accounts can meet a cold cache">does not move</Ev> with it—unless OpenRouter already holds a copy from earlier, your
+    first turn there pays to write the whole history again. See <a href="/articles/why-can-try-again-cost-a-dollar/">Why can “try again” cost a dollar?</a> for the full
+    prompt-caching math, and <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/">When is it worth keeping Pi’s cache warm?</a> for when refreshes pay.
   </p>
   <p>
-    Later messages there can miss the cache too. In a test of Claude Opus 5.5 that asked for a one-hour cache, the prompt was still
-    cached at 30 minutes and <Ev {...P.routerCache} backs="cached at 30 minutes, gone at 65">gone at 65</Ev>. There was no check at 60, so the test doesn’t say whether it lasts the full hour. It also went straight
-    to OpenRouter, so it’s no promise for requests through Provimux.
-  </p>
-
-  <h2>Which models your tools can see</h2>
-  <p>
-    The console’s Models page lists the names your accounts bring in, each with <Ev {...P.consoleRow} backs="the accounts behind a name">the accounts</Ev> that serve it, in the order
-    Provimux tries them. You can <Ev {...P.consoleExclude} backs="excluding a model">exclude</Ev> some, or let your tools see <Ev {...P.onlyVirtual}>only virtual models</Ev>, such as <code>opus</code>.
+    Cache lifetimes on a router can also differ from the direct API. In a direct test of Claude Opus 5.5 on OpenRouter requesting a one-hour cache, the prompt was still cached at
+    30 minutes and <Ev {...P.routerCache} backs="cached at 30 minutes, gone at 65">gone at 65</Ev> (with no check at 60). Because that probe went straight to OpenRouter, it is not
+    a guarantee for requests routed through Provimux.
   </p>
 
-  <h2>If one of them is a subscription</h2>
+  <h2 id="subscriptions-and-teams">Subscriptions and teams</h2>
   <p>
-    Provimux can also use a subscription login you own. Whether that’s allowed is up to <Ev {...P.subscriptions}>the provider’s terms</Ev>, and following them is up to you. For a
-    company, use <Ev {...P.accounts} backs="API keys for a company">API keys</Ev> billed to the company.
-  </p>
-  <p>
-    You can still see which account answered, but the price means less. What a Claude plan includes <Ev {...P.subscriptionPrice} backs="what a plan includes isn’t billed per token">isn’t billed</Ev> per token, so the API price is
-    only there to compare.
-  </p>
-
-  <h2>So why is it on your OpenRouter bill?</h2>
-  <p>
-    Because Anthropic refused the request and your second key answered it, while your editor went on saying <code>opus</code>. Look at the footer or the headers to see who answered. Take
-    a cost worked out from list prices as an estimate. What you paid is on the bill of whoever answered, and this time that’s OpenRouter.
+    Provimux can also route through a subscription login you own, subject to <Ev {...P.subscriptions}>the provider’s terms</Ev>; for company work, use{" "}
+    <Ev {...P.accounts} backs="API keys for a company">API keys</Ev> billed to the company. Attribution still works the same way, but list-price numbers are only for comparison
+    when usage comes out of a plan’s included allowance rather than <Ev {...P.subscriptionPrice} backs="what a plan includes isn’t billed per token">per-token billing</Ev>.
   </p>
 </Article>
