@@ -2,10 +2,6 @@
 
 Models: `muse-ember-1.1` and `muse-ember-1.0`, in Standard mode only.
 
-> **NOTE: Muse Ember 1.1 is free through December 15**
->
-> Muse Ember 1.1 (`muse-ember-1.1`) is free on Model API from December 8 until 11:59pm Pacific Time on December 15, 2026. After that, the rates below apply. While it's free, `muse-ember-1.1` is [rate limited](https://dev.meta.ai/docs/pricing-rate-limits#rate-limits) to 150 RPM and 3,000,000 TPM.
-
 Muse Ember 1.0 (`muse-ember-1.0`) bills requests with more than 200K input tokens at higher long-context rates. Muse Ember 1.1 has no long-context rates: it charges the same rate at any context length.
 
 Muse Ember 1.1 (`muse-ember-1.1`) rates:

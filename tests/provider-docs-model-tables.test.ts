@@ -18,7 +18,7 @@ import { ROOT } from "./helpers.ts";
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 const docs = (provider: string) => ProviderDocsFile.parse(parseDocsYaml(read("data/authored/provider-docs/" + provider + ".yaml")));
 const override = (provider: string) => OverrideFile.parse(yaml(read("data/authored/overrides/" + provider + ".yaml")));
-const today = "2026-12-12";
+const today = "2026-12-17";
 const sets = ["meta", "alibaba", "zai", "zhipuai"].map(docs);
 const overrides = ["meta", "alibaba", "zai-coding-plan"].map(override);
 const providers = ["meta", "alibaba", "zai", "zhipuai", "zai-coding-plan", "alibaba-token-plan", "alibaba-token-plan-cn"];
@@ -207,7 +207,14 @@ describe("published rates, controls and plan references", () => {
       { when: { context_tokens_gt: 200000 }, value: { input: 0.3, output: 1.5, cache_read: 0.012 } },
       { when: {}, value: { input: 0.1, output: 0.5, cache_read: 0.004 } },
     ]);
-    expect(entry("meta", "muse-ember-1.1").pricing.conditions.join()).toContain("December 15");
+    const ember11 = entry("meta", "muse-ember-1.1");
+    expect(ember11.pricing.rates.text).toMatchObject([{ when: {}, value: { input: 0.07, output: 0.35, cache_read: 0.002 } }]);
+    expect(ember11.pricing.conditions).toEqual([]);
+    expect(catalog.meta!.models["muse-spark-1.2-contributor"]).toBeUndefined();
+    expect(catalog.meta!.models["muse-spark-1.3-contributor"]).toBeUndefined();
+    expect(catalog.meta!.models["muse-image-2.0"]).toBeDefined();
+    expect(catalog.meta!.models["muse-video-2.0"]).toBeDefined();
+    expect(issues.filter((issue) => issue.target.startsWith("meta/") && (issue.code === "provider-docs-unrecorded" || issue.code === "provider-docs-unrecorded-orphan"))).toEqual([]);
   });
   it.each([max, small])("prices explicit writes only for %s on every endpoint", (id) => {
     const e = entry("alibaba", id);

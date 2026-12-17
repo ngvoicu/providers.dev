@@ -7,7 +7,7 @@ providers: [google]
 pages:
   pricing:
     url: https://aistudio.google.com/docs/pricing
-    read: "2026-12-12"
+    read: "2026-12-17"
   caching:
     url: https://aistudio.google.com/docs/caching
     read: "2026-12-12"
@@ -32,6 +32,12 @@ pages:
   gemini-decision-1:
     url: https://aistudio.google.com/docs/models/gemini-decision-1
     read: "2026-12-12"
+  gemini-decision-2:
+    url: https://aistudio.google.com/docs/models/gemini-decision-2
+    read: "2026-12-17"
+  lyria-4:
+    url: https://aistudio.google.com/docs/models/lyria-4
+    read: "2026-12-17"
   gemini-nano-banana-3:
     url: https://aistudio.google.com/docs/models/gemini-nano-banana-3
     read: "2026-12-12"
@@ -141,6 +147,16 @@ models:
       rows:
         - { input: 0.10, output: 0 }
 
+  gemini-decision-2:
+    row: Gemini Decision 2
+    limits:
+      page: gemini-decision-2
+      context_window: 262144
+    price:
+      page: pricing
+      rows:
+        - { input: 0.10, output: 0 }
+
   gemini-transcribe-1:
     row: Gemini Transcribe 1
     limits:
@@ -200,6 +216,14 @@ models:
       context_window: 131072
       max_output: 65536
 
+  # Music generation billed per song ($0.10 per request, not per token); record token limits only.
+  lyria-4:
+    row: Lyria 4
+    limits:
+      page: lyria-4
+      context_window: 1048576
+      max_output: 65536
+
 quotes:
   - page: gemini-4-carbon
     states: max_output
@@ -257,7 +281,6 @@ quotes:
 
 not_taken:
   - rows:
-      - Gemini 4 Argon
       - Gemini 3.8 Flash
       - Gemini 3.6 Flash
       - Gemini 3.5 Transcribe
@@ -291,6 +314,10 @@ not_taken:
   - rows:
       - Genie 4
     reason: World streaming with a separate video meter and no published token window.
+  - rows:
+      - Gemini Live 1
+      - Gemini Live Duplex 1
+    reason: Live audio/video models on the pricing page with no entry in the imported models.dev catalog yet.
 
 unrecorded:
   deep-research-max-preview-04-2026: Earlier agentic research preview; published from models.dev.

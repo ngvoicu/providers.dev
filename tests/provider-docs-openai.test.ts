@@ -1,6 +1,6 @@
 // Offline, deterministic tests for OpenAI's provider-docs source (`data/authored/provider-docs/openai.yaml`) and
 // strict live-page checker (`src/core/provider-docs/openai.ts`): cell parsers, 12 saved fixtures (2026-12-07,
-// 2026-12-11 and 2026-12-15, the pricing page with its seven Healthcare model configurations),
+// 2026-12-11 and 2026-12-17, the pricing page with its seven Healthcare model configurations),
 // exact `docsCost` parity against imported models.dev OpenAI models, schema/factor refusal guards, surgical
 // `differs` withdrawal (including `max_input` and `30m`/`12h` cache TTLs), HTML fallback, and PDS-03 one-rule
 // compliance with existing hand overrides. Zero network requests.
@@ -150,7 +150,7 @@ describe("OpenAI strict cell parsers and table extractor", () => {
 describe("openai.yaml against saved fixtures and models.dev parity", () => {
   it("supportsOpenAiDocsSet matches only openai-docs and confirms all 12 saved pages with zero diffs, unreadable items, or warnings", () => {
     expect(supportsOpenAiDocsSet(openaiFile)).toBe(true);
-    const result = checkOpenAiDocsSet({ file: openaiFile, fetched: allOpenAiFixtures(), today: "2026-12-15" });
+    const result = checkOpenAiDocsSet({ file: openaiFile, fetched: allOpenAiFixtures(), today: "2026-12-17" });
     const pages = Object.values(result.pages);
     expect(pages).toHaveLength(12);
     for (const p of pages) {
@@ -159,7 +159,7 @@ describe("openai.yaml against saved fixtures and models.dev parity", () => {
       expect(p.warnings, p.url).toEqual([]);
       expect(p.status, p.url).toBe("confirmed");
       expect(p.outcome, p.url).toBe("confirmed");
-      expect(p.confirmed, p.url).toBe("2026-12-15");
+      expect(p.confirmed, p.url).toBe("2026-12-17");
       expect(p.matched_facts, p.url).toBe(p.total_facts);
     }
     const totalFacts = pages.reduce((sum, p) => sum + p.total_facts, 0);
@@ -168,23 +168,23 @@ describe("openai.yaml against saved fixtures and models.dev parity", () => {
     expect(totalFacts).toBe(523);
     expect(result.pages.pricing!.total_facts).toBe(476);
     for (const model of ["gpt-6.3-astra", "gpt-6.2-astra"]) {
-      expect(result.values[model]?.price, model).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-15" });
-      expect(result.values[model]?.cache_long, model).toEqual({ page: "prompt-caching", status: "confirmed", confirmed: "2026-12-15" });
+      expect(result.values[model]?.price, model).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-17" });
+      expect(result.values[model]?.cache_long, model).toEqual({ page: "prompt-caching", status: "confirmed", confirmed: "2026-12-17" });
     }
-    expect(result.values["gpt-6.3-astra"]?.input_window).toEqual({ page: "gpt-6-3-astra", status: "confirmed", confirmed: "2026-12-15" });
-    expect(result.values["gpt-6.3-astra"]?.max_output).toEqual({ page: "gpt-6-3-astra", status: "confirmed", confirmed: "2026-12-15" });
+    expect(result.values["gpt-6.3-astra"]?.input_window).toEqual({ page: "gpt-6-3-astra", status: "confirmed", confirmed: "2026-12-17" });
+    expect(result.values["gpt-6.3-astra"]?.max_output).toEqual({ page: "gpt-6-3-astra", status: "confirmed", confirmed: "2026-12-17" });
     // The model page states no default effort for GPT-6.3 Astra: the record states none.
     expect(result.values["gpt-6.3-astra"]?.default_effort).toBeUndefined();
-    expect(result.values["gpt-6.2-astra"]?.input_window).toEqual({ page: "gpt-6-2-astra", status: "confirmed", confirmed: "2026-12-15" });
-    expect(result.values["gpt-6.1-sol"]?.default_effort).toEqual({ page: "gpt-6-1-sol", status: "confirmed", confirmed: "2026-12-15" });
-    expect(result.values["chat-latest"]?.price).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-15" });
-    expect(result.values["gpt-6-astra-healthcare"]?.price).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-15" });
+    expect(result.values["gpt-6.2-astra"]?.input_window).toEqual({ page: "gpt-6-2-astra", status: "confirmed", confirmed: "2026-12-17" });
+    expect(result.values["gpt-6.1-sol"]?.default_effort).toEqual({ page: "gpt-6-1-sol", status: "confirmed", confirmed: "2026-12-17" });
+    expect(result.values["chat-latest"]?.price).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-17" });
+    expect(result.values["gpt-6-astra-healthcare"]?.price).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-17" });
   });
 
-  it("reads the pricing page of 2026-12-15: Batch and Flex under one heading, one Ultrafast table, the list rate as a stated factor, the audio row", () => {
+  it("reads the pricing page of 2026-12-17: Batch and Flex under one heading, one Ultrafast table, the list rate as a stated factor, the audio row", () => {
     const pricingMd = readFileSync(join(OPENAI_FIXTURES, "pricing.md"), "utf8");
     const pricingUrl = openaiFile.pages.pricing!.url;
-    const check = (file: typeof openaiFile, body = pricingMd) => checkOpenAiDocsSet({ file, fetched: allOpenAiFixtures({ pricing: okMd(pricingUrl, body) }), today: "2026-12-15" });
+    const check = (file: typeof openaiFile, body = pricingMd) => checkOpenAiDocsSet({ file, fetched: allOpenAiFixtures({ pricing: okMd(pricingUrl, body) }), today: "2026-12-17" });
     // A Batch cell under the sub-heading "Batch" is read as the batch price.
     const batch = check(openaiFile, pricingMd.replace("| gpt-6.3-astra | $4.00 | $20.00 |", "| gpt-6.3-astra | $4.50 | $20.00 |"));
     expect(batch.values["gpt-6.3-astra"]?.price?.status).toBe("differs");
@@ -521,7 +521,7 @@ describe("OpenAI drift detection, unreadable formats, warnings, and HTML fallbac
 describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsCheck integration", () => {
   it("applies provider-docs to unoverridden entries (and subscription references), silences hand-overridden entries, and withdraws cleanly", () => {
     const dataDir = smallOpenAiDataDir();
-    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-15T15:00:00Z") });
+    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-17T15:00:00Z") });
     expect(report.ok).toBe(true);
     const site = join(dataDir, "published", "site", "data");
     const index = JSON.parse(readFileSync(join(site, "index.json"), "utf8")) as Index;
@@ -558,7 +558,7 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
     ]);
 
     // Unoverridden entries receive provider-docs (and Codex reference entries follow). With no stored check, each
-    // value has the day its page was read: pricing 2026-12-15, GPT-6.3 Astra 2026-12-11, the others 2026-12-07.
+    // value has the day its page was read: pricing 2026-12-17, GPT-6.3 Astra 2026-12-11, the others 2026-12-07.
     for (const ref of [
       "openai/gpt-6.3-astra",
       "openai/gpt-6.2-astra",
@@ -571,7 +571,7 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
     ]) {
       const s = index.entries.find((e) => e.ref === ref)!;
       const limitsRead = ref === "openai/gpt-6.3-astra" ? "2026-12-11" : "2026-12-07";
-      expect(s.safe.price, ref).toMatchObject({ source: "provider-docs", date: "2026-12-15", agreement: "agree" });
+      expect(s.safe.price, ref).toMatchObject({ source: "provider-docs", date: "2026-12-17", agreement: "agree" });
       expect(s.safe.input_window, ref).toMatchObject({ source: "provider-docs", scope: "input", date: limitsRead, agreement: "agree" });
       expect(s.safe.max_output, ref).toMatchObject({ source: "provider-docs", date: limitsRead, agreement: "agree" });
     }
@@ -602,7 +602,7 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
       "gpt-6.3-astra-healthcare", "gpt-6.1-terra-healthcare", "gpt-6-luna-healthcare",
     ]) {
       const row = index.entries.find((entry) => entry.ref === `openai/${id}`)!;
-      expect(row.safe.price, id).toMatchObject({ source: "provider-docs", date: "2026-12-15", agreement: "agree" });
+      expect(row.safe.price, id).toMatchObject({ source: "provider-docs", date: "2026-12-17", agreement: "agree" });
       expect(row.safe.input_window.source, id).toBe("models.dev");
       expect(row.safe.max_output.source, id).toBe("models.dev");
       const pricing = entries[id]!.providers_dev.pricing;
@@ -635,17 +635,17 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
         pricing: okMd(openaiFile.pages.pricing!.url, changedPricing),
         "chat-latest": okMd(openaiFile.pages["chat-latest"]!.url, changedChat),
       }),
-      today: "2026-12-15",
+      today: "2026-12-17",
     });
     const withdrawnDir = smallOpenAiDataDir({ checkFile: { schema: 1, sets: { "openai-docs": checkSet } } });
-    const wReport = publish({ dataDir: withdrawnDir, rootDir: ROOT, now: () => new Date("2026-12-15T12:00:00Z") });
+    const wReport = publish({ dataDir: withdrawnDir, rootDir: ROOT, now: () => new Date("2026-12-17T12:00:00Z") });
     expect(wReport.ok).toBe(true);
     const wIndex = JSON.parse(readFileSync(join(withdrawnDir, "published/site/data/index.json"), "utf8")) as Index;
     expect(wIndex.entries.find((e) => e.ref === "openai/gpt-6.2-astra")!.safe.price.source).toBe("models.dev");
     expect(wIndex.entries.find((e) => e.ref === "openai-codex/gpt-6.2-astra")!.safe.price.source).toBe("models.dev");
-    expect(wIndex.entries.find((e) => e.ref === "openai/gpt-6.2-sol")!.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-15" });
+    expect(wIndex.entries.find((e) => e.ref === "openai/gpt-6.2-sol")!.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-17" });
     expect(wIndex.entries.find((e) => e.ref === "openai/chat-latest")!.safe.input_window.source).toBe("models.dev");
-    expect(wIndex.entries.find((e) => e.ref === "openai/chat-latest")!.safe.max_output).toMatchObject({ source: "provider-docs", date: "2026-12-15" });
+    expect(wIndex.entries.find((e) => e.ref === "openai/chat-latest")!.safe.max_output).toMatchObject({ source: "provider-docs", date: "2026-12-17" });
 
     // Generalized 30m/12h TTL withdrawal in applyDocsCheck.
     const ttlSet = structuredClone(checkSet);
@@ -736,7 +736,7 @@ describe("provider-docs-withdrawn on annotated and hand-corrected entries", () =
             "| gpt-6.2-astra-healthcare (short context) | $9.50 | $40.00 |",
           ).replace("| gpt-6-astra | $10.00 |", "| gpt-6-astra | $11.00 |"),
       }),
-      today: "2026-12-15",
+      today: "2026-12-17",
     });
     expect(checkSet.values["gpt-6.2-astra-healthcare"]!.price!.status).toBe("differs");
 
@@ -746,7 +746,7 @@ describe("provider-docs-withdrawn on annotated and hand-corrected entries", () =
       overrides: [openaiOverrides],
       access: { default: "api", default_basis: "test", patterns: [], providers: { openai: { access: "api", basis: "test" } } },
       routes: {},
-      upstreamDate: "2026-12-15",
+      upstreamDate: "2026-12-17",
       providerDocs: [openaiFile],
       providerDocsCheck: { schema: 1, sets: { "openai-docs": checkSet } },
     });
@@ -882,8 +882,8 @@ describe("GPT-6.3 Astra's audio input: the two rates the pricing page prints", (
 
   it("checks both audio cells on the page and withdraws on either", () => {
     const pricingMd = readFileSync(join(OPENAI_FIXTURES, "pricing.md"), "utf8");
-    const check = (body: string) => checkOpenAiDocsSet({ file: openaiFile, fetched: allOpenAiFixtures({ pricing: okMd(openaiFile.pages.pricing!.url, body) }), today: "2026-12-15" });
-    expect(check(pricingMd).values["gpt-6.3-astra"]!.price).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-15" });
+    const check = (body: string) => checkOpenAiDocsSet({ file: openaiFile, fetched: allOpenAiFixtures({ pricing: okMd(openaiFile.pages.pricing!.url, body) }), today: "2026-12-17" });
+    expect(check(pricingMd).values["gpt-6.3-astra"]!.price).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-17" });
     const cached = check(edited(pricingMd, "| gpt-6.3-astra | Audio | $8.00 | $0.40 |", "| gpt-6.3-astra | Audio | $8.00 | $0.50 |"));
     expect(cached.values["gpt-6.3-astra"]!.price!.status).toBe("differs");
     expect(cached.values["gpt-6.3-astra"]!.price!.detail).toContain("audio.cache_read (Audio understanding pricing): authored $0.40, live $0.50");
@@ -905,7 +905,7 @@ describe("GPT-6.3 Astra's audio input: the two rates the pricing page prints", (
       join(dataDir, "upstream/providers/github-copilot.json"),
       JSON.stringify({ id: "github-copilot", name: "GitHub Copilot", models: { "gpt-6.3-astra": imported("github-copilot") } }),
     );
-    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-15T15:00:00Z") });
+    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-17T15:00:00Z") });
     expect(report.ok).toBe(true);
     const site = join(dataDir, "published", "site", "data");
     const rawMeta = JSON.parse(readFileSync(join(site, "meta.json"), "utf8")) as Meta | { data: Meta };
@@ -956,7 +956,7 @@ describe("the healthcare configurations of December 11, 2026", () => {
     },
   };
   const pricingMd = readFileSync(join(OPENAI_FIXTURES, "pricing.md"), "utf8");
-  const check = (body: string, file = openaiFile) => checkOpenAiDocsSet({ file, fetched: allOpenAiFixtures({ pricing: okMd(file.pages.pricing!.url, body) }), today: "2026-12-15" });
+  const check = (body: string, file = openaiFile) => checkOpenAiDocsSet({ file, fetched: allOpenAiFixtures({ pricing: okMd(file.pages.pricing!.url, body) }), today: "2026-12-17" });
 
   it("states the printed Standard and Fast rows, regional processing and web search, and nothing the page leaves out", () => {
     for (const id of ids) {
@@ -994,7 +994,7 @@ describe("the healthcare configurations of December 11, 2026", () => {
   it("confirms their prices on the saved page and reads no limit, lifetime or effort for them", () => {
     const result = check(pricingMd);
     for (const id of ids) {
-      expect(result.values[id], id).toEqual({ price: { page: "pricing", status: "confirmed", confirmed: "2026-12-15" } });
+      expect(result.values[id], id).toEqual({ price: { page: "pricing", status: "confirmed", confirmed: "2026-12-17" } });
     }
     expect(result.pages.pricing!.warnings).toEqual([]);
   });
@@ -1041,7 +1041,7 @@ describe("the healthcare configurations of December 11, 2026", () => {
 
   it("publishes them from OpenAI's documentation with the promotion beside the price, and the rest from models.dev", () => {
     const dataDir = smallOpenAiDataDir();
-    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-15T15:00:00Z") });
+    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-17T15:00:00Z") });
     expect(report.ok).toBe(true);
     const site = join(dataDir, "published", "site", "data");
     const index = JSON.parse(readFileSync(join(site, "index.json"), "utf8")) as Index;
@@ -1054,7 +1054,7 @@ describe("the healthcare configurations of December 11, 2026", () => {
     for (const id of ids) {
       expect(meta.issues.filter((issue) => issue.target?.startsWith(`openai/${id}`)), id).toEqual([]);
       const row = index.entries.find((entry) => entry.ref === `openai/${id}`)!;
-      expect(row.safe.price, id).toMatchObject({ source: "provider-docs", date: "2026-12-15", agreement: "agree" });
+      expect(row.safe.price, id).toMatchObject({ source: "provider-docs", date: "2026-12-17", agreement: "agree" });
       // No page states their limits or cache lifetimes: those stay models.dev's.
       expect(row.safe.input_window.source, id).toBe("models.dev");
       expect(row.safe.max_output.source, id).toBe("models.dev");
@@ -1063,7 +1063,7 @@ describe("the healthcare configurations of December 11, 2026", () => {
       const pricing = entries[id]!.providers_dev.pricing;
       expect(pricing.conditions, id).toEqual(["OpenAI calls this price promotional, available at least through December 31, 2026. It states no price for after that."]);
       expect(pricing.evidence.map((item) => [item.url, item.date]), id).toEqual([
-        ["https://developers.openai.com/api/docs/pricing", "2026-12-15"],
+        ["https://developers.openai.com/api/docs/pricing", "2026-12-17"],
         ["https://developers.openai.com/api/docs/pricing#healthcare-model-configurations", "2026-12-13"],
       ]);
       expect(pricing.rules, id).not.toBeNull();

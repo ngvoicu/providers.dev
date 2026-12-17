@@ -132,14 +132,14 @@
     },
     "ali-prime": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/happywan-prime",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/happywan-prime.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/happywan-prime.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-17",
      "confirmed": "2026-12-12",
      "status": "unreadable",
      "outcome": "unreadable",
-     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/happywan-prime.md",
-     "final_url": "https://www.alibabacloud.com/help/en/model-studio/happywan-prime.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown;charset=UTF-8",
      "format": "markdown",
@@ -852,6 +852,27 @@
      "unreadable": [],
      "warnings": []
     },
+    "gemini-decision-2": {
+     "url": "https://aistudio.google.com/docs/models/gemini-decision-2",
+     "read": "2026-12-17",
+     "checked": "2026-12-17",
+     "confirmed": "2026-12-17",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-decision-2.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-decision-2.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "7152e52c1ba042d7e4a48755dd051a31a2782460974dbfd337e69323ecefa1eb",
+     "authored_sha256": "72d5ebcf4e526523684e5aa5fa3cd028fa9dbfd88e9c985c5280a4059622c579",
+     "matched_facts": 1,
+     "total_facts": 1,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
     "gemini-nano-banana-3": {
      "url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
      "fetch_url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3.md",
@@ -936,9 +957,30 @@
      "unreadable": [],
      "warnings": []
     },
+    "lyria-4": {
+     "url": "https://aistudio.google.com/docs/models/lyria-4",
+     "read": "2026-12-17",
+     "checked": "2026-12-17",
+     "confirmed": "2026-12-17",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "fetch_url": "https://aistudio.google.com/docs/models/lyria-4.md",
+     "final_url": "https://aistudio.google.com/docs/models/lyria-4.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "f1e4b7ef29ce18d7f05ad30d3f1587ba0ee0e52fa62cd1400209f5298feedaaa",
+     "authored_sha256": "ae8b5ff6a3f8dc030f6d6b2e3ccd70b2412fce6fc17e4d4f9d196d2a9dc1873b",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
     "pricing": {
      "url": "https://aistudio.google.com/docs/pricing",
-     "read": "2026-12-12",
+     "read": "2026-12-17",
      "checked": "2026-12-17",
      "confirmed": "2026-12-17",
      "status": "confirmed",
@@ -950,18 +992,12 @@
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
      "content_sha256": "20dbf3e997e12910b4d4d0fa51d8c12715ec8c2401e0e78d7e22b0a01d0fec37",
-     "authored_sha256": "c80a623794dcc6b106eded4a229850a740506ba966385ebc4d8ad2b3283efaf9",
-     "matched_facts": 57,
-     "total_facts": 57,
+     "authored_sha256": "50450706b7dd577468f9440f8dc8f6517f150edecbed5a5add7f7eb216e89eab",
+     "matched_facts": 59,
+     "total_facts": 59,
      "differences": [],
      "unreadable": [],
-     "warnings": [
-      "new on the page: Gemini Live 1",
-      "new on the page: Gemini Live Duplex 1",
-      "new on the page: Lyria 4",
-      "new on the page: Gemini Decision 2",
-      "gone from the page: Gemini 4 Argon"
-     ]
+     "warnings": []
     },
     "thinking": {
      "url": "https://aistudio.google.com/docs/thinking",
@@ -1083,6 +1119,18 @@
       "confirmed": "2026-12-17"
      }
     },
+    "gemini-decision-2": {
+     "input_window": {
+      "page": "gemini-decision-2",
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
+     },
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
+     }
+    },
     "gemini-nano-banana-3": {
      "input_window": {
       "page": "gemini-nano-banana-3",
@@ -1145,6 +1193,18 @@
       "status": "confirmed",
       "confirmed": "2026-12-17"
      }
+    },
+    "lyria-4": {
+     "input_window": {
+      "page": "lyria-4",
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
+     },
+     "max_output": {
+      "page": "lyria-4",
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
+     }
     }
    }
   },
@@ -1195,11 +1255,11 @@
     },
     "meta-prices": {
      "url": "https://dev.meta.ai/docs/pricing-rate-limits",
-     "read": "2026-12-12",
+     "read": "2026-12-17",
      "checked": "2026-12-17",
-     "confirmed": "2026-12-12",
-     "status": "unreadable",
-     "outcome": "unreadable",
+     "confirmed": "2026-12-17",
+     "status": "confirmed",
+     "outcome": "confirmed",
      "fetch_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
      "final_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
      "redirected": false,
@@ -1207,20 +1267,11 @@
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
      "content_sha256": "a084ca67032001ea0ae1ec1f970cc76e0812b652f623dd1ecd5aadad3fcc2387",
-     "authored_sha256": "3434a3cea1b6cef13f96ba190a04901ed1a0b9968889e0ff163a6c0800fe9e15",
+     "authored_sha256": "ae1b9c1eda638f5ef3c2bc8cfc4a20f314be9929ef9a9a98fb0b266cd4dfed09",
      "matched_facts": 15,
-     "total_facts": 17,
+     "total_facts": 15,
      "differences": [],
-     "unreadable": [
-      {
-       "target": "meta-prices#quote.price_conditions",
-       "reason": "quote missing or reworded for price_conditions: is free on Model API from December 8 until 11:59pm Pacific Time on December 15, 2026."
-      },
-      {
-       "target": "muse-ember-1.0#price",
-       "reason": "missing or ambiguous muse-ember-1.0 price bands"
-      }
-     ],
+     "unreadable": [],
      "warnings": []
     }
    },
@@ -1238,9 +1289,8 @@
      },
      "price": {
       "page": "meta-prices",
-      "status": "unreadable",
-      "confirmed": "2026-12-12",
-      "detail": "missing or ambiguous muse-ember-1.0 price bands"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      }
     },
     "muse-ember-1.1": {
@@ -1459,25 +1509,20 @@
      "fetch_url": "https://developers.openai.com/api/docs/pricing.md",
      "final_url": "https://developers.openai.com/api/docs/pricing.md",
      "redirected": false,
-     "read": "2026-12-15",
+     "read": "2026-12-17",
      "checked": "2026-12-17",
-     "confirmed": "2026-12-15",
-     "status": "unreadable",
-     "outcome": "unreadable",
+     "confirmed": "2026-12-17",
+     "status": "confirmed",
+     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
      "content_sha256": "a8d6b654e36f1ef0d56afee52e32c0805fecd9fb09ea1a45834b6fb830bfb262",
-     "authored_sha256": "bb09c780c9f1d3977bbe6ed74bba30c9cd2eb3681882536a900530969186c382",
-     "matched_facts": 475,
+     "authored_sha256": "2e9156dab637ddf2203311cc0eaac9f677b4b8e2cd3bc6b72131d99537ddc947",
+     "matched_facts": 476,
      "total_facts": 476,
      "differences": [],
-     "unreadable": [
-      {
-       "target": "pricing#quote.context_tier",
-       "reason": "quote missing or reworded for context_tier: \"Use Short for up to 272,000 input tokens. Above that, use Long where available. For GPT‑6…\""
-      }
-     ],
+     "unreadable": [],
      "warnings": []
     },
     "prompt-caching": {
@@ -1554,9 +1599,8 @@
      },
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1582,9 +1626,8 @@
     "gpt-6-astra-healthcare": {
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      }
     },
     "gpt-6-luna": {
@@ -1600,9 +1643,8 @@
      },
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1633,9 +1675,8 @@
     "gpt-6-luna-healthcare": {
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      }
     },
     "gpt-6-sol": {
@@ -1651,9 +1692,8 @@
      },
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1694,9 +1734,8 @@
      },
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1727,9 +1766,8 @@
     "gpt-6.1-sol-healthcare": {
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      }
     },
     "gpt-6.1-terra": {
@@ -1745,9 +1783,8 @@
      },
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1778,9 +1815,8 @@
     "gpt-6.1-terra-healthcare": {
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      }
     },
     "gpt-6.2-astra": {
@@ -1796,9 +1832,8 @@
      },
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1824,9 +1859,8 @@
     "gpt-6.2-astra-healthcare": {
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      }
     },
     "gpt-6.2-sol": {
@@ -1842,9 +1876,8 @@
      },
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1870,9 +1903,8 @@
     "gpt-6.2-sol-healthcare": {
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      }
     },
     "gpt-6.3-astra": {
@@ -1888,9 +1920,8 @@
      },
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1916,9 +1947,8 @@
     "gpt-6.3-astra-healthcare": {
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-15",
-      "detail": "context tier threshold quote missing or reworded"
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
      }
     }
    }

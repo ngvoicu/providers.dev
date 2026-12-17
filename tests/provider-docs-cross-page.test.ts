@@ -91,10 +91,10 @@ describe.each([
 describe("Gemini non-Batch cache write schedules", () => {
   const file = docs("google");
   const scheduled = ["gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen"];
-  const unrelated = ["gemini-decision-1", "gemini-transcribe-1", "gemini-transcribe-live-1"];
-  const baseline = check(file, "2026-12-14");
+  const unrelated = ["gemini-decision-1", "gemini-decision-2", "gemini-transcribe-1", "gemini-transcribe-live-1"];
+  const baseline = check(file, "2026-12-18");
   const drift = (body: string) => body.replace("cost 1.25x", "cost 1.50x");
-  const changed = check(file, "2026-12-15", { pricing: drift }, baseline);
+  const changed = check(file, "2026-12-19", { pricing: drift }, baseline);
   const exemption = "* Batch API: Batch jobs are not part of this change and continue to use free implicit caching with no " +
     "cache-write charges for now. Batch API support for the updated caching model will follow in a future update.\n";
   const later = "will follow in a future update.";
@@ -354,13 +354,13 @@ describe("Gemini non-Batch cache write schedules", () => {
     ["offline", "503"],
     ["unfetched", "omit"],
   ])("holds the previous date and any previous withdrawal when the exemption is %s", (_name, caching) => {
-    const held = check(file, "2026-12-23", { caching }, baseline);
-    const withdrawn = check(file, "2026-12-23", { caching }, changed);
+    const held = check(file, "2026-12-27", { caching }, baseline);
+    const withdrawn = check(file, "2026-12-27", { caching }, changed);
     const recovered = check(file, "2027-01-03", {}, withdrawn);
     for (const id of scheduled) {
       const record = file.models[id]!;
-      expect(held.values[id]!.price).toMatchObject({ page: "pricing", status: caching === "omit" ? "unchecked" : "unreadable", confirmed: "2026-12-14" });
-      expect(docsDates(file, record, held, id).price).toEqual({ date: "2026-12-14", evidence_url: file.pages.pricing!.url });
+      expect(held.values[id]!.price).toMatchObject({ page: "pricing", status: caching === "omit" ? "unchecked" : "unreadable", confirmed: "2026-12-18" });
+      expect(docsDates(file, record, held, id).price).toEqual({ date: "2026-12-18", evidence_url: file.pages.pricing!.url });
       expect(applyDocsCheck(file, id, record, held).withdrawn).toEqual([]);
       expect(changed.values[id]!.price!.status).toBe("differs");
       expect(withdrawn.values[id]!.price).toEqual(changed.values[id]!.price);
@@ -369,8 +369,8 @@ describe("Gemini non-Batch cache write schedules", () => {
       expect(applyDocsCheck(file, id, record, recovered).record.price).toEqual(record.price);
     }
     for (const id of unrelated) {
-      expect(held.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-23" });
-      expect(withdrawn.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-23" });
+      expect(held.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-27" });
+      expect(withdrawn.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-27" });
     }
   });
 
@@ -458,10 +458,10 @@ describe("Gemini non-Batch cache write schedules", () => {
     ["a cached read discount heading on written tokens outside the section", replaced("### What breaks your cache",
       () => "### Tokens written to the cache get the 95% discount on cached reads")],
   ])("renews the schedule through %s", (_name, caching) => {
-    const result = check(file, "2026-12-23", { caching }, changed);
+    const result = check(file, "2026-12-27", { caching }, changed);
     expect(result.pages.caching!.status).toBe("confirmed");
     for (const id of scheduled) {
-      expect(result.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-23" });
+      expect(result.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-27" });
       expect(applyDocsCheck(file, id, file.models[id]!, result).record.price).toEqual(file.models[id]!.price);
     }
   });
@@ -502,9 +502,9 @@ describe("Gemini non-Batch cache write schedules", () => {
   });
 
   it("does not make the price depend on the unrelated cache control quotes", () => {
-    const result = check(file, "2026-12-23", { caching: (body) => body.replace("All Gemini 4 models support implicit caching only.", "") }, baseline);
+    const result = check(file, "2026-12-27", { caching: (body) => body.replace("All Gemini 4 models support implicit caching only.", "") }, baseline);
     expect(result.pages.caching!.status).toBe("unreadable");
-    for (const id of scheduled) expect(result.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-23" });
+    for (const id of scheduled) expect(result.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-27" });
   });
 
   it("binds the pricing fingerprint to the caching source and exemption quote only", () => {
@@ -568,16 +568,16 @@ describe("Gemini caching headings stating a billing rule, as published", () => {
   const expected = (source: string, date: string) =>
     Object.fromEntries(scheduled.map((id) => [id, { stamp: [source, date], ...RATES[id] }]));
 
-  const baseline = check(file, "2026-12-12");
-  const changed = check(file, "2026-12-22", { pricing: drift }, baseline);
+  const baseline = check(file, "2026-12-17");
+  const changed = check(file, "2026-12-27", { pricing: drift }, baseline);
 
   it("withdraws the pricing page's 1.25x to 1.50x change to models.dev at the same rates", () => {
-    expect(published(baseline, "2026-12-12")).toEqual(expected("provider-docs", "2026-12-12"));
+    expect(published(baseline, "2026-12-17")).toEqual(expected("provider-docs", "2026-12-17"));
     for (const id of scheduled) {
-      expect(changed.values[id]!.price).toMatchObject({ status: "differs", confirmed: "2026-12-12" });
+      expect(changed.values[id]!.price).toMatchObject({ status: "differs", confirmed: "2026-12-17" });
       expect(applyDocsCheck(file, id, file.models[id]!, changed).withdrawn.map((item) => item.quantity)).toEqual(["price"]);
     }
-    expect(published(changed, "2026-12-22")).toEqual(expected("models.dev", "2026-12-11"));
+    expect(published(changed, "2026-12-27")).toEqual(expected("models.dev", "2026-12-11"));
   });
 
   const STATING = [
@@ -626,17 +626,17 @@ describe("Gemini caching headings stating a billing rule, as published", () => {
     for (const id of scheduled) {
       const record = file.models[id]!;
       expect(held.values[id]!.price).toEqual({
-        page: "pricing", status: "unreadable", confirmed: "2026-12-12", detail: "missing or ambiguous " + id + " scheduled_cache_write.input_factor",
+        page: "pricing", status: "unreadable", confirmed: "2026-12-17", detail: "missing or ambiguous " + id + " scheduled_cache_write.input_factor",
       });
-      expect(docsDates(file, record, held, id).price).toEqual({ date: "2026-12-12", evidence_url: file.pages.pricing!.url });
+      expect(docsDates(file, record, held, id).price).toEqual({ date: "2026-12-17", evidence_url: file.pages.pricing!.url });
       expect(applyDocsCheck(file, id, record, held).withdrawn).toEqual([]);
       expect(kept.values[id]!.price).toEqual(changed.values[id]!.price);
       expect(applyDocsCheck(file, id, record, kept).record.price).toBeUndefined();
-      expect(direct.values[id]!.price).toMatchObject({ status: "differs", confirmed: "2026-12-12" });
+      expect(direct.values[id]!.price).toMatchObject({ status: "differs", confirmed: "2026-12-17" });
       expect(recovered.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2027-01-08" });
       expect(applyDocsCheck(file, id, record, recovered).record.price).toEqual(record.price);
     }
-    expect(published(held, "2026-12-30")).toEqual(expected("provider-docs", "2026-12-12"));
+    expect(published(held, "2026-12-30")).toEqual(expected("provider-docs", "2026-12-17"));
     expect(published(kept, "2026-12-30")).toEqual(expected("models.dev", "2026-12-11"));
     expect(published(direct, "2026-12-30")).toEqual(expected("models.dev", "2026-12-11"));
     expect(published(recovered, "2027-01-08")).toEqual(expected("provider-docs", "2027-01-08"));

@@ -321,7 +321,7 @@ const OTHER_NOTES: readonly (readonly [opening: string, sentences: number | read
   ["These apply to the reasoning models above.", 1],
   ["Cached input costs less:", CACHED_INPUT],
   ["Web search grounding:", 2],
-  ["NOTE: Muse Image search is included", 2],
+  ["NOTE: Muse Image 1 search is included", 2],
 ];
 
 /** A block that is one of the other notes: its opening words, its sentences, and no words on the tiers. */

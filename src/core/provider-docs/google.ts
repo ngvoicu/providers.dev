@@ -314,8 +314,8 @@ function checkPrice(
   const text = section?.body ?? "";
   const tabs = priceTabs(text);
   const transcription = id === "gemini-transcribe-1" || id === "gemini-transcribe-live-1";
-  const decision = id === "gemini-decision-1";
-  const headingMatches = section?.id === (decision ? "gemini-decision" : id) && text.includes("[`" + id + "`]");
+  const decision = id === "gemini-decision-1" || id === "gemini-decision-2";
+  const headingMatches = section?.id === (id === "gemini-decision-1" ? "gemini-decision" : id) && text.includes("[`" + id + "`]");
   const tiers = [
     { name: "standard", rows: price.rows },
     ...(price.batch ? [{ name: "batch", rows: price.batch }] : []),

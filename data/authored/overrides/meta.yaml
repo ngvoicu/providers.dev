@@ -57,12 +57,29 @@ rules:
           "By default a cached prefix lives in memory and is evicted under pressure or after inactivity." "in_memory":
           "Keep the cache in memory (the default behavior). Fastest access; evicted under memory pressure." "24h":
           "Request extended retention, keeping the cached prefix active for longer, up to 24 hours."
-  - models: [muse-ember-1.1]
-    price_conditions:
-      - "Meta lists these standard rates after a free Model API promotion from December 8 through December 15, 2026 at 11:59 pm Pacific time."
-    reason: Meta's rate table distinguishes the standard price from a time-limited promotion.
+  # ---- Removed Contributor-mode API variants: Meta removed muse-spark-1.2-contributor and muse-spark-1.3-contributor
+  # from Model API and Muse Code pay-as-you-go on December 16, 2026. Contributor mode is available only with a Muse Code
+  # subscription (meta-subscription). They are not listed on the paid Model API provider.
+  - models: [muse-spark-1.2-contributor, muse-spark-1.3-contributor]
+    exclude: true
+    reason: >-
+      Meta removed muse-spark-1.2-contributor and muse-spark-1.3-contributor from Model API and Muse Code
+      pay-as-you-go on December 16, 2026, and requests to them fail. Contributor mode is available only with a Muse Code
+      subscription. The models are not listed on meta.
     evidence:
       - kind: documented
         url: https://dev.meta.ai/docs/pricing-rate-limits
-        date: "2026-12-12"
-        note: "The Muse Ember 1.1 Model API promotion ends at 11:59 pm Pacific time on December 15, 2026."
+        date: "2026-12-16"
+        note: >-
+          "NOTE: Contributor mode is no longer available on Model API" "The Contributor-mode variants of Muse Spark,
+          `muse-spark-1.3-contributor` and `muse-spark-1.2-contributor`, were removed from Model API and Muse Code
+          pay-as-you-go on December 16, 2026, and requests to them fail. Muse Spark 1.3 and 1.2 remain available in
+          Standard mode: change the model ID to `muse-spark-1.3` or `muse-spark-1.2`."
+      - kind: documented
+        url: https://dev.meta.ai/docs/muse-spark
+        date: "2026-12-16"
+        note: >-
+          "NOTE: Contributor-mode variants are no longer available" "`muse-spark-1.3-contributor` and
+          `muse-spark-1.2-contributor` were removed from Model API and Muse Code pay-as-you-go on December 16, 2026,
+          and requests to them fail. To keep using Muse Spark, change the model ID to `muse-spark-1.3` or
+          `muse-spark-1.2`. Contributor mode on a Muse Code subscription isn't affected."

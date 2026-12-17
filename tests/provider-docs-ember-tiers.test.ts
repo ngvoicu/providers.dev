@@ -26,7 +26,7 @@ const access = AccessRules.parse(yaml(read("data/authored/access.yaml")));
 const ember = "muse-ember-1.0";
 const flat = "muse-ember-1.1";
 
-// The page as the 2026-12-12 check fetched it, byte for byte (content_sha256 of meta-prices in that check), and the
+// The page as the 2026-12-17 check fetched it, byte for byte (content_sha256 of meta-prices in that check), and the
 // shorter saved copy the other tests read.
 const CAPTURED = read("tests/fixtures/provider-docs/captured/meta-prices.md");
 const SAVED = read("tests/fixtures/provider-docs/meta/meta-prices.md");
@@ -52,9 +52,9 @@ const once = (body: string, from: string, to: string): string => {
   return body.replace(from, to);
 };
 
-/** The check of the 12th, then a fresh check of the 22nd as the stored record keeps it. */
+/** The check of the 17th, then a fresh check of the 27th as the stored record keeps it. */
 const stored = (file: ProviderDocsFile, body: string) => mergeDocsCheckFile(
-  { schema: 1, sets: { [file.id]: check(file, CAPTURED, "2026-12-12") } }, { schema: 1, sets: { [file.id]: check(file, body, "2026-12-22") } }, "2026-12-22",
+  { schema: 1, sets: { [file.id]: check(file, CAPTURED, "2026-12-17") } }, { schema: 1, sets: { [file.id]: check(file, body, "2026-12-27") } }, "2026-12-27",
 ).file.sets[file.id]!;
 
 /** Ember 1.0's entry on a day from a stored check: its price stamp, and the rates a request of each size pays. */
@@ -68,7 +68,7 @@ function entryOn(file: ProviderDocsFile, setCheck: ProviderDocsSetCheck, day: st
 
 /** Ember 1.0's published price from a stored check: its source and date, and the rates a request of each size pays. */
 function published(file: ProviderDocsFile, setCheck: ProviderDocsSetCheck) {
-  const { stamp, rates } = entryOn(file, setCheck, "2026-12-22");
+  const { stamp, rates } = entryOn(file, setCheck, "2026-12-27");
   return { stamp, at200000: rates(200000), at200001: rates(200001), at1000000: rates(1000000) };
 }
 
@@ -76,11 +76,11 @@ const PRICE = { at200000: [0.1, 0.5, 0.004], at200001: [0.3, 1.5, 0.012], at1000
 
 describe("Muse Ember 1.0's price for the whole request", () => {
   it("confirms the captured page as fetched and the shorter saved copy", () => {
-    expect(createHash("sha256").update(CAPTURED).digest("hex")).toBe("0193e22f76040ef88d8213f89141b8cda33cdac1e2a61e3eb50d783ffc91e062");
+    expect(createHash("sha256").update(CAPTURED).digest("hex")).toBe("a084ca67032001ea0ae1ec1f970cc76e0812b652f623dd1ecd5aadad3fcc2387");
     for (const body of [CAPTURED, SAVED]) {
-      const result = check(docs(), body, "2026-12-12");
-      expect(result.values[ember]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-12" });
-      expect(result.values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-12" });
+      const result = check(docs(), body, "2026-12-17");
+      expect(result.values[ember]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-17" });
+      expect(result.values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-17" });
       expect(result.pages["meta-prices"]).toMatchObject({ status: "confirmed", unreadable: [], differences: [] });
     }
   });
@@ -88,7 +88,7 @@ describe("Muse Ember 1.0's price for the whole request", () => {
   it("bills a request of 200,000 input tokens at the first column and one of 200,001 at the long-context rates in full", () => {
     const file = docs();
     expect(file.models[ember]!.price!.rows.map(({ prompt_up_to, prompt_over }) => [prompt_up_to, prompt_over])).toEqual([[200000, undefined], [undefined, 200000]]);
-    expect(published(file, stored(file, CAPTURED))).toEqual({ stamp: { source: "provider-docs", date: "2026-12-22" }, ...PRICE });
+    expect(published(file, stored(file, CAPTURED))).toEqual({ stamp: { source: "provider-docs", date: "2026-12-27" }, ...PRICE });
   });
 
   it.each([
@@ -109,25 +109,25 @@ describe("Muse Ember 1.0's price for the whole request", () => {
   ])("is unreadable with %s, and keeps its rates and last date", (_name, change) => {
     const file = docs();
     for (const page of [CAPTURED, SAVED]) {
-      const result = check(file, change(page), "2026-12-22");
+      const result = check(file, change(page), "2026-12-27");
       expect(result.values[ember]!.price).toMatchObject({ status: "unreadable", confirmed: null });
       expect(applyDocsCheck(file, ember, file.models[ember]!, result).withdrawn).toEqual([]);
     }
     const body = change(CAPTURED);
-    expect(stored(file, body).values[ember]!.price).toMatchObject({ status: "unreadable", confirmed: "2026-12-12" });
+    expect(stored(file, body).values[ember]!.price).toMatchObject({ status: "unreadable", confirmed: "2026-12-17" });
     // The rates stand with the date of the last check that read them, never the date of this one.
-    expect(published(file, stored(file, body))).toEqual({ stamp: { source: "provider-docs", date: "2026-12-12" }, ...PRICE });
+    expect(published(file, stored(file, body))).toEqual({ stamp: { source: "provider-docs", date: "2026-12-17" }, ...PRICE });
   });
 
   it("binds every tier quote of the set to the price: a quote missing from the page leaves the rates unconfirmed", () => {
     const file = docs();
     file.quotes.push({ page: "meta-prices", states: "context_tier", text: "Long-context rates apply to the whole request." });
-    expect(check(file, CAPTURED, "2026-12-22").values[ember]!.price).toMatchObject({ status: "unreadable", confirmed: null });
+    expect(check(file, CAPTURED, "2026-12-27").values[ember]!.price).toMatchObject({ status: "unreadable", confirmed: null });
   });
 
   it("leaves Muse Ember 1.1's flat price to its own rows", () => {
     const body = once(CAPTURED, WHOLE, "A request with more is billed at the long-context rates only for the tokens past 200K.");
-    expect(check(docs(), body, "2026-12-22").values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-22" });
+    expect(check(docs(), body, "2026-12-27").values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-27" });
   });
 
   it.each([
@@ -137,7 +137,7 @@ describe("Muse Ember 1.0's price for the whole request", () => {
   ])("still withdraws one clear change of the %s rate", (_name, from, to) => {
     const file = docs();
     const body = once(CAPTURED, from, to);
-    const result = check(file, body, "2026-12-22");
+    const result = check(file, body, "2026-12-27");
     expect(result.values[ember]!.price).toMatchObject({ status: "differs" });
     expect(applyDocsCheck(file, ember, file.models[ember]!, result).withdrawn.map((item) => item.quantity)).toEqual(["price"]);
     // models.dev states the same two bands: the price goes back to it, with its own date.
@@ -195,24 +195,24 @@ describe("Muse Ember 1.0's bound in the token pricing notes", () => {
   it.each(NOTE_CHANGES)("is unreadable with %s, keeps its rates and last date, and still reads Muse Ember 1.1", (_name, change) => {
     const file = docs();
     for (const page of [CAPTURED, SAVED]) {
-      const result = check(file, change(page), "2026-12-22");
+      const result = check(file, change(page), "2026-12-27");
       expect(result.values[ember]!.price).toMatchObject({ status: "unreadable", confirmed: null, detail: "missing or ambiguous muse-ember-1.0 price bands" });
-      expect(result.values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-22" });
+      expect(result.values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-27" });
       expect(applyDocsCheck(file, ember, file.models[ember]!, result).withdrawn).toEqual([]);
     }
-    const steps: [string, string][] = [["2026-12-12", CAPTURED], ["2026-12-30", change(CAPTURED)]];
+    const steps: [string, string][] = [["2026-12-17", CAPTURED], ["2026-12-30", change(CAPTURED)]];
     const held = chain(file, steps);
-    expect(held.values[ember]!.price).toMatchObject({ status: "unreadable", confirmed: "2026-12-12" });
-    expect(amounts(file, held, "2026-12-30")).toEqual({ stamp: { source: "provider-docs", date: "2026-12-12" }, rates: RATES });
+    expect(held.values[ember]!.price).toMatchObject({ status: "unreadable", confirmed: "2026-12-17" });
+    expect(amounts(file, held, "2026-12-30")).toEqual({ stamp: { source: "provider-docs", date: "2026-12-17" }, rates: RATES });
     // The clean page confirms the rates again on the day it is read.
     expect(amounts(file, chain(file, [...steps, ["2027-01-08", CAPTURED]]), "2027-01-08")).toEqual({ stamp: { source: "provider-docs", date: "2027-01-08" }, rates: RATES });
   });
 
   it.each(NOTE_CHANGES)("keeps an earlier withdrawal with %s until a clean page confirms the rates", (_name, change) => {
     const file = docs();
-    const steps: [string, string][] = [["2026-12-12", CAPTURED], ["2026-12-22", RATE_CHANGE(CAPTURED)], ["2026-12-30", change(CAPTURED)]];
+    const steps: [string, string][] = [["2026-12-17", CAPTURED], ["2026-12-27", RATE_CHANGE(CAPTURED)], ["2026-12-30", change(CAPTURED)]];
     const kept = chain(file, steps);
-    expect(kept.values[ember]!.price).toMatchObject({ status: "differs", confirmed: "2026-12-12" });
+    expect(kept.values[ember]!.price).toMatchObject({ status: "differs", confirmed: "2026-12-17" });
     expect(applyDocsCheck(file, ember, file.models[ember]!, kept).withdrawn.map((item) => item.quantity)).toEqual(["price"]);
     // models.dev states the same two bands, with its own date.
     expect(amounts(file, kept, "2026-12-30")).toEqual({ stamp: { source: "models.dev", date: "2026-12-11" }, rates: RATES });
@@ -226,15 +226,15 @@ describe("Muse Ember 1.0's bound in the token pricing notes", () => {
     ["the web search note", (body: string) => once(body, "in addition to the request's token cost.", "on top of the request's token cost.")],
     ["the list marker of the note", (body: string) => once(body, BULLET, BULLET.replace(/^- /, "* "))],
   ])("confirms the rates again with a change to %s that says nothing on the tiers", (_name, change) => {
-    const result = check(docs(), change(CAPTURED), "2026-12-22");
-    expect(result.values[ember]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-22" });
-    expect(result.values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-22" });
+    const result = check(docs(), change(CAPTURED), "2026-12-27");
+    expect(result.values[ember]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-27" });
+    expect(result.values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-27" });
   });
 
   it("still withdraws one clear change of a rate with the note as it stands, on the captured page and the saved copy", () => {
     const file = docs();
     for (const page of [CAPTURED, SAVED]) {
-      const result = check(file, RATE_CHANGE(page), "2026-12-22");
+      const result = check(file, RATE_CHANGE(page), "2026-12-27");
       expect(result.values[ember]!.price).toMatchObject({ status: "differs" });
       expect(applyDocsCheck(file, ember, file.models[ember]!, result).withdrawn.map((item) => item.quantity)).toEqual(["price"]);
     }
@@ -281,24 +281,24 @@ function unreadableWith(cases: [string, (body: string) => string][], pages: stri
   it.each(cases)("is unreadable with %s, keeps its rates and last date, and still reads Muse Ember 1.1", (_name, change) => {
     const file = docs();
     for (const page of pages) {
-      const result = check(file, change(page), "2026-12-22");
+      const result = check(file, change(page), "2026-12-27");
       expect(result.values[ember]!.price).toMatchObject({ status: "unreadable", confirmed: null, detail: "missing or ambiguous muse-ember-1.0 price bands" });
-      expect(result.values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-22" });
+      expect(result.values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-27" });
       expect(applyDocsCheck(file, ember, file.models[ember]!, result).withdrawn).toEqual([]);
     }
-    const steps: [string, string][] = [["2026-12-12", CAPTURED], ["2026-12-30", change(CAPTURED)]];
+    const steps: [string, string][] = [["2026-12-17", CAPTURED], ["2026-12-30", change(CAPTURED)]];
     const held = chain(file, steps);
-    expect(held.values[ember]!.price).toMatchObject({ status: "unreadable", confirmed: "2026-12-12" });
+    expect(held.values[ember]!.price).toMatchObject({ status: "unreadable", confirmed: "2026-12-17" });
     expect(held.values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-30" });
-    expect(amounts(file, held, "2026-12-30")).toEqual({ stamp: { source: "provider-docs", date: "2026-12-12" }, rates: RATES });
+    expect(amounts(file, held, "2026-12-30")).toEqual({ stamp: { source: "provider-docs", date: "2026-12-17" }, rates: RATES });
     expect(amounts(file, chain(file, [...steps, ["2027-01-08", CAPTURED]]), "2027-01-08")).toEqual({ stamp: { source: "provider-docs", date: "2027-01-08" }, rates: RATES });
   });
 
   it.each(cases)("keeps an earlier withdrawal with %s until a clean page confirms the rates", (_name, change) => {
     const file = docs();
-    const steps: [string, string][] = [["2026-12-12", CAPTURED], ["2026-12-22", RATE_CHANGE(CAPTURED)], ["2026-12-30", change(CAPTURED)]];
+    const steps: [string, string][] = [["2026-12-17", CAPTURED], ["2026-12-27", RATE_CHANGE(CAPTURED)], ["2026-12-30", change(CAPTURED)]];
     const kept = chain(file, steps);
-    expect(kept.values[ember]!.price).toMatchObject({ status: "differs", confirmed: "2026-12-12" });
+    expect(kept.values[ember]!.price).toMatchObject({ status: "differs", confirmed: "2026-12-17" });
     expect(applyDocsCheck(file, ember, file.models[ember]!, kept).withdrawn.map((item) => item.quantity)).toEqual(["price"]);
     expect(amounts(file, kept, "2026-12-30")).toEqual({ stamp: { source: "models.dev", date: "2026-12-11" }, rates: RATES });
     const recovered = chain(file, [...steps, ["2027-01-08", CAPTURED]]);
@@ -319,8 +319,8 @@ describe("Muse Ember 1.0's note read whole, however it goes on", () => {
         fresh: fresh.values[ember],
         // Every field of the page's check but the hash of its body.
         page: { ...fresh.pages["meta-prices"], content_sha256: undefined },
-        held: chain(file, [["2026-12-12", CAPTURED], ["2026-12-30", body]]).values[ember],
-        kept: chain(file, [["2026-12-12", CAPTURED], ["2026-12-22", RATE_CHANGE(CAPTURED)], ["2026-12-30", body]]).values[ember],
+        held: chain(file, [["2026-12-17", CAPTURED], ["2026-12-30", body]]).values[ember],
+        kept: chain(file, [["2026-12-17", CAPTURED], ["2026-12-27", RATE_CHANGE(CAPTURED)], ["2026-12-30", body]]).values[ember],
       };
     });
     expect(results[0]!.fresh!.price).toMatchObject({ status: "unreadable" });
@@ -347,7 +347,8 @@ const CAPTURED_ADJACENT: [string, (body: string) => string][] = [
   ["a paragraph on the column in the cached-input note after a blank line", (body) => once(body, "were served from cache.", "were served from cache.\n\n  Cached tokens are excluded when choosing which column applies.")],
   ["the cached-input note's sentence rewritten with the bound", (body) => once(body, "Check `cached_tokens` in the response to see how many were served from cache.", "Cached tokens never count towards the 200K threshold.")],
   ["a sentence added to the opening line", (body) => once(body, "These apply to the reasoning models above.", "These apply to the reasoning models above. Cached input is left out when a request's column is chosen.")],
-  ["a sentence added to the Muse Image note", (body) => once(body, "> **NOTE: Muse Image search is included**\n>\n", "> **NOTE: Muse Image search is included**\n>\n> Cached input is left out when a request's column is chosen.\n")],
+  ["a sentence added to the Muse Image note", (body) => once(body, "> **NOTE: Muse Image 1 search is included**\n>\n", "> **NOTE: Muse Image 1 search is included**\n>\n> Cached input is left out when a request's column is chosen.\n")],
+  ["the Muse Image note renamed to an unrecognized heading", (body) => once(body, "> **NOTE: Muse Image 1 search is included**", "> **NOTE: Muse Image search is included**")],
   // The cached-input note in place: a clause that leaves cached tokens out of the choice of column, however it is joined.
   ["the cached-input note's second sentence leaving cached tokens out of the column", (body) => once(body, "Check `cached_tokens` in the response to see how many were served from cache.", "Check `cached_tokens` in the response; these tokens are not counted when choosing the column.")],
   ["a clause after a semicolon in the cached-input note", (body) => once(body, "were served from cache.", "were served from cache; exclude these tokens when choosing the price column for Muse Ember.")],
@@ -381,11 +382,11 @@ describe("Muse Ember 1.0's rates beside the other token pricing notes", () => {
       const file = docs();
       for (const page of pages) {
         expect(change(page)).not.toBe(page);
-        const result = check(file, change(page), "2026-12-22");
-        expect(result.values[ember]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-22" });
-        expect(result.values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-22" });
+        const result = check(file, change(page), "2026-12-27");
+        expect(result.values[ember]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-27" });
+        expect(result.values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-27" });
       }
-      const recovered = chain(file, [["2026-12-12", CAPTURED], ["2026-12-22", RATE_CHANGE(CAPTURED)], ["2026-12-30", change(CAPTURED)]]);
+      const recovered = chain(file, [["2026-12-17", CAPTURED], ["2026-12-27", RATE_CHANGE(CAPTURED)], ["2026-12-30", change(CAPTURED)]]);
       expect(recovered.values[ember]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-30" });
       expect(applyDocsCheck(file, ember, file.models[ember]!, recovered).withdrawn).toEqual([]);
       expect(amounts(file, recovered, "2026-12-30")).toEqual({ stamp: { source: "provider-docs", date: "2026-12-30" }, rates: RATES });
@@ -415,7 +416,7 @@ const underNote = (marker: string, indent: number, text: string) => (body: strin
   const notes = marker === " - " ? body.replace(/^- \*\*/gm, " - **") : body;
   return once(notes, marker === " - " ? " " + BULLET : BULLET, marker + BULLET.slice(2) + "\n\n" + pad + SUBHEADING + "\n\n" + pad + text);
 };
-const LINK_END = "(https://dev.meta.ai/docs/pricing-rate-limits#muse-ember-pricing).\n";
+const LINK_END = "[Muse Ember pricing](https://dev.meta.ai/docs/pricing-rate-limits#muse-ember-pricing).\n";
 const SEARCH_END = "Muse Spark, and Muse Ember.\n";
 /** The note wrapped onto a second line (`wrap`), then the subheading and `text` indented into its item. */
 const wrapped = (wrap: string, text: string) => (body: string): string =>
@@ -450,10 +451,10 @@ describe("Muse Ember 1.0's token pricing notes, to a heading outside the list", 
   it.each([...NESTED, ...CAPTURED_NESTED])("still withdraws one clear change of a rate with %s", (_name, change) => {
     const file = docs();
     const body = RATE_CHANGE(change(CAPTURED));
-    const result = check(file, body, "2026-12-22");
+    const result = check(file, body, "2026-12-27");
     expect(result.values[ember]!.price).toMatchObject({ status: "differs" });
     expect(applyDocsCheck(file, ember, file.models[ember]!, result).withdrawn.map((item) => item.quantity)).toEqual(["price"]);
-    expect(amounts(file, chain(file, [["2026-12-12", CAPTURED], ["2026-12-22", body]]), "2026-12-22")).toEqual({ stamp: { source: "models.dev", date: "2026-12-11" }, rates: RATES });
+    expect(amounts(file, chain(file, [["2026-12-17", CAPTURED], ["2026-12-27", body]]), "2026-12-27")).toEqual({ stamp: { source: "models.dev", date: "2026-12-11" }, rates: RATES });
   });
 
   it.each([...SECTIONS.map(([name, change]) => [name, change, [CAPTURED, SAVED]] as const), ...CAPTURED_SECTIONS.map(([name, change]) => [name, change, [CAPTURED]] as const)])(
@@ -461,12 +462,12 @@ describe("Muse Ember 1.0's token pricing notes, to a heading outside the list", 
     (_name, change, pages) => {
       const file = docs();
       for (const page of pages) {
-        const result = check(file, change(page), "2026-12-22");
-        expect(result.values[ember]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-22" });
-        expect(result.values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-22" });
-        expect(check(file, RATE_CHANGE(change(page)), "2026-12-22").values[ember]!.price).toMatchObject({ status: "differs" });
+        const result = check(file, change(page), "2026-12-27");
+        expect(result.values[ember]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-27" });
+        expect(result.values[flat]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-27" });
+        expect(check(file, RATE_CHANGE(change(page)), "2026-12-27").values[ember]!.price).toMatchObject({ status: "differs" });
       }
-      const steps: [string, string][] = [["2026-12-12", CAPTURED], ["2026-12-22", RATE_CHANGE(CAPTURED)], ["2026-12-30", change(CAPTURED)]];
+      const steps: [string, string][] = [["2026-12-17", CAPTURED], ["2026-12-27", RATE_CHANGE(CAPTURED)], ["2026-12-30", change(CAPTURED)]];
       const recovered = chain(file, steps);
       expect(recovered.values[ember]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-30" });
       expect(applyDocsCheck(file, ember, file.models[ember]!, recovered).withdrawn).toEqual([]);
@@ -480,12 +481,12 @@ describe("Muse Ember 1.0's token pricing notes, to a heading outside the list", 
     const file = docs();
     const change = (body: string) => once(body, BULLET, BULLET + "\n\n" + SUBHEADING + "\n\n" + ASIDE);
     for (const page of [CAPTURED, SAVED]) {
-      const result = check(file, change(page), "2026-12-22");
+      const result = check(file, change(page), "2026-12-27");
       expect(result.values[ember]!.price).toMatchObject({ status: "unreadable", confirmed: null });
       expect(result.values[flat]!.price).toMatchObject({ status: "unreadable", confirmed: null });
     }
-    const kept = chain(file, [["2026-12-12", CAPTURED], ["2026-12-22", RATE_CHANGE(CAPTURED)], ["2026-12-30", change(CAPTURED)]]);
-    expect(kept.values[ember]!.price).toMatchObject({ status: "differs", confirmed: "2026-12-12" });
+    const kept = chain(file, [["2026-12-17", CAPTURED], ["2026-12-27", RATE_CHANGE(CAPTURED)], ["2026-12-30", change(CAPTURED)]]);
+    expect(kept.values[ember]!.price).toMatchObject({ status: "differs", confirmed: "2026-12-17" });
     expect(amounts(file, kept, "2026-12-30")).toEqual({ stamp: { source: "models.dev", date: "2026-12-11" }, rates: RATES });
   });
 });

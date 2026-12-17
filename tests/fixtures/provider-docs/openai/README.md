@@ -1,11 +1,11 @@
-# OpenAI's documentation, as served on 2026-12-07, 2026-12-11 and 2026-12-15
+# OpenAI's documentation, as served on 2026-12-07, 2026-12-11 and 2026-12-17
 
 The markdown each page serves at its address with `.md` added, byte for byte, read on the day its `read` in
 `data/authored/provider-docs/openai.yaml` gives (UTC):
 
 | File | Page | Read |
 |---|---|---|
-| `pricing.md` | https://developers.openai.com/api/docs/pricing | 2026-12-15 |
+| `pricing.md` | https://developers.openai.com/api/docs/pricing | 2026-12-17 |
 | `prompt-caching.md` | https://developers.openai.com/api/docs/guides/prompt-caching | 2026-12-07 |
 | `reasoning.md` | https://developers.openai.com/api/docs/guides/reasoning | 2026-12-07 |
 | `gpt-6-3-astra.md` | https://developers.openai.com/api/docs/models/gpt-6.3-astra | 2026-12-11 |

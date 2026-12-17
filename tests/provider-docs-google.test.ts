@@ -14,7 +14,7 @@ const file = ProviderDocsFile.parse(parseDocsYaml(read("data/authored/provider-d
 const overrides = OverrideFile.parse(yaml(read("data/authored/overrides/google.yaml")));
 const upstream = JSON.parse(read("data/upstream/providers/google.json")) as UpstreamCatalog[string];
 const catalogRules = CatalogRules.parse(yaml(read("data/authored/catalog-rules.yaml")));
-const today = "2026-12-12";
+const today = "2026-12-17";
 const carbon = "gemini-4-carbon";
 const neon = "gemini-4-neon";
 const hydrogen = "gemini-4-hydrogen";
@@ -42,13 +42,13 @@ function resolved(docs: ProviderDocsFile = file, corrections = overrides) {
 describe("Gemini Developer API documentation", () => {
   it("verifies every fixture, including all paid columns, caching, schedules and quoted controls", () => {
     const result = ProviderDocsSetCheck.parse(checkGoogleDocsSet({ file, fetched: fixtures, today }));
-    expect(Object.keys(result.pages)).toHaveLength(13);
+    expect(Object.keys(result.pages)).toHaveLength(15);
     for (const [id, page] of Object.entries(result.pages)) {
       expect(page, id).toMatchObject({ status: "confirmed", confirmed: today, unreadable: [], differences: [], warnings: [] });
       expect(page.matched_facts, id).toBe(page.total_facts);
       expect(page.total_facts).toBeGreaterThan(0);
     }
-    expect(result.pages.pricing!.matched_facts).toBe(57);
+    expect(result.pages.pricing!.matched_facts).toBe(59);
     for (const [id, record] of Object.entries(file.models)) {
       const expected = ["input_window", ...(record.limits?.max_output ? ["max_output"] : []),
         ...(record.effort ? ["default_effort"] : []), ...(record.price ? ["price"] : [])];
@@ -57,9 +57,9 @@ describe("Gemini Developer API documentation", () => {
     }
   });
 
-  it("compiles all six prices exactly, including audio, service tiers, and the dated non-batch write", () => {
+  it("compiles all seven prices exactly, including audio, service tiers, and the dated non-batch write", () => {
     const priced = Object.entries(file.models).filter(([, record]) => record.price);
-    expect(priced).toHaveLength(6);
+    expect(priced).toHaveLength(7);
     for (const [id, record] of priced) {
       expect(docsCost(record.price!), id).toEqual({ cost: upstream.models[id]!.cost });
     }
@@ -92,6 +92,12 @@ describe("Gemini Developer API documentation", () => {
     const output = check(neon, "**Max output**\n65,536", "**Max output**\n32,768");
     expect(output.values[neon]).toMatchObject({ input_window: { status: "confirmed" }, max_output: { status: "differs" } });
     expect(applyDocsCheck(file, neon, file.models[neon]!, output).record.limits).toEqual({ page: neon, context_window: 1048576 });
+    const lyriaOut = check("lyria-4", "**Output token limit**\n65,536", "**Output token limit**\n32,768");
+    expect(lyriaOut.values["lyria-4"]).toMatchObject({ input_window: { status: "confirmed" }, max_output: { status: "differs" } });
+    expect(applyDocsCheck(file, "lyria-4", file.models["lyria-4"]!, lyriaOut).record.limits).toEqual({ page: "lyria-4", context_window: 1048576 });
+    const decision2 = check("pricing", "## Gemini Decision 2 {#gemini-decision-2}\n\n*[`gemini-decision-2`](/docs/models/gemini-decision-2)*\n\n[Try the API](/docs/decisions-api)\n\nOur latest multimodal decision model for yes/no, choice, and score\nevaluations across text, images, video, audio, and PDFs using the\n[Decisions API](/docs/decisions-api).\n\nEach request bills shared input tokens once, regardless of question count. Each\nquestion adds tokens for its own instructions, criteria, and formatting, and\ngenerates zero output tokens. [Batch API](/docs/batch-api) isn't supported.\n\nStandard\n\n<table>\n<thead>\n<tr>\n<th>\n\nFeature\n\n</th>\n<th>\n\nFree Tier\n\n</th>\n<th>\n\nPaid Tier, per 1M tokens in USD\n\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<th>\n\nInput price (text, image, video, audio, PDF)\n\n</th>\n<th>\n\nFree of charge\n\n</th>\n<th>\n\n$0.10", "## Gemini Decision 2 {#gemini-decision-2}\n\n*[`gemini-decision-2`](/docs/models/gemini-decision-2)*\n\n[Try the API](/docs/decisions-api)\n\nOur latest multimodal decision model for yes/no, choice, and score\nevaluations across text, images, video, audio, and PDFs using the\n[Decisions API](/docs/decisions-api).\n\nEach request bills shared input tokens once, regardless of question count. Each\nquestion adds tokens for its own instructions, criteria, and formatting, and\ngenerates zero output tokens. [Batch API](/docs/batch-api) isn't supported.\n\nStandard\n\n<table>\n<thead>\n<tr>\n<th>\n\nFeature\n\n</th>\n<th>\n\nFree Tier\n\n</th>\n<th>\n\nPaid Tier, per 1M tokens in USD\n\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<th>\n\nInput price (text, image, video, audio, PDF)\n\n</th>\n<th>\n\nFree of charge\n\n</th>\n<th>\n\n$0.12");
+    expect(decision2.values["gemini-decision-2"]!.price!.status).toBe("differs");
+    expect(decision2.values["gemini-decision-1"]!.price!.status).toBe("confirmed");
     const effort = check("thinking", "gemini-4-hydrogen | On (high)", "gemini-4-hydrogen | On (low)");
     expect(effort.values[hydrogen]!.default_effort!.status).toBe("differs");
     expect(effort.values[neon]!.default_effort!.status).toBe("confirmed");
@@ -126,7 +132,7 @@ describe("Gemini Developer API documentation", () => {
     ["a callout between a tab and its table", "\n\nStandard\n\n", "\n\nStandard\n\n" + note],
     ["a table tag with an attribute", table, table.replace("<table>", '<table class="prices">')],
     ["a table in another shape between two tabs", "\n\nBatch\n\n", '\n\n<table class="eu">\n<tr>\n<td>\n\nInput price\n\n</td>\n</tr>\n</table>\n\nBatch\n\n'],
-    ["a second table under the Contributor tab", "\n\nContributor\n\n", "\n\nContributor\n\n" + note + table + "\n</tr>\n</thead>\n</table>\n\n", hydrogen],
+    ["a second table under the Contributor tab", "\n\nContributor\n\n", "\n\nContributor\n\n" + note + table + "\n</tr>\n</thead>\n</table>\n\n", neon],
   ])("reads no price from a section with %s", (_name, from, to, id = carbon) => {
     const inSection = (body: string) => {
       const start = body.indexOf("{#" + id + "}"), end = body.indexOf("\n## ", start);
@@ -194,7 +200,7 @@ describe("Gemini docs beside hand corrections", () => {
     for (const [id, record] of Object.entries(file.models)) {
       const entry = model(id);
       expect(entry.safe.input_window.source, id).toBe("provider-docs");
-      expect(entry.safe.price.source, id).toBe(record.price ? "provider-docs" : "models.dev");
+      expect(entry.safe.price.source, id).toBe(record.price ? "provider-docs" : upstream.models[id]!.cost ? "models.dev" : null);
       if (record.limits!.max_output) expect(entry.safe.max_output.source, id).toBe("provider-docs");
       if (record.effort) expect(entry.effort.default_from?.source, id).toBe("provider-docs");
     }
@@ -208,6 +214,12 @@ describe("Gemini docs beside hand corrections", () => {
     expect(model(carbon).safe.max_output).toMatchObject({ source: "providers.dev", value: 65536 });
     expect(model("gemini-4-live-translate").safe.max_output).toMatchObject({ source: "models.dev", value: 16384 });
     expect(model("gemini-decision-1").safe.max_output).toMatchObject({ source: "models.dev", value: 1 });
+    expect(model("gemini-decision-2").safe.input_window).toMatchObject({ source: "provider-docs", value: 262144 });
+    expect(model("gemini-decision-2").safe.max_output).toMatchObject({ source: "models.dev", value: 1 });
+    expect(model("gemini-decision-2").safe.price.source).toBe("provider-docs");
+    expect(model("lyria-4").safe.input_window).toMatchObject({ source: "provider-docs", value: 1048576 });
+    expect(model("lyria-4").safe.max_output).toMatchObject({ source: "provider-docs", value: 65536 });
+    expect(model("lyria-4").safe.price.source).toBeNull();
     expect(model("gemini-omni-1.2-flash").safe.cache_short.unknown_reason?.kind).toBe("not_published");
   });
 
