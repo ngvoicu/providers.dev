@@ -2,7 +2,7 @@
  "source": "https://models.dev/experimental/v2.0/api.json?include=openai-codex",
  "schema": "models.dev v2 (experimental)",
  "fetched_at": "2026-12-17T19:47:00.497Z",
- "checked_at": "2026-12-17T19:53:06.085Z",
+ "checked_at": "2026-12-17T20:41:42.026Z",
  "etag": "W/\"b479aa0c8bb6eb0c7f2c35fe15f04e40\"",
  "commit": "940173991d2519ef319124a425fb12e21255e0c1",
  "commit_date": "2026-12-17T19:35:00Z",

@@ -2,7 +2,7 @@
  "schema": 1,
  "providers": {
   "claude-subscription": {
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "client": "provimux",
    "models": [
     {
@@ -301,7 +301,7 @@
    ]
   },
   "devin": {
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "client": "provimux",
    "models": [
     {
@@ -1520,7 +1520,7 @@
    ]
   },
   "openai-codex": {
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "client": "provimux",
    "models": [
     {

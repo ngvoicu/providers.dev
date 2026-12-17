@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "checked_at": "2026-12-17T19:53:06.953Z",
+ "checked_at": "2026-12-17T20:41:43.003Z",
  "sets": {
   "anthropic-docs": {
-   "checked_at": "2026-12-17T19:53:06.953Z",
+   "checked_at": "2026-12-17T20:41:43.003Z",
    "pages": {
     "effort": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -106,7 +106,7 @@
    }
   },
   "claude-code-docs": {
-   "checked_at": "2026-12-17T19:53:06.953Z",
+   "checked_at": "2026-12-17T20:41:43.003Z",
    "pages": {
     "llm-gateway-protocol": {
      "url": "https://code.claude.com/docs/en/llm-gateway-protocol",
@@ -153,7 +153,7 @@
    }
   },
   "openai-docs": {
-   "checked_at": "2026-12-17T19:53:06.953Z",
+   "checked_at": "2026-12-17T20:41:43.003Z",
    "pages": {
     "chat-latest": {
      "url": "https://developers.openai.com/api/docs/models/chat-latest",
@@ -326,7 +326,7 @@
    }
   },
   "google-docs": {
-   "checked_at": "2026-12-17T19:53:06.953Z",
+   "checked_at": "2026-12-17T20:41:43.003Z",
    "pages": {
     "pricing": {
      "url": "https://aistudio.google.com/docs/pricing",
@@ -555,7 +555,7 @@
    }
   },
   "alibaba-docs": {
-   "checked_at": "2026-12-17T19:53:06.953Z",
+   "checked_at": "2026-12-17T20:41:43.003Z",
    "pages": {
     "ali-max": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
@@ -700,7 +700,7 @@
    }
   },
   "meta-docs": {
-   "checked_at": "2026-12-17T19:53:06.953Z",
+   "checked_at": "2026-12-17T20:41:43.003Z",
    "pages": {
     "meta-ember": {
      "url": "https://dev.meta.ai/docs/muse-ember",
@@ -747,7 +747,7 @@
    }
   },
   "zai-docs": {
-   "checked_at": "2026-12-17T19:53:06.953Z",
+   "checked_at": "2026-12-17T20:41:43.003Z",
    "pages": {
     "zai-54": {
      "url": "https://docs.z.ai/guides/llm/glm-5.4",
@@ -836,7 +836,7 @@
    }
   },
   "zhipuai-docs": {
-   "checked_at": "2026-12-17T19:53:06.953Z",
+   "checked_at": "2026-12-17T20:41:43.003Z",
    "pages": {
     "zhipu-models": {
      "url": "https://docs.bigmodel.cn/cn/guide/start/model-overview",
