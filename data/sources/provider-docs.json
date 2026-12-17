@@ -854,14 +854,14 @@
     },
     "gemini-decision-2": {
      "url": "https://aistudio.google.com/docs/models/gemini-decision-2",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-decision-2.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-decision-2.md",
+     "redirected": false,
      "read": "2026-12-17",
      "checked": "2026-12-17",
      "confirmed": "2026-12-17",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/gemini-decision-2.md",
-     "final_url": "https://aistudio.google.com/docs/models/gemini-decision-2.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -869,6 +869,27 @@
      "authored_sha256": "72d5ebcf4e526523684e5aa5fa3cd028fa9dbfd88e9c985c5280a4059622c579",
      "matched_facts": 1,
      "total_facts": 1,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "gemini-live-1": {
+     "url": "https://aistudio.google.com/docs/models/gemini-live-1",
+     "read": "2026-12-17",
+     "checked": "2026-12-17",
+     "confirmed": "2026-12-17",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-live-1.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-live-1.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "b83e8ff28d262226b8be5d9fb9ffc21473c377b8e6390c9eeccde25ababd2cd9",
+     "authored_sha256": "1eeed33b33d508e2fa9f2c23f3d4be3cdde6c2f985ea94233a1a9a4aa0a4ae5a",
+     "matched_facts": 4,
+     "total_facts": 4,
      "differences": [],
      "unreadable": [],
      "warnings": []
@@ -959,14 +980,14 @@
     },
     "lyria-4": {
      "url": "https://aistudio.google.com/docs/models/lyria-4",
+     "fetch_url": "https://aistudio.google.com/docs/models/lyria-4.md",
+     "final_url": "https://aistudio.google.com/docs/models/lyria-4.md",
+     "redirected": false,
      "read": "2026-12-17",
      "checked": "2026-12-17",
      "confirmed": "2026-12-17",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/lyria-4.md",
-     "final_url": "https://aistudio.google.com/docs/models/lyria-4.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -992,7 +1013,7 @@
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
      "content_sha256": "20dbf3e997e12910b4d4d0fa51d8c12715ec8c2401e0e78d7e22b0a01d0fec37",
-     "authored_sha256": "50450706b7dd577468f9440f8dc8f6517f150edecbed5a5add7f7eb216e89eab",
+     "authored_sha256": "01c6f891c6fd1b8794856c826237f82cdf7961be5340dc302227a1d83ad9f031",
      "matched_facts": 59,
      "total_facts": 59,
      "differences": [],
@@ -1127,6 +1148,23 @@
      },
      "price": {
       "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
+     }
+    },
+    "gemini-live-1": {
+     "input_window": {
+      "page": "gemini-live-1",
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
+     },
+     "max_output": {
+      "page": "gemini-live-1",
+      "status": "confirmed",
+      "confirmed": "2026-12-17"
+     },
+     "default_effort": {
+      "page": "gemini-live-1",
       "status": "confirmed",
       "confirmed": "2026-12-17"
      }
@@ -1266,7 +1304,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "a084ca67032001ea0ae1ec1f970cc76e0812b652f623dd1ecd5aadad3fcc2387",
+     "content_sha256": "f8369454882837242cb239c37414bf9291b68123ed88aade0514ee013ae5bcf5",
      "authored_sha256": "ae1b9c1eda638f5ef3c2bc8cfc4a20f314be9929ef9a9a98fb0b266cd4dfed09",
      "matched_facts": 15,
      "total_facts": 15,

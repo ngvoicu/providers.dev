@@ -129,9 +129,9 @@ describe("the effort the build publishes", () => {
   it.skipIf(!index)("cites the Google page that states each Gemini default", () => {
     for (const [model, level] of Object.entries({
       "gemini-4-neon": "high", "gemini-4-hydrogen": "high", "gemini-4-carbon": "medium",
-      "gemini-nano-banana-3": "medium", "gemini-4-live": "minimal",
+      "gemini-nano-banana-3": "medium", "gemini-4-live": "minimal", "gemini-live-1": "minimal",
     })) {
-      const path = model === "gemini-4-live" ? "models/gemini-4-live" : "thinking";
+      const path = model === "gemini-4-live" || model === "gemini-live-1" ? `models/${model}` : "thinking";
       expect(effort(`google/${model}`), model).toMatchObject({
         default: level, default_from: { source: "provider-docs", evidence_url: `https://aistudio.google.com/docs/${path}` },
       });

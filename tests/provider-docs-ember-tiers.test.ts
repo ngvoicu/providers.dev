@@ -78,7 +78,7 @@ const PRICE = { at200000: [0.1, 0.5, 0.004], at200001: [0.3, 1.5, 0.012], at1000
 
 describe("Muse Ember 1.0's price for the whole request", () => {
   it("confirms the captured page as fetched and the shorter saved copy", () => {
-    expect(createHash("sha256").update(CAPTURED).digest("hex")).toBe("a084ca67032001ea0ae1ec1f970cc76e0812b652f623dd1ecd5aadad3fcc2387");
+    expect(createHash("sha256").update(CAPTURED).digest("hex")).toBe("f8369454882837242cb239c37414bf9291b68123ed88aade0514ee013ae5bcf5");
     for (const body of [CAPTURED, SAVED]) {
       const result = check(docs(), body, "2026-12-17");
       expect(result.values[ember]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-17" });
@@ -351,6 +351,7 @@ const CAPTURED_ADJACENT: [string, (body: string) => string][] = [
   ["a sentence added to the opening line", (body) => once(body, "These apply to the reasoning models above.", "These apply to the reasoning models above. Cached input is left out when a request's column is chosen.")],
   ["a sentence added to the Muse Image note", (body) => once(body, "> **NOTE: Muse Image 1 search is included**\n>\n", "> **NOTE: Muse Image 1 search is included**\n>\n> Cached input is left out when a request's column is chosen.\n")],
   ["the Muse Image note renamed to an unrecognized heading", (body) => once(body, "> **NOTE: Muse Image 1 search is included**", "> **NOTE: Muse Image search is included**")],
+  ["a sentence added to the code execution note", (body) => once(body, "bills its tokens at the model's rates.", "bills its tokens at the model's rates. Tool tokens never move a request to the other column.")],
   // The cached-input note in place: a clause that leaves cached tokens out of the choice of column, however it is joined.
   ["the cached-input note's second sentence leaving cached tokens out of the column", (body) => once(body, "Check `cached_tokens` in the response to see how many were served from cache.", "Check `cached_tokens` in the response; these tokens are not counted when choosing the column.")],
   ["a clause after a semicolon in the cached-input note", (body) => once(body, "were served from cache.", "were served from cache; exclude these tokens when choosing the price column for Muse Ember.")],

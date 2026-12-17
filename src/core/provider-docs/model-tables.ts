@@ -314,13 +314,14 @@ const CACHED_INPUT: readonly RegExp[] = [
 
 /**
  * The token pricing notes' other blocks as the page has them, by their opening words and either their number of
- * sentences or the forms of their sentences: the opening line, the cached-input and web search items, and the Muse
- * Image note under them.
+ * sentences or the forms of their sentences: the opening line, the cached-input, web search and code execution items,
+ * and the Muse Image note under them.
  */
 const OTHER_NOTES: readonly (readonly [opening: string, sentences: number | readonly RegExp[]])[] = [
   ["These apply to the reasoning models above.", 1],
   ["Cached input costs less:", CACHED_INPUT],
   ["Web search grounding:", 2],
+  ["Code execution:", 2],
   ["NOTE: Muse Image 1 search is included", 2],
 ];
 

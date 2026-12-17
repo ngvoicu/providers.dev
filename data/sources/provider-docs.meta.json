@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "checked_at": "2026-12-17T08:34:08.621Z",
+ "checked_at": "2026-12-17T19:53:06.953Z",
  "sets": {
   "anthropic-docs": {
-   "checked_at": "2026-12-17T08:34:08.621Z",
+   "checked_at": "2026-12-17T19:53:06.953Z",
    "pages": {
     "effort": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -13,7 +13,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "da4fd62ea2ab47ccb088ec09c10e02879fa19cbcd86e13796b80b87103dddc81",
+     "content_sha256": "3680beee224df2b4b91a55b3fea9ccfffa913c4d37c8ab1b4284981ae58ad9d5",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -83,7 +83,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "7135e0b9daaded786c2326cd0ecb7a267254d64f86916ef52c6b2e6ac5c35051",
+     "content_sha256": "2cdf2f42a5b05faa5d68a05a350ecc29af417eb0343de9b8ee04f8a4a0c80e4a",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -106,7 +106,7 @@
    }
   },
   "claude-code-docs": {
-   "checked_at": "2026-12-17T08:34:08.621Z",
+   "checked_at": "2026-12-17T19:53:06.953Z",
    "pages": {
     "llm-gateway-protocol": {
      "url": "https://code.claude.com/docs/en/llm-gateway-protocol",
@@ -116,7 +116,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "1486f1e66f791bb06bc3ee7ea347bc35364310673585fbdde421867570935782",
+     "content_sha256": "52a980f2923f538361d6ba4ff79ad0084d00c0e140d9060fea1dae4cc7432daa",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 2,
@@ -130,7 +130,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "f4ddfef46049cabcd98bc511049e02adb16a9cc66305a3048bfaf041d72ce3d2",
+     "content_sha256": "972dd658afef61bb5f58321f6ebf5d95b7587d80613e60f50f435842eb2dedc6",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 1,
@@ -153,7 +153,7 @@
    }
   },
   "openai-docs": {
-   "checked_at": "2026-12-17T08:34:08.621Z",
+   "checked_at": "2026-12-17T19:53:06.953Z",
    "pages": {
     "chat-latest": {
      "url": "https://developers.openai.com/api/docs/models/chat-latest",
@@ -177,7 +177,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "f09f4188438a5ba7582864cde598f8c07528733953d769a2e733a4ed473ee208",
+     "content_sha256": "0069760f37d5e96770ee9f35d9c8cba3463391a995a876d0c22c3b9dfc86b961",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 5,
@@ -191,7 +191,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "cebf6ec32655ca7cf9c106c0df2e9930ba1a19246c57d5ffb44c683b69b1799e",
+     "content_sha256": "51b8eabda6c79fca85a728efa759b612ba40645aab2fbc57b950f25a5eb74d25",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 5,
@@ -205,7 +205,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "3b79c233f90e68c83f233c9c0ea2f3f5f7cbabcdcdb0142ad1622ab44850ac27",
+     "content_sha256": "97a73727a1675ef35ac957746c5de05a0843ff5ca91a2ee160074f64d8ef0a9a",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -219,7 +219,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "87b8bcf6b6101aa7ecfec07198d26ddb70dd7d238fe95ca31e36e3de51fccdd0",
+     "content_sha256": "c654595a8106b2936a013700801d5dfff2df2f8838e11e2f09ae0e3210ca12d8",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -233,7 +233,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "7589e60720ede6414e2bd41992c65ad3dcaffd1eb187bd08d5818e5c9ae832eb",
+     "content_sha256": "7f85e9935b2f93fd57365ec10961c47882cdbb1ee0343d6a56b24641e281e5df",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -247,7 +247,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "00c07e9d1ef80bde685b2da51fc76ff829f70d6c09cf5af39803fffef46a0f93",
+     "content_sha256": "03cf3ecd639bda81f60584d801d4f3abbe11197bfde2de15f9ddb058bddd1f4a",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -261,7 +261,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "f7b8deac43fce821ff756ba9d0b2f8b0d1bf728cd24fbfd5cb11daea0b9f2d91",
+     "content_sha256": "786efd0be02c9b3d0844d23f7843e9179a924fb97409b31c0b498e20eb0f577e",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 5,
@@ -275,7 +275,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "4d85dc7bb0e043852453a80f1be9007fde88816169749739f003cf7f6f12946a",
+     "content_sha256": "bf27709306ef9602016dde3b21df1c5353d9f33a782befcc6fb6de38ee2a20e1",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 5,
@@ -326,7 +326,7 @@
    }
   },
   "google-docs": {
-   "checked_at": "2026-12-17T08:34:08.621Z",
+   "checked_at": "2026-12-17T19:53:06.953Z",
    "pages": {
     "pricing": {
      "url": "https://aistudio.google.com/docs/pricing",
@@ -421,6 +421,20 @@
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
      "content_sha256": "e6ccca7e4fe21b27d7a6b79b0dd0dc1489c7c6613125c82f87f5ccb640c2cd0e",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 4,
+     "total_facts": 4
+    },
+    "gemini-live-1": {
+     "url": "https://aistudio.google.com/docs/models/gemini-live-1",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-live-1.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-live-1.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "b83e8ff28d262226b8be5d9fb9ffc21473c377b8e6390c9eeccde25ababd2cd9",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -541,7 +555,7 @@
    }
   },
   "alibaba-docs": {
-   "checked_at": "2026-12-17T08:34:08.621Z",
+   "checked_at": "2026-12-17T19:53:06.953Z",
    "pages": {
     "ali-max": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
@@ -686,7 +700,7 @@
    }
   },
   "meta-docs": {
-   "checked_at": "2026-12-17T08:34:08.621Z",
+   "checked_at": "2026-12-17T19:53:06.953Z",
    "pages": {
     "meta-ember": {
      "url": "https://dev.meta.ai/docs/muse-ember",
@@ -710,7 +724,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "a084ca67032001ea0ae1ec1f970cc76e0812b652f623dd1ecd5aadad3fcc2387",
+     "content_sha256": "f8369454882837242cb239c37414bf9291b68123ed88aade0514ee013ae5bcf5",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 15,
@@ -733,7 +747,7 @@
    }
   },
   "zai-docs": {
-   "checked_at": "2026-12-17T08:34:08.621Z",
+   "checked_at": "2026-12-17T19:53:06.953Z",
    "pages": {
     "zai-54": {
      "url": "https://docs.z.ai/guides/llm/glm-5.4",
@@ -822,7 +836,7 @@
    }
   },
   "zhipuai-docs": {
-   "checked_at": "2026-12-17T08:34:08.621Z",
+   "checked_at": "2026-12-17T19:53:06.953Z",
    "pages": {
     "zhipu-models": {
      "url": "https://docs.bigmodel.cn/cn/guide/start/model-overview",

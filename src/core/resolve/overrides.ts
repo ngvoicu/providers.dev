@@ -49,7 +49,13 @@ export function applyOverrides(state: ResolveState): void {
     for (const rule of file.rules) {
       for (const id of rule.models ?? []) {
         const target = `${file.provider}/${id}`;
-        const model = provider.models[id];
+        const hadEntry = Object.hasOwn(provider.models, id);
+        if (rule.exclude) {
+          if (hadEntry) delete provider.models[id];
+          exclusions.push({ kind: "entry", target, leaves_out: null, reason: rule.reason, date: null, evidence: publishEvidence(rule.evidence), entries: hadEntry ? 1 : 0 });
+          continue;
+        }
+        const model = hadEntry ? provider.models[id] : undefined;
         if (!model) {
           issues.push({
             level: "warning",
@@ -57,11 +63,6 @@ export function applyOverrides(state: ResolveState): void {
             target,
             message: `An override for ${target} was not applied: the entry is not in the upstream snapshot. Reason on file: ${rule.reason}`,
           });
-          continue;
-        }
-        if (rule.exclude) {
-          delete provider.models[id];
-          exclusions.push({ kind: "entry", target, leaves_out: null, reason: rule.reason, date: null, evidence: publishEvidence(rule.evidence), entries: 1 });
           continue;
         }
         if (rule.cache_retention) retentionDeclarations.set(model, rule.cache_retention);

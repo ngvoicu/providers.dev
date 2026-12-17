@@ -428,7 +428,7 @@ export function checkGoogleDocsSet(input: MarkdownInput): ProviderDocsSetCheck {
         check(id, "default_effort", (compare) => {
           const line = unique(body.split("\n").filter((line) => line.startsWith("| " + id + " |")));
           const level = pageId === id
-            ? /Fast default mode \(omit `thinking_level` or set `([A-Z]+)`\)/.exec(text)?.[1]?.toLowerCase()
+            ? /Fast default mode \(omit `thinking_level` or set `([A-Za-z]+)`\)/.exec(text)?.[1]?.toLowerCase()
             : /^\| [^|]+ \| On \(([a-z]+)\) \|/.exec(line ?? "")?.[1];
           compare("default_effort", expected, level);
         });

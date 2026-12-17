@@ -42,7 +42,7 @@ function resolved(docs: ProviderDocsFile = file, corrections = overrides) {
 describe("Gemini Developer API documentation", () => {
   it("verifies every fixture, including all paid columns, caching, schedules and quoted controls", () => {
     const result = ProviderDocsSetCheck.parse(checkGoogleDocsSet({ file, fetched: fixtures, today }));
-    expect(Object.keys(result.pages)).toHaveLength(15);
+    expect(Object.keys(result.pages)).toHaveLength(16);
     for (const [id, page] of Object.entries(result.pages)) {
       expect(page, id).toMatchObject({ status: "confirmed", confirmed: today, unreadable: [], differences: [], warnings: [] });
       expect(page.matched_facts, id).toBe(page.total_facts);
@@ -95,6 +95,12 @@ describe("Gemini Developer API documentation", () => {
     const lyriaOut = check("lyria-4", "**Output token limit**\n65,536", "**Output token limit**\n32,768");
     expect(lyriaOut.values["lyria-4"]).toMatchObject({ input_window: { status: "confirmed" }, max_output: { status: "differs" } });
     expect(applyDocsCheck(file, "lyria-4", file.models["lyria-4"]!, lyriaOut).record.limits).toEqual({ page: "lyria-4", context_window: 1048576 });
+    const live1Out = check("gemini-live-1", "**Output token limit**\n65,536", "**Output token limit**\n32,768");
+    expect(live1Out.values["gemini-live-1"]).toMatchObject({ input_window: { status: "confirmed" }, max_output: { status: "differs" }, default_effort: { status: "confirmed" } });
+    expect(applyDocsCheck(file, "gemini-live-1", file.models["gemini-live-1"]!, live1Out).record.limits).toEqual({ page: "gemini-live-1", context_window: 131072 });
+    const live1Effort = check("gemini-live-1", "omit `thinking_level` or set `minimal`", "omit `thinking_level` or set `low`");
+    expect(live1Effort.values["gemini-live-1"]).toMatchObject({ input_window: { status: "confirmed" }, max_output: { status: "confirmed" }, default_effort: { status: "differs" } });
+    expect(applyDocsCheck(file, "gemini-live-1", file.models["gemini-live-1"]!, live1Effort).record.effort).toBeUndefined();
     const decision2 = check("pricing", "## Gemini Decision 2 {#gemini-decision-2}\n\n*[`gemini-decision-2`](/docs/models/gemini-decision-2)*\n\n[Try the API](/docs/decisions-api)\n\nOur latest multimodal decision model for yes/no, choice, and score\nevaluations across text, images, video, audio, and PDFs using the\n[Decisions API](/docs/decisions-api).\n\nEach request bills shared input tokens once, regardless of question count. Each\nquestion adds tokens for its own instructions, criteria, and formatting, and\ngenerates zero output tokens. [Batch API](/docs/batch-api) isn't supported.\n\nStandard\n\n<table>\n<thead>\n<tr>\n<th>\n\nFeature\n\n</th>\n<th>\n\nFree Tier\n\n</th>\n<th>\n\nPaid Tier, per 1M tokens in USD\n\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<th>\n\nInput price (text, image, video, audio, PDF)\n\n</th>\n<th>\n\nFree of charge\n\n</th>\n<th>\n\n$0.10", "## Gemini Decision 2 {#gemini-decision-2}\n\n*[`gemini-decision-2`](/docs/models/gemini-decision-2)*\n\n[Try the API](/docs/decisions-api)\n\nOur latest multimodal decision model for yes/no, choice, and score\nevaluations across text, images, video, audio, and PDFs using the\n[Decisions API](/docs/decisions-api).\n\nEach request bills shared input tokens once, regardless of question count. Each\nquestion adds tokens for its own instructions, criteria, and formatting, and\ngenerates zero output tokens. [Batch API](/docs/batch-api) isn't supported.\n\nStandard\n\n<table>\n<thead>\n<tr>\n<th>\n\nFeature\n\n</th>\n<th>\n\nFree Tier\n\n</th>\n<th>\n\nPaid Tier, per 1M tokens in USD\n\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<th>\n\nInput price (text, image, video, audio, PDF)\n\n</th>\n<th>\n\nFree of charge\n\n</th>\n<th>\n\n$0.12");
     expect(decision2.values["gemini-decision-2"]!.price!.status).toBe("differs");
     expect(decision2.values["gemini-decision-1"]!.price!.status).toBe("confirmed");
@@ -220,6 +226,10 @@ describe("Gemini docs beside hand corrections", () => {
     expect(model("lyria-4").safe.input_window).toMatchObject({ source: "provider-docs", value: 1048576 });
     expect(model("lyria-4").safe.max_output).toMatchObject({ source: "provider-docs", value: 65536 });
     expect(model("lyria-4").safe.price.source).toBeNull();
+    expect(model("gemini-live-1").safe.input_window).toMatchObject({ source: "provider-docs", value: 131072 });
+    expect(model("gemini-live-1").safe.max_output).toMatchObject({ source: "provider-docs", value: 65536 });
+    expect(model("gemini-live-1").safe.price.source).toBe("models.dev");
+    expect(model("gemini-live-1").effort).toMatchObject({ default: "minimal", default_from: { source: "provider-docs" } });
     expect(model("gemini-omni-1.2-flash").safe.cache_short.unknown_reason?.kind).toBe("not_published");
   });
 

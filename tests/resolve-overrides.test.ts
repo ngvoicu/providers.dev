@@ -231,6 +231,20 @@ describe("resolve: overrides", () => {
     expect(exclusions.map((item) => [item.kind, item.leaves_out, item.date, item.evidence.length, item.entries])).toEqual([["entry", null, null, 1, 1], ["provider", null, null, 1, 1]]);
   });
 
+  it("keeps an entry exclusion active after upstream drops the model so listings cannot re-introduce it", () => {
+    const gone = upstream();
+    delete gone.lab!.models["model-b"];
+    const { catalog, exclusions, issues } = resolve({
+      ...input([{ provider: "lab", rules: [{ models: ["model-b"], exclude: true, reason: "retired", evidence }] }]),
+      upstream: gone,
+    });
+    expect(Object.keys(catalog.lab!.models)).toEqual(["model-a"]);
+    expect(issues).toEqual([]);
+    expect(exclusions).toEqual([
+      { kind: "entry", target: "lab/model-b", leaves_out: null, reason: "retired", date: null, evidence: evidence.map((source) => ({ ...source, note: null })), entries: 0 },
+    ]);
+  });
+
   it("refuses to override reserved fields", () => {
     const { issues } = resolve(input([{ provider: "lab", rules: [{ models: ["model-a"], set: { id: "other" }, reason: "r", evidence }] }]));
     expect(issues[0]).toMatchObject({ level: "error", code: "reserved-field" });

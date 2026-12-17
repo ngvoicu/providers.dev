@@ -287,6 +287,25 @@ describe("a model an override leaves out with evidence: in no list of its provid
     expect(file.models.map((model) => model.id)).not.toContain("model-1");
     expect(report.meta!.issues.filter((issue) => issue.code === "listing-excluded-listed").map((issue) => issue.target)).toEqual(["listings/provider-03/model-1"]);
   });
+
+  it("the build keeps suppressing an excluded model in listings even after upstream removes it", async () => {
+    const dataDir = tempDataDir();
+    const upstream = fixtureUpstream();
+    delete upstream["provider-03"]!.models["model-1"];
+    await sync({ dataDir, fetch: fetchReturning(JSON.stringify(upstream)) });
+    writeAuthored(dataDir);
+    mkdirSync(join(dataDir, "authored", "overrides"), { recursive: true });
+    writeFileSync(join(dataDir, "authored", "overrides", "provider-03.yaml"), stringify({ provider: "provider-03", rules: [{ models: ["model-1"], exclude: true, reason: "Retired.", evidence }] }));
+    mkdirSync(join(dataDir, "sources"), { recursive: true });
+    writeFileSync(join(dataDir, "sources", "listed.json"), JSON.stringify({ schema: 1, providers: { "provider-03": { date: "2026-11-24", client: "provimux", models: [{ id: "model-1" }, { id: "model-2" }] } } }));
+    const report = publish({ dataDir, rootDir: ROOT });
+    expect(report.errors).toEqual([]);
+    const file = JSON.parse(readFileSync(join(dataDir, "published", "site", "data", "listings", "provider-03.json"), "utf8")) as { models: ListingModel[] };
+    expect(file.models.map((model) => model.id)).not.toContain("model-1");
+    expect(report.meta!.exclusions).toContainEqual(expect.objectContaining({ kind: "entry", target: "provider-03/model-1", entries: 0 }));
+    expect(report.meta!.issues.filter((issue) => issue.code === "listing-excluded-listed").map((issue) => issue.target)).toEqual(["listings/provider-03/model-1"]);
+    expect(report.meta!.issues.filter((issue) => issue.code === "orphan-override")).toEqual([]);
+  });
 });
 
 describe("the fields of a model: each from the first source that states it", () => {

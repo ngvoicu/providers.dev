@@ -26,6 +26,9 @@ pages:
   gemini-4-live:
     url: https://aistudio.google.com/docs/models/gemini-4-live
     read: "2026-12-12"
+  gemini-live-1:
+    url: https://aistudio.google.com/docs/models/gemini-live-1
+    read: "2026-12-17"
   gemini-4-live-translate:
     url: https://aistudio.google.com/docs/models/gemini-4-live-translate
     read: "2026-12-12"
@@ -191,6 +194,16 @@ models:
       page: gemini-4-live
       default: minimal
 
+  gemini-live-1:
+    row: Gemini Live 1
+    limits:
+      page: gemini-live-1
+      context_window: 131072
+      max_output: 65536
+    effort:
+      page: gemini-live-1
+      default: minimal
+
   # The input budget agrees. Google lists 32,768 output tokens, twice the imported 16,384. Leave the
   # disputed output cap and audio-only price with the import pending a separate review.
   gemini-4-live-translate:
@@ -233,6 +246,10 @@ quotes:
     states: default_effort
     control: effort.default
     text: "Fast default mode (omit `thinking_level` or set `MINIMAL`)"
+  - page: gemini-live-1
+    states: default_effort
+    control: effort.default
+    text: "Fast default mode (omit `thinking_level` or set `minimal`)"
   - page: pricing
     states: tier_schedule
     text: >-
@@ -315,9 +332,8 @@ not_taken:
       - Genie 4
     reason: World streaming with a separate video meter and no published token window.
   - rows:
-      - Gemini Live 1
       - Gemini Live Duplex 1
-    reason: Live audio/video models on the pricing page with no entry in the imported models.dev catalog yet.
+    reason: Live audio/video model on the pricing page with no entry in the imported models.dev catalog yet.
 
 unrecorded:
   deep-research-max-preview-04-2026: Earlier agentic research preview; published from models.dev.

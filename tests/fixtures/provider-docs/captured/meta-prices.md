@@ -1,6 +1,6 @@
 # Pricing and rate limits
 
-Use our models with pay-as-you-go billing on Meta Model API and in [Muse Code](https://dev.meta.ai/docs/muse-code), or in Muse Code with a monthly [subscription](https://dev.meta.ai/docs/muse-code/subscriptions). This page covers pay-as-you-go: Model API bills the reasoning models ([Muse Wonder](https://dev.meta.ai/docs/muse-wonder), [Muse Spark](https://dev.meta.ai/docs/muse-spark), and [Muse Ember](https://dev.meta.ai/docs/muse-ember)) per token, image generation per image, video generation per second of video, [Muse Voice Transcribe](https://dev.meta.ai/docs/speech-to-text) by the hour of audio processed, and [Segment Anything Model](https://dev.meta.ai/docs/sam/overview) (SAM) per image or video frame segmented, with no minimums or upfront commitment.
+Use our models with pay-as-you-go billing on Meta Model API and in [Muse Code](https://dev.meta.ai/docs/muse-code), or in Muse Code with a monthly [subscription](https://dev.meta.ai/docs/muse-code/subscriptions). This page covers pay-as-you-go: Model API bills the reasoning models ([Muse Wonder](https://dev.meta.ai/docs/muse-wonder), [Muse Spark](https://dev.meta.ai/docs/muse-spark), and [Muse Ember](https://dev.meta.ai/docs/muse-ember)) per token, image generation per image, video generation per second of video, [Muse Voice Transcribe](https://dev.meta.ai/docs/speech-to-text) by the hour of audio processed, [Muse Realtime Voice](https://dev.meta.ai/docs/muse-realtime-voice) by the minute of session time, and [Segment Anything Model](https://dev.meta.ai/docs/sam/overview) (SAM) per image or video frame segmented, with no minimums or upfront commitment.
 
 ## Pricing modes
 
@@ -69,6 +69,7 @@ These apply to the reasoning models above.
 - **Cached input costs less**: When part of your prompt matches a [cached prefix](https://dev.meta.ai/docs/prompt-caching), you pay the cached-input rate for those tokens. Check `cached_tokens` in the response to see how many were served from cache.
 - **No long-context premium on Muse Wonder, Muse Spark, and Muse Ember 1.1**: you pay the same rate whether your context window is mostly empty or almost full. Muse Ember 1.0 bills requests with more than 200K input tokens at higher rates; see [Muse Ember pricing](https://dev.meta.ai/docs/pricing-rate-limits#muse-ember-pricing).
 - **Web search grounding**: **$2.50 per 1,000 search queries**, in addition to the request's token cost. This applies to the [`web_search` tool](https://dev.meta.ai/docs/search-grounding) on the reasoning models, Muse Wonder, Muse Spark, and Muse Ember.
+- **Code execution**: no charge for running code until 11:59pm UTC on January 15, 2027, during a pilot. A request that uses the [`code_interpreter` tool](https://dev.meta.ai/docs/code-execution) bills its tokens at the model's rates.
 
 > **NOTE: Muse Image 1 search is included**
 >
@@ -105,6 +106,16 @@ Muse Voice Transcribe is billed by audio processed, metered in whole seconds.
 | Audio processed | $0.18 per hour |
 
 Streaming and non-streaming transcription are priced the same. Zero data retention (ZDR) is priced at parity with Standard mode. Audio time is billed as a separate line item from token usage, rounded down to whole seconds; other endpoints aren't billed for audio time.
+
+### Muse Realtime Voice
+
+Muse Realtime Voice is billed by session time: the wall-clock time a session is connected, from the handshake until the socket closes, metered per second. The time when nobody is speaking counts too.
+
+| Usage        | Price            |
+| :----------- | :--------------- |
+| Session time | $0.02 per minute |
+
+With [server-side delegation](https://dev.meta.ai/docs/muse-realtime-voice#responses-delegation), the Muse model's calls are billed separately: tokens at the chosen model's [token prices](https://dev.meta.ai/docs/pricing-rate-limits#pricing), and each `web_search` query at the [web search rate](https://dev.meta.ai/docs/pricing-rate-limits#token-pricing-notes).
 
 ### Segment Anything Model 3.1
 
