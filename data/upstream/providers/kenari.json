@@ -6232,13 +6232,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1833,
+      "price": 0.1806,
       "cache": {
-       "read": 0.0372
+       "read": 0.0181
       }
      },
      "output": {
-      "price": 0.9444
+      "price": 0.3333
      }
     }
    },

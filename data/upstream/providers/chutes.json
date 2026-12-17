@@ -724,6 +724,62 @@
    "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
   },
+  "dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED-TEE": {
+   "id": "dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED-TEE",
+   "name": "DeepSeek V4.1 Flash 1214 UNCENSORED TEE",
+   "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-17",
+   "limit": {
+    "context": 1048576,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.32,
+      "cache": {
+       "read": 0.0448
+      }
+     },
+     "output": {
+      "price": 1.28
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://llm.chutes.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-17",
+   "recommended_api": "chat-completions"
+  },
   "dealignai/GLM-5.3-Flash-UNCENSORED-TEE": {
    "id": "dealignai/GLM-5.3-Flash-UNCENSORED-TEE",
    "name": "GLM 5.3 Flash UNCENSORED TEE",

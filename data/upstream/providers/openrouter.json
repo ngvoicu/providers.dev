@@ -908,8 +908,16 @@
     "video": {
      "input": {
       "unit": "second",
-      "price": 0.0408,
+      "price": 0.31,
       "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         }
+        },
+        "price": 0.0408
+       },
        {
         "when": {
          "resolution": {
@@ -930,8 +938,16 @@
      },
      "output": {
       "unit": "second",
-      "price": 0.068,
+      "price": 0.51,
       "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         }
+        },
+        "price": 0.068
+       },
        {
         "when": {
          "resolution": {
@@ -5455,7 +5471,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.0075,
+      "price": 0.01125,
       "overrides": [
        {
         "when": {
@@ -5466,7 +5482,7 @@
           "equals": "low"
          }
         },
-        "price": 0.012
+        "price": 0.018
        },
        {
         "when": {
@@ -5475,72 +5491,6 @@
          },
          "quality": {
           "equals": "low"
-         }
-        },
-        "price": 0.02
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "2.5K"
-         },
-         "quality": {
-          "equals": "low"
-         }
-        },
-        "price": 0.033
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "3.5K"
-         },
-         "quality": {
-          "equals": "low"
-         }
-        },
-        "price": 0.0445
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "4K"
-         },
-         "quality": {
-          "equals": "low"
-         }
-        },
-        "price": 0.055
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "1K"
-         },
-         "quality": {
-          "equals": "high"
-         }
-        },
-        "price": 0.015
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "1.5K"
-         },
-         "quality": {
-          "equals": "high"
-         }
-        },
-        "price": 0.021
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "2K"
-         },
-         "quality": {
-          "equals": "high"
          }
         },
         "price": 0.03
@@ -5551,10 +5501,76 @@
           "equals": "2.5K"
          },
          "quality": {
+          "equals": "low"
+         }
+        },
+        "price": 0.0495
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "3.5K"
+         },
+         "quality": {
+          "equals": "low"
+         }
+        },
+        "price": 0.06675
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4K"
+         },
+         "quality": {
+          "equals": "low"
+         }
+        },
+        "price": 0.0825
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1K"
+         },
+         "quality": {
           "equals": "high"
          }
         },
-        "price": 0.065
+        "price": 0.0225
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1.5K"
+         },
+         "quality": {
+          "equals": "high"
+         }
+        },
+        "price": 0.0315
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "2K"
+         },
+         "quality": {
+          "equals": "high"
+         }
+        },
+        "price": 0.045
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "2.5K"
+         },
+         "quality": {
+          "equals": "high"
+         }
+        },
+        "price": 0.0975
        },
        {
         "when": {
@@ -5565,7 +5581,7 @@
           "equals": "high"
          }
         },
-        "price": 0.1015
+        "price": 0.15225
        },
        {
         "when": {
@@ -5576,7 +5592,7 @@
           "equals": "high"
          }
         },
-        "price": 0.14
+        "price": 0.21
        }
       ]
      }
@@ -10196,7 +10212,7 @@
    "release_date": "2025-12-01",
    "limit": {
     "context": 163840,
-    "output": 65536
+    "output": 64000
    },
    "capabilities": {
     "temperature": true,
@@ -10216,13 +10232,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.28,
+      "price": 0.26,
       "cache": {
-       "read": 0.028
+       "read": 0.13
       }
      },
      "output": {
-      "price": 0.42
+      "price": 0.38
      }
     }
    },
@@ -10812,13 +10828,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.888188,
+      "price": 0.84347,
       "cache": {
        "read": 0.2
       }
      },
      "output": {
-      "price": 1.5082
+      "price": 1.5381
      }
     }
    },
@@ -11459,13 +11475,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.045,
+      "price": 0.1,
       "cache": {
-       "read": 0.0025
+       "read": 0.002
       }
      },
      "output": {
-      "price": 0.25
+      "price": 0.4
      }
     },
     "multipliers": [
@@ -21786,15 +21802,19 @@
   "langchain/raven-1:free": {
    "id": "langchain/raven-1:free",
    "name": "raven-1 (free)",
-   "description": "Decision model for typed evaluation of shared state",
+   "description": "LangChain trajectory model that answers typed questions about long agent trajectories with probabilities and evidence spans",
    "type": "decision",
+   "family": "raven",
+   "canonical_id": "langchain/raven-1",
+   "status": "beta",
    "release_date": "2026-12-16",
    "limit": {
     "context": 5000000
    },
    "capabilities": {
     "temperature": false,
-    "structured_output": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -21819,7 +21839,7 @@
      "text"
     ],
     "output": [
-     "text"
+     "decision"
     ]
    },
    "api": {
@@ -21838,15 +21858,18 @@
   "levanto/sage2": {
    "id": "levanto/sage2",
    "name": "Sage 2",
-   "description": "Decision model for typed evaluation of shared state",
+   "description": "Decision model that answers typed yes/no, choice, scale, sort and tag questions with calibrated probabilities, with streaming decisions and extraction",
    "type": "decision",
-   "release_date": "2026-12-17",
+   "family": "levanto-sage",
+   "canonical_id": "levanto/levanto-sage-2",
+   "release_date": "2026-11-02",
    "limit": {
     "context": 32768
    },
    "capabilities": {
     "temperature": false,
-    "structured_output": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -21871,7 +21894,7 @@
      "text"
     ],
     "output": [
-     "text"
+     "decision"
     ]
    },
    "api": {
@@ -21884,7 +21907,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-12-17",
+   "last_updated": "2026-11-02",
    "recommended_api": "systemone"
   },
   "liquid/d1-ultra": {
@@ -26483,14 +26506,14 @@
    "canonical_id": "minimax/MiniMax-M4",
    "release_date": "2026-12-03",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
     "output": 524288
    },
    "capabilities": {
     "temperature": true,
     "top_k": false,
     "top_p": false,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -27235,6 +27258,244 @@
    },
    "open_weights": true,
    "last_updated": "2025-12-02",
+   "recommended_api": "chat-completions"
+  },
+  "mistralai/mistral-5-flash": {
+   "id": "mistralai/mistral-5-flash",
+   "name": "Mistral 5 Flash",
+   "description": "Efficient Mistral model for fast chat, extraction, and production assistants",
+   "type": "chat",
+   "family": "mistral-flash",
+   "canonical_id": "mistral/mistral-5-flash",
+   "release_date": "2026-12-17",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.105,
+      "cache": {
+       "read": 0.0125
+      }
+     },
+     "output": {
+      "price": 0.3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-17",
+   "recommended_api": "chat-completions"
+  },
+  "mistralai/mistral-5-nano": {
+   "id": "mistralai/mistral-5-nano",
+   "name": "Mistral 5 Nano",
+   "description": "Efficient Mistral model for fast chat, extraction, and production assistants",
+   "type": "chat",
+   "family": "mistral-nano",
+   "canonical_id": "mistral/mistral-5-nano",
+   "release_date": "2026-12-17",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0525,
+      "cache": {
+       "read": 0.00625
+      }
+     },
+     "output": {
+      "price": 0.15
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-17",
    "recommended_api": "chat-completions"
   },
   "mistralai/mistral-embed-2312": {
@@ -29849,9 +30110,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.21,
+      "price": 0.207,
       "cache": {
-       "read": 0.18
+       "read": 0.155
       }
      },
      "output": {
@@ -29971,8 +30232,7 @@
     },
     "reasoning": {
      "supported": false
-    },
-    "batch": true
+    }
    },
    "cost": {
     "text": {
@@ -29982,19 +30242,7 @@
      "output": {
       "price": 1.2
      }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "batch": {
-        "equals": true
-       }
-      },
-      "factor": {
-       "text": 0.5
-      }
-     }
-    ]
+    }
    },
    "modalities": {
     "input": [
@@ -48415,7 +48663,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 1024000,
-    "output": 131072
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -48441,13 +48689,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.035,
+      "price": 0.04,
       "cache": {
-       "read": 0.0175
+       "read": 0.018
       }
      },
      "output": {
-      "price": 1.5
+      "price": 1.35
      }
     },
     "multipliers": [
@@ -49599,13 +49847,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.2,
       "cache": {
-       "read": 0.0375
+       "read": 0.05
       }
      },
      "output": {
-      "price": 1.875
+      "price": 2.5
      }
     }
    },
@@ -50858,13 +51106,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.26,
+      "price": 0.125,
       "cache": {
-       "read": 0.04
+       "read": 0.015
       }
      },
      "output": {
-      "price": 1
+      "price": 0.4
      }
     }
    },
@@ -55051,6 +55299,7 @@
    "type": "chat",
    "family": "inkling-small",
    "canonical_id": "thinkingmachines/inkling-small",
+   "status": "deprecated",
    "release_date": "2026-07-30",
    "limit": {
     "context": 524288,
@@ -55440,12 +55689,15 @@
    "description": "Decision model for typed evaluation of shared state",
    "type": "decision",
    "family": "jev",
+   "canonical_id": "typesafe/jev-1.16.0",
    "release_date": "2026-12-16",
    "limit": {
     "context": 262144
    },
    "capabilities": {
     "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -55469,10 +55721,11 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg"
     ],
     "output": [
-     "text"
+     "decision"
     ]
    },
    "api": {
@@ -59402,13 +59655,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.074,
+      "price": 0.042,
       "cache": {
-       "read": 0.02
+       "read": 0.041
       }
      },
      "output": {
-      "price": 0.24
+      "price": 0.184
      }
     },
     "multipliers": [
@@ -59421,12 +59674,12 @@
       "factor": {
        "text": {
         "input": {
-         "price": 0.31081,
+         "price": 0.54762,
          "cache": {
-          "read": 0.45
+          "read": 0.2195
          }
         },
-        "output": 0.283333
+        "output": 0.369565
        }
       }
      }
@@ -62704,9 +62957,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.21,
+      "price": 0.207,
       "cache": {
-       "read": 0.18
+       "read": 0.155
       }
      },
      "output": {
@@ -63961,7 +64214,7 @@
    "release_date": "2026-08-27",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -63983,13 +64236,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.074,
+      "price": 0.042,
       "cache": {
-       "read": 0.02
+       "read": 0.041
       }
      },
      "output": {
-      "price": 0.24
+      "price": 0.184
      }
     }
    },

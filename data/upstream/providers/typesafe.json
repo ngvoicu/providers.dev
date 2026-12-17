@@ -123,6 +123,74 @@
    "last_updated": "2026-10-14",
    "recommended_api": "systemone"
   },
+  "jev-1.16.0": {
+   "id": "jev-1.16.0",
+   "name": "Jev 1.16",
+   "description": "System One model for fast, typed probabilistic decisions over text or structured state",
+   "type": "decision",
+   "family": "jev",
+   "canonical_id": "typesafe/jev-1.16.0",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 64000
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.021,
+      "overrides": [
+       {
+        "when": {
+         "date": {
+          "gte": "2027-01-01"
+         }
+        },
+        "price": 0.042
+       }
+      ]
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.typesafe.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "systemone"
+  },
   "jev-latest": {
    "id": "jev-latest",
    "name": "Jev Latest",
@@ -187,8 +255,8 @@
    "description": "System One model for fast, typed probabilistic decisions over text or structured state",
    "type": "decision",
    "family": "jev",
-   "canonical_id": "typesafe/jev-1.14.0",
-   "release_date": "2026-10-14",
+   "canonical_id": "typesafe/jev-1.16.0",
+   "release_date": "2026-12-16",
    "limit": {
     "context": 64000
    },
@@ -209,7 +277,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.042
+      "price": 0.021,
+      "overrides": [
+       {
+        "when": {
+         "date": {
+          "gte": "2027-01-01"
+         }
+        },
+        "price": 0.042
+       }
+      ]
      },
      "output": {
       "price": 0
@@ -236,7 +314,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-10-14",
+   "last_updated": "2026-12-16",
    "recommended_api": "systemone"
   }
  }

@@ -45,13 +45,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.67,
+      "price": 0.78,
       "cache": {
-       "read": 0.02
+       "read": 0.02574
       }
      },
      "output": {
-      "price": 2.2
+      "price": 2.34
      }
     }
    },
@@ -1280,13 +1280,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09,
+      "price": 0.0975,
       "cache": {
-       "read": 0.0075
+       "read": 0.00975
       }
      },
      "output": {
-      "price": 0.45
+      "price": 0.39
      }
     }
    },
@@ -3105,13 +3105,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.071,
+      "price": 0.076,
       "cache": {
-       "read": 0.064
+       "read": 0.069
       }
      },
      "output": {
-      "price": 0.105
+      "price": 0.112
      }
     }
    },
@@ -3662,13 +3662,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.045,
-      "cache": {
-       "read": 0.0023
-      }
+      "price": 0.02
      },
      "output": {
-      "price": 0.268
+      "price": 0.15
      }
     }
    },
@@ -3759,13 +3756,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.2,
       "cache": {
-       "read": 0.0375
+       "read": 0.05
       }
      },
      "output": {
-      "price": 1.875
+      "price": 2.5
      }
     }
    },
@@ -4091,9 +4088,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.35,
+      "price": 0.14,
       "cache": {
-       "read": 0.06
+       "read": 0.0028
       }
      },
      "output": {
@@ -4423,13 +4420,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 0.67,
       "cache": {
-       "read": 0.02
+       "read": 0.0134
       }
      },
      "output": {
-      "price": 2.625
+      "price": 1.75875
      }
     }
    },
@@ -4950,13 +4947,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.888188,
+      "price": 0.84347,
       "cache": {
        "read": 0.2
       }
      },
      "output": {
-      "price": 1.5082
+      "price": 1.5381
      }
     }
    },

@@ -439,14 +439,18 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.85,
+      "price": 1,
       "cache": {
-       "read": 0.028475
+       "read": 0.03,
+       "write": 1.25
       }
      },
      "output": {
-      "price": 2.65
+      "price": 3
      }
+    },
+    "web_search": {
+     "price": 12
     }
    },
    "modalities": {
@@ -509,13 +513,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.85,
+      "price": 0.6375,
       "cache": {
-       "read": 0.028475
+       "read": 0.021356
       }
      },
      "output": {
-      "price": 2.65
+      "price": 1.9875
      }
     }
    },
@@ -3970,8 +3974,8 @@
    "canonical_id": "deepseek/deepseek-v3.2",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 131072,
-    "output": 65536
+    "context": 163840,
+    "output": 64000
    },
    "capabilities": {
     "temperature": true,
@@ -3994,13 +3998,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.28,
+      "price": 0.26,
       "cache": {
-       "read": 0.028
+       "read": 0.13
       }
      },
      "output": {
-      "price": 0.42
+      "price": 0.38
      }
     }
    },
@@ -4425,13 +4429,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.888188,
+      "price": 0.84347,
       "cache": {
        "read": 0.2
       }
      },
      "output": {
-      "price": 1.5082
+      "price": 1.5381
      }
     }
    },
@@ -4498,13 +4502,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.32,
+      "price": 0.66,
       "cache": {
-       "read": 0.044
+       "read": 0.022
       }
      },
      "output": {
-      "price": 3.96
+      "price": 1.98
      }
     }
    },
@@ -12114,7 +12118,7 @@
     "temperature": true,
     "top_k": false,
     "top_p": false,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -12721,6 +12725,156 @@
    },
    "open_weights": true,
    "last_updated": "2025-12-02",
+   "recommended_api": "chat-completions"
+  },
+  "mistralai/mistral-5-flash": {
+   "id": "mistralai/mistral-5-flash",
+   "name": "Mistral: Mistral 5 Flash",
+   "description": "Mistral 5 Flash aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads. It offers a 1M-token context window...",
+   "type": "chat",
+   "family": "mistral-flash",
+   "canonical_id": "mistral/mistral-5-flash",
+   "release_date": "2026-12-17",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.21,
+      "cache": {
+       "read": 0.025
+      }
+     },
+     "output": {
+      "price": 0.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-17",
+   "recommended_api": "chat-completions"
+  },
+  "mistralai/mistral-5-nano": {
+   "id": "mistralai/mistral-5-nano",
+   "name": "Mistral: Mistral 5 Nano",
+   "description": "Mistral 5 Nano aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads in latency-sensitive scenarios. It offers a...",
+   "type": "chat",
+   "family": "mistral-nano",
+   "canonical_id": "mistral/mistral-5-nano",
+   "release_date": "2026-12-17",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.105,
+      "cache": {
+       "read": 0.0125
+      }
+     },
+     "output": {
+      "price": 0.3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-17",
    "recommended_api": "chat-completions"
   },
   "mistralai/mistral-large-2512": {
@@ -25234,11 +25388,11 @@
      "input": {
       "price": 0.05,
       "cache": {
-       "read": 0.025
+       "read": 0.045
       }
      },
      "output": {
-      "price": 0.7
+      "price": 0.375
      }
     }
    },
@@ -25765,7 +25919,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 262144,
-    "output": 131072
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -33080,7 +33234,7 @@
      "input": {
       "price": 0.3,
       "cache": {
-       "read": 0.007
+       "read": 0.006
       }
      },
      "output": {
@@ -33148,13 +33302,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.32,
+      "price": 0.66,
       "cache": {
-       "read": 0.044
+       "read": 0.022
       }
      },
      "output": {
-      "price": 3.96
+      "price": 1.98
      }
     }
    },
@@ -34245,6 +34399,69 @@
    "last_updated": "2026-09-11",
    "recommended_api": "chat-completions"
   },
+  "~recursive/flint-latest:free": {
+   "id": "~recursive/flint-latest:free",
+   "name": "Recursive: Flint Latest (free)",
+   "description": "This model always redirects to the latest model in the Flint family. This alias currently points to Recursive: Flint 1.1 (free) (`recursive/flint-v1.1:free`).",
+   "type": "chat",
+   "family": "flint",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 262144,
+    "output": 235929
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
+   "recommended_api": "chat-completions"
+  },
   "~x-ai/grok-latest": {
    "id": "~x-ai/grok-latest",
    "name": "xAI: Grok Latest",
@@ -34327,7 +34544,7 @@
    "release_date": "2026-08-27",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -34422,9 +34639,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.08,
       "cache": {
-       "read": 0.03
+       "read": 0.012
       }
      },
      "output": {
@@ -34562,13 +34779,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.4,
-      "cache": {
-       "read": 0.26
-      }
+      "price": 0
      },
      "output": {
-      "price": 4.4
+      "price": 0
      }
     }
    },

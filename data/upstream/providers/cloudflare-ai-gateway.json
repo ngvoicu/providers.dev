@@ -14767,6 +14767,146 @@
    "last_updated": "2025-11-26",
    "recommended_api": "workers-ai-run"
   },
+  "quiverai/arrow-2": {
+   "id": "quiverai/arrow-2",
+   "name": "Arrow 2",
+   "description": "Fast SVG generation model for creation, vectorization, editing, and animation",
+   "type": "image",
+   "family": "arrow",
+   "canonical_id": "quiverai/arrow-2",
+   "release_date": "2026-09-16",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4,
+      "cache": {
+       "read": 0.4,
+       "write": 5
+      }
+     },
+     "output": {
+      "price": 20
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif",
+     "image/svg+xml"
+    ],
+    "output": [
+     "image/svg+xml"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-16",
+   "recommended_api": "workers-ai-run"
+  },
+  "quiverai/arrow-2-telos": {
+   "id": "quiverai/arrow-2-telos",
+   "name": "Arrow 2 Telos",
+   "description": "High-fidelity SVG generation model for complex vector work and long-context refinement",
+   "type": "image",
+   "family": "arrow",
+   "canonical_id": "quiverai/arrow-2-telos",
+   "release_date": "2026-09-16",
+   "limit": {
+    "context": 1050000,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 6,
+      "cache": {
+       "read": 0.6,
+       "write": 7.5
+      }
+     },
+     "output": {
+      "price": 30
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif",
+     "image/svg+xml"
+    ],
+    "output": [
+     "image/svg+xml"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-16",
+   "recommended_api": "workers-ai-run"
+  },
   "recraft-ai/recraft-20b-svg": {
    "id": "recraft-ai/recraft-20b-svg",
    "name": "Recraft 20B SVG",

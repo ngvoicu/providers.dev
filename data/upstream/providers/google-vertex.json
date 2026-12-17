@@ -2485,7 +2485,7 @@
    "status": "deprecated",
    "release_date": "2025-10-02",
    "limit": {
-    "context": 65536,
+    "context": 32768,
     "output": 32768
    },
    "capabilities": {
@@ -6953,15 +6953,16 @@
      "image/webp",
      "image/heic",
      "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
      "video/x-flv",
+     "video/quicktime",
+     "video/mpeg",
+     "video/mpegs",
      "video/mpg",
+     "video/mp4",
      "video/webm",
      "video/wmv",
-     "video/3gpp"
+     "video/3gpp",
+     "application/pdf"
     ],
     "output": [
      "text",

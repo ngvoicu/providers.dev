@@ -603,6 +603,54 @@
    },
    "type": "chat"
   },
+  "accounts/fireworks/models/minimax-m4": {
+   "id": "accounts/fireworks/models/minimax-m4",
+   "name": "MiniMax-M4",
+   "api": "anthropic-messages",
+   "provider": "fireworks",
+   "baseUrl": "https://api.fireworks.ai/inference",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "cost": {
+    "input": 0.8,
+    "output": 3.1,
+    "cacheRead": 0.05,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 262144,
+   "compat": {
+    "allowEmptySignature": true,
+    "sendSessionAffinityHeaders": true,
+    "supportsEagerToolInputStreaming": false,
+    "supportsCacheControlOnTools": false,
+    "supportsLongCacheRetention": false,
+    "forceAdaptiveThinking": true
+   },
+   "thinkingLevelMap": {
+    "off": null,
+    "minimal": null,
+    "low": "low",
+    "medium": "medium",
+    "high": "high",
+    "xhigh": "xhigh",
+    "max": "max"
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
   "accounts/fireworks/models/muse-spark-open": {
    "id": "accounts/fireworks/models/muse-spark-open",
    "name": "Muse Spark Open",

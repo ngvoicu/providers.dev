@@ -2958,13 +2958,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.2,
       "cache": {
-       "read": 0.0375
+       "read": 0.05
       }
      },
      "output": {
-      "price": 1.875
+      "price": 2.5
      }
     }
    },
@@ -8801,13 +8801,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.27,
+      "price": 0.3,
       "cache": {
-       "read": 0.027
+       "read": 0.03
       }
      },
      "output": {
-      "price": 0.9
+      "price": 1
      }
     }
    },
@@ -8850,6 +8850,7 @@
    "type": "chat",
    "family": "inkling-small",
    "canonical_id": "thinkingmachines/inkling-small",
+   "status": "deprecated",
    "release_date": "2026-07-30",
    "limit": {
     "context": 524288,

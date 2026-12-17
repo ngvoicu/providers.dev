@@ -297,9 +297,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.09,
-    "output": 0.45,
-    "cacheRead": 0.0075,
+    "input": 0.0975,
+    "output": 0.39,
+    "cacheRead": 0.00975,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -1003,9 +1003,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.048,
-    "output": 0.288,
-    "cacheRead": 0.0024,
+    "input": 0.02,
+    "output": 0.15,
+    "cacheRead": 0,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -1155,9 +1155,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.3,
+    "input": 0.35,
     "output": 0.28,
-    "cacheRead": 0.05,
+    "cacheRead": 0.06,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -1524,9 +1524,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.08,
-    "output": 0.1,
-    "cacheRead": 0.006,
+    "input": 0.051,
+    "output": 0.25,
+    "cacheRead": 0.0021,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -1567,9 +1567,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.08,
-    "output": 0.1,
-    "cacheRead": 0.006,
+    "input": 0.035,
+    "output": 0.22,
+    "cacheRead": 0.001,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -2103,7 +2103,7 @@
    "cost": {
     "input": 0.6,
     "output": 3,
-    "cacheRead": 0,
+    "cacheRead": 0.1,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -2135,9 +2135,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.65,
-    "output": 3.41,
-    "cacheRead": 0.15,
+    "input": 0.57,
+    "output": 2.4,
+    "cacheRead": 0.114,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -2203,9 +2203,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.45,
-    "output": 3.5,
-    "cacheRead": 0.3,
+    "input": 1.5,
+    "output": 7.5,
+    "cacheRead": 0.15,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -2942,9 +2942,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.0698,
-    "output": 1.32,
-    "cacheRead": 0,
+    "input": 0.25,
+    "output": 0.9,
+    "cacheRead": 0.05,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,

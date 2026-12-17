@@ -2319,6 +2319,18 @@
       "price": 3.1
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -2448,6 +2460,18 @@
       "price": 6.2
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }

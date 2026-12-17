@@ -730,7 +730,11 @@
       "medium",
       "high",
       "xhigh"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -775,7 +779,9 @@
         "equals": "priority"
        }
       },
-      "factor": 2
+      "factor": {
+       "text": 2
+      }
      }
     ]
    },
@@ -947,6 +953,64 @@
      }
     }
    }
+  },
+  "xai.grok-tts": {
+   "id": "xai.grok-tts",
+   "name": "Grok TTS",
+   "description": "Convert text into spoken audio with a single API call. The API supports a rich set of expressive voices, inline speech tags for fine-grained delivery control, and output formats from high-fidelity MP3 to telephony-optimized μ-law.",
+   "type": "speech",
+   "family": "grok-tts",
+   "canonical_id": "xai/grok-tts",
+   "release_date": "2026-03-16",
+   "limit": {
+    "context": 15000,
+    "output": 15000
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 15,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/wav",
+     "audio/pcm",
+     "audio/basic",
+     "audio/alaw"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://inference.generativeai.us-chicago-1.oci.oraclecloud.com/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-03-16",
+   "recommended_api": "speech"
   }
  }
 }

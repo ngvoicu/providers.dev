@@ -728,7 +728,7 @@
    "canonical_id": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
    "release_date": "2025-10-28",
    "limit": {
-    "context": 128000,
+    "context": 8192,
     "output": 4096
    },
    "capabilities": {
@@ -1039,69 +1039,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-23",
-   "recommended_api": "chat-completions"
-  },
-  "nvidia/nemotron-3.5-content-safety": {
-   "id": "nvidia/nemotron-3.5-content-safety",
-   "name": "Nemotron 3.5 Content Safety",
-   "description": "Safety model for policy screening, moderation, and risk-aware routing workflows",
-   "type": "chat",
-   "family": "nemotron-safety",
-   "canonical_id": "nvidia/nemotron-3.5-content-safety",
-   "release_date": "2026-06-02",
-   "limit": {
-    "context": 131072,
-    "output": 8192
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/gif",
-     "image/jpeg",
-     "image/png"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://integrate.api.nvidia.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-06-02",
    "recommended_api": "chat-completions"
   },
   "nvidia/nemotron-3.5-decision-8b": {

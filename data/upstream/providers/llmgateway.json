@@ -2533,13 +2533,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.1,
       "cache": {
-       "read": 0.003
+       "read": 0.0025
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.4
      }
     }
    },
@@ -2745,13 +2745,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.1,
       "cache": {
-       "read": 0.003
+       "read": 0.0025
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.4
      }
     }
    },

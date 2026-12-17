@@ -6975,10 +6975,54 @@
       "cache": {
        "read": 0.0043,
        "write": 0.027
-      }
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 128000
+         }
+        },
+        "price": 0.05,
+        "cache": {
+         "read": 0.01,
+         "write": 0.0625
+        }
+       },
+       {
+        "when": {
+         "context": {
+          "gt": 256000
+         }
+        },
+        "price": 0.1,
+        "cache": {
+         "read": 0.02,
+         "write": 0.125
+        }
+       }
+      ]
      },
      "output": {
-      "price": 0.22
+      "price": 0.22,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 128000
+         }
+        },
+        "price": 0.5
+       },
+       {
+        "when": {
+         "context": {
+          "gt": 256000
+         }
+        },
+        "price": 1
+       }
+      ]
      }
     }
    },
@@ -7045,10 +7089,54 @@
       "price": 0.12,
       "cache": {
        "read": 0.023
-      }
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 128000
+         }
+        },
+        "price": 0.2,
+        "cache": {
+         "read": 0.04,
+         "write": 0.25
+        }
+       },
+       {
+        "when": {
+         "context": {
+          "gt": 256000
+         }
+        },
+        "price": 0.4,
+        "cache": {
+         "read": 0.08,
+         "write": 0.5
+        }
+       }
+      ]
      },
      "output": {
-      "price": 0.29
+      "price": 0.29,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 128000
+         }
+        },
+        "price": 1.8
+       },
+       {
+        "when": {
+         "context": {
+          "gt": 256000
+         }
+        },
+        "price": 4.6
+       }
+      ]
      }
     }
    },
@@ -7358,10 +7446,34 @@
       "cache": {
        "read": 0.08,
        "write": 0.5
-      }
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 256000
+         }
+        },
+        "price": 1.2,
+        "cache": {
+         "read": 0.24,
+         "write": 1.5
+        }
+       }
+      ]
      },
      "output": {
-      "price": 1.6
+      "price": 1.6,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 256000
+         }
+        },
+        "price": 4.8
+       }
+      ]
      }
     }
    },

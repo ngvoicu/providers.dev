@@ -3775,7 +3775,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -3909,7 +3909,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -4172,7 +4172,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -4306,7 +4306,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -4446,7 +4446,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -4690,7 +4690,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -4826,7 +4826,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -4956,7 +4956,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -5105,7 +5105,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -5610,7 +5610,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -5878,7 +5878,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -6044,7 +6044,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -6220,7 +6220,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -6382,7 +6382,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -6534,7 +6534,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -6699,7 +6699,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -6905,7 +6905,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -7116,7 +7116,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -7337,7 +7337,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -7557,7 +7557,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -7764,7 +7764,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -7983,7 +7983,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -8193,7 +8193,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -8387,7 +8387,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -8597,7 +8597,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -8805,7 +8805,7 @@
      }
     ],
     "web_search": {
-     "price": 14
+     "price": 7
     }
    },
    "modalities": {
@@ -11281,6 +11281,164 @@
    },
    "open_weights": false,
    "last_updated": "2026-09-04",
+   "recommended_api": "images"
+  },
+  "mai-image-2.7": {
+   "id": "mai-image-2.7",
+   "name": "MAI-Image-2.7",
+   "description": "Image generation and precise multi-reference editing model with transparent backgrounds",
+   "type": "image",
+   "family": "mai-image",
+   "canonical_id": "microsoft/mai-image-2.7",
+   "status": "beta",
+   "release_date": "2026-11-17",
+   "limit": {
+    "context": 32000,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 5
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": 1.1
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": 1.2
+     }
+    ],
+    "image": {
+     "input": {
+      "price": 8
+     },
+     "output": {
+      "price": 34
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png"
+    ],
+    "output": [
+     "image/png"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://${AZURE_RESOURCE_NAME}.services.ai.azure.com/mai/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-17",
+   "recommended_api": "images"
+  },
+  "mai-image-2.7-flash": {
+   "id": "mai-image-2.7-flash",
+   "name": "MAI-Image-2.7-Flash",
+   "description": "Faster, lower-cost MAI-Image-2.7 for high-throughput generation and editing",
+   "type": "image",
+   "family": "mai-image-flash",
+   "canonical_id": "microsoft/mai-image-2.7-flash",
+   "status": "beta",
+   "release_date": "2026-11-17",
+   "limit": {
+    "context": 32000,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.75
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": 1.1
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": 1.2
+     }
+    ],
+    "image": {
+     "input": {
+      "price": 2.5
+     },
+     "output": {
+      "price": 10
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png"
+    ],
+    "output": [
+     "image/png"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://${AZURE_RESOURCE_NAME}.services.ai.azure.com/mai/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-17",
    "recommended_api": "images"
   },
   "microsoft-decision-1.1": {

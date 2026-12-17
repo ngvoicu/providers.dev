@@ -6530,6 +6530,119 @@
    "last_updated": "2026-07-21",
    "recommended_api": "interactions"
   },
+  "gemini-live-1": {
+   "id": "gemini-live-1",
+   "name": "Gemini Live 1",
+   "description": "Production real-time conversational audio and video model with configurable background reasoning",
+   "type": "realtime",
+   "family": "gemini-live",
+   "canonical_id": "google/gemini-live-1",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "minimal"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.75,
+      "cache": {
+       "read": 0.0375
+      }
+     },
+     "output": {
+      "price": 4.5
+     }
+    },
+    "image": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.05
+      }
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 3,
+      "cache": {
+       "read": 0.15
+      }
+     },
+     "output": {
+      "price": 12
+     }
+    },
+    "video": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.05
+      }
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "video",
+     "audio/pcm"
+    ],
+    "output": [
+     "text",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "bidi-generate-content": {
+     "base_url": "https://generativelanguage.googleapis.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "bidi-generate-content"
+  },
   "gemini-nano-banana-2.1": {
    "id": "gemini-nano-banana-2.1",
    "name": "Nano Banana 2.1",

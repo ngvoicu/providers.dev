@@ -8877,9 +8877,9 @@
    "canonical_id": "bytedance-seed/seed-2.0-code",
    "release_date": "2026-02-14",
    "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 131072
+    "context": 62000,
+    "input": 62000,
+    "output": 32000
    },
    "capabilities": {
     "temperature": true,
@@ -8889,7 +8889,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
      "supported": true,
@@ -8917,20 +8917,7 @@
    "modalities": {
     "input": [
      "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "image/bmp",
-     "image/tiff",
-     "image/x-icon",
-     "image/x-icns",
-     "image/sgi",
-     "image/jp2",
-     "image/heic",
-     "video/mp4",
-     "video/x-msvideo",
-     "video/quicktime"
+     "image"
     ],
     "output": [
      "text"
@@ -8942,12 +8929,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
      }
     }
    },
@@ -13487,9 +13468,9 @@
    "canonical_id": "google/gemma-4-12b-it",
    "release_date": "2026-06-09",
    "limit": {
-    "context": 131072,
-    "input": 131072,
-    "output": 32768
+    "context": 32768,
+    "input": 32768,
+    "output": 29491
    },
    "capabilities": {
     "temperature": true,
@@ -13520,9 +13501,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/jpeg",
-     "image/png"
+     "text"
     ],
     "output": [
      "text"
@@ -13545,206 +13524,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-06-09",
-   "recommended_api": "chat-completions"
-  },
-  "gemma-4-12b-it-semancer": {
-   "id": "gemma-4-12b-it-semancer",
-   "name": "Gemma 4 12B Semancer",
-   "description": "Gemma 4 12B Semancer is an open-weight roleplay finetune with image understanding, tool calling, optional reasoning, and a 131,072-token context window.",
-   "type": "chat",
-   "family": "gemma",
-   "release_date": "2026-09-09",
-   "limit": {
-    "context": 131072,
-    "input": 131072,
-    "output": 32768
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.025
-      }
-     },
-     "output": {
-      "price": 0.25
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-09",
-   "recommended_api": "chat-completions"
-  },
-  "gemma-4-12b-it-starry-ocean": {
-   "id": "gemma-4-12b-it-starry-ocean",
-   "name": "Gemma 4 12B Starry Ocean",
-   "description": "Gemma 4 12B Starry Ocean is an open-weight merge for storytelling, roleplay, and creative writing. It supports image understanding, tool calling, optional reasoning, and a 131,072-token context window.",
-   "type": "chat",
-   "family": "gemma",
-   "release_date": "2026-10-15",
-   "limit": {
-    "context": 131072,
-    "input": 131072,
-    "output": 131072
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.025
-      }
-     },
-     "output": {
-      "price": 0.25
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-15",
-   "recommended_api": "chat-completions"
-  },
-  "gemma-4-12b-it-station-keeper": {
-   "id": "gemma-4-12b-it-station-keeper",
-   "name": "Gemma 4 12B StationKeeper",
-   "description": "Gemma 4 12B StationKeeper is an open-weight roleplay finetune with image understanding, tool calling, optional reasoning, and a 131,072-token context window.",
-   "type": "chat",
-   "family": "gemma",
-   "release_date": "2026-09-09",
-   "limit": {
-    "context": 131072,
-    "input": 131072,
-    "output": 32768
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.025
-      }
-     },
-     "output": {
-      "price": 0.25
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-09",
    "recommended_api": "chat-completions"
   },
   "gemma-4-26b-a4b-it-chimerax": {
@@ -14797,72 +14576,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-08",
-   "recommended_api": "chat-completions"
-  },
-  "google/diffusiongemma": {
-   "id": "google/diffusiongemma",
-   "name": "DiffusionGemma",
-   "description": "DiffusionGemma is a high-speed diffusion-based version of Gemma 4 26B A4B. It supports optional reasoning and a 262,144-token context window.",
-   "type": "chat",
-   "family": "gemma-diffusion",
-   "canonical_id": "google/diffusiongemma-26b-a4b-it",
-   "release_date": "2026-06-09",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "xhigh"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.025
-      }
-     },
-     "output": {
-      "price": 0.15
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-01",
-   "last_updated": "2026-07-15",
    "recommended_api": "chat-completions"
   },
   "google/gemini-3-flash-preview": {
@@ -16588,31 +16301,57 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "minimal",
       "low",
       "medium",
-      "high"
+      "high",
+      "xhigh"
      ]
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
        "read": 0.075,
        "write": 0.041667
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     }
    },
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm",
      "application/pdf"
     ],
     "output": [
@@ -16842,14 +16581,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
        "read": 0.2,
        "write": 0.375
       }
      },
      "output": {
-      "price": 12
+      "price": 20
      }
     }
    },
@@ -17074,13 +16813,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0765,
+      "price": 0.07,
       "cache": {
-       "read": 0.03825
+       "read": 0.046
       }
      },
      "output": {
-      "price": 0.2295
+      "price": 0.24
      }
     }
    },
@@ -17258,69 +16997,6 @@
    "open_weights": true,
    "knowledge": "2025-01",
    "last_updated": "2026-04-02",
-   "recommended_api": "chat-completions"
-  },
-  "google/gemma4-31b-splituntied": {
-   "id": "google/gemma4-31b-splituntied",
-   "name": "Gemma 4 31B Split-Untied",
-   "description": "Blazed-Forge's Split-Untied is a text-only Gemma 4 31B community finetune with an untied BF16 output head, built for creative writing, roleplay, expressive dialogue, and tool use.",
-   "type": "chat",
-   "family": "gemma",
-   "release_date": "2026-09-17",
-   "limit": {
-    "context": 32768,
-    "input": 32768,
-    "output": 32768
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.05
-      }
-     },
-     "output": {
-      "price": 0.3
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-17",
    "recommended_api": "chat-completions"
   },
   "heabsy/cyberheabsy": {
@@ -18675,13 +18351,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.08,
       "cache": {
-       "read": 0.012
+       "read": 0.016
       }
      },
      "output": {
-      "price": 0.18
+      "price": 0.24
      }
     }
    },
@@ -20758,6 +20434,7 @@
     "input": [
      "text",
      "image",
+     "audio",
      "application/pdf"
     ],
     "output": [
@@ -21327,12 +21004,12 @@
    "family": "minimax-m",
    "release_date": "2026-05-03",
    "limit": {
-    "context": 512000,
-    "input": 512000,
-    "output": 80000
+    "context": 1000000,
+    "input": 1000000,
+    "output": 524288
    },
    "capabilities": {
-    "structured_output": true,
+    "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -21340,19 +21017,25 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.8,
       "cache": {
-       "read": 0.06
+       "read": 0.05
       }
      },
      "output": {
-      "price": 1.2
+      "price": 3.1
      }
     }
    },
@@ -21361,7 +21044,8 @@
      "text",
      "image/png",
      "image/jpeg",
-     "image/webp"
+     "image/webp",
+     "video"
     ],
     "output": [
      "text"
@@ -21382,7 +21066,7 @@
      }
     }
    },
-   "open_weights": true,
+   "open_weights": false,
    "last_updated": "2026-05-03",
    "recommended_api": "chat-completions"
   },
@@ -31001,6 +30685,74 @@
    "last_updated": "2026-09-25",
    "recommended_api": "chat-completions"
   },
+  "perplexity/hydra-1-flash": {
+   "id": "perplexity/hydra-1-flash",
+   "name": "Hydra 1 Flash",
+   "description": "Perplexity trained Hydra 1 Flash from GLM-5.3-Flash and released the 321B mixture-of-experts weights under the MIT license. It handles text, reasoning and function calls in a 1,048,576-token context window, with up to 32,768 output tokens. Repeated prompt prefixes may qualify for automatic cache discounts.",
+   "type": "chat",
+   "release_date": "2026-12-17",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 32768
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.03,
+       "write": 0
+      }
+     },
+     "output": {
+      "price": 0.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-17",
+   "recommended_api": "chat-completions"
+  },
   "phi-4-mini-instruct": {
    "id": "phi-4-mini-instruct",
    "name": "Phi 4 Mini",
@@ -33970,67 +33722,6 @@
    "last_updated": "2026-04-27",
    "recommended_api": "chat-completions"
   },
-  "qwen/qwen3.6-max-preview": {
-   "id": "qwen/qwen3.6-max-preview",
-   "name": "Qwen3.6 Max Preview",
-   "description": "Flagship Qwen model for complex reasoning, coding, and agentic workflows",
-   "type": "chat",
-   "family": "qwen-max",
-   "canonical_id": "alibaba/qwen3.6-max-preview",
-   "release_date": "2026-04-20",
-   "limit": {
-    "context": 245760,
-    "input": 245760,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.04,
-      "cache": {
-       "read": 0.52
-      }
-     },
-     "output": {
-      "price": 6.24
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-04-20",
-   "recommended_api": "chat-completions"
-  },
   "qwen/qwen3.6-plus": {
    "id": "qwen/qwen3.6-plus",
    "name": "Qwen 3.6 Plus",
@@ -34802,72 +34493,6 @@
    "last_updated": "2026-09-19",
    "recommended_api": "chat-completions"
   },
-  "qwen/qwen3.8-27b-darkidol": {
-   "id": "qwen/qwen3.8-27b-darkidol",
-   "name": "Qwen 3.8 27B DarkIdol",
-   "description": "Qwen 3.8 27B DarkIdol is a creative finetune served by Aoru in NVFP4 with a 262,144-token context window. It supports image understanding, tool calling, and optional reasoning.",
-   "type": "chat",
-   "family": "qwen",
-   "release_date": "2026-10-05",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 32768
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.05
-      }
-     },
-     "output": {
-      "price": 0.6
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-05",
-   "recommended_api": "chat-completions"
-  },
   "qwen/qwen3.8-27b-fable": {
    "id": "qwen/qwen3.8-27b-fable",
    "name": "Qwen 3.8 27B Fable",
@@ -35070,72 +34695,6 @@
    "id": "qwen/qwen3.8-27b-kiwen",
    "name": "Qwen 3.8 27B Kiwen",
    "description": "Qwen 3.8 27B Kiwen is a creative finetune served by Aoru in NVFP4 with a 262,144-token context window. It supports image understanding, tool calling, and optional reasoning.",
-   "type": "chat",
-   "family": "qwen",
-   "release_date": "2026-10-05",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 32768
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.05
-      }
-     },
-     "output": {
-      "price": 0.6
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-05",
-   "recommended_api": "chat-completions"
-  },
-  "qwen/qwen3.8-27b-novelist": {
-   "id": "qwen/qwen3.8-27b-novelist",
-   "name": "Qwen 3.8 27B Novelist",
-   "description": "Qwen 3.8 27B Novelist is a creative finetune served by Aoru in NVFP4 with a 262,144-token context window. It supports image understanding, tool calling, and optional reasoning.",
    "type": "chat",
    "family": "qwen",
    "release_date": "2026-10-05",

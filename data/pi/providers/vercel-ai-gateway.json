@@ -3639,7 +3639,7 @@
     "cacheRead": 0,
     "cacheWrite": 0
    },
-   "contextWindow": 262144,
+   "contextWindow": 256000,
    "maxTokens": 131072,
    "inputLimits": {
     "images": {
@@ -4246,40 +4246,6 @@
    },
    "type": "chat"
   },
-  "meta/muse-spark-1.2-contributor": {
-   "id": "meta/muse-spark-1.2-contributor",
-   "name": "Muse Spark 1.2 Contributor",
-   "api": "anthropic-messages",
-   "baseUrl": "https://ai-gateway.vercel.sh",
-   "provider": "vercel-ai-gateway",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "compat": {
-    "allowEmptySignature": true
-   },
-   "cost": {
-    "input": 0.1,
-    "output": 0.2,
-    "cacheRead": 0.002,
-    "cacheWrite": 0
-   },
-   "contextWindow": 1048576,
-   "maxTokens": 1048576,
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   },
-   "type": "chat"
-  },
   "meta/muse-spark-1.3": {
    "id": "meta/muse-spark-1.3",
    "name": "Muse Spark 1.3",
@@ -4298,40 +4264,6 @@
     "input": 1.25,
     "output": 4.25,
     "cacheRead": 0.15,
-    "cacheWrite": 0
-   },
-   "contextWindow": 1048576,
-   "maxTokens": 1048576,
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   },
-   "type": "chat"
-  },
-  "meta/muse-spark-1.3-contributor": {
-   "id": "meta/muse-spark-1.3-contributor",
-   "name": "Muse Spark 1.3 Contributor",
-   "api": "anthropic-messages",
-   "baseUrl": "https://ai-gateway.vercel.sh",
-   "provider": "vercel-ai-gateway",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "compat": {
-    "allowEmptySignature": true
-   },
-   "cost": {
-    "input": 0.1,
-    "output": 0.2,
-    "cacheRead": 0.002,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -9926,7 +9858,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 262144,
+   "maxTokens": 131072,
    "inputLimits": {
     "images": {
      "resize": {
