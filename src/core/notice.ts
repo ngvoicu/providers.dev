@@ -17,7 +17,7 @@ export function noticeText(meta: Meta): string {
     "providers.dev is not affiliated with or endorsed by models.dev.",
     "",
     "Nothing in this dataset is imported from the model catalog of Pi (https://pi.dev/api/models). The Pi routes",
-    "(pi_routes, /data/pi-providers.json) are written by providers.dev. Pi (https://github.com/earendil-works/pi)",
+    "(directory.pi_routes of /api/v3/meta) are written by providers.dev. Pi (https://github.com/earendil-works/pi)",
     "is MIT License, Copyright (c) 2025 Mario Zechner; its license is in LICENSE-pi.txt.",
     "providers.dev is not affiliated with or endorsed by Pi.",
     "",

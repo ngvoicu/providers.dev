@@ -114,8 +114,7 @@ export function publishCatalog(shared: EntryShared): Catalog {
           "providers.dev": verified ?? null,
           "pi.dev": null,
         },
-        // What pi's catalog states for the entry: null here, always. The build lays pi's checked part over the finished
-        // dataset afterwards (scripts/lib/pi-fence.ts).
+        // What Pi's catalog states for the entry: null, always (the catalog is not imported).
         pi: null,
       };
       model[NS] = mirror(published) as unknown as Json;

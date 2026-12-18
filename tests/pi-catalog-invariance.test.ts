@@ -1,7 +1,9 @@
 // Pi's model catalog is not imported. The publication of the repository's own data is byte for byte the same whether
-// data/pi/ is absent or holds a snapshot made to contradict every value providers.dev publishes (other limits, prices
-// and lifetimes for every model, models no other source has, Google AI Ultra's models with other inputs, a broken
-// ledger and a file that is not JSON), and whether data/sync-status.json records a Pi import or not.
+// data/pi/ is absent, holds a whole snapshot made to contradict every value providers.dev publishes (other limits,
+// prices and lifetimes for every model, models no other source has, Google AI Ultra's models with other inputs), or
+// holds a broken one (a ledger and a provider file that are not JSON, a meta that does not add up), and whether
+// data/sync-status.json records a Pi import or not. The poisoned snapshot is one the importer this replaced read whole:
+// run through it, the poisoned build differs from the one without data/pi/ in most files, the broken one in the meta.
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parse } from "yaml";
@@ -11,6 +13,9 @@ import { ROOT, tempDataDir } from "./helpers.ts";
 
 const DATA = join(ROOT, "data");
 const NOW = () => new Date("2026-12-18T12:00:00Z");
+const AT = "2026-12-18T11:00:00.000Z";
+
+type PiState = "absent" | "poisoned" | "broken";
 
 /** One model of Pi's catalog, every value other than what any source states. */
 const poisoned = (provider: string, id: string) => ({
@@ -20,36 +25,45 @@ const poisoned = (provider: string, id: string) => ({
   compat: { supportsStrictTools: false, supportsMidConvoToolChanges: false },
 });
 
+/** Every models.dev provider and every Pi provider, each with every model models.dev has for it and two of its own. */
+function poisonedCatalog(): Map<string, Record<string, unknown>> {
+  const piProviders = Object.keys((parse(readFileSync(join(DATA, "authored", "pi-providers.yaml"), "utf8")) as { providers: Record<string, unknown> }).providers);
+  const upstream = readdirSync(join(DATA, "upstream", "providers")).map((file) => file.replace(/\.json$/, ""));
+  const catalog = new Map<string, Record<string, unknown>>();
+  for (const provider of new Set([...upstream, ...piProviders, "google-ai-ultra"])) {
+    const path = join(DATA, "upstream", "providers", `${provider}.json`);
+    let ids = upstream.includes(provider) ? Object.keys((JSON.parse(readFileSync(path, "utf8")) as { models: Record<string, unknown> }).models) : [];
+    if (provider === "google-ai-ultra") ids = ["gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-3.5-flash-lite"];
+    catalog.set(provider, Object.fromEntries([...ids, "pi-only-model", "pi-only-model-2"].map((id) => [id, poisoned(provider, id)])));
+  }
+  return catalog;
+}
+
 /** A data folder over the repository's inputs; publish() writes only its published/. */
-function dataDir(poison: boolean): string {
+function dataDir(state: PiState): string {
   const dir = tempDataDir();
   for (const name of ["upstream", "sources", "authored", "examples"]) symlinkSync(join(DATA, name), join(dir, name));
   const status = JSON.parse(readFileSync(join(DATA, "sync-status.json"), "utf8")) as Record<string, unknown>;
   expect(status).not.toHaveProperty("pi");
-  if (!poison) {
+  if (state === "absent") {
     copyFileSync(join(DATA, "sync-status.json"), join(dir, "sync-status.json"));
     return dir;
   }
-  writeFileSync(join(dir, "sync-status.json"), JSON.stringify({ ...status, pi: { last_attempt_at: "2026-12-18T11:00:00.000Z", status: "failed", error: "pi.dev answered HTTP 503" } }));
   const pi = join(dir, "pi");
   mkdirSync(join(pi, "providers"), { recursive: true });
-  writeFileSync(join(pi, "meta.json"), JSON.stringify({ source: "https://pi.dev/api/models", fetched_at: "2026-12-18T11:00:00.000Z", checked_at: "2026-12-18T11:00:00.000Z", revision: "sha256-poisoned", providers: 1, models: 1 }));
-  writeFileSync(join(pi, "changed.json"), "{");
-  writeFileSync(join(pi, "providers", "not-json.json"), "this is not JSON");
-  // Every models.dev provider and every Pi provider, each with every model the catalog has for it and two of its own.
-  const piProviders = Object.keys((parse(readFileSync(join(DATA, "authored", "pi-providers.yaml"), "utf8")) as { providers: Record<string, unknown> }).providers);
-  const upstream = readdirSync(join(DATA, "upstream", "providers")).map((file) => file.replace(/\.json$/, ""));
-  for (const provider of new Set([...upstream, ...piProviders, "google-ai-ultra"])) {
-    let ids: string[] = [];
-    try {
-      ids = Object.keys((JSON.parse(readFileSync(join(DATA, "upstream", "providers", `${provider}.json`), "utf8")) as { models?: Record<string, unknown> }).models ?? {});
-    } catch {
-      // A Pi provider id models.dev does not have.
-    }
-    if (provider === "google-ai-ultra") ids = ["gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-3.5-flash-lite"];
-    const models = Object.fromEntries([...ids, "pi-only-model", "pi-only-model-2"].map((id) => [id, poisoned(provider, id)]));
-    writeFileSync(join(pi, "providers", `${provider}.json`), JSON.stringify({ id: provider, models }, null, 1));
+  const meta = { source: "https://pi.dev/api/models", fetched_at: AT, checked_at: AT, revision: "sha256-poisoned", sha256: "0".repeat(64) };
+  if (state === "broken") {
+    writeFileSync(join(dir, "sync-status.json"), JSON.stringify({ ...status, pi: { last_attempt_at: AT, status: "failed", error: "pi.dev answered HTTP 503" } }));
+    writeFileSync(join(pi, "meta.json"), JSON.stringify({ ...meta, providers: 1, models: 1 }));
+    writeFileSync(join(pi, "changed.json"), "{");
+    writeFileSync(join(pi, "providers", "not-json.json"), "this is not JSON");
+    return dir;
   }
+  writeFileSync(join(dir, "sync-status.json"), JSON.stringify({ ...status, pi: { last_attempt_at: AT, status: "updated" } }));
+  const catalog = poisonedCatalog();
+  for (const [provider, models] of catalog) writeFileSync(join(pi, "providers", `${provider}.json`), JSON.stringify({ id: provider, models }, null, 1));
+  const models = [...catalog.values()].reduce((sum, one) => sum + Object.keys(one).length, 0);
+  writeFileSync(join(pi, "meta.json"), JSON.stringify({ ...meta, providers: catalog.size, models }));
   return dir;
 }
 
@@ -65,23 +79,24 @@ function files(dir: string, at = dir): Map<string, Buffer> {
 }
 
 describe("the publication without Pi's catalog", () => {
+  const builds = new Map<PiState, Map<string, Buffer>>();
   let clean: Map<string, Buffer>;
-  let dirty: Map<string, Buffer>;
   const json = <T>(path: string): T => JSON.parse(clean.get(path)!.toString("utf8")) as T;
 
   beforeAll(() => {
-    const builds = [false, true].map((poison) => {
-      const dir = dataDir(poison);
+    for (const state of ["absent", "poisoned", "broken"] as const) {
+      const dir = dataDir(state);
       const report = publish({ dataDir: dir, rootDir: ROOT, now: NOW, v3: true, log: () => {} });
-      expect(report.errors).toEqual([]);
-      return files(join(dir, "published"));
-    });
-    [clean, dirty] = builds as [Map<string, Buffer>, Map<string, Buffer>];
-  }, 180_000);
+      expect(report.errors, state).toEqual([]);
+      builds.set(state, files(join(dir, "published")));
+    }
+    clean = builds.get("absent")!;
+  }, 240_000);
 
-  it("is byte for byte the same with data/pi/ absent and poisoned: every file, the V3 meta, index, planning, readings and examples among them", () => {
-    expect([...dirty.keys()].sort()).toEqual([...clean.keys()].sort());
-    const differing = [...clean].filter(([path, bytes]) => !bytes.equals(dirty.get(path)!)).map(([path]) => path);
+  it.each(["poisoned", "broken"] as const)("is byte for byte the same with data/pi/ absent and %s: every file, the V3 meta, index, planning, readings and examples among them", (state) => {
+    const other = builds.get(state)!;
+    expect([...other.keys()].sort()).toEqual([...clean.keys()].sort());
+    const differing = [...clean].filter(([path, bytes]) => !bytes.equals(other.get(path)!)).map(([path]) => path);
     expect(differing).toEqual([]);
     for (const path of ["v3/meta.json", "v3/index.json", "v3/planning.json", "v3/examples.json"]) expect(clean.has(path), path).toBe(true);
     expect([...clean.keys()].filter((path) => path.startsWith("v3/readings/")).length).toBeGreaterThan(300);
