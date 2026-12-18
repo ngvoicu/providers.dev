@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { HttpUrl } from "../http-url.ts";
 import type { InputWindow, InputWindowMeasurement } from "../limits.ts";
-import type { CacheWriteLifetime, PriceStatement, PriceTier, SafePrice, SafeValue, SafeValues, SourceValue, UnknownReason } from "../safe.ts";
+import type { CacheWriteLifetime, PiStatements, PriceStatement, PriceTier, SafePrice, SafeValue, SafeValues, SourceValue, UnknownReason } from "../safe.ts";
 import type { MeasuredLimit } from "../schema.ts";
 import { date, clientKind, chosen } from "./common.ts";
 import { safeSource } from "./cache.ts";
@@ -183,3 +183,20 @@ export const SafeValuesSchema = z
   })
   .describe("The safe value of each quantity, its source, whether the sources agree, and what each source states. One rule for all: the first source in the order measured, providers.dev, provider-docs (since 1.27.0), models.dev, pi.dev that states a value gives it. Worked out once when the data is built; the records beside it copy it. Since 1.4.0.") satisfies z.ZodType<SafeValues>;
 
+/** What pi states of one entry (`piStatements`), as plain data that crosses the fence (scripts/lib/pi-fence.ts). Never published: not a component. */
+export const PiStatementsSchema = z.strictObject({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  input_window: z.int().positive().nullable(),
+  max_output: z.int().positive().nullable(),
+  cache_short: z.int().min(0).nullable(),
+  cache_long: z.int().min(0).nullable(),
+  price: z
+    .strictObject({
+      input: z.number().positive().nullable(),
+      output: z.number().positive().nullable(),
+      cache_read: z.number().positive().nullable(),
+      cache_write: z.number().positive().nullable(),
+      tiers: z.array(PriceTierSchema),
+    })
+    .nullable(),
+}) satisfies z.ZodType<PiStatements>;

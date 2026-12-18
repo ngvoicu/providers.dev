@@ -10,8 +10,8 @@ const ownLicense = readFileSync(join(process.cwd(), "LICENSE"), "utf8");
 
 <Doc
   title="Licensing and attribution"
-  description="Licences and attribution for the providers.dev dataset, the models.dev data it builds on, and the Pi licence kept beside it."
-  lead="The baseline of this catalog is imported from models.dev, published under the MIT License. The model catalog of Pi, also MIT, is not imported; its licence is kept with the dataset. providers.dev is an independent project and is not affiliated with, sponsored by or endorsed by models.dev, Pi or any listed provider."
+  description="Licences and attribution for the providers.dev dataset, the models.dev data it builds on and Pi's catalog shown beside it."
+  lead="The baseline of this catalog is imported from models.dev, and the model catalog of Pi is imported beside it; both are published under the MIT License. providers.dev is an independent project and is not affiliated with, sponsored by or endorsed by models.dev, Pi or any listed provider."
   toc={[
     { id: "attribution", label: "Attribution" },
     { id: "use", label: "Using the data" },
@@ -24,7 +24,7 @@ const ownLicense = readFileSync(join(process.cwd(), "LICENSE"), "utf8");
     <h2 id="attribution">Attribution</h2>
     <ul>
       <li>Every entry whose <code>origin</code> is <code>upstream</code> comes from <a href="https://models.dev">models.dev</a> (<a href="https://github.com/anomalyco/models.dev">source</a>); on a <code>modified</code> entry, values stamped <code>models.dev</code> come from models.dev and corrections are listed on each entry's page.</li>
-      <li>No value comes from the model catalog of <a href="https://pi.dev/models">Pi</a> (<a href="https://github.com/earendil-works/pi">source</a>): it is not imported. The Pi routes (<code>directory.pi_routes</code> of <code>/api/v3/meta</code>) are by providers.dev.</li>
+      <li>Values stamped <code>pi.dev</code> come from the model catalog of <a href="https://pi.dev/models">Pi</a> (<a href="https://github.com/earendil-works/pi">source</a>), imported from <a href="https://pi.dev/api/models"><code>pi.dev/api/models</code></a>. Nothing else comes from it: not what an API accepts in a request (the <code>request</code> blocks), not the Pi routes (<code>directory.pi_routes</code> of <code>/api/v3/meta</code>, by providers.dev), and nothing of <code>/api/v3/planning</code>.</li>
       <li>Everything else in a response (including evaluations, readings, compiled tables, and entries whose <code>origin</code> is <code>added</code>) is by providers.dev.</li>
     </ul>
     <p>This marking is kept through every response of <code>/api/v3/</code>, so a consumer can always tell the sources apart.</p>

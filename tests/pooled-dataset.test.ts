@@ -42,7 +42,7 @@ const rows: Row[] = readdirSync(join(published, "v3/readings")).filter((file) =>
     .filter((reading) => !reading.listing_only)
     .map((reading) => {
       const model = catalog[provider]!.models[reading.model]!;
-      const { data: internal } = buildEntry({ provider, model, listing: null, listedAt: null });
+      const { data: internal } = buildEntry({ provider, model, listing: null });
       return {
         ref: `${provider}/${reading.model}`,
         reading,

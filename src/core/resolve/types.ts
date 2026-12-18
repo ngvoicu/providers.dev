@@ -49,10 +49,28 @@ export interface ResolveInput {
   providerDocsCheck?: ProviderDocsCheckFile;
 }
 
+/** One entry as it stood before any exclusion: plain facts for a part of the build that comes after resolve(). */
+export interface EntryBefore {
+  provider: string;
+  model: string;
+  /** The `base_url` of each endpoint of the entry's `api` that has one as a string, in the order of its keys. */
+  base_urls: string[];
+}
+
+/** The catalog as it stood then. A provider without an entry is in `providers` and has no row in `entries`. */
+export interface CatalogBefore {
+  /** Every provider id, in the catalog's order. */
+  providers: string[];
+  /** In the catalog's order: providers, then their models. */
+  entries: EntryBefore[];
+}
+
 export interface ResolveResult {
   catalog: Catalog;
   issues: Issue[];
   exclusions: Exclusion[];
+  /** The catalog after step 3, before any exclusion (design/pi-source.md, section k): what pi's part is matched against. */
+  before: CatalogBefore;
   /** The entries the providers' own documentation was applied to, by `provider/model` (none a hand override governs). */
   documented: ReadonlySet<string>;
   /** Every entry a catalog rule left out, with the rule's id. */

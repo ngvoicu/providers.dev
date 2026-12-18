@@ -6,10 +6,12 @@ import { placeBundle } from "./lib/bundle-files.ts";
 import { openapi } from "../src/core/v3/openapi.ts";
 import { validateV3Openapi } from "./lib/openapi-v3.ts";
 import { DATA, ROOT } from "./lib/files.ts";
-import { publish } from "./lib/publish.ts";
+import { publish, writeBuildOutputs } from "./lib/publish.ts";
 
 await validateV3Openapi(openapi());
 const report = publish({ dataDir: DATA, rootDir: ROOT, v3: true });
+// For the Publish workflow: whether pi's data is in this dataset (its warning step reads it).
+if (process.env.GITHUB_OUTPUT) writeBuildOutputs(report, process.env.GITHUB_OUTPUT);
 const escapeWorkflowData = (text: string): string => text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
 const escapeWorkflowProp = (text: string): string => escapeWorkflowData(text).replace(/:/g, "%3A").replace(/,/g, "%2C");
 
@@ -30,3 +32,5 @@ console.log(
   `published ${dataset_version}: ${counts.providers} providers, ${counts.entries} entries ` +
     `(${counts.added_providers} providers and ${counts.added_entries} entries added, ${counts.corrected_entries} corrected, ${counts.evaluated_entries} evaluated)`,
 );
+const pi = report.meta.pi.counts;
+console.log(`pi: ${pi.entries_with_block} entries with a pi block, ${pi.left_out_models} pi models left out, ${pi.unmatched_models} unmatched`);

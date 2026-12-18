@@ -22,7 +22,7 @@ function listName(source: ListingSource, listing: Listing, access: Access): stri
     const client = listing.client_label ?? listing.client ?? "a client";
     return access === "subscription" ? `The vendor's own model list, read on a subscription login through ${client}` : `The vendor's own model list, read through ${client}`;
   }
-  return { "providers.dev": "A list providers.dev states, with evidence", "models.dev": "models.dev's list of this provider" }[source];
+  return { "providers.dev": "A list providers.dev states, with evidence", "models.dev": "models.dev's list of this provider", "pi.dev": "Pi's catalog of this provider" }[source];
 }
 /** A model's mark of a list, in its hover text: "On the vendor's own model list, read through …". */
 const onList = (source: ListingSource, listing: Listing, access: Access): string => `On ${listName(source, listing, access).replace(/^(The|A) /, (word) => word.toLowerCase())}.`;
@@ -31,10 +31,13 @@ const LIST_DATE_WORD: Record<ListingSource, string> = {
   listed: "The day the vendor's list was read.",
   "providers.dev": "Date of the newest providers.dev evidence for this list.",
   "models.dev": "models.dev's list of this provider last changed on this date.",
+  "pi.dev": "Pi's catalog of this provider last changed on this date.",
 };
-const LIST_MARK_CLASS: Record<Exclude<ListingSource, "listed">, string> = { "providers.dev": "origin added", "models.dev": "origin upstream" };
-const modelsDevChangedTitle = (date: string): string =>
-  date === "2026-11-13" ? "Unchanged in models.dev since 2026-11-13 (first import)." : "Last changed in models.dev on this date.";
+const LIST_MARK_CLASS: Record<Exclude<ListingSource, "listed">, string> = { "providers.dev": "origin added", "models.dev": "origin upstream", "pi.dev": "origin pi" };
+const importedChangedTitle = (source: "models.dev" | "pi.dev", date: string): string =>
+  source === "models.dev"
+    ? date === "2026-11-13" ? "Unchanged in models.dev since 2026-11-13 (first import)." : "Last changed in models.dev on this date."
+    : date === "2026-11-20" ? "Unchanged in Pi's catalog since 2026-11-20 (first import)." : "Last changed in Pi's catalog on this date.";
 
 /**
  * A list's mark and its date, as a pair like an entry's sources. The vendor's own list is named by how it was read:
@@ -118,7 +121,7 @@ function listsFact(listing: Listing | null, access: Access, today: Today): strin
 }
 
 const LISTING_UNKNOWN = '<span class="unknown" title="No source states it. Unknown is not zero and not unlimited.">Unknown</span>';
-const from = (source: ListingSource | null): string => (source ? ` From ${source === "listed" ? "the vendor's own list" : source}.` : "");
+const from = (source: ListingSource | null): string => (source ? ` From ${source === "listed" ? "the vendor's own list" : source === "pi.dev" ? "Pi's catalog" : source}.` : "");
 const listingTokens = (value: number | null, source: ListingSource | null): string =>
   value === null ? LISTING_UNKNOWN : `<span title="${e(`${exact(value)} tokens.${from(source)}`)}">${compactTokens(value)}</span>`;
 
@@ -179,9 +182,11 @@ function listedRow(model: ListingModel, listing: Listing, access: Access, today:
   const id = `<div class="id${head ? "" : " alone"}"><code>${e(model.id)}</code>${copyButton(model.id, "model id")}</div>`;
   const released = model.released === null ? LISTING_UNKNOWN : `<span class="muted date" title="${e(`Release date.${from(model.sources.released)}`)}">${e(model.released)}</span>`;
   const ownDate = (source: ListingSource): string | null =>
-    source === "models.dev" ? model.changed["models.dev"] : listing.lists[source]?.listed_at ?? null;
+    source === "models.dev" ? model.changed["models.dev"] : source === "pi.dev" ? model.changed["pi.dev"] : listing.lists[source]?.listed_at ?? null;
   const ownTitle = (source: ListingSource): string =>
-    source === "models.dev" ? modelsDevChangedTitle(ownDate(source)!) : LIST_DATE_WORD[source];
+    source === "models.dev" ? importedChangedTitle(source, ownDate(source)!)
+      : source === "pi.dev" ? importedChangedTitle(source, ownDate(source)!)
+        : LIST_DATE_WORD[source];
   const pairs = model.listed_by.map((source) => listPair(source, listing, access, today, onList(source, listing, access), ownDate(source), ownTitle(source))).join("");
   return `<tr class="listed-only">
 <th scope="row">${head}${id}${listedNotes(model)}</th>

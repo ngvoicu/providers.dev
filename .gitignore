@@ -8,6 +8,7 @@ dist/
 data/published/
 data/published.tmp*/
 data/upstream.tmp*/
+data/pi.tmp*/
 data/.sync.lock
 # what the staging of snapshots wrote into public/ before the pages were built at deploy, in a clone that still has it
 public/data/

@@ -17,7 +17,7 @@ const temp = mkdtempSync(join(tmpdir(), "providers-v3-examples-"));
 const read = (file: string): unknown => JSON.parse(readFileSync(join(temp, "published", file), "utf8"));
 const schema = One(ProviderReadings);
 try {
-  for (const name of ["upstream", "authored", "sources", "sync-status.json"]) {
+  for (const name of ["upstream", "authored", "sources", "pi", "sync-status.json"]) {
     if (existsSync(join(DATA, name))) symlinkSync(join(DATA, name), join(temp, name));
   }
   const report = publish({ dataDir: temp, rootDir: ROOT, now: () => new Date(FIXTURE_GENERATED_AT), v3: true });
@@ -67,7 +67,6 @@ try {
         provider: "openai",
         model,
         listing: matchingListing(offers.get(model.id) ?? [], "openai", model.id),
-        listedAt: listing.listed_at,
       });
       return [data, ext(model)] as const;
     });

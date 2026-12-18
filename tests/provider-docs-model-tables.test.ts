@@ -182,7 +182,7 @@ describe("cache retention controls against authored evidence", () => {
 describe("published rates, controls and plan references", () => {
   const { catalog, issues } = resolve(input);
   const build = entryBuilder(catalog, { generated_at: today + "T12:00:00Z", contract_version: 3, dataset_version: "test" }, upstream);
-  const entry = (provider: string, id: string) => build({ provider, model: catalog[provider]!.models[id]!, listing: null, listedAt: null }).data;
+  const entry = (provider: string, id: string) => build({ provider, model: catalog[provider]!.models[id]!, listing: null }).data;
   it("labels the TTL scope and cites the separate search table beside its rate", () => {
     const time = today + "T12:00:00Z";
     const index = buildIndex(catalog, "test", time, time);

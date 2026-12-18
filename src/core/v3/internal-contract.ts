@@ -189,7 +189,15 @@ export const Offer = ListingModelSchema.pick({
   plans: true,
   hidden: true,
   removed_on: true,
-}).extend({ position: N });
+  listed_by: true,
+}).extend({
+  position: N,
+  /**
+   * Where each of the row's limits is from, as a reading states it: pi.dev with Pi's date where Pi's catalog gave the
+   * listing the value, else listing with the listing's date. Null where the row states none. Build-only.
+   */
+  limit_stamps: O({ input_window: Stamp, max_output: Stamp }),
+});
 export const Pair = O({ provider: S, sign_in: z.enum(["api_key", "login"]), model: S });
 export const InternalReading = InternalModel.extend({
   entry: z.boolean(),

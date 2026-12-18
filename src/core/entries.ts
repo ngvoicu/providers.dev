@@ -222,7 +222,7 @@ export function summarize(providerId: string, model: JsonObject, shard: number, 
     verified: extension.verified,
     changed: extension.changed,
     shard,
-    // The pi block in short: null, always (Pi's catalog is not imported).
+    // The pi block in short: null here, always. The build writes it from the checked block (scripts/lib/pi-fence.ts).
     pi: null,
   };
 }

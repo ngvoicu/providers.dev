@@ -62,7 +62,7 @@ const stored = (file: ProviderDocsFile, body: string) => mergeDocsCheckFile(
 function entryOn(file: ProviderDocsFile, setCheck: ProviderDocsSetCheck, day: string) {
   const { catalog } = resolve({ upstream, access, overrides, providerDocs: [file], providerDocsCheck: { schema: 1, sets: { [file.id]: setCheck } }, additions: [], routes: {}, upstreamDate: "2026-12-11" });
   const at = day + "T12:00:00Z";
-  const entry = entryBuilder(catalog, { generated_at: at, contract_version: 3, dataset_version: "test" }, upstream)({ provider: "meta", model: catalog.meta!.models[ember]!, listing: null, listedAt: null }).data;
+  const entry = entryBuilder(catalog, { generated_at: at, contract_version: 3, dataset_version: "test" }, upstream)({ provider: "meta", model: catalog.meta!.models[ember]!, listing: null }).data;
   const reading = projectReading({ ...entry, offers: [], entry: true }, false);
   const rates = (input_tokens: number) => evaluateReading(reading, { api: "responses", at, input_tokens }, at).price.slice(0, 3);
   return { stamp: entry.pricing.stamp, rates };

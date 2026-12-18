@@ -6,13 +6,14 @@ import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import {
   advanceChangedLedger,
+  canonicalPiModel,
   canonicalUpstreamModel,
   ChangedLedger,
   changedLedgerText,
   emptyChangedLedger,
 } from "../src/core/changed.ts";
 import { sha256 } from "../scripts/lib/files.ts";
-import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 
 const advance = (
   ledger: ReturnType<typeof emptyChangedLedger>,
@@ -64,7 +65,8 @@ describe("changed ledgers", () => {
 
     expect(canonicalUpstreamModel(one)).toBe(canonicalUpstreamModel(reordered));
     expect(canonicalUpstreamModel(one)).not.toBe(canonicalUpstreamModel(costReordered));
-    expect(canonicalUpstreamModel(one)).not.toBe(canonicalUpstreamModel(arrayReordered));
+    expect(canonicalPiModel(one)).toBe(canonicalPiModel(costReordered));
+    expect(canonicalPiModel(one)).not.toBe(canonicalPiModel(arrayReordered));
   });
 
   it("retains removed rows, preserves identical re-additions and advances only changed rows", () => {
@@ -135,5 +137,20 @@ describe("changed ledgers", () => {
     writeFileSync(join(dataDir, "upstream", "changed.json"), "{");
 
     expect(() => publish({ dataDir, rootDir: ROOT })).toThrow();
+  });
+
+  it("turns Pi away, but keeps the build usable, when its present ledger is corrupt", async () => {
+    const dataDir = tempDataDir();
+    await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+    writeAuthored(dataDir);
+    writePiSnapshot(dataDir, fixturePi());
+    writeFileSync(join(dataDir, "pi", "changed.json"), "{");
+
+    const result = publish({ dataDir, rootDir: ROOT });
+    expect(result.ok).toBe(true);
+    expect(result.meta?.pi.snapshot).toBeNull();
+    expect(result.issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ code: "pi-snapshot-unreadable" }),
+    ]));
   });
 });

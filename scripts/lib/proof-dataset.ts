@@ -9,6 +9,7 @@ import type { Listing } from "../../src/core/listings.ts";
 import { ext, type Catalog, type Meta as PublishedMeta } from "../../src/core/schema.ts";
 import { Examples, Meta, type SummaryJSON } from "../../src/core/v3/contract.ts";
 import { entryBuilder, evaluationsOf, evidenceOf, matchingListing } from "../../src/core/v3/entries.ts";
+import { groupOffers } from "../../src/core/v3/readings.ts";
 import type { ExpandedEntry, ProofDataset, ProofMeta } from "../../src/core/v3/proof-report.ts";
 import { loadDevinPageCheck } from "./devin-check.ts";
 import { readJsonIfExists } from "./files.ts";
@@ -77,14 +78,14 @@ export function loadProofDataset(
   for (const provider of targetProviders) {
     const listing = readJsonIfExists<Listing>(join(siteDir, "data", "listings", `${provider}.json`)) ?? null;
     if (listing) listings.set(provider, listing);
-    const listingRows = listing?.models ?? [];
-    for (const model of Object.values(catalog[provider]!.models)) {
+    const models = Object.values(catalog[provider]!.models);
+    const offers = groupOffers(provider, new Set(models.map(({ id }) => id)), listing ?? undefined);
+    for (const model of models) {
       const ref = `${provider}/${model.id}`;
       const { data, raw } = buildEntry({
         provider,
         model,
-        listing: matchingListing(listingRows, provider, model.id),
-        listedAt: listing?.listed_at ?? null,
+        listing: matchingListing(offers.get(model.id) ?? [], provider, model.id),
       });
       // Reuse exact upstream/introductory conflict and drift flags computed during publish().
       const summary = summaryByRef.get(ref);

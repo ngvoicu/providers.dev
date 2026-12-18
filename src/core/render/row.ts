@@ -5,7 +5,7 @@ import { entryHref, escapeHtml as e, introductoryWords, ORIGIN_LABEL, ORIGIN_TIT
 import { visibleIntroductory, visiblePricingRules } from "../price-at.ts";
 import { withheldOnPurpose } from "../safe.ts";
 import { warnId, wholePriceWarning } from "../safe-view.ts";
-import { UNKNOWN, DASH, IN_PLAN, ACCESS_LABEL, copyButton, dateTag, importedChangedTitle, ageText, listValue, lifetimeCell, level, said, type CacheAges, columnsOf, inColumn, type RetentionSetting, retentionWord, retentionSaid, LISTED_PRICE, OWN_PRICE, ownPrice, FREE, meterLabel, meterRank, rateHtml } from "./words.ts";
+import { UNKNOWN, DASH, IN_PLAN, ACCESS_LABEL, copyButton, dateTag, importedChangedTitle, piMark, ageText, listValue, lifetimeCell, level, said, type CacheAges, columnsOf, inColumn, type RetentionSetting, retentionWord, retentionSaid, LISTED_PRICE, OWN_PRICE, ownPrice, FREE, meterLabel, meterRank, rateHtml } from "./words.ts";
 
 /** One mark per source, dated from that entry's source record rather than the catalog import. */
 export function sourcesHtml(entry: Pick<Summary, "origin" | "verified" | "overridden_fields" | "pi" | "changed">, options: Pick<RowOptions, "today">, inline = false, first = ""): string {
@@ -19,6 +19,11 @@ export function sourcesHtml(entry: Pick<Summary, "origin" | "verified" | "overri
   if (entry.origin !== "upstream") {
     const corrected = entry.overridden_fields.length > 0 ? ` Corrected fields: ${entry.overridden_fields.join(", ")}.` : "";
     parts.push(`<span class="origin added" title="${e(ORIGIN_TITLE[entry.origin] + corrected)}">${ORIGIN_LABEL.added}</span>${dateTag(entry.verified, options.today) || "<span></span>"}`);
+  }
+  if (entry.pi) {
+    const changed = entry.changed["pi.dev"];
+    const date = changed === null ? "<span></span>" : `<span class="muted date" title="${e(importedChangedTitle("pi.dev", changed))}">${e(changed)}</span>`;
+    parts.push(`${piMark(entry.pi)}${date}`);
   }
   return `<span class="sources${inline ? " side" : ""}">${parts.join("")}</span>`;
 }

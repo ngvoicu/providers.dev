@@ -95,7 +95,7 @@ function publish(file: ProviderDocsFile, setCheck?: ProviderDocsSetCheck, extra:
     const listing = listings.find((item) => item.provider === provider);
     const offers = groupOffers(provider, new Set(Object.keys(catalog[provider]!.models)), listing);
     const model = catalog[provider]!.models[max]!;
-    const entry = build({ provider, model, listing: matchingListing(offers.get(max) ?? [], provider, max), listedAt: listing?.listed_at ?? null }).data;
+    const entry = build({ provider, model, listing: matchingListing(offers.get(max) ?? [], provider, max) }).data;
     const internal = buildReadings(provider, [[entry, ext(model)]], listing, offers).readings.find((item) => item.model === max)!;
     const reading = projectReading(internal, listing !== undefined);
     return { entry, internal, reading, listing };

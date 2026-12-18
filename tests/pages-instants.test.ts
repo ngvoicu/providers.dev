@@ -10,40 +10,52 @@ import { entryHref, modelHref, providerHref } from "../src/core/format.ts";
 import { renderPage } from "../src/core/pages.ts";
 import type { Summary } from "../src/core/entries.ts";
 import type { Meta } from "../src/core/schema.ts";
-import { askApi, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { askApi, builtPage, depsFrom, type Deps, fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 import { shell } from "./pages-fixtures.ts";
 
 // A page carries nothing of the publication as a whole (docs/design/static-at-deploy.md, section 1): the same data and
 // templates give the same page whenever they are built. Two publications of one dataset at two instants of one day: a
-// scheduled run that found nothing new, whose publication time and models.dev check moved.
+// scheduled run that found nothing new, whose publication time, models.dev check, Pi check and last attempt moved; and
+// two runs at which Pi's import failed, each at its own attempt time, over the same last good Pi data.
 describe("two builds of one dataset at two instants", () => {
   const FIRST = "2026-11-14T04:17:12.000Z";
   const SECOND = "2026-11-14T22:51:40.000Z";
   type Build = { deps: Deps; now: () => Date };
-  const builds: Build[] = [];
+  const cases: Record<"unchanged" | "pi failing", Build[]> = { unchanged: [], "pi failing": [] };
 
   beforeAll(async () => {
-    const dir = tempDataDir();
-    writeAuthored(dir);
-    for (const instant of [FIRST, SECOND]) {
-      const now = () => new Date(instant);
-      await sync({ dataDir: dir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())), now });
-      expect(publish({ dataDir: dir, rootDir: ROOT, now, v3: true }).errors).toEqual([]);
-      const copy = join(tempDataDir(), "published");
-      cpSync(join(dir, "published"), copy, { recursive: true });
-      builds.push({ deps: depsFrom(copy), now });
+    for (const [name, builds] of Object.entries(cases)) {
+      const dir = tempDataDir();
+      writeAuthored(dir);
+      for (const instant of [FIRST, SECOND]) {
+        const now = () => new Date(instant);
+        await sync({ dataDir: dir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())), now });
+        // A failed Pi import leaves the last good data and its times as they were, and records the attempt.
+        const failing = name === "pi failing";
+        writePiSnapshot(dir, fixturePi(12, 30), { fetched_at: "2026-11-12T14:19:45.000Z", checked_at: failing ? "2026-11-13T10:43:00.000Z" : instant }, failing ? { last_attempt_at: instant, status: "failed", error: "pi.dev answered HTTP 503" } : { last_attempt_at: instant, status: "unchanged" });
+        expect(publish({ dataDir: dir, rootDir: ROOT, now, v3: true }).errors).toEqual([]);
+        const copy = join(tempDataDir(), "published");
+        cpSync(join(dir, "published"), copy, { recursive: true });
+        builds.push({ deps: depsFrom(copy), now });
+      }
     }
   });
 
   it("differ in what changes with every publication, and not in the data", () => {
-    const [first, second] = builds.map(({ deps }) => deps.meta) as [Meta, Meta];
+    const [first, second] = cases.unchanged.map(({ deps }) => deps.meta) as [Meta, Meta];
     expect(first.dataset_version).toBe(second.dataset_version);
     expect([first.generated_at, second.generated_at]).toEqual([FIRST, SECOND]);
+    expect([first.pi.snapshot?.checked_at, second.pi.snapshot?.checked_at]).toEqual([FIRST, SECOND]);
     expect(first.upstream.checked_at).not.toBe(second.upstream.checked_at);
     expect(first.upstream.fetched_at).toBe(second.upstream.fetched_at);
+    const [failedFirst, failedSecond] = cases["pi failing"].map(({ deps }) => deps.meta) as [Meta, Meta];
+    expect([failedFirst.pi.sync, failedSecond.pi.sync].map((sync) => [sync.last_attempt_ok, sync.last_attempt_at])).toEqual([[false, FIRST], [false, SECOND]]);
+    expect(failedFirst.dataset_version).toBe(failedSecond.dataset_version);
+    expect(failedFirst.pi.snapshot?.fetched_at).toBe("2026-11-12T14:19:45.000Z");
   });
 
-  it("give every page and its markdown byte-equal, but the home page", async () => {
+  it.each(["unchanged", "pi failing"] as const)("give every page and its markdown byte-equal, but the home page (%s)", async (name) => {
+    const builds = cases[name];
     const { index } = builds[0]!.deps;
     const pages = [
       ...FIXED_PAGES,
@@ -71,6 +83,13 @@ describe("two builds of one dataset at two instants", () => {
     }
     expect(pages.length * 2).toBeGreaterThan(1000);
     expect(differing).toEqual(["/", "/index.html.md"]);
+    // Where Pi failed, the home page says so, and no other page does.
+    if (name === "pi failing") {
+      const read = (api: string) => askApi(api, builds[0]!.deps);
+      const at = async (path: string) => (await builtPage(path, { api: read, shell: async () => new Response(shell), site: "https://providers.dev", now: builds[0]!.now })).text();
+      expect(await at("/")).toContain("The last import of Pi's catalog failed. Its data is the last good snapshot.");
+      for (const path of ["/providers/provider-02/", "/entries/provider-02/lab/model-0"]) expect(await at(path), path).not.toMatch(/failed|last good/);
+    }
   }, 180_000);
 });
 

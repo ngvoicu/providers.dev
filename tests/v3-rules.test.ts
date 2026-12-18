@@ -167,7 +167,6 @@ describe("compileRates pre-list_from introductory regimes", () => {
       provider,
       model: catalog[provider]!.models[model]!,
       listing: null,
-      listedAt: null,
     }).data;
 
   it("compiles pre-2027 audio and text rates (preserving cache_read and tiers) and clean post-2027 list rates", () => {
@@ -221,7 +220,7 @@ describe("compileRates pre-list_from introductory regimes", () => {
     expect(select(afterTts.pricing.rates.other[0]!.rates, { service_tier: "standard", batch: false, at: post })).toBe(18);
 
     const vertexModel = catalog["google-vertex"]!.models["gemini-3.6-flash"]!;
-    const vertexBuilt = entryBuilder(catalog, { ...snap, generated_at: pre })({ provider: "google-vertex", model: vertexModel, listing: null, listedAt: null });
+    const vertexBuilt = entryBuilder(catalog, { ...snap, generated_at: pre })({ provider: "google-vertex", model: vertexModel, listing: null });
     expect(select(vertexBuilt.data.pricing.rates.text, { service_tier: "standard", batch: false, region: "global", at: pre })).toEqual({
       input: 0.75, output: 3.75, cache_read: 0.075, cache_write: {},
     });

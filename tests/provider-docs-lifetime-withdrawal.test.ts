@@ -46,7 +46,7 @@ function build(stored: ProviderDocsCheckFile | undefined, rules = overrides, doc
   return {
     issues,
     model: (id: string) => ext(catalog.alibaba!.models[id]!),
-    entry: (id: string) => make({ provider: "alibaba", model: catalog.alibaba!.models[id]!, listing: null, listedAt: null }).data,
+    entry: (id: string) => make({ provider: "alibaba", model: catalog.alibaba!.models[id]!, listing: null }).data,
     at,
   };
 }

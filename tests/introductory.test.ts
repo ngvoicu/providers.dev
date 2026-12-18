@@ -331,7 +331,7 @@ it("expires authored promo notes and folds past-start guards on a scheduled rebu
       expect(page.status, ref).toBe(200);
       expect(Date.parse(answer.meta.generated_at)).toBe(Date.parse(at));
       const model = catalog[provider]!.models[modelId]!;
-      const { raw } = entryBuilder(catalog, answer.meta)({ provider, model, listing: null, listedAt: null });
+      const { raw } = entryBuilder(catalog, answer.meta)({ provider, model, listing: null });
       const evidence = evidenceOf(ext(model), raw, answer.meta.generated_at, promotionNotes);
       return { html: page.html, evidence: JSON.stringify(evidence) };
     }));

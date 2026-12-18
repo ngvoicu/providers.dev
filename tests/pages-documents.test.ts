@@ -24,17 +24,17 @@ describe("API response boundary", () => {
       '{ id: "safe-values", label: "One value per quantity" }', '<h2 id="safe-values">One value per quantity</h2>', "<code>evidence.statements</code>",
       '{ id: "input-window", label: "Context window" }', '<h2 id="input-window">Context window</h2>', "In the API its name stays <code>input_window</code>",
       "the client's own system prompt and tool definitions included", "it is what the route accepts, the client's own prompt and tools included, not what is left after them",
-      "<strong>Measured</strong>", "<strong>providers.dev</strong>", "<strong>models.dev</strong>",
+      "<strong>Measured</strong>", "<strong>providers.dev</strong>", "<strong>models.dev</strong>", "<strong>pi.dev</strong>",
       "only requests sent straight to the provider count", "the vendor's own client counts first", "<em>For comparison</em> with what sets the value instead",
       "says first, for each retention profile whose value is measured, what that value rests on", "first, marked <em>Counts</em>", '<h3 id="pooled-lifetime">The pooled lifetime</h3>', "Where no evaluation counts, the band says why in one line", "Each opens onto its evaluations", "reported no cached token on any reply measured nothing: it is no evaluation", "Devin serves the 5-minute cache on its Claude models",
-      "A price is taken whole from one source, never mixed", "the cap is the value",
+      "A price is taken whole from one source, never mixed", "Pi's 0 states nothing", "the cap is the value",
       "at or below 99 %", "at or above 101 %", "A source that states nothing does not disagree", "prices agree only when exactly equal",
       "<code>source_conflicts</code>", "<code>disagree</code>", "<code>limits.input_window</code>", "rounded down, never up",
       "One account per route.", "goes stale as all providers.dev evidence does", "A refused size is the probe's count, not the provider's.",
-      "A window a route names is its total.",
+      "A window a route names is its total.", "become the value of an entry only where no other source states one",
     ]) expect(source, words).toContain(words);
-    // The rules the safe values replaced, pi's standings, and Pi's catalog as a source are gone.
-    for (const gone of ["<strong>pi.dev</strong>", "Pi's 0 states nothing", "become the value of an entry only where no other source states one", "Sets the value", "Counts too", "Pi's data enters no safe value", "<em>Documentation contradicted</em>", "the lowest decides", "<strong>Pi agrees</strong>", "in two figures only", "<code>limit.context</code> and nothing else"]) expect(source, gone).not.toContain(gone);
+    // The rules the safe values replaced, and pi's standings, are gone; pi does give a safe value.
+    for (const gone of ["Sets the value", "Counts too", "Pi's data enters no safe value", "<em>Documentation contradicted</em>", "the lowest decides", "<strong>Pi agrees</strong>", "in two figures only", "<code>limit.context</code> and nothing else"]) expect(source, gone).not.toContain(gone);
     expect(source).not.toContain("limit-value");
   });
 
@@ -138,7 +138,7 @@ describe("API response boundary", () => {
     const methodology = readFileSync(join(ROOT, "src", "pages", "reference-content", "docs", "methodology.astro"), "utf8").replace(/\s+/g, " ");
     expect(methodology).toContain('{ id: "listings", label: "Model lists" }');
     expect(methodology).toContain('<h2 id="listings">Model lists</h2>');
-    for (const words of ["the models the lists providers.dev has name for that provider and access method, evaluated or not", "A listing joins the lists of three sources, each model once", "so the joined list too can miss a model", "A model providers.dev leaves out of the provider with evidence is not on it, whichever list names it", "No list is taken as the whole", "published in its <code>listed.json</code>", "one table of its models", "folded behind one line, are the models a model list names that have no entry", "<em>subscription</em> where it was read through a subscription login", "nothing of it is written into an entry's limits or into a safe value", "never prices, allowances or quotas"]) {
+    for (const words of ["the models the lists providers.dev has name for that provider and access method, evaluated or not", "A listing joins the lists of four sources, each model once", "so the joined list too can miss a model", "A model providers.dev leaves out of the provider with evidence is not on it, whichever list names it", "No list is taken as the whole", "published in its <code>listed.json</code>", "one table of its models", "folded behind one line, are the models a model list names that have no entry", "<em>subscription</em> where it was read through a subscription login", "nothing of it is written into an entry's limits or into a safe value", "never prices, allowances or quotas"]) {
       expect(methodology, words).toContain(words);
     }
     expect(methodology).toContain("Plans are not tracked: a plan's name appears only where a vendor's own model list attaches it to a model");

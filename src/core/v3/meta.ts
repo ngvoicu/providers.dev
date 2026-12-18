@@ -31,8 +31,11 @@ export function buildMeta(
       checked_at: old.upstream.checked_at,
       commit: old.upstream.commit,
     },
-    // Pi's catalog is not imported. The key keeps its shape for released readers: ok, and never fetched.
-    pi: { ok: true, fetched_at: null, checked_at: null },
+    pi: {
+      ok: old.pi.sync.last_attempt_ok !== false,
+      fetched_at: old.pi.snapshot?.fetched_at ?? null,
+      checked_at: old.pi.snapshot?.checked_at ?? null,
+    },
     listed: {
       ok: old.listings.sync.last_attempt_ok !== false,
       fetched_at: old.listings.fetched_at,

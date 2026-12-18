@@ -6,7 +6,8 @@
  * Which readings get a block:
  * - an entry, when the API is among its APIs;
  * - a listing-only reading, when the record its facts come from has the API (the provider's models.dev record), or
- *   the provider's documentation states a request fact of the model on it.
+ *   the provider's documentation states a request fact of the model on it; never one only Pi's catalog lists, so the
+ *   blocks are the same with or without Pi's data.
  * A provider whose line names `same_api_as` takes that provider's facts for the same model id (its entry, else its
  * models.dev record, and its documentation). The block's own source is then providers.dev, which states the sameness.
  *
@@ -14,7 +15,7 @@
  * models.dev. A documented value that models.dev states otherwise is reported. A fact no source states is left out.
  */
 import { isDeepStrictEqual } from "node:util";
-import type { Listing } from "../listings.ts";
+import { listedBeyondPi, type Listing } from "../listings.ts";
 import { isObject, type JsonObject } from "../merge.ts";
 import { CapabilitiesSchema } from "../metadata-contract.ts";
 import { THINKING_TYPES, type ProviderDocsFile } from "../provider-docs/file.ts";
@@ -130,7 +131,7 @@ export function requestBlocks(input: RequestInput): RequestOutput {
   const issues: Issue[] = [];
   const reported = new Set<string>();
   const reached = new Set<string>();
-  const listingOf = new Map(listings.map((listing) => [listing.provider, listing]));
+  const listingOf = new Map(listings.map((listing) => [listing.provider, { ...listing, models: listing.models?.filter(({ listed_by }) => listedBeyondPi(listed_by)) ?? null }]));
 
   for (const [provider, lines] of Object.entries(apis).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
     const entries = catalog[provider]?.models ?? {};

@@ -27,7 +27,7 @@ const providersOf = (providers: Record<string, Model[]>) =>
 const row = (id: string): ListingModel => ({
   id, name: id, owner: null, entry: null, canonical: null, released: null, context_window: null, max_input: null, max_output: null,
   input_modalities: null, output_modalities: null, reasoning: null, web_search: null, aliases: [], variants: [], plans: [], hidden: null, removed_on: null,
-  listed_by: ["models.dev"], changed: { "models.dev": null }, sources: {} as ListingModel["sources"],
+  listed_by: ["models.dev"], changed: { "models.dev": null, "pi.dev": null }, sources: {} as ListingModel["sources"],
 });
 const listing = (provider: string, ids: string[]): Listing => ({ provider, models: ids.map(row) }) as unknown as Listing;
 /** A documentation file of the given providers, with request facts of the given models on messages. */

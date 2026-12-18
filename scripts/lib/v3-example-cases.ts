@@ -2,7 +2,7 @@ import type { JsonObject } from "../../src/core/merge.ts";
 import type { AccountForecast } from "../../src/core/v3/contract.ts";
 import type { z } from "zod";
 
-export const FIXTURE_DATASET_VERSION = "3fb63aaa20e1a1ff";
+export const FIXTURE_DATASET_VERSION = "e289f914f9a25d1f";
 export const FIXTURE_GENERATED_AT = "2026-12-05T00:00:00.000Z";
 export const standardFacts = {
   at: "2026-12-05T12:00:00Z",
@@ -305,7 +305,8 @@ export const cases = [
     billing: "included",
     reference_ref: "google/gemini-3.5-flash-lite",
     recommended_api: "interactions",
-    limits: { input_window: null, max_output: null },
+    // Google's page for the plan states no limit: Pi's catalog gives both, marked pi.dev.
+    limits: { input_window: 1048576, max_output: 65536 },
     registration: { input_kinds: ultraKinds, effort_levels: ["minimal", "low", "medium", "high"], effort_default: null, effort_updates: null },
   }),
   quote("google-ai-ultra-carbon-identity", "google-ai-ultra/gemini-4-carbon", { api: "interactions" }, [4, 20, 0.2, null], {

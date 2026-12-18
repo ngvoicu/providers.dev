@@ -214,12 +214,12 @@ describe("the sync of listed.json", () => {
     for (const other of [readFileSync(join(dataDir, "sources", "listed.meta.json"), "utf8"), readFileSync(join(dataDir, "sync-status.json"), "utf8")]) expect(other).not.toMatch(/ada|Morgan|cf-review|ghp_|sk-live|150 messages/);
   });
 
-  it("--only=docs leaves the discovery file and its record as they were", async () => {
+  it("--only=pi leaves the discovery file and its record as they were", async () => {
     const dataDir = tempDataDir();
     await sync({ dataDir, fetch: answering(json(listedFile())), now: at(22) });
     const record = statusOf(dataDir).listed;
     let asked = false;
-    await sync({ dataDir, fetch: answering(() => ((asked = true), new Response("x"))), now: at(23), only: "docs" });
+    await sync({ dataDir, fetch: answering(() => ((asked = true), new Response("x"))), now: at(23), only: "pi" });
     expect(asked).toBe(false);
     expect(statusOf(dataDir).listed).toEqual(record);
   });

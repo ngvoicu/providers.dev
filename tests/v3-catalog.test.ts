@@ -107,11 +107,10 @@ describe("v3 snapshot schemas", () => {
     }
   });
 
-  it("publishes the independently changed dates of Gemini Flash, and no Pi date on any entry", () => {
+  it("publishes the independently changed dates of Gemini Flash", () => {
     const summary = index.entries.find(({ provider, model }) => provider === "google" && model === "gemini-3.8-flash")!;
-    expect(index.entries.filter(({ changed }) => changed["pi.dev"] !== null)).toEqual([]);
     expect({ changed: summary.changed, verified: summary.verified }).toEqual({
-      changed: { "models.dev": "2026-12-11", "providers.dev": "2026-11-30", "pi.dev": null },
+      changed: { "models.dev": "2026-12-11", "providers.dev": "2026-11-30", "pi.dev": "2026-11-20" },
       verified: "2026-11-30",
     });
   });
@@ -136,7 +135,7 @@ describe("v3 selected pricing, controls and limits", () => {
     const before = "2027-02-28T23:59:59Z";
     const boundary = "2027-03-01T00:00:00Z";
     const noon = "2027-03-01T12:00:00Z";
-    const build = (generated_at: string) => entryBuilder(catalog, { ...meta, generated_at })({ provider: "openai", model, listing: null, listedAt: null });
+    const build = (generated_at: string) => entryBuilder(catalog, { ...meta, generated_at })({ provider: "openai", model, listing: null });
     const quick = { api: "responses", service_tier: "ultrafast", cache_hint: "30m" };
     const first = build(before);
     expect(select(first.data.pricing.rates.text, { ...defaultFacts, at: before, ...quick })).toMatchObject({ input: 24, output: 120, cache_read: 1.2 });
@@ -209,7 +208,7 @@ describe("v3 selected pricing, controls and limits", () => {
   it("keeps known off-peak DeepSeek prices and withholds hours that require calendar evidence", () => {
     const generated_at = "2026-12-05T00:00:00Z";
     const source = catalog.deepseek!.models["deepseek-v4-pro"]!;
-    const { data: model } = entryBuilder(catalog, { ...meta, generated_at })({ provider: "deepseek", model: source, listing: null, listedAt: null });
+    const { data: model } = entryBuilder(catalog, { ...meta, generated_at })({ provider: "deepseek", model: source, listing: null });
     const reading: ReadingJSON = { model: model.model, name: model.name, access: model.access!, price: projectPrice(model) };
     for (const [instant, expected] of [
       ["2026-12-06T02:00:00Z", [0.66, 1.98, 0.022, null]],
@@ -261,10 +260,10 @@ describe("v3 claims and catalog coverage", () => {
     expect(withheldAll[ref]).toEqual([{ meter: "text.input", when: {}, reason: "unsupported_condition", fields: ["input_images"] }]);
   });
 
-  it("keeps primary conflicts, and no client drift now that Pi's catalog is not imported", () => {
+  it("keeps primary conflicts separate from comparably scoped Pi drift", () => {
     const summary = index.entries.find((row) => row.provider === "openai" && row.model === "gpt-6.2-astra")!;
     expect(summary.source_conflicts).toEqual([]);
-    expect(index.entries.filter(({ client_drift }) => client_drift.length > 0)).toEqual([]);
+    expect(summary.client_drift).toEqual(["input_window"]);
     expect(summary).toMatchObject({
       price: { input: 8, output: 40, basis: "per_use", conditional: true },
       evaluation_count: 6,
@@ -276,6 +275,7 @@ describe("v3 claims and catalog coverage", () => {
     expect(openAI.effort_updates).toEqual({ responses: true });
     expect(openAI.effort_levels).toEqual(["low", "medium", "high", "xhigh", "max"]);
     expect(index.entries.some(({ source_conflicts }) => source_conflicts.length > 0)).toBe(true);
+    expect(index.entries.some(({ source_conflicts, client_drift }) => source_conflicts.some((quantity) => client_drift.includes(quantity)))).toBe(true);
   });
 
   it("validates access, billing, and reference independently on the full subscription cohort", () => {
@@ -350,8 +350,9 @@ describe("v3 claims and catalog coverage", () => {
     expect(quote(devinFable).rates).toEqual([8, 40, 0.2, 10]);
     const listings = new Set(read<Listing[]>("site/data/listings.json").map(({ provider }) => provider));
     expect(listings.has("devin")).toBe(true);
-    const offers = read<Listing>("site/data/listings/devin.json").models?.map(offerOf) ?? [];
-    const built = entryBuilder(catalog, meta)({ provider: "devin", model: catalog.devin!.models["claude-fable-5-2"]!, listing: null, listedAt: null }).data;
+    const devinListing = read<Listing>("site/data/listings/devin.json");
+    const offers = devinListing.models?.map((row, position) => offerOf(row, position, devinListing)) ?? [];
+    const built = entryBuilder(catalog, meta)({ provider: "devin", model: catalog.devin!.models["claude-fable-5-2"]!, listing: null }).data;
     expect(registration(built, offers, null).effort_levels).toEqual(["low", "medium", "high", "xhigh", "max"]);
   });
 });

@@ -110,7 +110,7 @@ export function pageTables(catalog: Catalog, generatedAt: string, datasetVersion
   const authored = new Map<string, PricePage["pricing"]>();
   for (const [provider, { models }] of Object.entries(catalog)) {
     for (const model of Object.values(models)) {
-      const { data } = build({ provider, model, listing: null, listedAt: null });
+      const { data } = build({ provider, model, listing: null });
       const ref = `${provider}/${model.id}`;
       const projectedPrice = projectPrice(data);
       const projectedCache = projectCache(data);

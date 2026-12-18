@@ -16,13 +16,18 @@ The baseline is imported daily from [models.dev](https://models.dev) (MIT). On t
 For five quantities (the input window, the maximum output, the short and the long cache lifetime, and the price) the
 API publishes one **safe value** (`providers_dev.safe`) and what every source states beside it. The order of the
 sources: what providers.dev measured (the most direct measurement that exists), providers.dev's own corrections and
-entries, models.dev; the first that states a value gives it, and where two sources contradict each
+entries, models.dev, Pi's catalog; the first that states a value gives it, and where two sources contradict each
 other the website shows a warning. A measurement never changes `limit`, `cost` or `capabilities`: those stay as
 imported and corrected.
 
-The model catalog of the coding agent Pi (`https://pi.dev/api/models`) is not imported: no value, list or date comes
-from it, and `providers_dev.pi` is null on every entry. Only the Pi routes are published: which providers.dev provider
-each of Pi's provider ids is, with an API key and with a login, written by hand in `data/authored/pi-providers.yaml`.
+Beside it, a second catalog is imported with the same daily run: the model catalog of the coding agent Pi
+([pi.dev/models](https://pi.dev/models), MIT, from `https://pi.dev/api/models`). What Pi states for an entry (how Pi
+calls the model, its limits and prices, and where they differ from the published values) is published on that entry
+under `providers_dev.pi`, and never merged into its fields: models.dev stays the reference. Pi is also the last
+source of the safe values (limits and prices, never a cache lifetime): its figure is the safe value only where no
+other source states one, and it keeps its own name there, `pi.dev`, on a listed model's limits too. A model only Pi
+lists is not an entry. Nothing of Pi's reaches what an API accepts in a request (the `request` blocks of
+`/api/v3/readings`) or the planning of measurements (`/api/v3/planning`).
 
 It publishes metadata only. There is no chat and no inference proxy. List prices per token are shown as models.dev
 records them; a subscription entry shows the API list price of the same model, marked as an API price. Subscription
@@ -40,7 +45,7 @@ Needs Node 24 or newer.
 
 ```
 npm install
-npm run sync      # import models.dev, the measurements and the other sources into data/ (needs the network)
+npm run sync      # import models.dev, Pi's catalog and the measurements into data/ (needs the network)
 npm run build     # resolve the dataset and build the site into dist/
 npm run preview   # http://localhost:8787 : the site and the API, as on Cloudflare
 ```
@@ -70,6 +75,7 @@ fails, before any test or deploy (`docs/design/static-at-deploy.md`).
 ```
 data/upstream/    the last good import of models.dev and its changed.json ledger  written only by `npm run sync`
 data/sources/     observed.json, listed.json and workday.json (groundtruth) written only by `npm run sync`
+data/pi/          the last good import of Pi's catalog and its changed.json ledger written only by `npm run sync`
 data/authored/    our providers, overrides, rules, listings  written by people
         │
         ▼  npm run data   (src/core/resolve.ts: deterministic, no network)
@@ -417,9 +423,10 @@ The third basis is the vendor's own page that lists the model for the plan (`ven
 evidence is `listed` on the site of the provider's `doc`, that names the API entry whose list price it refers to
 (`inherits`) and declares no price, on a provider whose own evidence cites a list on that site too. Its rates are that
 API list price as a reference (billing included); it takes nothing of the API entry's cache or limits. Its fields state
-only what the vendor's page states for the plan (input kinds, reasoning levels, endpoint): its limits stay unknown, and
-its cache stays unknown until it is evaluated there. The Google AI Ultra plan's models are in
-`data/authored/providers/google-ai-ultra.yaml`, and its list in `data/authored/listings/google-ai-ultra.yaml`.
+only what the vendor's page states for the plan (input kinds, reasoning levels, endpoint): a limit the page does not
+state is Pi's, marked `pi.dev`, where Pi's catalog lists the model (`layPi`), else unknown, and its cache stays unknown
+until it is evaluated there. The Google AI Ultra plan's models are in `data/authored/providers/google-ai-ultra.yaml`,
+and its list in `data/authored/listings/google-ai-ultra.yaml`.
 
 **Devin's models page is a check, not a source** (the owner, 2026-11-30). The Devin prices published are the
 hand-checked ones above, and only those; the page can never change a published price, name or rule. Every
@@ -502,8 +509,8 @@ for one on an entry not in the catalog.
 `meta.directory.pi_routes` of `/api/v3/meta` lists every Pi provider id with the providers of this catalog it is, for
 each way Pi signs in: `api_key` (an API key, or a sign-in Pi does not mark as a subscription) and `login` (a sign-in Pi
 marks as a subscription). pi-cache-keeper reads it to find a Pi model's readings. It is built from
-`data/authored/pi-providers.yaml` and the providers of the catalog alone; nothing of it is read from Pi's model
-catalog, so a Pi provider has a route exactly when the file has a line for it:
+`data/authored/pi-providers.yaml` and the providers of the catalog alone, so a Pi provider has a route exactly when the
+file has a line for it, whatever Pi's catalog holds:
 
 ```yaml
 providers:
@@ -521,11 +528,28 @@ providers:
 
 Write `same_id` only once the provider with Pi's id is checked to be the same service (Pi's `zai` is Z.AI's coding
 endpoint, not the API that has the id `zai` here); where Pi spells the provider otherwise (Pi's `fireworks` is
-`fireworks-ai` here), write the provider with a `reason` and `evidence`. A provider without a `login` line has no
-subscription login in Pi (its provider file in Pi's `packages/ai/src/providers/` says which have one,
-`isSubscription: true`). When Pi adds a provider, add a line for it: nothing reads Pi's catalog to notice. The build
-warns `pi-provider-unmatched` (`same_id` where this catalog has no provider with Pi's id) and `pi-provider-unknown` (a
-line names a provider this catalog does not have).
+`fireworks-ai` here), write the provider with a `reason` and `evidence`: the same base URL in both catalogs, or the
+provider's own documentation or models.dev's own record showing Pi's address. Nothing is matched by similarity. A
+provider without a `login` line has no subscription login in Pi (its provider file in Pi's `packages/ai/src/providers/`
+says which have one, `isSubscription: true`).
+
+The Pi import pairs each Pi provider through the same lines (`blockPairs`, `src/core/pi-providers.ts`): its models'
+Pi blocks go to the one provider its API key is (its login, where Pi has no key). Of several, the one with Pi's id
+keeps them (minimax); of none, no entry has them (radius). One catalog provider takes the blocks of one Pi provider:
+the one with its id, else the first by id, so the Qwen Token Plan Individual editions, which are the Alibaba Token
+Plans, give none. A Pi provider the file has no line for is paired by equal ids alone. A Pi model reaches the entry of
+that provider with its own model id; where two Pi models reach one entry, the one with the entry's own ids keeps it
+(`pi-alias-conflict`).
+
+Matching is done before the catalog rules and the overrides leave entries out. `npm run data` writes
+`data/published/pi-report.json` (beside the published data, never served): each Pi model is matched, left out (its
+entry is left out, by which rule) or unmatched (with the reason, and `alike` and `same_host` as hints for this file).
+
+When Pi adds a provider, nothing fails and no route changes: `/api/v1/meta` lists the warning
+`pi-provider-unreviewed`, and the `Publish` run writes a GitHub warning ("Pi providers not matched yet") and deploys as
+usual. Add a line for it. The other issues: `pi-provider-orphan` (a line for a provider Pi no longer has; its route is
+published as written), `pi-provider-unknown` (a line names a provider this catalog does not have) and
+`pi-provider-unmatched` (`same_id` where this catalog has no provider with Pi's id). None of them fails the build.
 
 ### State what a provider's model list holds
 
@@ -671,7 +695,8 @@ into `dist/` (the steps are at the top of `scripts/og-card.ts`); make it again w
 ## Syncing
 
 - **By hand:** `npm run sync` (add `-- --force` to download again even if nothing changed), then `npm run build`.
-  `npm run sync -- --only=docs` checks the providers' documentation pages alone and leaves the other sources as they are.
+  `npm run sync -- --only=pi` imports Pi's catalog alone and leaves models.dev and the measurements as they are;
+  `npm run sync -- --only=docs` checks the providers' documentation pages alone.
 - **Scheduled:** `.github/workflows/publish.yml` ("Publish", on) runs five times a day, at 00:07, 04:17, 10:43, 16:29
   and 22:51 UTC, on every push to `main`, and from the Actions tab, on GitHub only. GitHub can delay a scheduled run by
   many hours or drop it (some days in November 2026 had none, and those that ran started 8 to 12 hours late), so four
@@ -697,10 +722,10 @@ into `dist/` (the steps are at the top of `scripts/og-card.ts`); make it again w
   to GitHub only; nobody has to push it to the server (doing so does no harm). The copy has followed when the two heads are equal
   (`git ls-remote` on both remotes, `refs/heads/main`).
 
-`npm run sync` imports its sources one after the other, each on its own: models.dev into `data/upstream/`, the
-measurements file into `data/sources/`, and groundtruth's discovery file and its working-day benchmark file into
-`data/sources/`. models.dev is the reference. Pi's model catalog is not imported. A failure of one source never touches
-another source's snapshot.
+`npm run sync` imports five sources, one after the other, each on its own: models.dev into `data/upstream/`, the
+measurements file into `data/sources/`, groundtruth's discovery file and its working-day benchmark file into `data/sources/`, and
+[pi's model catalog](https://pi.dev/api/models) (MIT) into `data/pi/`. models.dev is the reference; Pi's catalog is a
+second, extra source beside it. A failure of one source never touches another source's snapshot.
 
 The discovery file (`LISTED_URL` in `scripts/lib/sync.ts`) is groundtruth's `listed.json`, at the root of its
 repository beside `observed.json`: what each login's vendor listed, read daily through the owner's Provimux, for the
@@ -794,10 +819,74 @@ If any check fails or models.dev is down, `data/upstream/` is left exactly as it
 error, and the next build publishes the last good snapshot with a note that the last sync failed. A lock file
 (`data/.sync.lock`) stops two syncs on one machine from running at once.
 
-On GitHub the import step writes its outcome per source (`upstream`, `measurements`, `listed`, `workday`, and `docs`
-when it ran) to the step's outputs. The warning steps read them, and a snapshot commit names what changed
-(`sync: models.dev <commit>`, `sync: measurements`, both, or else `sync: listed`, `sync: workday`,
-`sync: provider-docs` or `sync: devin-page-check`).
+Pi's catalog (`PI_URL` in `src/core/schema.ts`; Pi's part of the sync is `scripts/lib/pi-sync.ts`) is checked the
+same way: JSON in the expected structure (`PiFeed` in `src/core/pi.ts`), every provider key a valid provider id,
+every model's `id` its key and its `provider` its provider key, no model id the build cannot hold (`__proto__`), at
+least 10 providers and 300 models, and no more than 40% of either lost since the last import. The request and the
+whole body must be done within 60 seconds, and the body is read from its stream and refused as soon as it passes
+16 MB (the feed is about 1 MB), without reading the rest. It sends the stored ETag too, and an equal body counts as
+unchanged. The new snapshot is swapped in as the very last step of the import, so a feed that fails a check never
+replaces it. `data/pi/` holds `meta.json` (the
+address, the times, the ETag, `Last-Modified` and Pi's catalog revision as sent, the digest of the body and the
+counts) and one file per provider key, its models sorted by id, each model exactly as the feed gives it.
+
+The two kinds of failure are told apart:
+
+- **Only the Pi import fails** (Pi down, not JSON, another structure, a key and an id that disagree, too small, 40%
+  lost, too slow, too large, or any fault in Pi's own code): `data/pi/` is left as it was, `meta.json` included, or,
+  where Pi's code failed after it had stored a good snapshot, as a healthy run leaves it; it is always a snapshot the
+  build can use. models.dev and the measurements are imported as usual; the command prints why and exits 0. `data/sync-status.json` records it under its own `pi` key
+  (`status: "failed"` and the error) and keeps `last_attempt_ok: true` with no `last_error`. The `Publish` run stays
+  green, with a warning on the run, and builds and deploys with the last good Pi snapshot.
+- **models.dev or the measurements fail**: as described above, whatever Pi did. `data/upstream/` stays as it was,
+  `last_attempt_ok` is `false`, the command exits with an error and the `Publish` run is marked failed. A good Pi
+  import in the same run is still kept.
+
+`last_attempt_at`, `last_attempt_ok` and `last_error` in `data/sync-status.json` speak of models.dev and the
+measurements only; the `pi` key has its own time, status and error. The file is written twice in a run: once before
+the Pi part, with the five fields of models.dev and the measurements and a `pi` record that says
+`The pi part did not finish.`, and once after it, with the Pi part's outcome. So models.dev's result never waits on
+Pi, and a run that dies inside the Pi part leaves a record of an attempt that did not finish, never the previous
+attempt's success. `--only=pi` keeps the five fields as they were (a file that does not parse counts as having none),
+writes the `pi` key, exits with an error if the Pi import failed, and exists so that a Pi snapshot can be taken
+without moving `data/upstream/`.
+
+Pi's part runs behind a fence (`scripts/lib/pi-fence.ts`, design section k): in the sync and in the build, Pi's
+code is called in one guarded place each, and what it returns is taken only as plain data that fits the contract.
+The dataset is complete without Pi before any of Pi's code runs; then what Pi states of the safe values is read from
+the checked blocks by the reference's own code (`piStatements`), through the same guard, and laid over the entries
+(`layPi`). No value that a measurement, providers.dev or models.dev states is different with or without Pi's data:
+`npm run compare:published -- <without> <with>` checks it, taking Pi's items off with `withoutPi`.
+Nothing on Pi's side can stop the models.dev import, the build or the deploy, within three limits: a Pi part that
+is well-formed, agrees with itself and is wrong is published as Pi's part (it shows in `pi.counts` of
+`/api/v1/meta` and in the line the build prints, and where it gives no entry a Pi block at all, the build says so
+with a warning), and can then publish a wrong number as a safe value where no other source states one, marked
+`pi.dev` in the API, or a wrong warning wherever Pi is listed; a computation that never ends is bounded only by the import's
+deadline and size cap; and a broken commit of Pi's code is caught by the push that brings it, whose run fails. Two
+warnings say when Pi's side went wrong:
+
+- **The Pi import failed** (the `Import` step's output `pi=failed`): the run stays green with the warning
+  "The pi import failed", and the site is built with the last good Pi snapshot.
+- **Pi data missing from the build** (the build step's output `pi=turned_away` or `pi=published_without_blocks`):
+  - `turned_away`: the stored Pi snapshot cannot be used, what Pi's code gave does not fit the contract or does not
+    agree with itself, or the `pi` record of `data/sync-status.json` does not fit. The dataset is built and deployed
+    without that part, and `/api/v1/meta` lists the reason under `issues` (`pi-snapshot-unreadable`, one per part
+    left out).
+  - `published_without_blocks`: Pi's data is usable and fits, and no entry has a Pi block. When a usable Pi
+    snapshot gives no block at all, the build says so: `/api/v1/meta` lists a `pi-no-blocks` warning with the
+    snapshot's number of models and how many were left out and unmatched, and the build prints it. The data is
+    published as Pi's code gave it: nothing is turned away or repaired.
+
+  Either way the run carries the warning "pi data missing from the build", and the safe values only Pi states are
+  published as unknown. Without a folder `data/pi/` at all, the
+  dataset simply has no Pi data, with no warning about the data; a record of the last Pi import in
+  `data/sync-status.json` that cannot be used still gives its own warning, folder or not.
+
+On GitHub the import step writes its outcome per source (`upstream`, `measurements`, `pi`) and `pi_revision7`, the
+first seven characters of the stored Pi snapshot's revision, to the step's outputs; the build step writes `pi`
+(`published`, `published_without_blocks`, `none` or `turned_away`). The warning steps read them, and a snapshot
+commit names what changed (`sync: models.dev <commit>`, `sync: pi <revision>`, both, or `sync: measurements`)
+without reading any file of Pi's.
 
 The import is not made tolerant of a change in models.dev's structure: that is the owner's decision. When models.dev
 changes the type of a field the site reads, the import fails on purpose: the site goes on serving the last good
@@ -1214,10 +1303,11 @@ output, the short and the long cache lifetime and the price, the safe value, its
 the sources (`agree`, `differ`, `single`, `none`) and what each source states (`sources`, in the order of the sources,
 a measured item naming its client, its kind, its evaluation and its raw result). The first source that states a value
 gives it: the most direct measurement (on an API-key entry, requests sent straight to the provider; on a login, the
-vendor's own client, else direct, else a proxy), then providers.dev, then models.dev. Where the first is
+vendor's own client, else direct, else a proxy), then providers.dev, then models.dev, then pi.dev. Where the first is
 a window and a later source states a cap on the input not above it, the cap is the value. A price is taken whole from
-one source. `differing` lists the quantities whose sources contradict each other: the website's warnings.
-`safeValues` and `mirror` in `src/core/safe.ts` work it out once; the records above carry the same values,
+one source. `differing` lists the quantities whose sources contradict each other: the website's warnings. Pi's
+statements are laid on after the fence (`layPi`), and change a value only where no other source states one.
+`safeValues`, `layPi` and `mirror` in `src/core/safe.ts` work it out once; the records above carry the same values,
 copied by `mirror`. `/api/v1/entries` sorts by the safe input window (`sort=input_window`), filters by it
 (`min_input_window`) and by disagreement (`disagree=true` or `false`); `max_output` of a summary is the safe maximum
 output.
@@ -1609,10 +1699,11 @@ files live together, as one version (`docs/design/static-at-deploy.md`).
 To see a change of templates or data, run the whole `npm run build`: the pages are made of both.
 
 A page carries nothing that changes with every publication (`docs/design/static-at-deploy.md`, section 1): the
-dataset version, the publication time, the models.dev commit and a failed import are in the home page's footer and
-in `/api/v1/meta` only. Every non-home footer links only to `/#dataset`; source marks use each entry's models.dev or
-providers.dev last-changed date. So the same data and templates give the same page whenever they are built
-(`tests/pages-instants.test.ts`, "two builds of one dataset"), and a deploy uploads only the files that changed. One thing a page works out is by the
+dataset version, the publication time, the models.dev commit, when Pi's catalog was last checked and a failed import
+(of models.dev or of Pi's catalog) are in the home page's footer and in `/api/v1/meta` only. Every non-home footer
+links only to `/#dataset`; source marks use each entry's models.dev, providers.dev or Pi last-changed date. So the
+same data and templates give the same page whenever they are built, while Pi's import fails too (`tests/pages-instants.test.ts`,
+"two builds of one dataset"), and a deploy uploads only the files that changed. One thing a page works out is by the
 day it is built: which providers.dev evidence is stale (`stale_after_days`). The deploy gate therefore deploys the
 first scheduled run of a UTC day even when it found nothing new (see [Syncing](#syncing)).
 

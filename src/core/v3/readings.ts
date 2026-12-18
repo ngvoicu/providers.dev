@@ -13,10 +13,11 @@ export type InternalModelReading = InternalReadingJSON;
 
 export function groupOffers(provider: string, models: ReadonlySet<string>, listing: Listing | undefined): Map<string, OfferJSON[]> {
   const groups = new Map<string, OfferJSON[]>();
-  for (const [position, row] of (listing?.models ?? []).entries()) {
+  if (!listing) return groups;
+  for (const [position, row] of (listing.models ?? []).entries()) {
     const model = row.entry?.provider === provider && models.has(row.entry.model) ? row.entry.model : row.id;
     const group = groups.get(model) ?? [];
-    group.push(offerOf(row, position));
+    group.push(offerOf(row, position, listing));
     groups.set(model, group);
   }
   return groups;
@@ -27,7 +28,7 @@ function entryReading(entry: InternalEntryJSON, x: ModelExtension, offers: Offer
     evaluation_count: _count, evidence: _evidence, evaluations: _evaluations, ...model } = entry;
   const window = x.limits.input_window;
   const documentedOutput = x.safe.max_output.sources.find(({ source, withheld, value }) =>
-    source !== "measured" && !withheld && value !== null);
+    source !== "measured" && source !== "pi.dev" && !withheld && value !== null);
   return {
     ...model, entry: true, offers, pi: [],
     comparison: {
@@ -37,18 +38,17 @@ function entryReading(entry: InternalEntryJSON, x: ModelExtension, offers: Offer
   };
 }
 
-function listedReading(provider: string, model: string, offers: OfferJSON[], date: string | null): InternalReadingJSON {
+/** A model only the listing has. Each limit keeps the stamp of its row: pi.dev where Pi's catalog gave it, else listing. */
+function listedReading(provider: string, model: string, offers: OfferJSON[]): InternalReadingJSON {
   const row = offers[0]!;
   const unasserted = { support: "unknown" as const, default: [], options: null };
-  const note = (value: number | null): InternalReadingJSON["limit_notes"]["input_window"] => ({
-    source: value === null ? null : "listing", date: value === null ? null : date, at_least: false, reason: null,
-  });
+  const note = (stamp: OfferJSON["limit_stamps"]["input_window"]): InternalReadingJSON["limit_notes"]["input_window"] => ({ ...stamp, at_least: false, reason: null });
   const input_window = row.max_input ?? row.context_window;
   return {
     provider, model, name: row.name ?? model, canonical_id: row.canonical, type: null, family: null,
     release_date: row.released, access: null, entry: false, offers, pi: [],
     limits: { context: row.context_window, input_cap: row.max_input, input_window, max_output: row.max_output },
-    limit_notes: { input_window: note(input_window), max_output: note(row.max_output) },
+    limit_notes: { input_window: note(row.limit_stamps.input_window), max_output: note(row.limit_stamps.max_output) },
     modalities: { input: row.input_modalities, output: row.output_modalities },
     recommended_api: null, apis: {}, controls: { "cache.retention": unasserted, service_tier: unasserted },
     pricing: { rates: emptyRates(), billing: [], reference: null, stamp: { source: null, date: null }, conditions: [], promotional: false },
@@ -73,7 +73,7 @@ export function buildReadings(
     return entryReading(entry, extension, offers.get(entry.model) ?? []);
   });
   for (const [model, rows] of offers) {
-    if (!named.has(model)) readings.push(listedReading(provider, model, rows, listing?.listed_at ?? null));
+    if (!named.has(model)) readings.push(listedReading(provider, model, rows));
   }
   return { provider, listing: listing ? { basis: listing.basis, listed_at: listing.listed_at } : null, readings };
 }

@@ -302,6 +302,7 @@ describe("v3 publisher projection invariant halts", () => {
       hidden: false,
       removed_on: null,
       position: 0,
+      limit_stamps: { input_window: { source: null, date: null }, max_output: { source: null, date: null } }, listed_by: ["listed"],
     }],
     pi: [],
     comparison: {

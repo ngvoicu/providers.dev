@@ -58,7 +58,7 @@ function published(stored: ProviderDocsSetCheck) {
   const at = "2026-12-22T12:00:00Z";
   const build = entryBuilder(catalog, { generated_at: at, contract_version: 3, dataset_version: "test" }, upstream);
   return providers.map((provider) => {
-    const entry = build({ provider, model: catalog[provider]!.models[max]!, listing: null, listedAt: null }).data;
+    const entry = build({ provider, model: catalog[provider]!.models[max]!, listing: null }).data;
     const reading = projectReading({ ...entry, offers: [], entry: true }, false);
     const quote = evaluateReading(reading, { api: "chat-completions", at, service_tier: "standard" }, at);
     return [provider, quote.price[0], quote.price[1], entry.pricing.stamp.source, entry.pricing.stamp.date] as const;
@@ -539,7 +539,7 @@ describe("every unit and currency statement beside the Singapore rates and tools
     const at = day + "T12:00:00Z";
     const build = entryBuilder(catalog, { generated_at: at, contract_version: 3, dataset_version: "test" }, upstream);
     return providers.map((provider) => {
-      const entry = build({ provider, model: catalog[provider]!.models[max]!, listing: null, listedAt: null }).data;
+      const entry = build({ provider, model: catalog[provider]!.models[max]!, listing: null }).data;
       const reading = projectReading({ ...entry, offers: [], entry: true }, false);
       const quote = evaluateReading(reading, { api: "chat-completions", at, service_tier: "standard" }, at);
       const other = quote.reference?.status === "known" && quote.reference.other ? quote.reference.other : reading.price?.other;

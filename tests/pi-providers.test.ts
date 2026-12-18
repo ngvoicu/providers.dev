@@ -1,6 +1,6 @@
 // meta.directory.pi_routes of /api/v3/meta and /api/v1/pi-providers: which providers.dev provider each of Pi's
-// providers is, from data/authored/pi-providers.yaml alone. Pi's model catalog takes no part: a Pi provider is published
-// exactly when the file has a line for it, and nothing in it changes with Pi's catalog.
+// providers is, from data/authored/pi-providers.yaml. A Pi provider is published exactly when the file has a line for it,
+// and no route changes with Pi's catalog, which gives the base URLs and model counts and is read for warnings only.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml, stringify } from "yaml";
@@ -9,29 +9,45 @@ import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { handleApi } from "../src/core/api.ts";
 import { PiProviderSchema } from "../src/core/contract.ts";
+import { piProviderFacts } from "../src/core/pi.ts";
 import { piProviders, type PiProvider, type PiProvidersInput } from "../src/core/pi-providers.ts";
+import { storedPi } from "../scripts/lib/pi-sync.ts";
 import { AuthoredProvider, PiProvidersFile, type PiProvidersFile as PiProvidersFileType } from "../src/core/schema.ts";
 import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const DATA = join(ROOT, "data");
 const yaml = (path: string): unknown => parseYaml(readFileSync(path, "utf8"));
 
-/** The repository's file, and a catalog of every provider models.dev or providers.dev has. */
+/** The repository's file and Pi snapshot, and a catalog of every provider models.dev or providers.dev has. */
 function repository(): PiProvidersInput {
+  const stored = storedPi(DATA);
+  if (stored.state !== "usable") throw new Error("the repository's Pi snapshot does not read");
   const upstream = readdirSync(join(DATA, "upstream", "providers")).filter((name) => name.endsWith(".json")).map((name) => name.slice(0, -".json".length));
   const added = readdirSync(join(DATA, "authored", "providers")).filter((name) => name.endsWith(".yaml")).map((name) => AuthoredProvider.parse(yaml(join(DATA, "authored", "providers", name))).id);
-  return { file: PiProvidersFile.parse(yaml(join(DATA, "authored", "pi-providers.yaml"))), catalog: new Set([...upstream, ...added]) };
+  return { facts: piProviderFacts(stored.catalog), file: PiProvidersFile.parse(yaml(join(DATA, "authored", "pi-providers.yaml"))), catalog: new Set([...upstream, ...added]) };
 }
 
 describe("the repository's Pi providers", () => {
   const input = repository();
   const { providers, issues } = piProviders(input);
 
-  it("publishes one route per line of the file, in Pi's id order, every one reviewed, with no warning", () => {
+  it("publishes one route per line of the file, in Pi's id order, every one reviewed, a line for each of Pi's providers, with no warning", () => {
     expect(providers.map((provider) => provider.pi_provider)).toEqual(Object.keys(input.file!.providers).sort());
+    expect(providers.map((provider) => provider.pi_provider)).toEqual(input.facts!.map((fact) => fact.pi_provider));
     expect(providers).toHaveLength(44);
     expect(issues).toEqual([]);
-    for (const provider of providers) expect(provider).toMatchObject({ reviewed: true, base_urls: [], models: null });
+    for (const provider of providers) {
+      expect(provider.reviewed).toBe(true);
+      expect(provider.models, provider.pi_provider).not.toBeNull();
+    }
+  });
+
+  it("gives the same routes without Pi's catalog: only the base URLs and model counts come from it", () => {
+    const without = piProviders({ ...input, facts: null });
+    expect(without.issues).toEqual([]);
+    expect(without.providers.map(({ pi_provider, reviewed, api_key, login }) => ({ pi_provider, reviewed, api_key, login })))
+      .toEqual(providers.map(({ pi_provider, reviewed, api_key, login }) => ({ pi_provider, reviewed, api_key, login })));
+    for (const provider of without.providers) expect(provider).toMatchObject({ base_urls: [], models: null });
   });
 
   it("names, for each way in, providers of the catalog, or none with a reason and evidence", () => {
@@ -67,7 +83,7 @@ describe("the repository's Pi providers", () => {
 
 describe("piProviders", () => {
   const evidence = [{ kind: "documented" as const, url: "https://example.com/docs", date: "2026-11-29" }];
-  const input = (file: PiProvidersFileType["providers"]): PiProvidersInput => ({ file: { providers: file }, catalog: new Set(["same", "other"]) });
+  const input = (file: PiProvidersFileType["providers"]): PiProvidersInput => ({ facts: null, file: { providers: file }, catalog: new Set(["same", "other"]) });
 
   it("same_id is the provider with Pi's id; one the catalog does not have is published as not on providers.dev, with a warning", () => {
     const { providers, issues } = piProviders(input({ same: { api_key: "same_id" }, gone: { api_key: "same_id" } }));
@@ -91,8 +107,15 @@ describe("piProviders", () => {
     expect(issues.map((issue) => [issue.code, issue.target])).toEqual([["pi-provider-unknown", "pi/paired"], ["pi-provider-unmatched", "pi/paired"]]);
   });
 
+  it("warns of a provider of Pi's catalog the file has no line for, and of a line Pi's catalog no longer has, and publishes only the lines", () => {
+    const facts = [{ pi_provider: "same", base_urls: ["https://api.same.example/v1"], models: 3 }, { pi_provider: "new-pi", base_urls: [], models: 1 }];
+    const { providers, issues } = piProviders({ ...input({ same: { api_key: "same_id" }, gone: { api_key: "none", login: "same_id" } }), facts });
+    expect(providers.map((item) => [item.pi_provider, item.base_urls, item.models])).toEqual([["gone", [], null], ["same", ["https://api.same.example/v1"], 3]]);
+    expect(issues.map((issue) => [issue.code, issue.target])).toEqual([["pi-provider-unreviewed", "pi/new-pi"], ["pi-provider-orphan", "pi/gone"], ["pi-provider-unmatched", "pi/gone"]]);
+  });
+
   it("publishes nothing without the file, and refuses a login line of none or a pairing without evidence", () => {
-    expect(piProviders({ file: undefined, catalog: new Set() })).toEqual({ providers: [], issues: [] });
+    expect(piProviders({ facts: [{ pi_provider: "same", base_urls: [], models: 1 }], file: undefined, catalog: new Set() })).toEqual({ providers: [], issues: [] });
     expect(PiProvidersFile.safeParse({ providers: { same: { api_key: "same_id", login: "none" } } }).success).toBe(false);
     expect(PiProvidersFile.safeParse({ providers: { same: { api_key: { providers: [], reason: "x", evidence: [] } } } }).success).toBe(false);
     expect(PiProvidersFile.safeParse({ providers: { same: { api_key: "import" } } }).success).toBe(false);

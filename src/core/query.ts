@@ -91,7 +91,7 @@ export const PARAMS: ParamDoc<keyof Query & string>[] = [
   { name: "max_age_months", kind: "integer", description: `Only models released in the last N months, counted back from today (UTC), 1 to ${MAX_AGE_MONTHS}. A release date given only to the month counts when that month is in range. Entries with an unknown release date do not match.` },
   { name: "evaluated", kind: "boolean", description: "true = only entries with providers.dev cache evaluations; false = only entries without." },
   { name: "disagree", kind: "boolean", description: "true = only entries where the sources of at least one safe value contradict each other (safe.differing is not empty: the website shows a warning); false = only the others. Since 1.4.0." },
-  { name: "sort", kind: "enum", values: SORT_KEYS, description: "Sort key. changed is the newest non-null date among changed.models.dev and changed.providers.dev (changed.pi.dev is always null); verified is the newest providers.dev evidence date. cache_short and cache_long sort by the safe cache lifetime in seconds, cache_lifetime.short.safe_s and cache_lifetime.long.safe_s; 0 is a value. input_window sorts by the safe input window, safe.input_window.value; max_output by the safe maximum output; context by limit.context. Ties are broken by provider id, then model id. Entries with no value for the key (null) come last in either order." },
+  { name: "sort", kind: "enum", values: SORT_KEYS, description: "Sort key. changed is the newest non-null date among changed.models.dev, changed.providers.dev and changed.pi.dev; verified is the newest providers.dev evidence date. cache_short and cache_long sort by the safe cache lifetime in seconds, cache_lifetime.short.safe_s and cache_lifetime.long.safe_s; 0 is a value. input_window sorts by the safe input window, safe.input_window.value; max_output by the safe maximum output; context by limit.context. Ties are broken by provider id, then model id. Entries with no value for the key (null) come last in either order." },
   { name: "order", kind: "enum", values: ["asc", "desc"], description: "Sort direction." },
   { name: "limit", kind: "integer", description: `Entries per page, 1 to ${MAX_LIMIT}. Default ${DEFAULT_LIMIT}.` },
   { name: "offset", kind: "integer", description: "Entries to skip. Default 0." },
@@ -130,7 +130,7 @@ export const PROVIDER_VIEW_PARAMS: ParamDoc[] = [
 /** The parameters of /api/v1/listings. Since 1.5.0. */
 export const LISTING_PARAMS: ParamDoc[] = [
   { name: "provider", kind: "list", description: "Provider ids, comma-separated. A listing matches any of them." },
-  { name: "basis", kind: "list", values: ["listed", "providers.dev", "models.dev"], description: "basis of a listing: the highest-ranked source that has a list for the provider." },
+  { name: "basis", kind: "list", values: ["listed", "providers.dev", "models.dev", "pi.dev"], description: "basis of a listing: the highest-ranked source that has a list for the provider." },
   { name: "view", kind: "enum", values: ["summary", "full"], description: `summary (default) = each listing without its models; models is null. full = each listing with its models, at most ${FULL_LISTING_LIMIT} a page.` },
   { name: "limit", kind: "integer", description: `Listings per page. With view=summary 1 to ${MAX_LIMIT}, default ${DEFAULT_LIMIT}; with view=full 1 to ${FULL_LISTING_LIMIT}, default ${FULL_LISTING_LIMIT} (since 1.5.1: a larger limit returns 400).` },
   { name: "offset", kind: "integer", description: "Listings to skip. Default 0." },

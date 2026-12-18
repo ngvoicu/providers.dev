@@ -560,7 +560,7 @@ describe("Gemini caching headings stating a billing rule, as published", () => {
     const at = day + "T12:00:00Z";
     const build = entryBuilder(catalog, { generated_at: at, contract_version: 3, dataset_version: "test" }, upstream);
     return Object.fromEntries(scheduled.map((id) => {
-      const entry = build({ provider: "google", model: catalog.google!.models[id]!, listing: null, listedAt: null }).data;
+      const entry = build({ provider: "google", model: catalog.google!.models[id]!, listing: null }).data;
       const reading = projectReading({ ...entry, offers: [], entry: true }, false);
       const rates = (batch: boolean) =>
         evaluateReading(reading, { api: "interactions", service_tier: "standard", batch, at }, at).price;

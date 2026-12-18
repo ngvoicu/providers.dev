@@ -57,7 +57,6 @@ export function writeV3Snapshot(
         provider: id,
         model,
         listing: matchingListing(offers.get(model.id) ?? [], id, model.id),
-        listedAt: listing?.listed_at ?? null,
       });
       const extension = ext(model);
       built.push([data, extension] as const);

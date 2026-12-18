@@ -148,7 +148,7 @@ const entryParamDescriptions: Partial<Record<(typeof PARAMS)[number]["name"], st
   min_input_window: "Minimum safe input window in tokens.",
   evaluated: "Whether the entry has cache or limit evaluations.",
   disagree: "Whether the entry has any source conflicts (source_conflicts is nonempty).",
-  sort: "Sort key. changed is the newest non-null date among changed.models.dev and changed.providers.dev (changed.pi.dev is always null); verified is changed.providers.dev, the newest providers.dev evidence date. Cache lifetimes are in seconds. Nulls come last in either direction. Ties use provider ID, then model ID.",
+  sort: "Sort key. changed is the newest non-null date among changed.models.dev, changed.providers.dev and changed.pi.dev; verified is changed.providers.dev, the newest providers.dev evidence date. Cache lifetimes are in seconds. Nulls come last in either direction. Ties use provider ID, then model ID.",
 };
 const entryParams = queryParameters(PARAMS.map((param) => ({ ...param, description: entryParamDescriptions[param.name] ?? param.description })));
 

@@ -5,12 +5,13 @@ import type { JsonObject } from "../merge.ts";
 import { visibleIntroductory, visiblePricingRules } from "../price-at.ts";
 import { withheldOnPurpose, type SafeQuantity } from "../safe.ts";
 import { blankReason, originCell, originLine, originOf, otherPriceSummary, otherSources, priceOriginOf, QUANTITY_LABEL, safeText, safeWarning, warnId, wholePriceWarning, windowNote } from "../safe-view.ts";
-import { NS, type ModelExtension } from "../schema.ts";
+import { NS, type MetaPi, type ModelExtension } from "../schema.ts";
 import { UNKNOWN, DASH, muted, IN_PLAN, ACCESS_LABEL, copyButton, type CacheAges, LISTED_PRICE, OWN_PRICE, ownPrice, FREE, meterLabel, meterRank, rateHtml, evidenceList, show, sourceOf } from "./words.ts";
 import { sourcesHtml } from "./row.ts";
 import { priceSection } from "./price.ts";
 import { evaluationsTable } from "./evaluations.ts";
 import { requestControlTable, clientDefaultLines, measuredLimitRows, cacheDocumented } from "./controls.ts";
+import { piSection } from "./pi.ts";
 import { usedBySection, type UsedBy } from "./used-by.ts";
 
 function tile(label: string, value: string, foot: string, small = false): string {
@@ -25,6 +26,8 @@ export interface EntryView {
   promotionNotes?: readonly PromotionNote[] | undefined;
   /** The age columns of the results by age: `cache_ages_s` of /api/v1/meta. */
   cache_ages_s: CacheAges;
+  /** Pi's catalog supplies the source link and the absence state; entry dates come from summary.changed. */
+  pi?: MetaPi;
   /** True where the calculator prices a cache strategy for the entry (`pricesCacheStrategy`): its page links to it. */
   calculator?: boolean;
   /**
@@ -211,6 +214,11 @@ export function entryHtml(view: EntryView): string {
 <section aria-labelledby="used-by">
   <h2 id="used-by">Used by</h2>
   ${usedBySection(summary, provider.id, view.usedBy, today)}
+</section>
+
+<section aria-labelledby="pi">
+  <h2 id="pi">In Pi's catalog</h2>
+  ${piSection(extension.pi, summary.changed["pi.dev"], view.pi)}
 </section>
 
 <section aria-labelledby="provenance">

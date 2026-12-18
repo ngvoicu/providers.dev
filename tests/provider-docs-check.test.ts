@@ -939,14 +939,14 @@ describe("end-to-end publish() and sync() integration", () => {
     const report = await sync({ dataDir, fetch: mockFetchFromMap(fixtureMap), only: "docs", now: () => new Date("2026-12-07T15:00:00Z") });
     expect(report.ok).toBe(true);
     expect(report.upstream.status).toBe("skipped");
+    expect(report.pi.status).toBe("skipped");
     expect(report.docs?.status).toBe("updated");
     expect(existsSync(join(dataDir, "sources/provider-docs.json"))).toBe(true);
     expect(existsSync(join(dataDir, "sources/provider-docs.meta.json"))).toBe(true);
     const stored = ProviderDocsCheckFile.parse(JSON.parse(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")));
     expect(Object.keys(stored.sets).sort()).toEqual(["anthropic-docs", "claude-code-docs"]);
     const status = JSON.parse(readFileSync(join(dataDir, "sync-status.json"), "utf8"));
-    expect(status).toMatchObject({ last_attempt_ok: true, upstream: "unchanged", docs: { status: "updated" } });
-    expect(status).not.toHaveProperty("pi");
+    expect(status).toMatchObject({ last_attempt_ok: true, upstream: "unchanged", pi: { status: "unchanged" }, docs: { status: "updated" } });
 
     // Second run same day -> unchanged.
     const second = await sync({ dataDir, fetch: mockFetchFromMap(fixtureMap), only: "docs", now: () => new Date("2026-12-07T18:00:00Z") });
@@ -956,7 +956,7 @@ describe("end-to-end publish() and sync() integration", () => {
     const outPath = join(tempDataDir(), "gh-output");
     writeFileSync(outPath, "");
     writeStepOutputs(report, outPath);
-    expect(readFileSync(outPath, "utf8")).toBe("docs=updated\n");
+    expect(readFileSync(outPath, "utf8")).toBe("docs=updated\npi_revision7=snapshot\n");
 
     // formatDocsCheckSummary prints a clean markdown table.
     const summaryMd = formatDocsCheckSummary(stored, "2026-12-07T15:00:00.000Z");

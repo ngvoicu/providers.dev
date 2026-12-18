@@ -942,6 +942,8 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
                 hidden: false,
                 removed_on: "2026-12-01",
                 position: 0,
+                limit_stamps: { input_window: { source: null, date: null }, max_output: { source: null, date: null } },
+                listed_by: ["listed"],
               },
             ],
             pi: [],

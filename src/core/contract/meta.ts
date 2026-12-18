@@ -111,7 +111,7 @@ export const MetaSchema = z
         count: z.int().min(0).describe("Listings in this dataset."),
         models: z.int().min(0).describe("Models in them, all listings together."),
         by_basis: z
-          .strictObject({ listed: z.int().min(0), "providers.dev": z.int().min(0), "models.dev": z.int().min(0) })
+          .strictObject({ listed: z.int().min(0), "providers.dev": z.int().min(0), "models.dev": z.int().min(0), "pi.dev": z.int().min(0) })
           .describe("Listings by basis: the highest-ranked source that has a list for the provider."),
         source: z.string().describe("The address groundtruth's discovery file, listed.json, is fetched from."),
         fetched_at: z.string().nullable().describe("When the discovery file this dataset is built on was fetched. Null = there is none."),

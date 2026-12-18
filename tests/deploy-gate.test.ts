@@ -12,8 +12,8 @@ const execFileAsync = promisify(execFile);
 
 const sha = "a".repeat(40);
 const quiet: GateInput = {
-  event: "schedule", syncOutcome: "success", parts: { upstream: "unchanged", measurements: "unchanged", listed: "unchanged" },
-  committed: false, built: sha, liveCommit: sha, liveImports: { models: true, listed: true }, builtDataset: "c4ba0d69186e72ed", liveDataset: "c4ba0d69186e72ed",
+  event: "schedule", syncOutcome: "success", parts: { upstream: "unchanged", measurements: "unchanged", pi: "unchanged", listed: "unchanged" },
+  committed: false, built: sha, liveCommit: sha, liveImports: { models: true, pi: true, listed: true }, builtDataset: "c4ba0d69186e72ed", liveDataset: "c4ba0d69186e72ed",
   liveGeneratedAt: "2026-11-29T04:19:03.000Z", today: "2026-11-29",
 };
 
@@ -27,14 +27,16 @@ describe("whether a run deploys", () => {
       { event: "push" },
       { event: "workflow_dispatch" },
       { syncOutcome: "failure" },
+      { parts: { ...quiet.parts, pi: "failed" } },
       { parts: { ...quiet.parts, listed: "failed" } },
       { committed: true },
       { liveCommit: null },
       { liveCommit: "b".repeat(40) },
       { liveImports: null },
-      { liveImports: { models: false, listed: true } },
-      { liveImports: { models: null, listed: true } },
-      { liveImports: { models: true, listed: false } },
+      { liveImports: { models: false, pi: true, listed: true } },
+      { liveImports: { models: null, pi: true, listed: true } },
+      { liveImports: { models: true, pi: false, listed: true } },
+      { liveImports: { models: true, pi: true, listed: false } },
       // The same commit and data, built on the day a dated price took effect: another dataset.
       { builtDataset: "308cbacc536b4ce8" },
       { builtDataset: null },
@@ -47,8 +49,8 @@ describe("whether a run deploys", () => {
     expect(deployDecision({ ...quiet, liveGeneratedAt: "2026-11-28T22:51:40.000Z" }).reason).toBe("the live pages were built on 2026-11-28, before 2026-11-29: their stale marks are by the day of the build");
     // Built earlier the same UTC day: nothing changes on the pages.
     expect(deployDecision({ ...quiet, liveGeneratedAt: "2026-11-29T00:00:00.000Z" }).deploy).toBe(false);
-    // The discovery file never imported: nothing to report, no reason to deploy.
-    expect(deployDecision({ ...quiet, liveImports: { models: true, listed: null } }).deploy).toBe(false);
+    // pi or the discovery file never imported: nothing to report, no reason to deploy.
+    expect(deployDecision({ ...quiet, liveImports: { models: true, pi: null, listed: null } }).deploy).toBe(false);
   });
 
   it("deploys a same-day build at a promotion-note transition even when the v1 dataset is unchanged", () => {
@@ -144,11 +146,10 @@ describe("whether a run deploys", () => {
   it("reads the commit back from the version's message, and the imports from /api/v3/meta", () => {
     expect(commitOfMessage(deployMessage(sha))).toBe(sha);
     for (const message of [undefined, "", "commit abc", `commit ${sha} more`]) expect(commitOfMessage(message)).toBeNull();
-    // An old live site that reported a failed Pi import: Pi is no source any more, so it is not read.
-    expect(liveImportsOf({ sources: { models: { ok: true }, pi: { ok: false }, listed: { ok: true } } })).toEqual({ models: true, listed: true });
-    expect(liveImportsOf({ data: { sources: { models: { ok: true }, pi: { ok: false }, listed: { ok: true } } } })).toEqual({ models: true, listed: true });
-    expect(liveImportsOf({ sources: {} })).toEqual({ models: null, listed: null });
-    expect(liveImportsOf({ data: { sources: {} } })).toEqual({ models: null, listed: null });
+    expect(liveImportsOf({ sources: { models: { ok: true }, pi: { ok: false }, listed: { ok: true } } })).toEqual({ models: true, pi: false, listed: true });
+    expect(liveImportsOf({ data: { sources: { models: { ok: true }, pi: { ok: false }, listed: { ok: true } } } })).toEqual({ models: true, pi: false, listed: true });
+    expect(liveImportsOf({ sources: {} })).toEqual({ models: null, pi: null, listed: null });
+    expect(liveImportsOf({ data: { sources: {} } })).toEqual({ models: null, pi: null, listed: null });
     expect(liveImportsOf(null)).toBeNull();
     expect(datasetOf({ data: { dataset_version: "c4ba0d69186e72ed" } })).toBe("c4ba0d69186e72ed");
     expect(datasetOf({ dataset_version: "c4ba0d69186e72ed" })).toBe("c4ba0d69186e72ed");
@@ -165,11 +166,11 @@ describe("deploy-gate workday and docs failure + recovery", () => {
   const gateQuiet: GateInput = {
     event: "schedule",
     syncOutcome: "success",
-    parts: { upstream: "unchanged", measurements: "unchanged", listed: "unchanged", workday: "unchanged", docs: "unchanged" },
+    parts: { upstream: "unchanged", measurements: "unchanged", pi: "unchanged", listed: "unchanged", workday: "unchanged", docs: "unchanged" },
     committed: false,
     built: gateSha,
     liveCommit: gateSha,
-    liveImports: { models: true, listed: true, workday: true, docs: true },
+    liveImports: { models: true, pi: true, listed: true, workday: true, docs: true },
     builtDataset: "c4ba0d69186e72ed",
     liveDataset: "c4ba0d69186e72ed",
     liveGeneratedAt: "2026-12-08T04:17:00.000Z",
@@ -182,19 +183,19 @@ describe("deploy-gate workday and docs failure + recovery", () => {
     const workdayFailedMeta = liveImportsOf({
       sources: { models: { ok: true }, pi: { ok: true }, listed: { ok: true }, workday: { ok: false }, provider_docs: { ok: true } },
     });
-    expect(workdayFailedMeta).toEqual({ models: true, listed: true, workday: false });
+    expect(workdayFailedMeta).toEqual({ models: true, pi: true, listed: true, workday: false });
     expect(deployDecision({ ...gateQuiet, liveImports: workdayFailedMeta }).deploy).toBe(true);
 
     const docsFailedMeta = liveImportsOf({
       sources: { models: { ok: true }, pi: { ok: true }, listed: { ok: true }, workday: { ok: true }, provider_docs: { ok: false } },
     });
-    expect(docsFailedMeta).toEqual({ models: true, listed: true, docs: false });
+    expect(docsFailedMeta).toEqual({ models: true, pi: true, listed: true, docs: false });
     expect(deployDecision({ ...gateQuiet, liveImports: docsFailedMeta }).deploy).toBe(true);
 
     const allHealthyMeta = liveImportsOf({
       sources: { models: { ok: true }, pi: { ok: true }, listed: { ok: true }, workday: { ok: true }, provider_docs: { ok: true } },
     });
-    expect(allHealthyMeta).toEqual({ models: true, listed: true });
+    expect(allHealthyMeta).toEqual({ models: true, pi: true, listed: true });
     expect(deployDecision({ ...gateQuiet, liveImports: allHealthyMeta }).deploy).toBe(false);
   });
 });

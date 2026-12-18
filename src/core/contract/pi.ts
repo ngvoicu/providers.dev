@@ -90,7 +90,7 @@ export const PiSummarySchema = z
 export const PiProviderAccessSchema = z
   .strictObject({
     providers: z.array(z.string()).describe("The providers.dev providers this way in is, by id, as in /api/v1/providers/{provider}. One: it is that provider. Several: it is one of them, and which one is not known from Pi's side (the same key or sign-in reaches either): a reader chooses among their readings by step 5 (R8) of the API guide's Reading the data as a client. Empty: it is not on providers.dev, and reason says why."),
-    match: z.enum(["same_id", "alias", "authored", "none"]).describe("How it is known. same_id: providers.dev has a provider with Pi's id (data/authored/pi-providers.yaml says so). authored: providers.dev states it, with a reason and evidence, where the ids differ or for a login. alias: no longer given (Pi's catalog is not imported). none: nothing pairs it, and providers is empty. Other values may be added."),
+    match: z.enum(["same_id", "alias", "authored", "none"]).describe("How it is known. same_id: providers.dev has a provider with Pi's id (data/authored/pi-providers.yaml says so). authored: providers.dev states it, with a reason and evidence, where the ids differ or for a login. alias: no longer given (the former pairings by hand are authored lines). none: nothing pairs it, and providers is empty. Other values may be added."),
     reason: z.string().nullable().describe("Why, in words. Null where nothing is said."),
     evidence: z.array(EvidenceSchema).describe("The sources: Pi's catalog (listed), Pi's code or the provider's documentation (documented). Empty for same_id, and where nothing pairs it."),
   })
@@ -99,9 +99,9 @@ export const PiProviderAccessSchema = z
 export const PiProviderSchema = z
   .strictObject({
     pi_provider: z.string().describe("Pi's provider id, as in Pi's catalog and Pi's --provider option."),
-    base_urls: z.array(z.string()).describe("The base URLs Pi's catalog gives the provider's models, each once. Empty where Pi's catalog was not imported into this dataset, or states none."),
-    models: z.int().min(0).nullable().describe("How many models Pi's catalog lists for the provider. Null where Pi's catalog was not imported into this dataset."),
-    reviewed: z.boolean().describe("True where providers.dev has checked the match (data/authored/pi-providers.yaml has a line for the provider). False for a provider new to Pi's catalog: its api_key is then the Pi import's match, unchecked, and login is null."),
+    base_urls: z.array(z.string()).describe("The base URLs Pi's catalog gives the provider's models, each once. Empty where Pi's catalog was not imported into this dataset, no longer has the provider, or states none."),
+    models: z.int().min(0).nullable().describe("How many models Pi's catalog lists for the provider. Null where Pi's catalog was not imported into this dataset, or no longer has the provider."),
+    reviewed: z.boolean().describe("True where providers.dev has checked the match (data/authored/pi-providers.yaml has a line for the provider): always, since a provider new to Pi's catalog is published only once the file has a line for it."),
     api_key: PiProviderAccessSchema.nullable().describe("Pi with an API key, or with a sign-in Pi does not mark as a subscription (one that gives a key or a gateway token). Null: Pi offers no API key for the provider."),
     login: PiProviderAccessSchema.nullable().describe("Pi with a sign-in Pi marks as a subscription (an OAuth login to a plan). Null: Pi has no such sign-in for the provider."),
   })

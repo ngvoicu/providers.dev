@@ -222,7 +222,7 @@ function compareLifetimes(report: ParityReport, ref: string, summary: Pick<Summa
     const noCacheShorthand = cache.support === "no" && noCacheWords(safe) && value === 0;
     const same = noCacheShorthand || (safe.value === value && (value === null || (stamp.source === safe.source && stamp.date === safe.date)));
     if (!same) differ(ref, quantity, said(safe.value, safe.source, safe.date), `cache.profiles[${JSON.stringify(id)}].rely_on_s ${said(value, stamp.source, stamp.date)}`);
-    // pi.dev is no source of a value (Pi's catalog is not imported): neither the page nor a profile may name it.
+    // pi.dev states no safe lifetime (src/core/safe.ts, layPi): neither the page nor a profile may name it.
     if (safe.source === "pi.dev") differ(ref, quantity, `a lifetime from pi.dev: ${said(safe.value, safe.source, safe.date)}`, "pi.dev is no source of a cache lifetime");
     // "No cache" on the page is a reading that does not cache, and only that.
     if (noCacheWords(safe)) {

@@ -10,6 +10,7 @@ import { sync } from "../scripts/lib/sync.ts";
 import { ListingSchema } from "../src/core/contract.ts";
 import { ChangedLedger } from "../src/core/changed.ts";
 import { buildListings, kinds, LISTED_PAGE, type Listing, type ListingModel, type ListingsInput } from "../src/core/listings.ts";
+import { matchPi, piLists, type PiCatalog, type PiModel } from "../src/core/pi.ts";
 import { AuthoredListing, type Catalog, type ListedModel, type PublishedModel } from "../src/core/schema.ts";
 import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
@@ -18,7 +19,7 @@ const evidence = [{ kind: "documented" as const, url: "https://example.com/model
 /** A published entry: the models.dev fields given, and a providers_dev record with what the listings read. */
 function entry(id: string, fields: Record<string, unknown> = {}, own: { origin?: "upstream" | "added"; provenance?: { path: string; op: "set" | "unknown" | "delete" }[]; inherited?: { from: string; fields: string[] }; measured?: number } = {}): PublishedModel {
   const limits = { input_window: { measured_tokens: own.measured ?? null } };
-  return { id, name: `Name of ${id}`, ...fields, providers_dev: { origin: own.origin ?? "upstream", provenance: own.provenance ?? [], inherited: own.inherited ?? null, limits, changed: { "models.dev": null, "providers.dev": null } } } as unknown as PublishedModel;
+  return { id, name: `Name of ${id}`, ...fields, providers_dev: { origin: own.origin ?? "upstream", provenance: own.provenance ?? [], inherited: own.inherited ?? null, limits, changed: { "models.dev": null, "providers.dev": null, "pi.dev": null } } } as unknown as PublishedModel;
 }
 function catalogOf(providers: Record<string, PublishedModel[]>): Catalog {
   return Object.fromEntries(Object.entries(providers).map(([id, models]) => [id, { id, name: id, models: Object.fromEntries(models.map((model) => [model.id, model])) }])) as unknown as Catalog;
@@ -29,15 +30,16 @@ const modelOf = (models: ListingModel[] | null, id: string): ListingModel => mod
 describe("the models of a listing: every source's list, each model once, with the lists that name it (1.6.0)", () => {
   const catalog = catalogOf({ p: [entry("a", { limit: { context: 1000 } }), entry("b")], q: [entry("c")], r: [entry("own", {}, { origin: "added" })] });
   const listed = { providers: { p: { date: "2026-11-22", client: "provimux", models: [{ id: "new" }, { id: "a" }] } } };
+  const pi = { date: "2026-11-20", lists: [{ provider: "q", pi_provider: "q", models: [{ id: "only-pi", pi_model: "only-pi", name: "Only pi", context_window: 5, max_output: 0, input: ["text"], reasoning: false }] }, { provider: "r", pi_provider: "r2", models: [{ id: "x", pi_model: "x", name: "X", context_window: 0, max_output: 0, input: [], reasoning: true }] }] };
   const authored = [AuthoredListing.parse({ provider: "q", list: { models: ["c", "authored-only"], reason: "The vendor's page lists two.", evidence } })];
-  const { listings, issues } = build({ catalog, listed, authored });
+  const { listings, issues } = build({ catalog, listed, pi, authored });
   const of = (id: string) => listings.find((listing) => listing.provider === id)!;
   const ids = (id: string) => of(id).models!.map((model) => [model.id, model.listed_by]);
 
   it("discovery plus models.dev, where discovery lacks one model: the model stays, listed by models.dev, after the discovery's own", () => {
     expect(of("p")).toMatchObject({
       basis: "listed", listed_at: "2026-11-22", client: "provimux", client_label: "provimux", model_count: 3,
-      lists: { listed: { listed_at: "2026-11-22", model_count: 2 }, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 2 } },
+      lists: { listed: { listed_at: "2026-11-22", model_count: 2 }, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 2 }, "pi.dev": null },
       evidence: [{ kind: "listed", url: LISTED_PAGE, date: "2026-11-22", note: null }],
     });
     expect(ids("p")).toEqual([["new", ["listed"]], ["a", ["listed", "models.dev"]], ["b", ["models.dev"]]]);
@@ -51,41 +53,47 @@ describe("the models of a listing: every source's list, each model once, with th
     expect(modelOf(of("p").models, "a")).toMatchObject({ entry: { provider: "p", model: "a" }, name: "Name of a", context_window: 1000, sources: { name: "models.dev", context_window: "models.dev" } });
   });
 
-  it("an authored list and models.dev's entries together: the authored list first, basis providers.dev", () => {
-    expect(of("q")).toMatchObject({ basis: "providers.dev", listed_at: "2026-11-20", client: null, model_count: 2, lists: { listed: null, "providers.dev": { listed_at: "2026-11-20", model_count: 2 }, "models.dev": { listed_at: "2026-11-21", model_count: 1 } } });
-    expect(ids("q")).toEqual([["c", ["providers.dev", "models.dev"]], ["authored-only", ["providers.dev"]]]);
+  it("an authored list, models.dev's entries and pi's models together: the authored list first, basis providers.dev", () => {
+    expect(of("q")).toMatchObject({ basis: "providers.dev", listed_at: "2026-11-20", client: null, model_count: 3, lists: { listed: null, "providers.dev": { listed_at: "2026-11-20", model_count: 2 }, "models.dev": { listed_at: "2026-11-21", model_count: 1 }, "pi.dev": { listed_at: "2026-11-20", model_count: 1 } } });
+    expect(ids("q")).toEqual([["c", ["providers.dev", "models.dev"]], ["authored-only", ["providers.dev"]], ["only-pi", ["pi.dev"]]]);
     // A model only a list names is named by its id, from that list.
     expect(modelOf(of("q").models, "authored-only")).toMatchObject({ name: "authored-only", sources: { name: "providers.dev" } });
     expect(issues).toEqual([]);
   });
 
-  it("a provider with only an added entry has no list: Pi's catalog lists nothing", () => {
-    expect(listings.map((listing) => listing.provider)).toEqual(["p", "q"]);
+  it("a provider with only pi.dev: pi's models, basis pi.dev, the import's date and no evidence", () => {
+    // r has only an added entry: no models.dev list, so pi's alone.
+    expect(of("r")).toMatchObject({ basis: "pi.dev", listed_at: "2026-11-20", evidence: [], model_count: 1, lists: { listed: null, "providers.dev": null, "models.dev": null, "pi.dev": { listed_at: "2026-11-20", model_count: 1 } } });
+    expect(ids("r")).toEqual([["x", ["pi.dev"]]]);
+    expect(modelOf(of("r").models, "x")).toMatchObject({ name: "X", entry: null, sources: { name: "pi.dev" } });
   });
 
-  it("a provider with all three: every model once, in the order of the sources, each naming its lists, each field as before", () => {
+  it("a provider with all four: every model once, in the order of the sources, each naming its lists, each field as before", () => {
     const all = build({
       catalog: catalogOf({ f: [entry("m1", { limit: { context: 200000, output: 64000 } }), entry("m3", { limit: { context: 100000 } })] }),
       listed: { providers: { f: { date: "2026-11-24", client: "provimux", models: [{ id: "m1", max_output: 32000 }, { id: "m0" }] } } },
       authored: [AuthoredListing.parse({ provider: "f", list: { models: ["m2", "m1"], reason: "The vendor's page.", evidence } })],
+      pi: { date: "2026-11-23", lists: [{ provider: "f", pi_provider: "f", models: [{ id: "m4", pi_model: "m4", name: "Pi m4", context_window: 128000, max_output: 8000, input: ["text"], reasoning: true }, { id: "m3", pi_model: "m3", name: "Pi m3", context_window: 1, max_output: 0, input: [], reasoning: false }] }] },
     });
     expect(all.issues).toEqual([]);
     const f = all.listings[0]!;
     expect(f).toMatchObject({
-      basis: "listed", listed_at: "2026-11-24", model_count: 4,
-      lists: { listed: { listed_at: "2026-11-24", model_count: 2 }, "providers.dev": { listed_at: "2026-11-20", model_count: 2 }, "models.dev": { listed_at: "2026-11-21", model_count: 2 } },
+      basis: "listed", listed_at: "2026-11-24", model_count: 5,
+      lists: { listed: { listed_at: "2026-11-24", model_count: 2 }, "providers.dev": { listed_at: "2026-11-20", model_count: 2 }, "models.dev": { listed_at: "2026-11-21", model_count: 2 }, "pi.dev": { listed_at: "2026-11-23", model_count: 2 } },
     });
     expect(f.models!.map((model) => [model.id, model.listed_by])).toEqual([
       ["m1", ["listed", "providers.dev", "models.dev"]],
       ["m0", ["listed"]],
       ["m2", ["providers.dev"]],
-      ["m3", ["models.dev"]],
+      ["m3", ["models.dev", "pi.dev"]],
+      ["m4", ["pi.dev"]],
     ]);
     // The evidence of the discovery and of the authored list, both.
     expect(f.evidence.map((item) => item.url)).toEqual([LISTED_PAGE, "https://example.com/models"]);
     // Fields keep their own rule: the first source that states each, whichever lists name the model.
     expect(modelOf(f.models, "m1")).toMatchObject({ max_output: 32000, context_window: 200000, sources: { max_output: "listed", context_window: "models.dev" } });
-    expect(modelOf(f.models, "m3")).toMatchObject({ name: "Name of m3", context_window: 100000, reasoning: null, sources: { name: "models.dev", context_window: "models.dev" } });
+    expect(modelOf(f.models, "m3")).toMatchObject({ name: "Name of m3", context_window: 100000, reasoning: { supported: false }, sources: { name: "models.dev", context_window: "models.dev", reasoning: { supported: "pi.dev" } } });
+    expect(modelOf(f.models, "m4")).toMatchObject({ name: "Pi m4", context_window: 128000, max_output: 8000, entry: null, sources: { context_window: "pi.dev" } });
     expect(ListingSchema.safeParse(f).error).toBeUndefined();
   });
 
@@ -99,7 +107,7 @@ describe("the models of a listing: every source's list, each model once, with th
   it("models.dev's list is the provider's imported entries, by id, dated by the import", () => {
     const { listings: only } = build({ catalog: catalogOf({ m: [entry("z"), entry("y"), entry("mine", {}, { origin: "added" })] }) });
     expect(only).toHaveLength(1);
-    expect(only[0]).toMatchObject({ provider: "m", basis: "models.dev", listed_at: "2026-11-21", evidence: [], client: null, lists: { listed: null, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 2 } } });
+    expect(only[0]).toMatchObject({ provider: "m", basis: "models.dev", listed_at: "2026-11-21", evidence: [], client: null, lists: { listed: null, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 2 }, "pi.dev": null } });
     expect(only[0]!.models!.map((model) => model.id)).toEqual(["y", "z"]);
   });
 
@@ -133,10 +141,21 @@ describe("listing source dates", () => {
     const listing = build({
       catalog: catalogOf({ p: [entry("imported")] }),
       upstreamChanged: changed,
+      pi: {
+        date: "2026-12-10",
+        lists: [{
+          provider: "p",
+          pi_provider: "pi-p",
+          changed: "2026-11-25",
+          models: [{ id: "folded", pi_model: "native", changed: "2026-11-20", name: "Folded", context_window: 0, max_output: 0, input: [], reasoning: false }],
+        }],
+      },
     }).listings[0]!;
 
     expect(listing.lists["models.dev"]?.listed_at).toBe("2026-12-02");
-    expect(modelOf(listing.models, "imported").changed).toEqual({ "models.dev": "2026-12-01" });
+    expect(listing.lists["pi.dev"]?.listed_at).toBe("2026-11-25");
+    expect(modelOf(listing.models, "imported").changed).toEqual({ "models.dev": "2026-12-01", "pi.dev": null });
+    expect(modelOf(listing.models, "folded").changed).toEqual({ "models.dev": null, "pi.dev": "2026-11-20" });
   });
 
   it("dates a source only where that source lists the model", () => {
@@ -154,18 +173,30 @@ describe("listing source dates", () => {
         p: [
           entry("imported"),
           entry("added", {}, { origin: "added" }),
-          // This formerly upstream record remains in the ledger, but only the vendor's list names it now.
+          // This formerly upstream record remains in the ledger, but only the vendor's list and Pi name it now.
           entry("removed", {}, { origin: "added" }),
         ],
       }),
       upstreamChanged: changed,
       listed: { providers: { p: { date: "2026-12-10", client: "provimux", models: [{ id: "added" }, { id: "removed" }] } } },
+      pi: {
+        date: "2026-12-10",
+        lists: [{
+          provider: "p",
+          pi_provider: "p",
+          changed: "2026-12-09",
+          models: [{ id: "removed", pi_model: "removed", changed: "2026-12-08", name: "Removed", context_window: 0, max_output: 0, input: [], reasoning: false }],
+        }],
+      },
     }).listings[0]!;
 
-    for (const model of listing.models!) expect(model.changed["models.dev"] !== null, model.id).toBe(model.listed_by.includes("models.dev"));
-    expect(modelOf(listing.models, "imported").changed).toEqual({ "models.dev": "2026-12-01" });
-    expect(modelOf(listing.models, "added").changed).toEqual({ "models.dev": null });
-    expect(modelOf(listing.models, "removed").changed).toEqual({ "models.dev": null });
+    for (const model of listing.models!) {
+      expect(model.changed["models.dev"] !== null, model.id).toBe(model.listed_by.includes("models.dev"));
+      expect(model.changed["pi.dev"] !== null, model.id).toBe(model.listed_by.includes("pi.dev"));
+    }
+    expect(modelOf(listing.models, "imported").changed).toEqual({ "models.dev": "2026-12-01", "pi.dev": null });
+    expect(modelOf(listing.models, "added").changed).toEqual({ "models.dev": null, "pi.dev": null });
+    expect(modelOf(listing.models, "removed").changed).toEqual({ "models.dev": null, "pi.dev": "2026-12-08" });
   });
 
   it("dates inherited models.dev listing evidence at the newest inherited record", () => {
@@ -192,22 +223,34 @@ describe("listing source dates", () => {
   });
 
   const publishedListings = join(ROOT, "data", "published", "site", "data", "listings");
-  it.skipIf(!existsSync(publishedListings))("keeps the source-date invariant across the built listings, and no list is Pi's", () => {
+  it.skipIf(!existsSync(publishedListings))("keeps both source-date invariants across the built listings", () => {
     for (const file of readdirSync(publishedListings).filter((name) => name.endsWith(".json"))) {
       const listing = JSON.parse(readFileSync(join(publishedListings, file), "utf8")) as Listing;
-      expect(Object.keys(listing.lists), file).toEqual(["listed", "providers.dev", "models.dev"]);
       for (const model of listing.models ?? []) {
         expect(model.changed["models.dev"] !== null, `${file}:${model.id}:models.dev`).toBe(model.listed_by.includes("models.dev"));
-        expect(model.listed_by, `${file}:${model.id}`).not.toContain("pi.dev");
+        expect(model.changed["pi.dev"] !== null, `${file}:${model.id}:pi.dev`).toBe(model.listed_by.includes("pi.dev"));
       }
     }
   });
 });
 
 describe("a model an override leaves out with evidence: in no list of its provider (review of 8f24534)", () => {
-  // The reviewer's case: Xiaomi's override leaves out mimo-v2.5 (retired); another source still names it.
+  // The reviewer's case: Xiaomi's override leaves out mimo-v2.5 (retired); pi's catalog still names it.
   const catalog = catalogOf({ xiaomi: [entry("mimo-v2.6")], other: [entry("mimo-v2.5")] });
   const excluded = ["xiaomi/mimo-v2.5", "xiaomi/mimo-v2.5-pro"];
+  const piModel = (id: string) => ({ id, pi_model: id, name: `pi ${id}`, context_window: 32768, max_output: 4096, input: ["text"], reasoning: false });
+  const pi = { date: "2026-11-23", lists: [{ provider: "xiaomi", pi_provider: "xiaomi", models: [piModel("mimo-v2.5"), piModel("mimo-v2.6")] }, { provider: "other", pi_provider: "other", models: [piModel("mimo-v2.5")] }] };
+
+  it("pi naming an excluded model does not bring it back; the same id at another provider is not affected", () => {
+    const { listings, issues } = build({ catalog, pi, excluded });
+    const xiaomi = listings.find((listing) => listing.provider === "xiaomi")!;
+    expect(xiaomi.models!.map((model) => [model.id, model.listed_by])).toEqual([["mimo-v2.6", ["models.dev", "pi.dev"]]]);
+    expect(xiaomi.lists).toMatchObject({ "models.dev": { model_count: 1 }, "pi.dev": { model_count: 1 } });
+    expect(listings.find((listing) => listing.provider === "other")!.models!.map((model) => model.id)).toEqual(["mimo-v2.5"]);
+    expect(issues).toEqual([]);
+    // Without the exclusion (the build before the fix), pi's list brought it back.
+    expect(build({ catalog, pi }).listings.find((listing) => listing.provider === "xiaomi")!.models!.map((model) => model.id)).toEqual(["mimo-v2.6", "mimo-v2.5"]);
+  });
 
   it("an authored list naming an excluded model does not bring it back", () => {
     const authored = [AuthoredListing.parse({ provider: "xiaomi", list: { models: ["mimo-v2.5-pro", "mimo-v2.6"], reason: "Two models.", evidence } })];
@@ -218,12 +261,10 @@ describe("a model an override leaves out with evidence: in no list of its provid
 
   it("discovery naming an excluded model: left out, with a warning naming the provider and the id, once", () => {
     const listed = { providers: { xiaomi: { date: "2026-11-24", client: "provimux", models: [{ id: "mimo-v2.5" }, { id: "mimo-v2.6" }, { id: "mimo-v2.5" }] } } };
-    const { listings, issues } = build({ catalog, listed, excluded });
+    const { listings, issues } = build({ catalog, pi, listed, excluded });
     const xiaomi = listings.find((listing) => listing.provider === "xiaomi")!;
     expect(xiaomi).toMatchObject({ basis: "listed", model_count: 1, lists: { listed: { listed_at: "2026-11-24", model_count: 1 } } });
-    expect(xiaomi.models!.map((model) => [model.id, model.listed_by])).toEqual([["mimo-v2.6", ["listed", "models.dev"]]]);
-    // The same id at another provider is not affected.
-    expect(listings.find((listing) => listing.provider === "other")!.models!.map((model) => model.id)).toEqual(["mimo-v2.5"]);
+    expect(xiaomi.models!.map((model) => [model.id, model.listed_by])).toEqual([["mimo-v2.6", ["listed", "models.dev", "pi.dev"]]]);
     expect(issues).toEqual([{ level: "warning", code: "listing-excluded-listed", target: "listings/xiaomi/mimo-v2.5", message: "The vendor's own list of xiaomi names mimo-v2.5, which an override in data/authored/overrides/ leaves out with evidence. It is left out of the listing; check whether the override still holds." }]);
     // A discovery naming only excluded models gives no list: the listing stands on the other sources.
     const only = build({ catalog, listed: { providers: { xiaomi: { date: "2026-11-24", client: "provimux", models: [{ id: "mimo-v2.5" }] } } }, excluded });
@@ -232,7 +273,7 @@ describe("a model an override leaves out with evidence: in no list of its provid
     expect(only.issues.map((issue) => issue.code)).toEqual(["listing-excluded-listed"]);
   });
 
-  it("the build passes the overrides' exclusions: an override and a discovery list naming the model it leaves out", async () => {
+  it("the build passes the overrides' exclusions: the real Xiaomi override with a pi list naming mimo-v2.5", async () => {
     const dataDir = tempDataDir();
     await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
     writeAuthored(dataDir);
@@ -287,10 +328,11 @@ describe("the fields of a model: each from the first source that states it", () 
     expect(model.sources).toMatchObject({ context_window: "models.dev", max_input: null, max_output: "models.dev", reasoning: { supported: "models.dev", levels: "models.dev", budget_max: null, dynamic: null }, plans: null });
   });
 
-  it("listed beats an authored rule beats models.dev, field by field", () => {
+  it("listed beats an authored rule beats models.dev beats pi, field by field", () => {
     const listed = { providers: { p: { date: "2026-11-22", client: "provimux", models: [{ id: "m", max_output: 32000, plans: ["plus", "pro"], hidden: false, reasoning: { levels: ["low", "medium", "high"] } }] } } };
     const authored = [AuthoredListing.parse({ provider: "p", rules: [{ models: ["m"], set: { max_output: 1, web_search: true, reasoning: { budget_max: 32000, levels: ["ignored"] } }, reason: "The vendor's page.", evidence }] })];
-    const { listings } = build({ catalog: catalogOf({ p: [imported] }), listed, authored });
+    const pi = { date: "2026-11-20", lists: [{ provider: "p", pi_provider: "p", models: [{ id: "m", pi_model: "m", name: "pi's name", context_window: 1, max_output: 2, input: ["text"], reasoning: false }] }] };
+    const { listings } = build({ catalog: catalogOf({ p: [imported] }), listed, authored, pi });
     const model = listings[0]!.models![0]!;
     expect(model).toMatchObject({ max_output: 32000, plans: ["plus", "pro"], hidden: false, web_search: true, context_window: 200000, name: "Name of m" });
     expect(model.reasoning).toMatchObject({ levels: ["low", "medium", "high"], budget_max: 32000, supported: true });
@@ -299,9 +341,17 @@ describe("the fields of a model: each from the first source that states it", () 
     expect(listings[0]!.evidence.map((item) => item.url)).toEqual([LISTED_PAGE, "https://example.com/models"]);
   });
 
+  it("pi fills only what no other source states", () => {
+    const pi = { date: "2026-11-20", lists: [{ provider: "p", pi_provider: "p", models: [{ id: "bare", pi_model: "bare", name: "pi's name", context_window: 128000, max_output: 0, input: ["text", "image"], reasoning: true }] }] };
+    const model = build({ catalog: catalogOf({ p: [entry("bare", { name: "" })] }), pi }).listings[0]!.models![0]!;
+    expect(model).toMatchObject({ name: "pi's name", context_window: 128000, max_output: null, input_modalities: ["text", "image"], reasoning: { supported: true, levels: null } });
+    expect(model.sources).toMatchObject({ name: "pi.dev", context_window: "pi.dev", max_output: null, reasoning: { supported: "pi.dev" } });
+  });
+
   it("a corrected field is providers.dev's, an added entry's fields are providers.dev's, and a field published as unknown stays unknown", () => {
     const corrected = entry("c", { limit: { context: 5000000 } }, { provenance: [{ path: "limit.context", op: "set" }, { path: "limit.output", op: "unknown" }] });
-    const { listings } = build({ catalog: catalogOf({ p: [corrected] }) });
+    const pi = { date: "2026-11-20", lists: [{ provider: "p", pi_provider: "p", models: [{ id: "c", pi_model: "c", name: "C", context_window: 1, max_output: 999, input: [], reasoning: false }] }] };
+    const { listings } = build({ catalog: catalogOf({ p: [corrected] }), pi });
     expect(listings[0]!.models![0]).toMatchObject({ context_window: 5000000, max_output: null, sources: { context_window: "providers.dev", max_output: null } });
     const listed = { providers: { s: { date: "2026-11-22", client: "provimux", models: [{ id: "own" }] } } };
     const own = build({ catalog: catalogOf({ s: [entry("own", { limit: { context: 900000 } }, { origin: "added" })] }), listed }).listings[0]!.models![0]!;
@@ -352,13 +402,35 @@ describe("authored statements", () => {
     writeFileSync(file, stringify({ provider: "provider-03", rules: [{ models: ["model-1"], set: { max_output: 7 }, reason: "The page says 7.", evidence }] }));
     const report = publish({ dataDir, rootDir: ROOT });
     expect(report.errors).toEqual([]);
-    expect(report.meta!.listings).toMatchObject({ count: 30, by_basis: { listed: 0, "providers.dev": 0, "models.dev": 30 } });
+    expect(report.meta!.listings).toMatchObject({ count: 30, by_basis: { listed: 0, "providers.dev": 0, "models.dev": 30, "pi.dev": 0 } });
   });
 });
 
 describe("kinds of modalities", () => {
   it("reads a media type as its kind, keeps other words, each once in order", () => {
     expect(kinds(["text", "image/png", "image/jpeg", "application/pdf", "audio/wav", "video/mp4", "text/csv", "embedding", "image"])).toEqual(["text", "image", "pdf", "audio", "video", "embedding"]);
+  });
+});
+
+describe("pi's lists (handed over by the fence)", () => {
+  const piModel = (provider: string, id: string, more: Partial<PiModel> = {}): PiModel => ({ id, name: `Pi ${id}`, api: "openai-completions", provider, baseUrl: "", reasoning: true, input: ["text", "image"], cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: 200000, maxTokens: 0, type: "chat", ...more }) as PiModel;
+  const pi: PiCatalog = {
+    p: { a: piModel("p", "a"), "pi-only": piModel("p", "pi-only") },
+    "p-alias": { a: piModel("p-alias", "a") },
+    q2: { "q-model": piModel("q2", "q-model"), spelled: piModel("q2", "spelled") },
+    nowhere: { z: piModel("nowhere", "z") },
+  };
+  // As data/authored/pi-providers.yaml pairs them (blockPairs): p-alias and q2 with the providers of other ids.
+  const pairs = { "p-alias": "p", q2: "q" };
+  const before = { providers: ["p", "q"], entries: [{ provider: "p", model: "a", base_urls: [] }, { provider: "q", model: "q-model", base_urls: [] }] };
+
+  it("one list per catalog provider: its own pi provider before a paired one; a model of an entry takes the entry's id", () => {
+    const lists = piLists(pi, matchPi(pi, before, pairs));
+    expect(lists.map((list) => [list.provider, list.pi_provider, list.models.map((model) => model.id)])).toEqual([
+      ["p", "p", ["a", "pi-only"]],
+      ["q", "q2", ["q-model", "spelled"]],
+    ]);
+    expect(lists[0]!.models[0]).toEqual({ id: "a", pi_model: "a", name: "Pi a", context_window: 200000, max_output: 0, input: ["text", "image"], reasoning: true });
   });
 });
 
@@ -370,13 +442,17 @@ describe("the review's findings 2 and 6: the Codex login", () => {
   const luna = entry("gpt-6-luna", { name: "GPT-6 Luna", release_date: "2026-09-22", canonical_id: "openai/gpt-6-luna" }, { origin: "added", inherited: inherits("gpt-6-luna"), measured: 921500 });
   const sol = entry("gpt-6.1-sol", { canonical_id: "openai/gpt-6.1-sol", limit: { context: 1050000, input: 922000, output: 128000 } }, { measured: 922000 });
   const catalog = catalogOf({ "openai-codex": [astra, luna, sol] });
+  const piModel = (id: string, window: number) => ({ id, pi_model: id, name: `pi ${id}`, context_window: window, max_output: 128000, input: ["text"], reasoning: true });
+  const pi = { date: "2026-11-20", lists: [{ provider: "openai-codex", pi_provider: "openai-codex", models: [piModel("gpt-6-astra", 272000), piModel("gpt-6-luna", 272000), piModel("gpt-6.1-sol", 500000)] }] };
   const authored = [AuthoredListing.parse({ provider: "openai-codex", list: { models: ["gpt-6.1-sol", "gpt-6-astra", "gpt-6-luna"], reason: "Six models.", evidence } })];
 
-  it("no limit for a model whose entry has a measured window and states none of its own (finding 2)", () => {
-    const { listings } = build({ catalog, authored, upstreamSource: "https://models.dev/experimental/v2.0/api.json?include=openai-codex" });
+  it("pi gives no limit to a model whose entry has a measured window: no 272,000 beside the measured 921,500 (finding 2)", () => {
+    const { listings } = build({ catalog, pi, authored, upstreamSource: "https://models.dev/experimental/v2.0/api.json?include=openai-codex" });
     for (const id of ["gpt-6-astra", "gpt-6-luna"]) {
       const model = modelOf(listings[0]!.models, id);
       expect(model, id).toMatchObject({ context_window: null, max_input: null, max_output: null, sources: { context_window: null, max_output: null } });
+      // pi still names what is not a limit, where no other source does.
+      expect(model.sources.reasoning.supported).toBe("pi.dev");
     }
   });
 
@@ -486,7 +562,7 @@ describe("openai-codex once the discovery lists it (1.6.0)", () => {
     const { listings, issues } = build({ catalog, authored, listed });
     expect(issues).toEqual([]);
     const codex = listings[0]!;
-    expect(codex).toMatchObject({ basis: "listed", listed_at: "2026-11-24", model_count: 6, lists: { listed: { listed_at: "2026-11-24", model_count: 3 }, "providers.dev": { listed_at: "2026-11-20", model_count: 6 }, "models.dev": { listed_at: "2026-11-21", model_count: 2 } } });
+    expect(codex).toMatchObject({ basis: "listed", listed_at: "2026-11-24", model_count: 6, lists: { listed: { listed_at: "2026-11-24", model_count: 3 }, "providers.dev": { listed_at: "2026-11-20", model_count: 6 }, "models.dev": { listed_at: "2026-11-21", model_count: 2 }, "pi.dev": null } });
     expect(codex.models!.map((model) => [model.id, model.listed_by])).toEqual([
       ["gpt-6.2-sol", ["listed", "providers.dev"]],
       ["gpt-6.2-astra", ["listed", "providers.dev"]],

@@ -197,7 +197,7 @@ describe("resolve: an entry added to a subscription has a basis", () => {
     expect(ext(model).cache.documented.modes.implicit.support).toBe("unknown");
     expect(ext(model).safe.cache_short.value).toBeNull();
     // The provider opts in by citing the page itself; a model naming no API entry is judged by the other rules; and
-    // Pi's catalog, which is not imported, is no basis whoever cites it.
+    // Pi's catalog, which is not the vendor's page, is no basis whoever cites it.
     const pi: Evidence[] = [{ kind: "listed", url: "https://pi.dev/api/models", date: "2026-12-11", note: "Pi's catalog lists listed-model for vendor." }];
     const viaPi: AuthoredProvider = { ...vendor([{ ...authored, evidence: pi }]), evidence: [...evidence, ...pi] };
     for (const provider of [pageVendor([authored], false), pageVendor([{ id: "listed-model", evidence: page }]), viaPi]) {

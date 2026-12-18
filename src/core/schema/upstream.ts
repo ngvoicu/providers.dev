@@ -44,10 +44,13 @@ export interface UpstreamMeta {
   models: number;
 }
 
-/** Pi's model catalog: no longer imported, named in meta.pi.source and the notices. */
+/** pi's model catalog, the second imported source (design/pi-source.md). */
 export const PI_URL = "https://pi.dev/api/models";
 
-/** What a Pi snapshot's meta stated: the type of meta.pi.snapshot, which is null now that no snapshot is imported. */
+/**
+ * data/pi/meta.json: where the pi snapshot came from and when (design/pi-source.md, section a). One definition, checked
+ * on what the sync writes and on what it and the build read back: a stored meta that does not fit it is not usable.
+ */
 export const PiMeta = z.strictObject({
   source: z.string(), // PI_URL, the address the snapshot was read from
   fetched_at: z.string(), // ISO time of the import that wrote the snapshot
@@ -61,3 +64,15 @@ export const PiMeta = z.strictObject({
 });
 
 export type PiMeta = z.infer<typeof PiMeta>;
+
+/**
+ * The `pi` key of data/sync-status.json: the last attempt to import pi's catalog. One definition, checked on what the
+ * sync writes and on what the build reads: a record that does not fit counts as no attempt recorded.
+ */
+export const PiSyncRecord = z.strictObject({
+  last_attempt_at: z.string(),
+  status: z.enum(["updated", "unchanged", "failed"]),
+  error: z.string().optional(),
+});
+
+export type PiSyncRecord = z.infer<typeof PiSyncRecord>;

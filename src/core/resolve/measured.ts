@@ -1,8 +1,10 @@
-// Step 3 of resolve(): the models that exist only because we measured them.
+// Steps 3 and 3b of resolve(): the models that exist only because we measured them, then the catalog as it stands
+// before any exclusion.
 import type { Json } from "../merge.ts";
-import { NS, type Evidence, type PublishedModel } from "../schema.ts";
+import { NS, type Catalog, type Evidence, type PublishedModel } from "../schema.ts";
 import { inherit } from "./baseline.ts";
 import { limitDate, provExt, published, type ResolveState } from "./state.ts";
+import type { CatalogBefore } from "./types.ts";
 
 /** What step 3 leaves for step 5: the URL of a measurement's source, and the routes no provider is mapped to. */
 export interface MeasuredModels {
@@ -81,4 +83,25 @@ export function addMeasuredModels(state: ResolveState): MeasuredModels {
   }
 
   return { sourceUrl, unmapped };
+}
+
+/**
+ * 3b. The catalog as it stands now, before any exclusion, recorded as plain rows for a part of the build that comes
+ * after resolve() (design/pi-source.md, section k): pi's catalog is matched against it.
+ */
+export function catalogBefore(catalog: Catalog): CatalogBefore {
+  const before: CatalogBefore = { providers: Object.keys(catalog), entries: [] };
+  for (const [providerId, provider] of Object.entries(catalog)) {
+    for (const [modelId, model] of Object.entries(provider.models)) {
+      const api = model.api;
+      const endpoints = typeof api === "object" && api !== null && !Array.isArray(api) ? Object.values(api) : [];
+      const baseUrls = endpoints.flatMap((endpoint) => {
+        if (typeof endpoint !== "object" || endpoint === null || Array.isArray(endpoint)) return [];
+        const url = (endpoint as Record<string, unknown>).base_url;
+        return typeof url === "string" ? [url] : [];
+      });
+      before.entries.push({ provider: providerId, model: modelId, base_urls: baseUrls });
+    }
+  }
+  return before;
 }

@@ -53,8 +53,8 @@ export const SourceDates = O({
   "Per-source last-changed dates (YYYY-MM-DD in UTC) for this entry. " +
   "Each key is null when that source does not list or contribute to the entry: " +
   "models.dev is null when origin is added; providers.dev equals verified (newest providers.dev evidence, correction or evaluation, null when origin is upstream); " +
-  "pi.dev is always null: Pi's catalog is not imported. " +
-  "Recorded from 2026-11-13 for models.dev (its first snapshot in providers.dev).",
+  "pi.dev is null when Pi's catalog has no matched model for this entry (or Pi data is absent). " +
+  "Recorded from 2026-11-13 for models.dev and 2026-11-20 for pi.dev (each source's first snapshot in providers.dev).",
 );
 
 export const EntrySummary = O({

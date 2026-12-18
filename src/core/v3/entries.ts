@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { staleReplacement } from "../cache.ts";
 import { CapabilitiesSchema } from "../metadata-contract.ts";
 import { pricingCitationView, type PromotionNote } from "../introductory.ts";
-import { kinds, type ListingModel } from "../listings.ts";
+import { kinds, type Listing, type ListingModel, type ListingSource } from "../listings.ts";
 import { isObject, type JsonObject } from "../merge.ts";
 import { ext, type Catalog, type IntroductoryFold, type ModelExtension, type PublishedModel, type UpstreamCatalog } from "../schema.ts";
 import { cacheOf, projectControl } from "./cache.ts";
@@ -40,9 +40,22 @@ export function matchingListing<T extends Pick<ListingModel, "entry" | "id">>(ro
     rows.find((row) => row.id === model) ?? null;
 }
 
-export function offerOf(row: ListingModel, position: number): OfferJSON {
-  const { listed_by: _lists, changed: _changed, sources: _sources, ...offer } = row;
-  return Offer.parse({ ...offer, input_modalities: modalities(offer.input_modalities), output_modalities: modalities(offer.output_modalities), position });
+/**
+ * One row of a provider's listing as an offer of a reading, with where each of its limits is from: Pi's catalog keeps
+ * its own name and date (the day Pi last changed the model, else the day of Pi's list), so a limit only Pi states is
+ * never published as the listing's.
+ */
+export function offerOf(row: ListingModel, position: number, listing: Pick<Listing, "listed_at" | "lists">): OfferJSON {
+  const { changed, sources, ...offer } = row;
+  const stamp = (value: number | null, source: ListingSource | null): OfferJSON["limit_stamps"]["input_window"] =>
+    value === null || source === null ? { source: null, date: null }
+      : source === "pi.dev" ? { source: "pi.dev", date: changed["pi.dev"] ?? listing.lists["pi.dev"]?.listed_at ?? null }
+        : { source: "listing", date: listing.listed_at };
+  const limit_stamps = {
+    input_window: row.max_input !== null ? stamp(row.max_input, sources.max_input) : stamp(row.context_window, sources.context_window),
+    max_output: stamp(row.max_output, sources.max_output),
+  };
+  return Offer.parse({ ...offer, input_modalities: modalities(offer.input_modalities), output_modalities: modalities(offer.output_modalities), position, limit_stamps });
 }
 
 export function registration(entry: Pick<InternalEntryJSON, "provider" | "model" | "apis" | "modalities">, offers: readonly OfferJSON[], api: string | null) {
@@ -93,8 +106,8 @@ function apiMap(model: PublishedModel, x: ModelExtension): Record<string, z.infe
 export interface EntrySource {
   provider: string;
   model: PublishedModel;
-  listing: Pick<ListingModel, "max_input" | "context_window" | "max_output"> | null;
-  listedAt: string | null;
+  /** The entry's row of its provider's listing (`matchingListing`), whose limits fill a limit no safe value states. */
+  listing: Pick<OfferJSON, "max_input" | "context_window" | "max_output" | "limit_stamps"> | null;
 }
 interface PriceRecord { rates: RateTables; raw: RawPrice[] }
 
@@ -157,7 +170,7 @@ export function entryBuilder(
     return compiled;
   };
   return (source: EntrySource) => {
-    const { provider, model, listing, listedAt } = source;
+    const { provider, model, listing } = source;
     const ref = `${provider}/${model.id}`;
     const x = ext(model);
     const apis = apiMap(model, x);
@@ -196,11 +209,14 @@ export function entryBuilder(
     const limit = isObject(model.limit) ? model.limit : {};
     const window = x.safe.input_window;
     const output = x.safe.max_output;
-    const listedInput = withheldOnPurpose(window) ? null : tokens(listing?.max_input) ?? tokens(listing?.context_window);
-    const listedOutput = withheldOnPurpose(output) ? null : tokens(listing?.max_output);
-    const note = (safe: typeof window, fallback: number | null): InternalEntryJSON["limit_notes"]["input_window"] => ({
+    // The listing fills a limit no safe value states, never one providers.dev withholds, and never with Pi's figure:
+    // Pi's values reach an entry only as statements of its safe values (layPi), as the entry's page shows them.
+    const stamps = listing?.limit_stamps;
+    const listedInput = withheldOnPurpose(window) || stamps?.input_window.source === "pi.dev" ? null : tokens(listing?.max_input) ?? tokens(listing?.context_window);
+    const listedOutput = withheldOnPurpose(output) || stamps?.max_output.source === "pi.dev" ? null : tokens(listing?.max_output);
+    const note = (safe: typeof window, fallback: number | null, stamp: OfferJSON["limit_stamps"]["input_window"] | undefined): InternalEntryJSON["limit_notes"]["input_window"] => ({
       source: safe.value === null && fallback !== null ? "listing" : safe.source,
-      date: safe.value === null && fallback !== null ? listedAt : safe.date,
+      date: safe.value === null && fallback !== null ? stamp?.date ?? null : safe.date,
       at_least: safe.value === null && fallback !== null ? false : safe.at_least,
       reason: safe.unknown_reason?.text ?? null,
     });
@@ -212,7 +228,7 @@ export function entryBuilder(
         context: tokens(limit.context), input_cap: tokens(limit.input),
         input_window: tokens(window.value) ?? listedInput, max_output: tokens(output.value) ?? listedOutput,
       },
-      limit_notes: { input_window: note(window, listedInput), max_output: note(output, listedOutput) },
+      limit_notes: { input_window: note(window, listedInput, stamps?.input_window), max_output: note(output, listedOutput, stamps?.max_output) },
       modalities: { input: modalities(isObject(model.modalities) ? model.modalities.input : null), output: modalities(isObject(model.modalities) ? model.modalities.output : null) },
       recommended_api, apis, controls: { "cache.retention": retention, service_tier: service },
       pricing: {

@@ -66,6 +66,7 @@ export function webPage(options: { type?: string; url: string; meta: PageMeta; w
 /** The home page: the publisher, the site, the catalog as a dataset and the page. Counts and version from its meta. */
 export function homeGraph(meta: Meta, page: PageMeta): JsonLd[] {
   const url = `${SITE}/`;
+  const pi = meta.pi.snapshot !== null;
   return [
     ORGANIZATION,
     { "@type": "WebSite", "@id": WEBSITE_ID, name: "providers.dev", url, description: "AI models as each provider exposes them: context window, maximum output, price and prompt caching, per provider and access method.", inLanguage: "en", publisher, maintainer: OWNER },
@@ -79,7 +80,7 @@ export function homeGraph(meta: Meta, page: PageMeta): JsonLd[] {
       creator: OWNER,
       maintainer: OWNER,
       publisher,
-      isBasedOn: ["https://models.dev"],
+      isBasedOn: ["https://models.dev", ...(pi ? ["https://pi.dev/models"] : [])],
       license: `${SITE}/docs/licensing/`,
       isAccessibleForFree: true,
       variableMeasured: ["Context window", "Maximum output", "Price", "Cache lifetime, short", "Cache lifetime, long"],

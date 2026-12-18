@@ -6,13 +6,13 @@ import { addAdditions, addUpstream } from "./resolve/baseline.ts";
 import { applyCatalogRules } from "./resolve/catalog-rules.ts";
 import { publishCatalog } from "./resolve/entry.ts";
 import { landMeasurements } from "./resolve/evaluations.ts";
-import { addMeasuredModels } from "./resolve/measured.ts";
+import { addMeasuredModels, catalogBefore } from "./resolve/measured.ts";
 import { applyOverrides, foldIntroductoryPrices, retentionFromControls, selectByDocumentation } from "./resolve/overrides.ts";
 import { readEntrySources } from "./resolve/sources.ts";
 import { newState } from "./resolve/state.ts";
 import type { ResolveInput, ResolveResult } from "./resolve/types.ts";
 
-export type { ResolveInput, ResolveResult } from "./resolve/types.ts";
+export type { CatalogBefore, EntryBefore, ResolveInput, ResolveResult } from "./resolve/types.ts";
 export { IDENTITY_FIELDS } from "./resolve/baseline.ts";
 export { familyRuleVerdict, releaseRuleVerdict, versionNextTo } from "./resolve/catalog-rules.ts";
 export { listsPrice, splitRef } from "./resolve/state.ts";
@@ -27,6 +27,8 @@ export function resolve(input: ResolveInput): ResolveResult {
   addAdditions(state);
   // 3. Models that exist only because we measured them on a route upstream does not list.
   const { sourceUrl, unmapped } = addMeasuredModels(state);
+  // 3b. The catalog as it stands now, before any exclusion: pi's catalog is matched against it.
+  const before = catalogBefore(state.catalog);
   // 4. Our overrides and tombstones.
   applyOverrides(state);
   // 4a. Introductory prices of imported entries: the entry shows the price that follows.
@@ -57,5 +59,5 @@ export function resolve(input: ResolveInput): ResolveResult {
   );
   layCounted(sorted);
 
-  return { catalog: sorted, issues, exclusions, documented: new Set(documentedBy.keys()), ruledOut: [...ruledOut].map(([ref, rule]) => ({ ref, rule })), promotionalRefs: state.promotionalRefs };
+  return { catalog: sorted, issues, exclusions, before, documented: new Set(documentedBy.keys()), ruledOut: [...ruledOut].map(([ref, rule]) => ({ ref, rule })), promotionalRefs: state.promotionalRefs };
 }
