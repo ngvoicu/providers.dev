@@ -239,12 +239,12 @@ it("validates every emitted v3 provider shard, derived Pi pairs, promotional fla
   expect(planning.meta).toEqual(snapshot);
   expect(planning.data.providers).toHaveLength(meta.directory.providers.length);
   const astraPlan = planning.data.providers.find((p) => p.provider === "openai")?.entries.find((e) => e.model === "gpt-6.2-astra");
-  // Pi's catalog is not imported: no Pi figure, and Pi is silent on every comparison.
+  // Pi's catalog is not imported: a comparison holds no Pi field.
   expect(astraPlan?.window).toEqual({
-    documented: 922000, status: "not_contradicted", pi_standing: "silent",
+    documented: 922000, status: "not_contradicted",
   });
   expect(astraPlan?.cache).toEqual({
-    documented: 1800, status: "not_contradicted", pi_standing: "silent",
+    documented: 1800, status: "not_contradicted",
   });
 });
 
@@ -305,8 +305,8 @@ describe("v3 publisher projection invariant halts", () => {
     }],
     pi: [],
     comparison: {
-      input_window: { documented: null, status: null, pi: null, pi_standing: "silent" },
-      max_output: { documented: null, status: "unavailable", pi: null, pi_standing: "silent" },
+      input_window: { documented: null, status: null },
+      max_output: { documented: null, status: "unavailable" },
     },
   });
 
@@ -344,7 +344,7 @@ describe("v3 publisher projection invariant halts", () => {
           rely_on_s: null,
           evaluation_count: 0,
           stamp: { source: null, date: null },
-          documented: { documented: null, status: null, pi: null, pi_standing: "silent" },
+          documented: { documented: null, status: null },
           measured_with: [],
           hit_rate_inside: null,
           through: {},

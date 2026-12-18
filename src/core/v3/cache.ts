@@ -123,7 +123,6 @@ export function cacheOf(provider: string, _model: string, x: ModelExtension, api
       const run = members.find((member) => member.client === client);
       return run ? [{ client, label: run.client_label, kind: run.client_kind }] : [];
     }).sort((a, b) => compareCodePoints(a.client, b.client));
-    const pi = id === reportId ? x.pi?.values.find(({ field }) => field === `prompt_cache.${kind}`) : undefined;
     const primary = safe.source === "measured" || id !== reportId ? null : safe;
     const rely_on_s = binding?.safe_s ?? primary?.value ?? nominal;
     profiles[id] = {
@@ -137,8 +136,6 @@ export function cacheOf(provider: string, _model: string, x: ModelExtension, api
       documented: {
         documented: nominal ?? (id === reportId ? selection.documented_s : null),
         status: id === reportId ? selection.documented_status : null,
-        pi: pi?.pi ?? null,
-        pi_standing: pi?.standing ?? "silent",
       },
       measured_with,
       through,

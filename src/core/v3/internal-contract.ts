@@ -33,7 +33,6 @@ import {
   Setting,
   Source,
   SourceDates,
-  Standing,
   Status,
   Str,
   Table,
@@ -71,8 +70,6 @@ export const InternalPricing = O({
 export const Comparison = O({
   documented: Num,
   status: Status.nullable(),
-  pi: Num,
-  pi_standing: Standing.nullable(),
 });
 export const Check = O({
   client: S,

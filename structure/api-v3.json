@@ -2823,21 +2823,6 @@
               "not_contradicted",
               "unavailable"
             ]
-          },
-          "pi": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "pi_standing": {
-            "type": "string",
-            "enum": [
-              "agrees",
-              "differs",
-              "only",
-              "not_compared",
-              "silent"
-            ]
           }
         },
         "additionalProperties": false

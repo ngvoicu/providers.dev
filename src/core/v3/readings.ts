@@ -28,12 +28,11 @@ function entryReading(entry: InternalEntryJSON, x: ModelExtension, offers: Offer
   const window = x.limits.input_window;
   const documentedOutput = x.safe.max_output.sources.find(({ source, withheld, value }) =>
     source !== "measured" && !withheld && value !== null);
-  // Pi's catalog is not imported: `pi` and `pi_standing` keep their shapes in the published planning, always silent.
   return {
     ...model, entry: true, offers, pi: [],
     comparison: {
-      input_window: { documented: window.documented_tokens, status: window.documented_status, pi: null, pi_standing: "silent" },
-      max_output: { documented: documentedOutput?.value ?? null, status: "unavailable", pi: null, pi_standing: "silent" },
+      input_window: { documented: window.documented_tokens, status: window.documented_status },
+      max_output: { documented: documentedOutput?.value ?? null, status: "unavailable" },
     },
   };
 }
@@ -56,8 +55,8 @@ function listedReading(provider: string, model: string, offers: OfferJSON[], dat
     cache: { support: "unknown", short_profile: null, long_profile: null, profiles: {}, regimes: [] },
     source_conflicts: [], client_drift: [],
     comparison: {
-      input_window: { documented: null, status: null, pi: null, pi_standing: "silent" },
-      max_output: { documented: null, status: "unavailable", pi: null, pi_standing: "silent" },
+      input_window: { documented: null, status: null },
+      max_output: { documented: null, status: "unavailable" },
     },
   };
 }

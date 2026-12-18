@@ -102,7 +102,7 @@ describe("the publication without Pi's catalog", () => {
     expect([...clean.keys()].filter((path) => path.startsWith("v3/readings/")).length).toBeGreaterThan(300);
   });
 
-  it("states Pi's catalog in its frozen shapes, and the 44 authored Pi routes", () => {
+  it("states Pi's catalog in its frozen shapes, the 44 authored Pi routes, and no Pi field in planning", () => {
     const meta = json<{ dataset_version: string; sources: { pi: unknown }; directory: { pi_routes: unknown[] } }>("v3/meta.json");
     expect(meta.dataset_version).toMatch(/^[0-9a-f]{16}$/);
     expect(meta.sources.pi).toEqual({ ok: true, fetched_at: null, checked_at: null });
@@ -114,8 +114,8 @@ describe("the publication without Pi's catalog", () => {
       expect(entry.client_drift).toEqual([]);
     }
     const planning = clean.get("v3/planning.json")!.toString("utf8");
-    expect(planning).not.toMatch(/"pi_standing":"(?!silent")/);
-    expect(planning).not.toMatch(/"pi":\d/);
+    expect(planning).not.toContain('"pi_standing"');
+    expect(planning).not.toContain('"pi":');
   });
 
   it("names no value from pi.dev in any reading or example", () => {

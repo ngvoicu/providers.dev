@@ -26,8 +26,6 @@ function projectComparison(c: z.infer<typeof Comparison> | undefined): z.infer<t
   const out: z.infer<typeof PlanningComparison> = {};
   if (c.documented !== null) out.documented = c.documented;
   if (c.status !== null) out.status = c.status;
-  if (c.pi !== null) out.pi = c.pi;
-  if (c.pi_standing !== null) out.pi_standing = c.pi_standing;
   return Object.keys(out).length > 0 ? out : undefined;
 }
 

@@ -336,12 +336,9 @@ export type ProviderReadingsJSON = z.infer<typeof ProviderReadings>;
 export type ProviderReadingResponseJSON = z.infer<typeof ProviderReadingResponse>;
 
 export const Status = z.enum(["contradicted", "not_contradicted", "unavailable"]);
-export const Standing = z.enum(["agrees", "differs", "only", "not_compared", "silent"]);
 export const PlanningComparison = O({
   documented: N.optional(),
   status: Status.optional(),
-  pi: N.optional(),
-  pi_standing: Standing.optional(),
 });
 export const PlanningEntry = O({
   model: S,
