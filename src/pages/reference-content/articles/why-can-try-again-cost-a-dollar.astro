@@ -276,9 +276,17 @@ const usd = (amount: number): string => `$${amount.toFixed(2)}`;
 
   <h2>What to do in practice</h2>
   <ul>
+    <li><strong>Coming back soon and want the full chat?</strong> If you expect the cache to still be warm, just come back. If it would expire first, a background refresh can
+      be worth it, but only if your app supports it or you run the API requests yourself. A refresh keeps the same history; it doesn’t shorten it.</li>
+    <li><strong>Done for the day, or happy to continue with a summary?</strong> Save anything you need verbatim, then compact before you leave if your app offers it.
+      With a compatible summary request, doing this while the cache is warm can be cheaper than waiting. A summary gives the next request less history to process;
+      it doesn’t keep the old cache alive.</li>
+  </ul>
+  <h3>What you can control in your app</h3>
+  <ul>
     <li><strong>Claude Code:</strong> You don’t need to send extra messages to manage it. If you have a reason to change it,{" "}
       <Ev {...P.claudeCode} backs="promptCacheTtl or CLAUDE_CODE_PROMPT_CACHE_TTL can select five minutes or one hour for the main conversation">Claude Code lets you choose five minutes or one hour</Ev>{" "}
-      for the main conversation. You can also <Ev {...P.claudeCode} backs="Claude Code /compact summarizes older messages and can reuse a warm cache">run /compact</Ev>
+      for the main conversation. You can also <Ev {...P.claudeCode} backs="Claude Code /compact summarizes older messages and can reuse a warm cache">run /compact</Ev>{" "}
       to shorten the chat before a long break. Neither is a switch for background refreshes.</li>
     <li><strong>Codex CLI:</strong> OpenAI documents <Ev {...P.codexCommands} backs="the Codex CLI /compact command summarizes the visible chat">/compact</Ev> for shortening
       a long chat. The <Ev {...P.codexConfig} backs="the public Codex CLI configuration reference, which does not list a cache-lifetime or background-refresh setting">public configuration reference</Ev>{" "}
@@ -287,7 +295,7 @@ const usd = (amount: number): string => `$${amount.toFixed(2)}`;
     <li><strong>Sending API requests yourself?</strong> Use the calculator below to compare the cost of a longer cache or a capped refresher on a break you expect to return from.</li>
   </ul>
   <p>
-    Try the <a href="/calculator/">prompt cache calculator</a> for API prices. If you already use Pi, see the <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/">separate Pi guide</a>
+    Try the <a href="/calculator/">prompt cache calculator</a> for API prices. If you already use Pi, see the <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/">separate Pi guide</a>{" "}
     for its specific settings.
   </p>
 
