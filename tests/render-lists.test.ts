@@ -28,13 +28,13 @@ describe("the models of a provider", () => {
   const model = (more: Partial<ListingModel>): ListingModel => ({
     id: "gemini-4-neon", name: "Gemini 4 Neon", owner: "google", entry: null, canonical: null, released: "2026-11-01", context_window: 1048576, max_input: null, max_output: 65536,
     input_modalities: ["text", "image"], output_modalities: ["text"], reasoning: reasoning({ supported: true, levels: ["low", "medium", "high"] }), web_search: null,
-    aliases: [], variants: [], plans: [], hidden: null, removed_on: null, listed_by: ["listed"], changed: { "models.dev": null, "pi.dev": null }, sources: sources("listed"), ...more,
+    aliases: [], variants: [], plans: [], hidden: null, removed_on: null, listed_by: ["listed"], changed: { "models.dev": null }, sources: sources("listed"), ...more,
   });
   // One source's list, as basis says, unless the test gives lists.
   const listing = (models: ListingModel[], more: Partial<Listing> = {}): Listing => {
     const basis = more.basis ?? "listed";
     const listedAt = more.listed_at ?? "2026-11-22";
-    const lists: ListingLists = { listed: null, "providers.dev": null, "models.dev": null, "pi.dev": null, [basis]: { listed_at: listedAt, model_count: models.length } };
+    const lists: ListingLists = { listed: null, "providers.dev": null, "models.dev": null, [basis]: { listed_at: listedAt, model_count: models.length } };
     return {
       provider: "devin", basis, listed_at: listedAt, lists, client: "provimux", client_label: "Provimux, a proxy built on CLIProxyAPI",
       evidence: [{ kind: "listed", url: "https://github.com/ngvoicu/groundtruth/blob/main/listed.json", date: "2026-11-22", note: null }], model_count: models.length, models, ...more,
@@ -90,15 +90,14 @@ describe("the models of a provider", () => {
   });
 
   it("marks each list that names a model with the list's date: subscription where the vendor's list was read through a login, vendor list otherwise", () => {
-    const lists: ListingLists = { listed: { listed_at: "2026-11-22", model_count: 1 }, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 1 }, "pi.dev": { listed_at: "2026-11-20", model_count: 1 } };
-    const all = listing([model({ listed_by: ["listed", "models.dev", "pi.dev"], changed: { "models.dev": "2026-11-19", "pi.dev": "2026-11-21" } })], { lists });
-    expect(rowOf(table([], all), "gemini-4-neon")).toContain('<span class="sources"><span class="badge listed" title="On the vendor&#39;s own model list, read on a subscription login through Provimux, a proxy built on CLIProxyAPI.">subscription</span><span class="muted date" title="The day the vendor&#39;s list was read.">2026-11-22</span><span class="origin upstream" title="On models.dev&#39;s list of this provider.">models.dev</span><span class="muted date" title="Last changed in models.dev on this date.">2026-11-19</span><span class="origin pi" title="On Pi&#39;s catalog of this provider.">pi.dev</span><span class="muted date" title="Last changed in Pi&#39;s catalog on this date.">2026-11-21</span></span>');
+    const lists: ListingLists = { listed: { listed_at: "2026-11-22", model_count: 1 }, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 1 } };
+    const all = listing([model({ listed_by: ["listed", "models.dev"], changed: { "models.dev": "2026-11-19" } })], { lists });
+    expect(rowOf(table([], all), "gemini-4-neon")).toContain('<span class="sources"><span class="badge listed" title="On the vendor&#39;s own model list, read on a subscription login through Provimux, a proxy built on CLIProxyAPI.">subscription</span><span class="muted date" title="The day the vendor&#39;s list was read.">2026-11-22</span><span class="origin upstream" title="On models.dev&#39;s list of this provider.">models.dev</span><span class="muted date" title="Last changed in models.dev on this date.">2026-11-19</span></span>');
     expect(rowOf(table([], all, "api"), "gemini-4-neon")).toContain('title="On the vendor&#39;s own model list, read through Provimux, a proxy built on CLIProxyAPI.">vendor list</span>');
     // Only the lists that name it.
-    const pi = rowOf(table([], listing([model({ listed_by: ["pi.dev"] })], { lists })), "gemini-4-neon");
-    expect(pi).toContain(">pi.dev</span>");
-    expect(pi).not.toContain("models.dev</span>");
-    expect(pi).not.toContain("subscription</span>");
+    const imported = rowOf(table([], listing([model({ listed_by: ["models.dev"] })], { lists })), "gemini-4-neon");
+    expect(imported).toContain(">models.dev</span>");
+    expect(imported).not.toContain("subscription</span>");
   });
 
   it("marks a list read by the discovery or stated by providers.dev stale by the threshold it is given, and an import never", () => {
@@ -109,7 +108,7 @@ describe("the models of a provider", () => {
   });
 
   it("adds to an entry's row the plan names and the vendor's own list where it names the entry, and nothing where it does not", () => {
-    const lists: ListingLists = { listed: { listed_at: "2026-11-22", model_count: 1 }, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 1 }, "pi.dev": null };
+    const lists: ListingLists = { listed: { listed_at: "2026-11-22", model_count: 1 }, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 1 } };
     const html = table([entry("swe-2", "SWE-2"), entry("swe-1", "SWE-1")], listing([
       model({ id: "swe-2", entry: { provider: "devin", model: "swe-2" }, plans: ["pro"] }),
       model({ id: "swe-1", entry: { provider: "devin", model: "swe-1" }, listed_by: ["models.dev"], sources: sources("models.dev") }),
@@ -138,11 +137,11 @@ describe("the models of a provider", () => {
   });
 
   it("gives each list in the page's facts, with its date and, in the hover text, how many models it names; and says when there is none", () => {
-    const lists: ListingLists = { listed: { listed_at: "2026-11-22", model_count: 6 }, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 2 }, "pi.dev": null };
+    const lists: ListingLists = { listed: { listed_at: "2026-11-22", model_count: 6 }, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 2 } };
     const html = providerHtml(provider(), [], listing([model({})], { lists }), today);
     expect(html).toContain('<dt class="muted">Model lists</dt><dd><span class="sources side"><span class="badge listed" title="The vendor&#39;s own model list, read on a subscription login through Provimux, a proxy built on CLIProxyAPI: 6 models.">subscription</span><span class="muted date" title="The day the vendor&#39;s list was read.">2026-11-22</span><span class="origin upstream" title="models.dev&#39;s list of this provider: 2 models.">models.dev</span><span class="muted date" title="models.dev&#39;s list of this provider last changed on this date.">2026-11-21</span></span><div class="hint mt-1">The vendor\'s list, 2026-11-22. Read from one account&#39;s model list on that date; other plans may offer more or fewer models.</div><div class="hint mt-1"><a href="/docs/methodology/#listings">How the lists are joined</a> · Source: <a href="https://github.com/ngvoicu/groundtruth/blob/main/listed.json">the vendor&#39;s list as read, 2026-11-22</a></div></dd>');
     expect(html.split("Read from one account&#39;s model list on that date").length).toBe(2);
-    const imported = providerHtml(provider(), [], listing([model({ listed_by: ["models.dev"] })], { lists: { listed: null, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 1 }, "pi.dev": null } }), today);
+    const imported = providerHtml(provider(), [], listing([model({ listed_by: ["models.dev"] })], { lists: { listed: null, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 1 } } }), today);
     expect(imported).not.toContain("one account");
     const none = providerHtml(provider(), [], null, today);
     expect(none).toContain("<dt class=\"muted\">Model lists</dt><dd><span class=\"muted\">None yet: no source gives a list of this provider's models.</span></dd>");
@@ -173,8 +172,8 @@ describe("the models of a provider", () => {
     expect(bare).not.toContain("listed-figure");
     expect(rowOf(table([neon], null), "gemini-4-neon")).not.toContain("listed-figure");
     // Another list's figure carries that list's mark.
-    const pi = rowOf(table([neon], listing([model({ entry: { provider: "devin", model: "gemini-4-neon" }, sources: { ...sources("pi.dev") } })])), "gemini-4-neon");
-    expect(pi).toContain('<span class="origin pi">pi.dev</span>');
+    const imported = rowOf(table([neon], listing([model({ entry: { provider: "devin", model: "gemini-4-neon" }, sources: { ...sources("models.dev") } })])), "gemini-4-neon");
+    expect(imported).toContain('<span class="origin upstream">models.dev</span>');
     // The catalog's rows, which have no listing, are as before.
     expect(rowHtml(neon, { today })).not.toContain("listed-figure");
   });

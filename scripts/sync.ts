@@ -1,14 +1,14 @@
-// npm run sync [-- --force] [-- --only=pi | --only=docs]
-// Fetch models.dev, the measurements file, groundtruth's discovery file, its working-day benchmark file, provider
-// docs live-page checks, and pi's model catalog once each, check them, and replace the snapshots in data/.
-// `--only=pi` or `--only=docs` runs that part alone. A failed optional part never fails the run.
+// npm run sync [-- --force] [-- --only=docs]
+// Fetch models.dev, the measurements file, groundtruth's discovery file, its working-day benchmark file and provider
+// docs live-page checks once each, check them, and replace the snapshots in data/.
+// `--only=docs` runs that part alone. A failed optional part never fails the run.
 import { DATA } from "./lib/files.ts";
 import { sync, SyncBusyError, writeStepOutputs, type PartReport } from "./lib/sync.ts";
 
 const onlyArgument = process.argv.find((argument) => argument.startsWith("--only="));
 const only = onlyArgument?.slice("--only=".length);
-if (only !== undefined && only !== "pi" && only !== "docs") {
-  console.error(`Unknown part "${only}". Supported standalone parts: --only=pi, --only=docs`);
+if (only !== undefined && only !== "docs") {
+  console.error(`Unknown part "${only}". Supported standalone part: --only=docs`);
   process.exit(1);
 }
 
@@ -20,7 +20,6 @@ try {
     ["discovery (listed.json)", report.listed],
     ["benchmark (workday.json)", report.workday],
     ...(report.docs ? ([["provider-docs (provider-docs.json)", report.docs]] as [string, PartReport][]) : []),
-    ["pi", report.pi],
   ];
   for (const [name, part] of parts) {
     if (part.status === "skipped") continue;
@@ -37,14 +36,10 @@ try {
   if (report.docs?.status === "failed") {
     console.error("The provider-docs check could not be saved. The last good check snapshot is unchanged and is still what gets published.");
   }
-  if (report.pi.status === "failed") {
-    console.error("The pi import failed. The last good pi snapshot is unchanged and is still what gets published.");
-  }
   if (!report.ok) {
     console.error("The sync failed. The previous snapshot is unchanged and is still what gets published.");
     process.exit(1);
   }
-  if (only === "pi" && report.pi.status === "failed") process.exit(1);
 } catch (error) {
   console.error(error instanceof SyncBusyError ? error.message : error);
   process.exit(error instanceof SyncBusyError ? 2 : 1);

@@ -21,8 +21,8 @@ const write = (dir: string, path: string, content: string) => {
   writeFileSync(join(dir, path), content);
 };
 
-/** A checkout like the job's, with data/upstream, data/sources and data/sync-status.json committed, and data/pi if asked. */
-function checkout(withPi: boolean): string {
+/** A checkout like the job's, with data/upstream, data/sources and data/sync-status.json committed. */
+function checkout(): string {
   const root = tempDataDir();
   const remote = join(root, "remote.git");
   const dir = join(root, "work");
@@ -36,10 +36,6 @@ function checkout(withPi: boolean): string {
   write(dir, "data/upstream/providers/a.json", "{}\n");
   write(dir, "data/sources/observed.json", "{}\n");
   write(dir, "data/sync-status.json", "{}\n");
-  if (withPi) {
-    write(dir, "data/pi/meta.json", JSON.stringify({ revision: "sha256-dd93eb2741d05a80" }));
-    write(dir, "data/pi/providers/p.json", "{}\n");
-  }
   git(dir, "add", "-A");
   git(dir, "commit", "-q", "-m", "start");
   git(dir, "remote", "add", "origin", remote);
@@ -47,17 +43,16 @@ function checkout(withPi: boolean): string {
   return dir;
 }
 
-/** The step as GitHub runs it; `revision7` is the import step's output pi_revision7, absent where it gave none. */
-const runKeep = (dir: string, revision7?: string) => {
-  const env: Record<string, string | undefined> = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", PI_REVISION7: revision7 ?? "" };
+/** The step as GitHub runs it. */
+const runKeep = (dir: string) => {
+  const env: Record<string, string | undefined> = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
   return spawnSync("bash", ["-e", "-c", keep], { cwd: dir, encoding: "utf8", env });
 };
 
 describe("Keep the new snapshot (release review, blocker 3)", () => {
-  it("commits a changed models.dev in a repository that never held data/pi/", () => {
-    const dir = checkout(false);
+  it("commits a changed models.dev", () => {
+    const dir = checkout();
     write(dir, "data/upstream/providers/a.json", '{"changed":true}\n');
-    write(dir, "data/sync-status.json", '{"pi":{"status":"failed"}}\n');
     const result = runKeep(dir);
     expect(result.stderr).not.toContain("fatal");
     expect(result.status).toBe(0);
@@ -66,35 +61,18 @@ describe("Keep the new snapshot (release review, blocker 3)", () => {
     expect(git(dir, "rev-parse", "HEAD")).toBe(git(dir, "rev-parse", "origin/main"));
   });
 
-  it("still commits data/pi/ where it exists, and names what changed from the import step's output", () => {
-    const dir = checkout(true);
+  it("commits nothing of Pi's: a file under data/pi/ is no snapshot, and the step takes no Pi output", () => {
+    const dir = checkout();
     write(dir, "data/pi/providers/p.json", '{"changed":true}\n');
-    const result = runKeep(dir, "dd93eb2");
-    expect(result.status).toBe(0);
-    expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("sync: pi dd93eb2");
-    expect(git(dir, "status", "--porcelain")).toBe("");
-  });
-
-  it("without the step output the message says snapshot, whatever data/pi/meta.json holds", () => {
-    const dir = checkout(true);
-    write(dir, "data/pi/providers/p.json", '{"changed":true}\n');
-    const result = runKeep(dir);
-    expect(result.status).toBe(0);
-    expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("sync: pi snapshot");
-  });
-
-  it("reads no file of pi's: no path under data/pi/ but in git status and git add; the revision from the import step", () => {
-    expect(keepStep.env).toEqual({ PI_REVISION7: "${{ steps.sync.outputs.pi_revision7 }}" });
-    expect(keep).toContain('revision7="${PI_REVISION7:-snapshot}"');
-    expect(keep).not.toContain("node -p \"require('./data/pi");
-    // Comments read nothing.
-    const named = keep.split("\n").filter((line) => /data\/pi\//.test(line) && !line.trim().startsWith("#"));
-    expect(named.length).toBeGreaterThan(0);
-    for (const line of named) expect(line, line).toMatch(/git (status|add)\b/);
+    expect(runKeep(dir).status).toBe(0);
+    expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("start");
+    expect(git(dir, "status", "--porcelain")).toBe("?? data/pi/\n");
+    expect(keepStep.env).toBeUndefined();
+    expect(keep).not.toMatch(/data\/pi|PI_|\bpi\b/);
   });
 
   it("commits a new or changed discovery file, data/sources/listed.json, as sync: listed; a changed measurements file stays sync: measurements", () => {
-    const dir = checkout(false);
+    const dir = checkout();
     write(dir, "data/sources/listed.json", '{"schema":1}\n');
     write(dir, "data/sources/listed.meta.json", '{"fetched_at":"now"}\n');
     const result = runKeep(dir);
@@ -107,17 +85,16 @@ describe("Keep the new snapshot (release review, blocker 3)", () => {
     expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("sync: measurements");
   });
 
-  it("includes measurements (with short sha when available) alongside models.dev and pi", () => {
-    const dir = checkout(true);
+  it("includes measurements (with short sha when available) alongside models.dev", () => {
+    const dir = checkout();
     write(dir, "data/upstream/providers/a.json", '{"changed":true}\n');
-    write(dir, "data/pi/providers/p.json", '{"changed":true}\n');
     write(dir, "data/sources/observed.json", '{"changed":true}\n');
     write(dir, "data/sources/observed.meta.json", JSON.stringify({ sha256: "74bf8af5bb3c8e53" }));
-    const combined = runKeep(dir, "dd93eb2");
+    const combined = runKeep(dir);
     expect(combined.status, combined.stderr).toBe(0);
-    expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("sync: models.dev e06a33e, pi dd93eb2, measurements 74bf8af");
+    expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("sync: models.dev e06a33e, measurements 74bf8af");
 
-    const plain = checkout(false);
+    const plain = checkout();
     write(plain, "data/upstream/providers/a.json", '{"changed":true}\n');
     write(plain, "data/sources/observed.json", '{"changed":true}\n');
     const withoutMeta = runKeep(plain);
@@ -126,7 +103,7 @@ describe("Keep the new snapshot (release review, blocker 3)", () => {
   });
 
   it("commits a new or changed provider-docs check snapshot as sync: provider-docs, ignores meta-only updates, and keeps sync: workday", () => {
-    const dir = checkout(false);
+    const dir = checkout();
     write(dir, "data/sources/provider-docs.meta.json", '{"checked_at":"now"}\n');
     expect(runKeep(dir).status).toBe(0);
     expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("start");
@@ -149,7 +126,7 @@ describe("Keep the new snapshot (release review, blocker 3)", () => {
   });
 
   it("commits nothing when only a time moved", () => {
-    const dir = checkout(false);
+    const dir = checkout();
     write(dir, "data/upstream/meta.json", JSON.stringify({ commit: "e06a33eb4d", checked_at: "later" }));
     expect(runKeep(dir).status).toBe(0);
     expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("start");
@@ -176,23 +153,12 @@ describe("the warning about a failed provider-docs check", () => {
   });
 });
 
-describe("the warning about pi data missing from the build", () => {
-  it("stands directly after the build step, which has the id build, with its condition", () => {
+describe("Pi's catalog in the workflow", () => {
+  it("has no step, output or warning of Pi's data: its catalog is not imported", () => {
+    const text = readFileSync(join(ROOT, ".github", "workflows", "publish.yml"), "utf8");
+    expect(text).not.toMatch(/\bpi\b|\bpi_|data\/pi/i);
     const build = steps.findIndex((step) => step.name === "Build the dataset and the site");
     expect(steps[build]!.id).toBe("build");
-    expect(steps[build + 1]).toMatchObject({ name: "Warn about pi data missing from the build", if: "steps.build.outputs.pi == 'turned_away' || steps.build.outputs.pi == 'published_without_blocks'" });
-    // Fixed text: nothing that came from pi is printed as a workflow command.
-    expect(steps[build + 1]!.run).toBe(`echo "::warning title=pi data missing from the build::The dataset is built and deployed without pi's data, with pi's data but no pi block on any entry, or without the record of the last pi import. /api/v3/meta reports sources.pi.ok = false (pi-snapshot-unreadable, pi-no-blocks). The models.dev part is as usual; the safe values only pi states are published as unknown."`);
-  });
-});
-
-describe("the warning about Pi providers not matched yet", () => {
-  it("follows the warning about pi data, before the check, on the build's output, in fixed text: the data still deploys", () => {
-    const build = steps.findIndex((step) => step.name === "Build the dataset and the site");
-    const check = steps.findIndex((step) => step.name === "Lint, type-check and test");
-    expect(steps[build + 2]).toMatchObject({ name: "Warn about Pi providers not matched yet", if: "steps.build.outputs.pi_unmatched == 'true'" });
-    expect(build + 2).toBeLessThan(check);
-    expect(steps[build + 2]!.run).toMatch(/^echo "::warning title=Pi providers not matched yet::[^"$`]*"$/);
   });
 });
 
@@ -205,7 +171,7 @@ describe("a run that finds nothing new", () => {
   };
 
   it("commits nothing and says so in its outputs; a run that commits gives the commit it built", () => {
-    const dir = checkout(false);
+    const dir = checkout();
     const { output, run } = withOutput(dir);
     write(dir, "data/sync-status.json", '{"last_attempt_at":"later"}\n');
     expect(run().status).toBe(0);
@@ -217,7 +183,7 @@ describe("a run that finds nothing new", () => {
   });
 
   it("puts its snapshot on top of a commit that reached main after the checkout, and pushes", () => {
-    const dir = checkout(false);
+    const dir = checkout();
     // Another clone pushes a commit to main meanwhile.
     const other = join(dir, "..", "other");
     execFileSync("git", ["clone", "-q", join(dir, "..", "remote.git"), other]);

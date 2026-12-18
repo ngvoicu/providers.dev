@@ -1021,7 +1021,6 @@
               "list": [
                 "listed",
                 "models.dev",
-                "pi.dev",
                 "providers.dev"
               ]
             }
@@ -7132,10 +7131,6 @@
                 "models.dev": {
                   "type": "integer",
                   "minimum": 0
-                },
-                "pi.dev": {
-                  "type": "integer",
-                  "minimum": 0
                 }
               }
             },
@@ -7260,7 +7255,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ]
         },
@@ -7406,7 +7400,6 @@
             "enum": [
               "listed",
               "models.dev",
-              "pi.dev",
               "providers.dev"
             ]
           }
@@ -7415,11 +7408,6 @@
           "type": "object",
           "properties": {
             "models.dev": {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-              "nullable": true
-            },
-            "pi.dev": {
               "type": "string",
               "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
               "nullable": true
@@ -7477,7 +7465,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7487,7 +7474,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7497,7 +7483,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7507,7 +7492,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7517,7 +7501,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7527,7 +7510,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7537,7 +7519,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7547,7 +7528,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7560,7 +7540,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7570,7 +7549,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7580,7 +7558,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7590,7 +7567,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7600,7 +7576,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7610,7 +7585,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7625,7 +7599,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7635,7 +7608,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7645,7 +7617,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7655,7 +7626,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7665,7 +7635,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7675,7 +7644,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7685,7 +7653,6 @@
           "enum": [
             "listed",
             "models.dev",
-            "pi.dev",
             "providers.dev"
           ],
           "nullable": true
@@ -7718,10 +7685,6 @@
           "nullable": true
         },
         "models.dev": {
-          "ref": "ListingList",
-          "nullable": true
-        },
-        "pi.dev": {
           "ref": "ListingList",
           "nullable": true
         }

@@ -6,7 +6,6 @@ import { z } from "zod";
 import { evaluateResponse } from "../src/core/calc.ts";
 import { DEFAULT_WORKLOAD, parseEntryId } from "../src/core/calc-url.ts";
 import { buildListings } from "../src/core/listings.ts";
-import type { PiList, PiModel } from "../src/core/pi.ts";
 import { parseDocsYaml, ProviderDocsFile } from "../src/core/provider-docs.ts";
 import { resolve } from "../src/core/resolve.ts";
 import {
@@ -33,7 +32,6 @@ describe("Meta Model API Contributor removal and Muse Code subscription preserva
   const providerDocs = [ProviderDocsFile.parse(parseDocsYaml(read("data/authored/provider-docs/meta.yaml")))];
   const observed = ObservedFile.parse(JSON.parse(read("data/sources/observed.json")));
   const routes = RouteMap.parse(yaml(read("data/authored/routes.yaml")));
-  const piMeta = JSON.parse(read("data/pi/providers/meta.json")) as { id: string; models: Record<string, PiModel> };
   const authoredListings = [AuthoredListing.parse(yaml(read("data/authored/listings/meta-subscription.yaml")))];
 
   const makeContributorModel = (id: "muse-spark-1.2-contributor" | "muse-spark-1.3-contributor") => {
@@ -54,32 +52,6 @@ describe("Meta Model API Contributor removal and Muse Code subscription preserva
       upstreamDate: "2026-12-17",
     });
 
-  const metaPiList: PiList = {
-    provider: "meta",
-    pi_provider: "meta",
-    models: [
-      ...Object.values(piMeta.models),
-      ...(["muse-spark-1.2-contributor", "muse-spark-1.3-contributor"] as const)
-        .filter((id) => !Object.hasOwn(piMeta.models, id))
-        .map((id) => ({
-          id,
-          name: `${id} (pi fixture)`,
-          contextWindow: 1048576,
-          maxTokens: 131072,
-          input: ["text"],
-          reasoning: true,
-        })),
-    ].map((model) => ({
-      id: model.id,
-      pi_model: model.id,
-      name: model.name,
-      context_window: model.contextWindow,
-      max_output: model.maxTokens,
-      input: [...model.input],
-      reasoning: model.reasoning,
-    })),
-  };
-
   const EXPECTED_META_MODELS = [
     "muse-ember-1.0",
     "muse-ember-1.1",
@@ -92,7 +64,7 @@ describe("Meta Model API Contributor removal and Muse Code subscription preserva
     "muse-wonder-1.0",
   ];
 
-  it("excludes Muse Spark Contributor variants from meta both while upstream+pi list them and after upstream drops them while pi still lists them", () => {
+  it("excludes Muse Spark Contributor variants from meta both while upstream lists them and after upstream drops them while the vendor's list still names one", () => {
     const withUpstreamContributors: UpstreamCatalog = {
       meta: {
         ...structuredClone(upstream.meta!),
@@ -114,13 +86,9 @@ describe("Meta Model API Contributor removal and Muse Code subscription preserva
       },
     };
 
-    expect(metaPiList.models.map((m) => m.id)).toEqual(
-      expect.arrayContaining(["muse-spark-1.2-contributor", "muse-spark-1.3-contributor"]),
-    );
-
     for (const [label, fixtureUpstream, expectedRemovedCount] of [
-      ["upstream+pi", withUpstreamContributors, 1],
-      ["pi-only (upstream already removed)", withoutUpstreamContributors, 0],
+      ["upstream lists them", withUpstreamContributors, 1],
+      ["upstream already removed them", withoutUpstreamContributors, 0],
     ] as const) {
       const resolved = resolveMeta(fixtureUpstream);
 
@@ -157,7 +125,6 @@ describe("Meta Model API Contributor removal and Muse Code subscription preserva
         },
         authored: authoredListings,
         upstreamDate: "2026-12-17",
-        pi: { date: "2026-12-17", lists: [metaPiList] },
       });
       const metaListing = listings.find((l) => l.provider === "meta")!;
       expect(metaListing.models!.map((m) => m.id), label).not.toContain("muse-spark-1.2-contributor");

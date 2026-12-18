@@ -1,0 +1,25 @@
+# data/authored/listings/google-ai-ultra.yaml
+# The models Google's page for the Google AI Ultra plan in eligible coding agents lists, read 2026-12-18: a documented
+# list, not a measurement. Nothing of it reaches an entry. The page's model table gives each model's id; Gemini 3.5
+# Flash-Lite has two, gemini-flash-lite-latest and gemini-3.5-flash-lite, and is listed once, under its versioned id
+# (the id of its entry). gemini-flash-lite-latest is not listed: it is a pointer that may move to another model.
+#
+# Not stated here, on purpose: context windows and output limits. The page states none for the plan, and the
+# Gemini API's model pages speak of the API, not of this pilot's per-user quota.
+provider: google-ai-ultra
+list:
+  models:
+    - gemini-4-neon
+    - gemini-4-carbon
+    - gemini-4-hydrogen
+    - gemini-3.5-flash-lite
+  reason: >-
+    Google's page lists these four models for the plan's pilot in eligible coding agents (through January 9, 2027),
+    in this order.
+  evidence:
+    - kind: listed
+      url: https://aistudio.google.com/docs/google-ai-plan-in-other-apps
+      date: "2026-12-18"
+      note: >-
+        Table "Model | Model ID | Description": Gemini 4 Neon, gemini-4-neon; Gemini 4 Carbon, gemini-4-carbon; Gemini 4
+        Hydrogen, gemini-4-hydrogen; Gemini 3.5 Flash-Lite, gemini-flash-lite-latest, gemini-3.5-flash-lite.

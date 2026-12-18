@@ -1,5 +1,5 @@
 /** Pure prompt-cache & break-even calculation engine over v3 readings (zero DOM, zero node:*, zero zod, zero clock). */
-import type { Predicate, ReadingJSON, RequestFacts } from "./v3/contract.ts";
+import type { Predicate, ReadingJSON, SelectionFacts } from "./v3/contract.ts";
 import {
   FACT_KEYS, REQUEST_OPTIONS, expandCache, instantKey, isInstant, match, normalizeFacts, price,
   representatives, select, structuralKey, testsFact, writePrice, type ExpandedCache, type Rule, type TextCard,
@@ -70,7 +70,7 @@ export interface EntryFrame {
   through: string[]; cache: "yes" | "no" | "unknown";
 }
 
-type Fact = keyof RequestFacts;
+type Fact = keyof SelectionFacts;
 type Diag = string | Set<Fact>;
 type Slot = readonly [number | null, bigint | null, Diag | null];
 type Bracket = readonly [string, Record<string, unknown>, readonly Slot[], () => Diag, boolean];
@@ -229,7 +229,7 @@ export function resolveChosen(ef: EntryFrame, chosen: Chosen): { chosen: Chosen;
   return { chosen: out as Chosen, unused };
 }
 
-function diag<T, U>(tbl: readonly Rule<T>[], i: number, f: RequestFacts, proj: (v: T) => U | null): Diag {
+function diag<T, U>(tbl: readonly Rule<T>[], i: number, f: SelectionFacts, proj: (v: T) => U | null): Diag {
   for (; i < tbl.length; i++) {
     const { when, value } = tbl[i]!, r = match(when, f);
     if (r === false) continue;

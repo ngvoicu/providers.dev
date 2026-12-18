@@ -5,13 +5,13 @@ import type { PromotionNote } from "../../src/core/introductory.ts";
 import type { Listing } from "../../src/core/listings.ts";
 import type { PiProvider } from "../../src/core/pi-providers.ts";
 import { ext, type Catalog, type IntroductoryFold, type Meta, type UpstreamCatalog } from "../../src/core/schema.ts";
-import { One, ProviderReadings, type ProviderReadingsJSON } from "../../src/core/v3/contract.ts";
+import { One, ProviderReadings, type ProviderReadingsJSON, type RequestFactsJSON } from "../../src/core/v3/contract.ts";
 import type { WithheldJSON } from "../../src/core/v3/internal-contract.ts";
 import { entryBuilder, matchingListing, providerHeader, summarizeEntry } from "../../src/core/v3/entries.ts";
 import { buildMeta } from "../../src/core/v3/meta.ts";
 import { buildPlanning } from "../../src/core/v3/planning.ts";
 import { assertPiParity, projectProviderReadings } from "../../src/core/v3/projection.ts";
-import { addPiPairs, buildReadings, groupOffers, type InternalModelReading, type InternalProviderReading } from "../../src/core/v3/readings.ts";
+import { addPiPairs, buildReadings, groupOffers, type InternalProviderReading } from "../../src/core/v3/readings.ts";
 import { openapiBytes } from "./openapi-v3.ts";
 import { CACHE_REASONS_FILE, cacheReasonsOf } from "./proof-cache.ts";
 
@@ -28,6 +28,7 @@ export function writeV3Snapshot(
   listings: readonly Listing[],
   pi: readonly PiProvider[],
   upstream: UpstreamCatalog,
+  request: ReadonlyMap<string, Record<string, RequestFactsJSON>>,
   promotionNotes: readonly PromotionNote[] = [],
   replacedBy?: ReadonlyMap<string, string>,
   introductoryFolds: readonly IntroductoryFold[] = [],
@@ -44,7 +45,6 @@ export function writeV3Snapshot(
   const withheld: Record<string, WithheldJSON[]> = {};
   const providerIds = [...new Set([...Object.keys(catalog), ...listings.map(({ provider }) => provider)])].sort();
   const internalReadings: InternalProviderReading[] = [];
-  const piRefs = new Map<InternalModelReading, string>();
 
   for (const id of providerIds) {
     const provider = catalog[id];
@@ -66,14 +66,21 @@ export function writeV3Snapshot(
       }
       entries.push(summarizeEntry(data, snapshot.generated_at));
     }
-    const reading = buildReadings(id, built, listing, offers);
-    for (const [position, [, extension]] of built.entries()) {
-      if (extension.pi) piRefs.set(reading.readings[position]!, extension.pi.ref);
-    }
-    internalReadings.push(reading);
+    internalReadings.push(buildReadings(id, built, listing, offers));
   }
+  // Each reading's request blocks (src/core/v3/request.ts), made from the same readings: every block finds its reading.
+  let placed = 0;
+  for (const { provider, readings } of internalReadings) {
+    for (const reading of readings) {
+      const blocks = request.get(`${provider}/${reading.model}`);
+      if (blocks === undefined) continue;
+      reading.request = blocks;
+      placed += 1;
+    }
+  }
+  if (placed !== request.size) throw new Error(`v3 request blocks: ${request.size - placed} without a reading`);
 
-  addPiPairs(internalReadings, pi, piRefs);
+  addPiPairs(internalReadings, pi);
   const direct = buildMeta(
     meta,
     Object.keys(catalog),

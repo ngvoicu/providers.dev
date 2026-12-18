@@ -59,10 +59,11 @@ describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages a
     for (const [id, record] of models) expect(record.limits?.page).toBe(id.replace(/^claude-/, ""));
   });
 
-  it("names each page by the address the page gives itself; every page was read on 2026-12-02, the effort page on 2026-12-03", () => {
+  it("names each page by the address the page gives itself; every page was read on 2026-12-02, the effort page on 2026-12-03, the thinking page on 2026-12-18", () => {
+    const read: Record<string, string> = { effort: "2026-12-03", thinking: "2026-12-18" };
     for (const [id, item] of Object.entries(file.pages)) {
       expect(page(id)).toContain(`url: ${item.url}\n`);
-      expect(item.read).toBe(id === "effort" ? "2026-12-03" : "2026-12-02");
+      expect(item.read).toBe(read[id] ?? "2026-12-02");
     }
   });
 

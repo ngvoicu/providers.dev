@@ -1,9 +1,9 @@
 // The data build: read the three kinds of input, resolve them, check the result, and publish it in one step.
 // data/published/ is replaced only when everything succeeded; otherwise the last good publication stays.
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
-import { z, type ZodType } from "zod";
+import type { ZodType } from "zod";
 import { CACHE_AGES_S } from "../../src/core/cache.ts";
 import { ChangedLedger } from "../../src/core/changed.ts";
 import { sitePages, takenIssues } from "../../src/core/site-files.ts";
@@ -13,9 +13,6 @@ import { BUNDLE_FILES, bundleParts } from "../../src/core/bundle.ts";
 import { openapi } from "../../src/core/openapi.ts";
 import { facets, listCorrections, listEvaluations } from "../../src/core/resources.ts";
 import { resolve } from "../../src/core/resolve.ts";
-import { PI_CATALOG_URL, piListedBasis } from "../../src/core/resolve/baseline.ts";
-import { layPi, mirror } from "../../src/core/safe.ts";
-import { layCounted } from "../../src/core/reference.ts";
 import {
   AccessRules,
   AuthoredListing,
@@ -23,18 +20,18 @@ import {
   AuthoredProvider,
   CatalogRules,
   IntroductoryPrices,
-  ext,
   ListedFile,
   ListedSyncRecord,
   OTHER_CLIENT,
   MeasurementLabels,
   ObservedFile,
   OverrideFile,
-  PiAliases,
   PiProvidersFile,
+  RequestApisFile,
   RetiredObservations,
   RouteMap,
   UPSTREAM_SCHEMA,
+  noPiMeta,
   type Catalog,
   type Issue,
   type Meta,
@@ -44,15 +41,14 @@ import {
 import { bundleDir, storedExport } from "./bundle-files.ts";
 import type { ExportFrame } from "../../src/core/gzip-export.ts";
 import { readJsonIfExists, sha256, swapDir } from "./files.ts";
-import { fenced } from "./fenced.ts";
-import { piOfBuild, type PiOfBuild } from "./pi-fence.ts";
 import { isListedReason, isWorkdayReason, LISTED_URL, loadUpstream, type SyncStatus } from "./sync.ts";
 import { WORKDAY_FILES, WorkdayFile, workdayProblems, workdayPublication, type WorkdayPublication } from "../../src/core/workday.ts";
 import { buildListings, type Listing } from "../../src/core/listings.ts";
-import { blockPairs, piProviders, type PiProvider } from "../../src/core/pi-providers.ts";
+import { piProviders, type PiProvider } from "../../src/core/pi-providers.ts";
 import { readingsOf } from "../../src/core/readings.ts";
 import { PromotionNotes } from "../../src/core/introductory.ts";
 import { writeV3Snapshot } from "./publish-v3.ts";
+import { requestBlocks } from "../../src/core/v3/request.ts";
 import { docsMeta, parseDocsYaml, ProviderDocsFile, type ProviderDocsCheckFile } from "../../src/core/provider-docs.ts";
 import { isDocsReason, loadProviderDocsCheck } from "./provider-docs-check.ts";
 
@@ -76,8 +72,6 @@ export interface PublishReport {
   errors: string[];
   issues: Issue[];
   meta?: Meta;
-  /** What became of pi's part (scripts/lib/pi-fence.ts). Absent on every return before it was looked at. */
-  pi?: PiOfBuild["state"];
 }
 
 function loadYamlDir<T>(dir: string, schema: ZodType<T>, errors: string[], idOf: (value: T) => string): T[] {
@@ -144,12 +138,12 @@ export function publish(input: PublishOptions): PublishReport {
   const introductory = existsSync(introductoryPath) ? loadYaml(introductoryPath, IntroductoryPrices, errors) : undefined;
   const promotionNotesPath = join(authored, "promotion-notes.yaml");
   const promotionNotes = options.v3 && existsSync(promotionNotesPath) ? loadYaml(promotionNotesPath, PromotionNotes, errors) : undefined;
-  // The adapter between pi's spelling and the catalog's. May be absent: then only equal ids match.
-  const aliasesPath = join(authored, "pi-aliases.yaml");
-  const piAliases = existsSync(aliasesPath) ? loadYaml(aliasesPath, PiAliases, errors) : undefined;
-  // Which providers.dev provider each of Pi's providers is (/api/v1/pi-providers). May be absent.
+  // Which providers.dev provider each of Pi's providers is (meta.directory.pi_routes of /api/v3/meta). May be absent.
   const piProvidersPath = join(authored, "pi-providers.yaml");
   const piProvidersFile = existsSync(piProvidersPath) ? loadYaml(piProvidersPath, PiProvidersFile, errors) : undefined;
+  // The provider APIs whose request facts the readings publish (src/core/v3/request.ts). May be absent: then none.
+  const requestApisPath = join(authored, "request-apis.yaml");
+  const requestApis = existsSync(requestApisPath) ? loadYaml(requestApisPath, RequestApisFile, errors) : undefined;
   // Why a subscription entry has no reference price, where the catalog cannot say it (src/core/reference.ts). May be absent.
   const noReferencePath = join(authored, "no-reference.yaml");
   const noReference = existsSync(noReferencePath) ? loadYaml(noReferencePath, NoReference, errors) : undefined;
@@ -210,8 +204,8 @@ export function publish(input: PublishOptions): PublishReport {
       }
     : undefined;
 
-  // The dataset, complete without pi: every entry and summary has `pi: null`.
-  const { catalog, issues: resolved, exclusions, before, ruledOut, promotionalRefs } = resolve({
+  // The dataset. Pi's catalog is not imported: every entry and summary has `pi: null`.
+  const { catalog, issues: resolved, exclusions, ruledOut, promotionalRefs, documented } = resolve({
     upstream: upstream.catalog,
     additions,
     overrides,
@@ -229,7 +223,7 @@ export function publish(input: PublishOptions): PublishReport {
     ...(observed ? { observed } : {}),
     ...(listed ? { listed: Object.fromEntries(Object.entries(listed.providers).map(([id, part]) => [id, part.models.map((model) => model.id)])) } : {}),
   });
-  // An error or an empty catalog ends the build here, before anything of pi's is touched.
+  // An error or an empty catalog ends the build here.
   for (const issue of resolved) if (issue.level === "error") errors.push(`${issue.target}: ${issue.message}`);
   if (errors.length > 0) return { ok: false, errors, issues: resolved };
   if (Object.keys(catalog).length === 0 || Object.values(catalog).every((provider) => Object.keys(provider.models).length === 0)) {
@@ -237,82 +231,18 @@ export function publish(input: PublishOptions): PublishReport {
   }
 
   const status = readJsonIfExists<Partial<SyncStatus>>(join(dataDir, "sync-status.json"));
-  // pi's part, behind the fence: checked, plain data, or nothing and a warning that says why.
-  // The Pi import pairs each Pi provider through the same match /api/v1/pi-providers publishes, where it states one.
-  const pairs = blockPairs({ file: piProvidersFile, aliases: piAliases, catalog: new Set(Object.keys(catalog)) });
-  const pi = piOfBuild({ dataDir, status, aliases: piAliases, pairs, catalog, before, ruledOut });
-  // Each block laid on its entry, and pi's statements over the entry's safe values, by the reference's own code
-  // (design/sources-side-by-side.md, section 4): pi's item is added last, and fills only what no other source states.
-  for (const [providerId, provider] of Object.entries(catalog)) {
-    for (const [modelId, model] of Object.entries(provider.models)) {
-      const found = pi.entries.get(`${providerId}/${modelId}`);
-      if (!found) continue;
-      const extension = ext(model);
-      extension.pi = found.block;
-      extension.changed["pi.dev"] = found.changed;
-      extension.safe = layPi(extension.safe, found.statements, { access: extension.access, chosen: extension.limits.input_window.measurements.filter((item) => item.chosen) });
-      mirror(extension);
-    }
-  }
-  // An entry added because Pi's catalog lists it for its plan (`piListedBasis`) and not evaluated there rests on Pi
-  // alone: where Pi's part does not pair it (Pi no longer lists it, or Pi's part is unread), the build says so.
-  const piUnpaired: Issue[] = [];
-  for (const addition of additions) {
-    if (addition.access !== "subscription") continue;
-    for (const authored of addition.models) {
-      const model = catalog[addition.id]?.models[authored.id];
-      if (!model || !piListedBasis(authored) || pi.entries.has(`${addition.id}/${authored.id}`)) continue;
-      const extension = ext(model);
-      if (extension.cache.evaluations.length > 0 || extension.limits.measured.length > 0) continue;
-      piUnpaired.push({
-        level: "warning",
-        code: "entry-not-listed",
-        target: `${addition.id}/${authored.id}`,
-        message: `${addition.id}/${authored.id} rests on Pi's catalog listing it for this plan (${PI_CATALOG_URL}), and Pi's part of this build does not list it there. Remove the entry, or evaluate it.`,
-      });
-    }
-  }
-  // Pi's statements may have given a referenced entry its safe price: the deprecated counted prices are copied again.
-  layCounted(catalog);
-  const withPi = (index: Index): Index => {
-    for (const summary of index.entries) {
-      const found = pi.entries.get(summary.ref);
-      if (found) summary.pi = found.summary;
-    }
-    return index;
-  };
-  // Each of Pi's providers with the providers.dev providers it is: from Pi's catalog as the fence let it through, the
-  // authored table and the import's own match. Nothing of it is written into an entry.
-  const piTable = piProviders({ facts: pi.providers, file: piProvidersFile, aliases: piAliases, catalog: new Set(Object.keys(catalog)) });
-  const issues = [...resolved, ...pi.issues, ...piUnpaired, ...piTable.issues];
-
-  // The private report is pi's file, so its write goes through the guard, the one use of it in this module, and
-  // before meta.json, so that a failure is a warning in it. Beside the published data, not under site/: never
-  // staged, served or part of the API. A failure leaves the file out; the dataset is published as usual.
+  // Each of Pi's providers with the providers.dev providers it is, from data/authored/pi-providers.yaml alone. Nothing
+  // of it is written into an entry.
+  const piTable = piProviders({ file: piProvidersFile, catalog: new Set(Object.keys(catalog)) });
+  const issues = [...resolved, ...piTable.issues];
   const next = `${join(dataDir, "published")}.tmp-${process.pid}`;
   rmSync(next, { recursive: true, force: true });
-  if (pi.report !== null) {
-    const text = pi.report;
-    const written = fenced(() => {
-      mkdirSync(next, { recursive: true });
-      try {
-        writeFileSync(join(next, "pi-report.json"), text);
-      } catch (error) {
-        rmSync(join(next, "pi-report.json"), { force: true });
-        throw error;
-      }
-      return true as const;
-    }, z.literal(true));
-    if (!written.ok) {
-      issues.push({ level: "warning", code: "pi-snapshot-unreadable", target: "data/published/pi-report.json", message: `Pi's report could not be written (${written.why}). The dataset is published with Pi's data as usual; only data/published/pi-report.json is missing.` });
-    }
-  }
   const generatedAt = options.now().toISOString();
 
   // The version covers everything a reader can get: the catalog and the summaries made from it. A new summary field
   // changes the version (and with it every ETag) also when the catalog itself did not change.
   // The listings: every model a provider offers, measured or not (src/core/listings.ts). Built from the catalog as
-  // published, after pi's blocks were laid on it; nothing of a listing is written back into an entry.
+  // published; nothing of a listing is written back into an entry.
   const leftOut = ruledOut.flatMap(({ ref }) => {
     const slash = ref.indexOf("/");
     const model = upstream.catalog[ref.slice(0, slash)]?.models[ref.slice(slash + 1)];
@@ -347,7 +277,6 @@ export function publish(input: PublishOptions): PublishReport {
     authored: authoredListings,
     ruledOut: leftOut,
     excluded: exclusions.filter((item) => item.kind === "entry").map((item) => item.target),
-    pi: pi.lists,
     client,
     ...(listed ? { listed: { providers: listed.providers } } : {}),
   });
@@ -388,9 +317,17 @@ export function publish(input: PublishOptions): PublishReport {
   // the warning above.
   const workday = workdayPublication(workdayFile, { fetched_at: workdayMeta?.fetched_at ?? null });
 
-  const draft = withPi(buildIndex(catalog, "", generatedAt, upstream.meta.fetched_at));
-  const datasetVersion = sha256(compact({ catalog, exclusions, providers: draft.providers, entries: draft.entries, listings })).slice(0, 16);
-  const index = withPi(buildIndex(catalog, datasetVersion, generatedAt, upstream.meta.fetched_at));
+  // What each checked provider API accepts in a request, per reading of /api/v3. Its facts reach no entry, so the
+  // version covers them on their own.
+  const request = requestBlocks({ apis: requestApis ?? {}, catalog, upstream: upstream.catalog, listings, docs: providerDocs, documented });
+  for (const issue of request.issues) if (issue.level === "error") errors.push(`${issue.target}: ${issue.message}`);
+  if (errors.length > 0) return { ok: false, errors, issues: [...issues, ...request.issues] };
+  issues.push(...request.issues);
+  const requestFacts = Object.fromEntries([...request.blocks].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+
+  const draft = buildIndex(catalog, "", generatedAt, upstream.meta.fetched_at);
+  const datasetVersion = sha256(compact({ catalog, exclusions, providers: draft.providers, entries: draft.entries, listings, request: requestFacts })).slice(0, 16);
+  const index = buildIndex(catalog, datasetVersion, generatedAt, upstream.meta.fetched_at);
   // A page whose address another page has is not built (scripts/build-pages.ts); /api/v1/meta says which.
   issues.push(...takenIssues(sitePages(index).taken));
   const observedMeta = readJsonIfExists<SourceMeta>(join(dataDir, "sources", "observed.meta.json"));
@@ -449,9 +386,9 @@ export function publish(input: PublishOptions): PublishReport {
       upstream: "models.dev, MIT License, Copyright (c) 2025 models.dev",
       notice: "Baseline imported from https://models.dev. providers.dev is not affiliated with or endorsed by models.dev.",
       pi: PI_LICENSE,
-      pi_notice: "The Pi block of an entry (providers_dev.pi) is imported from https://pi.dev/api/models. providers.dev is not affiliated with or endorsed by Pi.",
+      pi_notice: "Pi's model catalog (https://pi.dev/api/models) is not imported: no entry has a Pi block (providers_dev.pi). providers.dev is not affiliated with or endorsed by Pi.",
     },
-    pi: pi.meta,
+    pi: noPiMeta(),
     provider_docs: providerDocs.map((file) => docsMeta(file, providerDocsCheck?.sets[file.id])),
     listings: {
       count: listings.length,
@@ -460,7 +397,6 @@ export function publish(input: PublishOptions): PublishReport {
         listed: listings.filter((listing) => listing.basis === "listed").length,
         "providers.dev": listings.filter((listing) => listing.basis === "providers.dev").length,
         "models.dev": listings.filter((listing) => listing.basis === "models.dev").length,
-        "pi.dev": listings.filter((listing) => listing.basis === "pi.dev").length,
       },
       source: LISTED_URL,
       fetched_at: listed ? (listedMeta?.fetched_at ?? null) : null,
@@ -476,27 +412,15 @@ export function publish(input: PublishOptions): PublishReport {
     writeSnapshot(next, catalog, index, meta, listings, piTable.providers, workday, options.rootDir);
     verifySnapshot(next, index);
     const replacedBy = new Map((observed?.cache ?? []).flatMap((run) => (typeof run.replaced_by === "string" && run.replaced_by.length > 0 ? [[run.id, run.replaced_by] as const] : [])));
-    if (options.v3) writeV3Snapshot(join(next, "v3"), catalog, index, meta, listings, piTable.providers, upstream.catalog, promotionNotes, replacedBy, introductory?.folds, promotionalRefs);
+    if (options.v3) writeV3Snapshot(join(next, "v3"), catalog, index, meta, listings, piTable.providers, upstream.catalog, request.blocks, promotionNotes, replacedBy, introductory?.folds, promotionalRefs);
     const examples = join(dataDir, "examples/examples.json");
     if (options.v3 && existsSync(examples)) copyFileSync(examples, join(next, "v3/examples.json"));
   } catch (error) {
     rmSync(next, { recursive: true, force: true });
-    return { ok: false, errors: [`Writing the snapshot failed: ${error instanceof Error ? error.message : String(error)}`], issues, pi: pi.state };
+    return { ok: false, errors: [`Writing the snapshot failed: ${error instanceof Error ? error.message : String(error)}`], issues };
   }
   swapDir(next, join(dataDir, "published"));
-  return { ok: true, errors: [], issues, meta, pi: pi.state };
-}
-
-/**
- * The step outputs of the build step of the Publish workflow, appended to the file GitHub names in GITHUB_OUTPUT:
- * `pi=<published|published_without_blocks|none|turned_away>`, no line where the report has no `pi` (the build ended
- * before pi was looked at); and `pi_unmatched=true` where Pi's catalog has a provider data/authored/pi-providers.yaml
- * has no line for (pi-provider-unreviewed), which the workflow turns into a warning. Nothing of Pi's is written.
- */
-export function writeBuildOutputs(report: PublishReport, path: string): void {
-  if (report.pi === undefined) return;
-  appendFileSync(path, `pi=${report.pi}\n`);
-  if (report.issues.some((issue) => issue.code === "pi-provider-unreviewed")) appendFileSync(path, "pi_unmatched=true\n");
+  return { ok: true, errors: [], issues, meta };
 }
 
 /**

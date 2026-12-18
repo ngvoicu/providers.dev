@@ -12,7 +12,6 @@
     "icons": "node scripts/icons.ts",
     "og-card": "node scripts/og-card.ts",
     "structure:update": "node scripts/api-structure.ts",
-    "compare:published": "node scripts/compare-published.ts",
     "check:clients": "node scripts/check-clients.ts",
     "check:docs": "node scripts/check-docs.ts",
     "openrouter:check": "node scripts/openrouter-check.ts",

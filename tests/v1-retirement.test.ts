@@ -401,8 +401,10 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
     const astraText = stripTags(astraHtml);
     expect(astraText).toContain("≥ 921K");
     expect(astraText).not.toContain("922K");
-    expect(astraHtml).toContain('<span class="origin pi"');
-    expect(astraHtml).toContain('class="warn-sign"');
+    // Pi's catalog is not imported: no row carries a mark of a difference from it, and astra's only warning was one.
+    expect(astraHtml).not.toContain('class="origin pi"');
+    expect(astraHtml).not.toContain('class="warn-sign"');
+    expect(await renderOne("alibaba-token-plan", "qwen4-max")).toContain('class="warn-sign"');
     expect(astraText).toContain("Conditional rates");
 
     const fable = stripTags(await renderOne("devin", "claude-fable-5-2"));

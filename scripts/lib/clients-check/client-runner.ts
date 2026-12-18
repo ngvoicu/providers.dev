@@ -304,7 +304,7 @@ function isolate(roots: readonly string[]): void {
 
 export async function runJob(job: Job): Promise<JobResult> {
   isolate([job.piProvimux, job.piCacheKeeper]);
-  const v3 = loadV3Answers(job.answersDir, undefined, job.snapshot);
+  const v3 = loadV3Answers(job.answersDir, job.snapshot);
   const pp = await importClient(job.piProvimux, CLIENT_MODULES.pi_provimux);
   const keeper = await importClient(job.piCacheKeeper, CLIENT_MODULES.pi_cache_keeper);
   const ppCatalog = catalogOf(`pi-provimux ${job.piProvimux}`, pp, v3, job.snapshot);

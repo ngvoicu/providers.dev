@@ -150,13 +150,12 @@ async function main(): Promise<number> {
 
   const out = resolve(args.out ?? mkdtempSync(join(tmpdir(), "check-clients-")));
   mkdirSync(out, { recursive: true });
-  const localPiDir = join(ROOT, "data", "pi", "providers");
 
   const v3: V3Answers = args.published
-    ? loadV3Published(resolve(args.published), localPiDir)
+    ? loadV3Published(resolve(args.published))
     : args.dataset
-      ? loadV3Answers(resolve(args.dataset), localPiDir)
-      : await fetchV3Answers({ ...(args.api ? { baseUrl: args.api } : {}), includePiModels: !headerOnly });
+      ? loadV3Answers(resolve(args.dataset))
+      : await fetchV3Answers(args.api ? { baseUrl: args.api } : {});
 
   log(
     `providers.dev: API v${v3.api_version} (contract ${v3.meta.contract_version}), dataset ${v3.meta.dataset_version} of ${v3.meta.generated_at}, ${v3.entries.length} entries, ${v3.readings.length} reading providers`,
@@ -190,8 +189,8 @@ async function main(): Promise<number> {
   // What the gateway served, as served, with where it came from: --gateway-answers reads it back.
   if (gateway) writeFileSync(join(out, "provimux-entries.json"), `${JSON.stringify(savedAnswer(gateway))}\n`);
 
-  const allRoutes = routesOf(dataset, v3.piModels);
-  const routes = args.only ? routesOf(dataset, v3.piModels, args.only) : allRoutes;
+  const allRoutes = routesOf(dataset);
+  const routes = args.only ? routesOf(dataset, args.only) : allRoutes;
   if (routes.length === 0) throw new Error(`--only ${args.only ?? ""}: no route is in that scope (name a provider, a Pi provider or a ref)`);
   log(`${routes.length} routes, ${routes.reduce((sum, one) => sum + one.cases.length, 0)} cases${args.only ? ` (--only ${args.only})` : ""}`);
 

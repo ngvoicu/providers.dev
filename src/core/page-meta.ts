@@ -46,7 +46,7 @@ const PROVIDER_ACCESS: Readonly<Record<ProviderSummary["access"], string>> = { a
 /** The catalog, the home page and its pages. `indexed`: a plain page of the list (no search, filter or sort). */
 export function catalogMeta(meta: Meta, result: Pick<Page<unknown>, "offset" | "limit" | "total"> & { data: readonly unknown[] }, indexed: boolean): PageMeta {
   const counts = `${entries(meta.counts.entries)}, ${plural(meta.counts.providers, "provider")}, ${plural(meta.counts.models, "model")}`;
-  const built = `Built on models.dev${meta.pi.snapshot ? " and Pi's model catalog" : ""}, with providers.dev's corrections and measurements.`;
+  const built = "Built on models.dev, with providers.dev's corrections and measurements.";
   if (indexed && result.offset === 0) {
     return { title: HOME_TITLE, description: `Context window, maximum output, price and prompt caching of AI models, per provider and access method: ${counts}. ${built}` };
   }

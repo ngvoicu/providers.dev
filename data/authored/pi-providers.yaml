@@ -1,14 +1,11 @@
 # data/authored/pi-providers.yaml
-# Which providers.dev provider each provider of Pi's catalog (https://pi.dev/api/models) is, for each way Pi signs in:
-# with an API key (api_key) and with a subscription login (login, Pi's OAuth sign-ins that Pi marks as a subscription).
-# Published as /api/v1/pi-providers. Every provider of Pi's catalog has a line: a new one is published as not matched
-# yet, with a warning in /api/v1/meta and in the Publish run (pi-provider-unreviewed), until it has one. The Pi import
-# pairs a provider whose line states its providers through that line (blockPairs, src/core/pi-providers.ts).
+# Which providers.dev provider each of Pi's providers is, for each way Pi signs in: with an API key (api_key) and with a
+# subscription login (login, Pi's OAuth sign-ins that Pi marks as a subscription). Published as
+# meta.directory.pi_routes of /api/v3/meta. This file is the whole statement: nothing of it is read from Pi's model
+# catalog, so a Pi provider has a route exactly when it has a line here.
 #
 # A way in is one of:
-#   import    the Pi import's own match (src/core/pi.ts): the providers.dev provider with Pi's id, else the same_as of
-#             data/authored/pi-aliases.yaml, with that line's reason and evidence. Write it only once the match is
-#             checked to be right.
+#   same_id   the providers.dev provider with Pi's id. Write it only once that is checked to be the same provider.
 #   none      Pi offers no such way in (api_key only; a provider without a login line has no subscription login).
 #   providers, reason, evidence
 #             written here. Several providers: the way in is one of them, and which one is not known from Pi's side
@@ -18,10 +15,22 @@
 # Pi's OAuth sign-ins that are not a subscription (openrouter's, radius's) give an API key or a gateway token and are
 # read as api_key.
 providers:
-  amazon-bedrock: { api_key: import }
-  ant-ling: { api_key: import }
+  amazon-bedrock: { api_key: same_id }
+  ant-ling:
+    api_key:
+      providers: [bailing]
+      reason: Both catalogs give the same base URL for the provider.
+      evidence:
+        - kind: listed
+          url: https://pi.dev/api/models
+          date: "2026-11-20"
+          note: 'ant-ling: baseUrl "https://api.ant-ling.com/v1".'
+        - kind: listed
+          url: https://models.dev/experimental/v2.0/api.json?include=openai-codex
+          date: "2026-11-20"
+          note: 'bailing ("Bailing"): base_url "https://api.ant-ling.com/v1". No model id is in both: Pi lists Ling-2.6-1T, Ling-2.6-flash and Ring-2.6-1T, models.dev the 3.x models.'
   anthropic:
-    api_key: import
+    api_key: same_id
     login:
       providers: [claude-subscription]
       reason: >-
@@ -32,15 +41,27 @@ providers:
           url: https://github.com/earendil-works/pi/blob/main/packages/ai/src/providers/anthropic.ts
           date: "2026-11-29"
           note: 'The provider anthropic has an API key and an OAuth sign-in named "Anthropic (Claude Pro/Max)".'
-  azure: { api_key: import }
-  baseten: { api_key: import }
-  cerebras: { api_key: import }
-  cloudflare-ai-gateway: { api_key: import }
-  cloudflare-workers-ai: { api_key: import }
-  deepseek: { api_key: import }
-  fireworks: { api_key: import }
+  azure: { api_key: same_id }
+  baseten: { api_key: same_id }
+  cerebras: { api_key: same_id }
+  cloudflare-ai-gateway: { api_key: same_id }
+  cloudflare-workers-ai: { api_key: same_id }
+  deepseek: { api_key: same_id }
+  fireworks:
+    api_key:
+      providers: [fireworks-ai]
+      reason: Both catalogs give the same base URL for the provider.
+      evidence:
+        - kind: listed
+          url: https://pi.dev/api/models
+          date: "2026-11-20"
+          note: 'fireworks: baseUrl "https://api.fireworks.ai/inference/v1" (11 models) and "https://api.fireworks.ai/inference" (16).'
+        - kind: listed
+          url: https://models.dev/experimental/v2.0/api.json?include=openai-codex
+          date: "2026-11-20"
+          note: 'fireworks-ai ("Fireworks AI"): base_url "https://api.fireworks.ai/inference/v1". All 27 Pi model ids are ids of it.'
   github-copilot:
-    api_key: import
+    api_key: same_id
     login:
       providers: [github-copilot]
       reason: Pi's GitHub Copilot sign-in and its Copilot token reach the same Copilot endpoint, which is github-copilot.
@@ -49,13 +70,24 @@ providers:
           url: https://github.com/earendil-works/pi/blob/main/packages/ai/src/providers/github-copilot.ts
           date: "2026-11-29"
           note: 'baseUrl "https://api.individual.githubcopilot.com"; a token from COPILOT_GITHUB_TOKEN, or the OAuth sign-in "GitHub Copilot" (isSubscription: true).'
-  google: { api_key: import }
-  google-ai-ultra: { api_key: none, login: import }
-  google-vertex: { api_key: import }
-  groq: { api_key: import }
-  huggingface: { api_key: import }
+  google: { api_key: same_id }
+  google-ai-ultra: { api_key: none, login: same_id }
+  google-vertex: { api_key: same_id }
+  groq: { api_key: same_id }
+  huggingface: { api_key: same_id }
   kimi-coding:
-    api_key: import
+    api_key:
+      providers: [kimi-code-plan-cn]
+      reason: Both catalogs give the same base URL; models.dev's other Kimi coding plan is on another host.
+      evidence:
+        - kind: listed
+          url: https://pi.dev/api/models
+          date: "2026-11-20"
+          note: 'kimi-coding: baseUrl "https://api.kimi.com/coding/v1".'
+        - kind: listed
+          url: https://models.dev/experimental/v2.0/api.json?include=openai-codex
+          date: "2026-11-20"
+          note: 'kimi-code-plan-cn ("Kimi For Coding (kimi.com)"): base_url "https://api.kimi.com/coding/v1"; kimi-code-plan-global is "https://api.kimi.ai/coding/v1". All 6 Pi model ids are ids of it.'
     login:
       providers: [kimi-code-plan-cn]
       reason: >-
@@ -67,7 +99,7 @@ providers:
           date: "2026-11-29"
           note: 'baseUrl "https://api.kimi.com/coding/v1"; a key from KIMI_API_KEY, or the OAuth sign-in "Kimi Code (subscription)".'
   meta:
-    api_key: import
+    api_key: same_id
     login:
       providers: [meta-subscription]
       reason: Pi's Muse sign-in is Meta's subscription, which providers.dev publishes as meta-subscription; the Meta API key is meta.
@@ -111,12 +143,12 @@ providers:
           url: https://pi.dev/api/models
           date: "2026-11-29"
           note: 'minimax-cn: baseUrl "https://api.minimaxi.com/anthropic" on all 4 models, the host of MiniMax''s China platform (platform.minimaxi.com).'
-  mistral: { api_key: import }
-  moonshotai: { api_key: import }
-  moonshotai-cn: { api_key: import }
-  nvidia: { api_key: import }
+  mistral: { api_key: same_id }
+  moonshotai: { api_key: same_id }
+  moonshotai-cn: { api_key: same_id }
+  nvidia: { api_key: same_id }
   openai:
-    api_key: import
+    api_key: same_id
     login:
       providers: [openai-codex, openai]
       reason: >-
@@ -131,19 +163,42 @@ providers:
           note: 'baseUrl "https://api.openai.com/v1"; an API key from OPENAI_API_KEY, or the OAuth sign-in "OpenAI (ChatGPT subscription)" ("Sign in with ChatGPT tokens only reach the Responses API").'
   openai-codex:
     api_key: none
-    login: import
-  opencode: { api_key: import }
-  opencode-go: { api_key: import }
-  openrouter: { api_key: import }
-  qwen-token-plan: { api_key: import }
-  qwen-token-plan-cn: { api_key: import }
+    login: same_id
+  opencode: { api_key: same_id }
+  opencode-go: { api_key: same_id }
+  openrouter: { api_key: same_id }
+  qwen-token-plan:
+    api_key:
+      providers: [alibaba-token-plan]
+      reason: models.dev's own record of alibaba-token-plan names the host Pi sends this provider's requests to.
+      evidence:
+        - kind: listed
+          url: https://pi.dev/api/models
+          date: "2026-11-20"
+          note: 'qwen-token-plan: baseUrl "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1".'
+        - kind: listed
+          url: https://models.dev/experimental/v2.0/api.json?include=openai-codex
+          date: "2026-11-20"
+          note: 'alibaba-token-plan ("Alibaba Token Plan"): base_url "https://token-plan.maas.qwencloudapi.com/api/v1" on qwen-image-3.0-pro and qwen-audio-3.0-asr-flash. All 20 Pi model ids are ids of it.'
+  qwen-token-plan-cn:
+    api_key:
+      providers: [alibaba-token-plan-cn]
+      reason: models.dev's own record of alibaba-token-plan-cn names the host Pi sends this provider's requests to.
+      evidence:
+        - kind: listed
+          url: https://pi.dev/api/models
+          date: "2026-11-20"
+          note: 'qwen-token-plan-cn: baseUrl "https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1".'
+        - kind: listed
+          url: https://models.dev/experimental/v2.0/api.json?include=openai-codex
+          date: "2026-11-20"
+          note: 'alibaba-token-plan-cn ("Alibaba Token Plan (China)"): base_url "https://token-plan.maas.qianwenaiapi.com/api/v1" on qwen-image-3.0-pro and qwen-audio-3.0-asr-flash. All 20 Pi model ids are ids of it.'
   qwen-token-plan-individual:
     api_key:
       providers: [alibaba-token-plan]
       reason: >-
-        Pi's Individual edition of the Qwen Token Plan uses the base URL of qwen-token-plan, which the Pi import pairs
-        with alibaba-token-plan, and reads the same key. The Pi import gives its models no entry, since one entry
-        carries one Pi block; the provider is the same.
+        Pi's Individual edition of the Qwen Token Plan uses the base URL of qwen-token-plan, which is
+        alibaba-token-plan, and reads the same key: the provider is the same.
       evidence:
         - kind: listed
           url: https://pi.dev/api/models
@@ -157,8 +212,7 @@ providers:
     api_key:
       providers: [alibaba-token-plan-cn]
       reason: >-
-        As qwen-token-plan-individual, in China: the base URL of qwen-token-plan-cn, which the Pi import pairs with
-        alibaba-token-plan-cn.
+        As qwen-token-plan-individual, in China: the base URL of qwen-token-plan-cn, which is alibaba-token-plan-cn.
       evidence:
         - kind: listed
           url: https://pi.dev/api/models
@@ -173,11 +227,37 @@ providers:
           url: https://pi.dev/api/models
           date: "2026-11-29"
           note: 'radius: baseUrl "https://radius.pi.dev/v1", api "pi-messages", on all 39 models.'
-  together: { api_key: import }
-  typesafe: { api_key: import }
-  vercel-ai-gateway: { api_key: import }
+  together:
+    api_key:
+      providers: [togetherai]
+      reason: >-
+        Pi's base URL is the one Together AI's own documentation gives, and that documentation is the one models.dev
+        links for togetherai.
+      evidence:
+        - kind: documented
+          url: https://docs.together.ai/docs/openai-api-compatibility
+          date: "2026-11-20"
+          note: 'The page gives the base URL "https://api.together.ai/v1", which is Pi''s baseUrl for together.'
+        - kind: listed
+          url: https://models.dev/experimental/v2.0/api.json?include=openai-codex
+          date: "2026-11-20"
+          note: 'togetherai ("Together AI"): doc "https://docs.together.ai/docs/serverless-models", env TOGETHER_API_KEY, base_url "https://api.together.xyz/v1". All 16 Pi model ids are ids of it.'
+  typesafe: { api_key: same_id }
+  vercel-ai-gateway:
+    api_key:
+      providers: [vercel]
+      reason: models.dev's vercel is the Vercel AI Gateway, on the host Pi names.
+      evidence:
+        - kind: listed
+          url: https://pi.dev/api/models
+          date: "2026-11-20"
+          note: 'vercel-ai-gateway: baseUrl "https://ai-gateway.vercel.sh" on all 305 models.'
+        - kind: listed
+          url: https://models.dev/experimental/v2.0/api.json?include=openai-codex
+          date: "2026-11-20"
+          note: 'vercel is named "Vercel AI Gateway", base_url "https://ai-gateway.vercel.sh/v1". 257 of the 305 Pi model ids are ids of it.'
   xai:
-    api_key: import
+    api_key: same_id
     login:
       providers: []
       reason: >-
@@ -188,17 +268,17 @@ providers:
           url: https://github.com/earendil-works/pi/blob/main/packages/ai/src/providers/xai.ts
           date: "2026-11-29"
           note: 'The provider xai has an API key and an OAuth sign-in named "xAI (Grok/X subscription)", "Sign in with SuperGrok or X Premium".'
-  xiaomi: { api_key: import }
-  xiaomi-token-plan-ams: { api_key: import }
-  xiaomi-token-plan-cn: { api_key: import }
-  xiaomi-token-plan-sgp: { api_key: import }
+  xiaomi: { api_key: same_id }
+  xiaomi-token-plan-ams: { api_key: same_id }
+  xiaomi-token-plan-cn: { api_key: same_id }
+  xiaomi-token-plan-sgp: { api_key: same_id }
   zai:
     api_key:
       providers: [zai-coding-plan]
       reason: >-
         Pi's zai sends to https://api.z.ai/api/coding/paas/v4, Z.AI's endpoint for the GLM Coding Plan and the base URL
         of zai-coding-plan; the pay-as-you-go API, zai, is on /api/paas/v4. Z.AI's own page for Pi sets it up with a
-        Coding Plan key. The Pi import pairs Pi's zai with zai by its id.
+        Coding Plan key, so Pi's zai is not the provider with its id.
       evidence:
         - kind: documented
           url: https://docs.z.ai/devpack/tool/others.md
@@ -212,4 +292,16 @@ providers:
           url: https://pi.dev/api/models
           date: "2026-11-29"
           note: 'zai: baseUrl "https://api.z.ai/api/coding/paas/v4" on all 8 models.'
-  zai-coding-cn: { api_key: import }
+  zai-coding-cn:
+    api_key:
+      providers: [zhipuai-coding-plan]
+      reason: Both catalogs give the same base URL for the provider.
+      evidence:
+        - kind: listed
+          url: https://pi.dev/api/models
+          date: "2026-11-20"
+          note: 'zai-coding-cn: baseUrl "https://open.bigmodel.cn/api/coding/paas/v4".'
+        - kind: listed
+          url: https://models.dev/experimental/v2.0/api.json?include=openai-codex
+          date: "2026-11-20"
+          note: 'zhipuai-coding-plan ("Zhipu AI Coding Plan"): base_url "https://open.bigmodel.cn/api/coding/paas/v4". All 4 Pi model ids are ids of it.'

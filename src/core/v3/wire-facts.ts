@@ -1,5 +1,5 @@
 import { isObject, type JsonObject } from "../merge.ts";
-import type { ReadingJSON, RequestFacts } from "./contract.ts";
+import type { ReadingJSON, SelectionFacts } from "./contract.ts";
 import { expandCache, match } from "./select.ts";
 
 function atPointer(value: unknown, path: string): unknown {
@@ -41,7 +41,7 @@ function addAutomatic(items: readonly unknown[], breakpoints: Breakpoint[], ttl:
   else breakpoints.push({ at: end, hints: [ttl] });
 }
 
-function breakpointFacts(items: readonly unknown[], breakpoints: readonly Breakpoint[], block: unknown): Partial<RequestFacts> {
+function breakpointFacts(items: readonly unknown[], breakpoints: readonly Breakpoint[], block: unknown): Partial<SelectionFacts> {
   if (!breakpoints.length) return implicit;
   if (breakpoints.some(({ hints }) => hints.includes(undefined))) return explicit;
   const kept = breakpoints.slice(-4);
@@ -60,7 +60,7 @@ function breakpointFacts(items: readonly unknown[], breakpoints: readonly Breakp
   return ttl ? { ...explicit, cache_hint: ttl } : explicit;
 }
 
-function messagesCache(body: JsonObject, block: unknown): Partial<RequestFacts> {
+function messagesCache(body: JsonObject, block: unknown): Partial<SelectionFacts> {
   const items: unknown[] = [];
   const add = (value: unknown) => { if (Array.isArray(value)) items.push(...value); else if (value !== undefined && value !== null) items.push(value); };
   add(body.system);
@@ -86,7 +86,7 @@ function messagesCache(body: JsonObject, block: unknown): Partial<RequestFacts> 
   return breakpointFacts(items, breakpoints, block);
 }
 
-function qwenCache(api: string | undefined, body: JsonObject, block: unknown): Partial<RequestFacts> {
+function qwenCache(api: string | undefined, body: JsonObject, block: unknown): Partial<SelectionFacts> {
   if (api === "messages") return messagesCache(body, block);
   const chat = api === "chat-completions";
   if (!chat && api !== "responses") return {};
@@ -136,10 +136,10 @@ function qwenCache(api: string | undefined, body: JsonObject, block: unknown): P
 export function observeCacheBody(
   provider: string,
   reading: ReadingJSON,
-  facts: RequestFacts,
+  facts: SelectionFacts,
   body: unknown,
   block?: unknown,
-): Partial<RequestFacts> {
+): Partial<SelectionFacts> {
   if (!isObject(body)) return {};
   if (provider === "alibaba" && (reading.model === "qwen4-max" || reading.model === "qwen4-35b-a3b")) {
     return qwenCache(facts.api, body, block);

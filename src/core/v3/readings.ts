@@ -26,16 +26,14 @@ function entryReading(entry: InternalEntryJSON, x: ModelExtension, offers: Offer
   const { description: _description, status: _status, origin: _origin, verified: _verified, changed: _changed,
     evaluation_count: _count, evidence: _evidence, evaluations: _evaluations, ...model } = entry;
   const window = x.limits.input_window;
-  const pi = (field: "context_window" | "max_tokens") => x.pi?.values.find((item) => item.field === field);
-  const windowPi = pi("context_window");
-  const outputPi = pi("max_tokens");
   const documentedOutput = x.safe.max_output.sources.find(({ source, withheld, value }) =>
-    source !== "measured" && source !== "pi.dev" && !withheld && value !== null);
+    source !== "measured" && !withheld && value !== null);
+  // Pi's catalog is not imported: `pi` and `pi_standing` keep their shapes in the published planning, always silent.
   return {
     ...model, entry: true, offers, pi: [],
     comparison: {
-      input_window: { documented: window.documented_tokens, status: window.documented_status, pi: windowPi?.pi ?? null, pi_standing: windowPi?.standing ?? "silent" },
-      max_output: { documented: documentedOutput?.value ?? null, status: "unavailable", pi: outputPi?.pi ?? null, pi_standing: outputPi?.standing ?? "silent" },
+      input_window: { documented: window.documented_tokens, status: window.documented_status, pi: null, pi_standing: "silent" },
+      max_output: { documented: documentedOutput?.value ?? null, status: "unavailable", pi: null, pi_standing: "silent" },
     },
   };
 }
@@ -81,11 +79,11 @@ export function buildReadings(
   return { provider, listing: listing ? { basis: listing.basis, listed_at: listing.listed_at } : null, readings };
 }
 
-export function addPiPairs(
-  providers: Iterable<InternalProviderReadingsJSON>,
-  piProviders: readonly PiProvider[],
-  piRefs: ReadonlyMap<InternalReadingJSON, string>,
-): void {
+/**
+ * Which Pi provider's model ids reach each reading, from meta.directory.pi_routes alone: a reading's own id, and the ids
+ * its listing rows give (their aliases and variants). Nothing of Pi's catalog takes part.
+ */
+export function addPiPairs(providers: Iterable<InternalProviderReadingsJSON>, piProviders: readonly PiProvider[]): void {
   const byProvider = new Map(Array.from(providers, (provider) => [provider.provider, provider.readings]));
   type Candidate = { reading: InternalReadingJSON; priority: number };
   for (const pi of piProviders) {
@@ -103,8 +101,6 @@ export function addPiPairs(
         };
         for (const reading of byProvider.get(provider) ?? []) {
           register(reading.model, reading, reading.entry ? 1 : 0);
-          const ref = piRefs.get(reading);
-          if (ref?.startsWith(`${pi.pi_provider}/`)) register(ref.slice(pi.pi_provider.length + 1), reading, 3);
           for (const offer of reading.offers) {
             const linked = offer.entry?.provider === provider && offer.entry.model === reading.model;
             if (reading.entry && !linked) continue;
@@ -123,7 +119,10 @@ export function addPiPairs(
   }
 }
 
-/** Registration facts for a public v3 reading on an optional API. */
+/**
+ * Registration facts for a public v3 reading on an optional API. `request` is what the API accepts in a request for the
+ * model (a listing-only reading has blocks without `apis`); null where no block is published for it.
+ */
 export function readingRegistration(reading: ReadingJSON, api: string | null) {
   const validApi = api !== null && (reading.apis?.includes(api) ?? false) ? api : null;
   const effortUpdates = validApi === null
@@ -136,6 +135,7 @@ export function readingRegistration(reading: ReadingJSON, api: string | null) {
     effort_levels: reading.effort_levels ?? null,
     effort_default: validApi === null ? null : (reading.effort_default ?? null),
     effort_updates: effortUpdates,
+    request: api === null ? null : (reading.request?.[api] ?? null),
   };
 }
 
@@ -152,7 +152,8 @@ export function evaluateReading(
   const profile = profileId === null ? undefined : cache.profiles[profileId];
   const rates = reading.price?.text ?? [];
   const billing = reading.price?.billing ?? [];
-  const api = typeof facts.api === "string" && (reading.apis?.includes(facts.api) ?? false) ? facts.api : null;
+  // readingRegistration checks the API against the reading's own: a listing-only reading has request blocks without apis.
+  const api = typeof facts.api === "string" ? facts.api : null;
   const throughClient = client !== null && profile?.through && Object.hasOwn(profile.through, client)
     ? profile.through[client]!.rely_on_s
     : null;

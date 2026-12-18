@@ -2,7 +2,7 @@ import type { JsonObject } from "../../src/core/merge.ts";
 import type { AccountForecast } from "../../src/core/v3/contract.ts";
 import type { z } from "zod";
 
-export const FIXTURE_DATASET_VERSION = "96a2acdff9a69a27";
+export const FIXTURE_DATASET_VERSION = "3fb63aaa20e1a1ff";
 export const FIXTURE_GENERATED_AT = "2026-12-05T00:00:00.000Z";
 export const standardFacts = {
   at: "2026-12-05T12:00:00Z",
@@ -25,9 +25,30 @@ const codex = "openai-codex/gpt-6-astra";
 const gemini = "google/gemini-3.1-pro-preview";
 const vercel = "vercel/anthropic/claude-fable-5.2";
 const deepseek = "deepseek/deepseek-v4-pro";
+// What Google's model pages list as each Gemini model's inputs (data/authored/providers/google-ai-ultra.yaml).
+const ultraKinds = ["text", "image", "video", "audio", "pdf"];
 const before = "2027-02-28T23:59:59Z";
 const boundary = "2027-03-01T00:00:00Z";
 const noon = "2027-03-01T12:00:00Z";
+
+const opus45Request = {
+  source: "providers.dev",
+  sources: {
+    thinking_types: "provider-docs",
+    temperature: "provider-docs",
+    tools_strict: "models.dev",
+    tools_updates: "models.dev",
+    tools_search: "models.dev",
+    cache_rules: "models.dev",
+  },
+  api_version: "2023-06-01",
+  thinking_types: { adaptive: false, enabled: true, between_tools: false, disabled: true },
+  temperature: true,
+  tools_strict: true,
+  tools_updates: [],
+  tools_search: true,
+  cache_rules: { explicit: { min_tokens: 4096, max_breakpoints: 4, targets: ["tools", "system", "messages"] } },
+};
 
 const body5m = { cache_control: { type: "ephemeral", ttl: "5m" } };
 const bodyMixed = { cache_control: { type: "ephemeral", ttl: "1h" }, messages: [{ content: [body5m] }] };
@@ -278,42 +299,41 @@ export const cases = [
     registration: { input_kinds: null, effort_levels: ["low", "medium", "high", "xhigh"], effort_default: null, effort_updates: null },
   }),
 
-  // ---- Google AI Ultra identity cohort (4 cases) + Gemini 2027-01-12 partial-price cohort (11 cases) ----
+  // ---- Google AI Ultra identity cohort (4 cases) + Gemini 2027-01-12 partial-price cohort (10 cases) ----
   quote("google-ai-ultra-flash-lite-identity", "google-ai-ultra/gemini-3.5-flash-lite", { api: "interactions" }, [0.3, 2.5, 0.03, null], {
     access: "subscription",
     billing: "included",
     reference_ref: "google/gemini-3.5-flash-lite",
     recommended_api: "interactions",
-    limits: { input_window: 1048576, max_output: 65536 },
-    registration: { input_kinds: ["text", "image"], effort_levels: ["minimal", "low", "medium", "high"], effort_default: null, effort_updates: null },
+    limits: { input_window: null, max_output: null },
+    registration: { input_kinds: ultraKinds, effort_levels: ["minimal", "low", "medium", "high"], effort_default: null, effort_updates: null },
   }),
   quote("google-ai-ultra-carbon-identity", "google-ai-ultra/gemini-4-carbon", { api: "interactions" }, [4, 20, 0.2, null], {
     access: "subscription",
     billing: "included",
     reference_ref: "google/gemini-4-carbon",
     recommended_api: "interactions",
-    registration: { input_kinds: ["text", "image"], effort_levels: ["low", "medium", "high"], effort_default: null, effort_updates: null },
+    registration: { input_kinds: ultraKinds, effort_levels: ["low", "medium", "high"], effort_default: null, effort_updates: null },
   }),
   quote("google-ai-ultra-hydrogen-identity", "google-ai-ultra/gemini-4-hydrogen", { api: "interactions" }, [1.5, 7.5, 0.075, null], {
     access: "subscription",
     billing: "included",
     reference_ref: "google/gemini-4-hydrogen",
     recommended_api: "interactions",
-    registration: { input_kinds: ["text", "image"], effort_levels: ["low", "medium", "high", "xhigh"], effort_default: null, effort_updates: null },
+    registration: { input_kinds: ultraKinds, effort_levels: ["low", "medium", "high", "xhigh"], effort_default: null, effort_updates: null },
   }),
   quote("google-ai-ultra-neon-identity", "google-ai-ultra/gemini-4-neon", { api: "interactions" }, [3, 15, 0.15, null], {
     access: "subscription",
     billing: "included",
     reference_ref: "google/gemini-4-neon",
     recommended_api: "interactions",
-    registration: { input_kinds: ["text", "image"], effort_levels: ["low", "medium", "high", "xhigh"], effort_default: null, effort_updates: null },
+    registration: { input_kinds: ultraKinds, effort_levels: ["low", "medium", "high", "xhigh"], effort_default: null, effort_updates: null },
   }),
   ...([
     ["google", "gemini-4-argon", 20],
     ["google", "gemini-4-carbon", 20],
     ["google", "gemini-4-hydrogen", 7.5],
     ["google", "gemini-4-neon", 15],
-    ["github-copilot", "gemini-4-argon", 20],
     ["github-copilot", "gemini-4-carbon", 20],
     ["github-copilot", "gemini-4-hydrogen", 7.5],
     ["github-copilot", "gemini-4-neon", 15],
@@ -324,6 +344,33 @@ export const cases = [
     quote(`gemini-2027-partial-${provider}-${model}`, `${provider}/${model}`, { at: "2027-01-12T00:00:00Z" }, [null, output, null, null], {
       output,
     })),
+
+  // ---- What an API accepts in a request (registration.request, the reading's request block for facts.api) ----
+  // Claude Opus 4.5 and 4.6 look the same in models.dev; Anthropic's Thinking page says 4.5 refuses adaptive thinking.
+  example("v3-request-messages-opus-4-5", "claude-subscription/claude-opus-4-5-20251101", { api: "messages" }, {
+    registration: { request: opus45Request },
+  }),
+  example("v3-request-messages-opus-4-6", "claude-subscription/claude-opus-4-6", { api: "messages" }, {
+    registration: { request: { ...opus45Request, thinking_types: { adaptive: true, enabled: true, between_tools: false, disabled: true } } },
+  }),
+  example("v3-request-responses", astra6, openai({}), {
+    registration: {
+      request: {
+        source: "models.dev",
+        temperature: false,
+        tools_strict: true,
+        tools_updates: ["add", "remove", "replace"],
+        tools_freeform: ["text", "lark", "regex"],
+        tools_search: true,
+        cache_rules: { explicit: { min_tokens: 1024, max_breakpoints: 4 }, implicit: { min_tokens: 1024 } },
+      },
+    },
+  }),
+  example("v3-request-no-block", astra6, { api: "chat-completions" }, { registration: { request: null } }),
+  // A withheld fact (sources of the same rank disagree) is null; synthetic, never applied to the live reading.
+  example("v3-request-thinking-withheld", "claude-subscription/claude-opus-4-5-20251101", { api: "messages" }, {
+    registration: { request: { ...opus45Request, thinking_types: null } },
+  }, { publication: "fixture_request_withheld" }),
 ];
 
 export const dates = { before, boundary, noon };

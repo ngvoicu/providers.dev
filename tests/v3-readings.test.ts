@@ -50,9 +50,9 @@ describe("v3 worked readings", () => {
       histogram.set(seconds, (histogram.get(seconds) ?? 0) + 1);
     }
     expect(Object.fromEntries(histogram)).toEqual({ 3600: 1, 300: 28, null: 7 });
-    // Pinned Google AI Ultra identities (4) + Gemini 2027-01-12 partial-price cases (11).
+    // Pinned Google AI Ultra identities (4) + Gemini 2027-01-12 partial-price cases (10).
     expect(fixture.cases.filter(({ id }) => id.startsWith("google-ai-ultra-"))).toHaveLength(4);
-    expect(fixture.cases.filter(({ id }) => id.startsWith("gemini-2027-partial-"))).toHaveLength(11);
+    expect(fixture.cases.filter(({ id }) => id.startsWith("gemini-2027-partial-"))).toHaveLength(10);
     if (fixture.dataset_version === meta.dataset_version) {
       for (const data of fixture.providers) {
         expect(data.readings.map(({ model }) => model)).toEqual(
@@ -239,8 +239,9 @@ it("validates every emitted v3 provider shard, derived Pi pairs, promotional fla
   expect(planning.meta).toEqual(snapshot);
   expect(planning.data.providers).toHaveLength(meta.directory.providers.length);
   const astraPlan = planning.data.providers.find((p) => p.provider === "openai")?.entries.find((e) => e.model === "gpt-6.2-astra");
+  // Pi's catalog is not imported: no Pi figure, and Pi is silent on every comparison.
   expect(astraPlan?.window).toEqual({
-    documented: 922000, status: "not_contradicted", pi: 272000, pi_standing: "differs",
+    documented: 922000, status: "not_contradicted", pi_standing: "silent",
   });
   expect(astraPlan?.cache).toEqual({
     documented: 1800, status: "not_contradicted", pi_standing: "silent",
@@ -381,6 +382,32 @@ describe("v3 publisher projection invariant halts", () => {
     };
     const projected = projectProviderReadings(mismatchInternal);
     expect(() => assertPiParity([mismatchInternal], [projected], [{ pi_provider: "pi-acme", api_key: ["acme"], login: null }])).toThrow(/Pi derivation mismatch/);
+  });
+
+  it("halts on a request block that breaks its invariants, and orders the blocks by the reading's APIs", () => {
+    const withRequest = (request: InternalReadingJSON["request"], apis?: string[]): InternalReadingJSON => {
+      const reading = { ...baseInternal(), request };
+      if (apis) {
+        reading.recommended_api = apis[0]!;
+        reading.apis = Object.fromEntries(apis.map((api) => [api, { effort_default: null, effort_updates: null, effort_levels: null, cache: { implicit: null, explicit: null } }])) as unknown as InternalReadingJSON["apis"];
+      }
+      return reading;
+    };
+    const block = { source: "models.dev" as const, temperature: true };
+    // A listing-only reading has no APIs: its blocks are ordered by name.
+    expect(Object.keys(projectReading(withRequest({ responses: block, messages: block })).request!)).toEqual(["messages", "responses"]);
+    expect(Object.keys(projectReading(withRequest({ messages: block, responses: block }, ["responses", "messages"])).request!)).toEqual(["responses", "messages"]);
+    expect(projectReading(withRequest(undefined))).not.toHaveProperty("request");
+    expect(() => projectReading(withRequest({}))).toThrow(/empty request/);
+    expect(() => projectReading(withRequest({ messages: block }, ["responses"]))).toThrow(/request API not among apis/);
+    expect(() => projectReading(withRequest({ messages: { ...block, source: "pi.dev" as never } }))).toThrow(/request source pi\.dev or listing/);
+    expect(() => projectReading(withRequest({ messages: { ...block, sources: { temperature: "listing" as never } } }))).toThrow(/request source pi\.dev or listing/);
+    expect(() => projectReading(withRequest({ messages: { ...block, sources: { temperature: "models.dev" } } }))).toThrow(/names a fact it need not/);
+    expect(() => projectReading(withRequest({ messages: { ...block, sources: { tools_strict: "provider-docs" } } }))).toThrow(/names a fact it need not/);
+    expect(() => projectReading(withRequest({ messages: { ...block, sources: {} } }))).toThrow(/empty request sources/);
+    expect(() => projectReading(withRequest({ messages: { ...block, thinking_types: {} } }))).toThrow(/empty thinking_types/);
+    // A withheld thinking_types is a value: null passes.
+    expect(projectReading(withRequest({ messages: { ...block, thinking_types: null } })).request!.messages!.thinking_types).toBeNull();
   });
 });
 

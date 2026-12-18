@@ -1,16 +1,15 @@
-// The sync. It fetches models.dev, the measurements file, groundtruth's discovery file and pi's model catalog once
-// each, checks what came back, and only then replaces that source's snapshot (data/upstream/, data/sources/, data/pi/).
+// The sync. It fetches models.dev, the measurements file and groundtruth's discovery and benchmark files once each,
+// checks what came back, and only then replaces that source's snapshot (data/upstream/, data/sources/).
 // Anything that goes wrong with a source leaves its previous snapshot exactly as it was; the parts never affect one
 // another.
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { advanceChangedLedger, canonicalUpstreamModel, ChangedLedger, changedLedgerText, emptyChangedLedger } from "../../src/core/changed.ts";
 import { deepEqual } from "../../src/core/merge.ts";
-import { ListedFile, ListedSyncRecord, ObservedFile, UPSTREAM_SCHEMA, UpstreamCatalog, type PiSyncRecord, type SourceMeta, type UpstreamMeta } from "../../src/core/schema.ts";
+import { ListedFile, ListedSyncRecord, ObservedFile, UPSTREAM_SCHEMA, UpstreamCatalog, type SourceMeta, type UpstreamMeta } from "../../src/core/schema.ts";
 import { storedListed } from "../../src/core/listings.ts";
 import { WORKDAY_URL, WorkdayFile, workdayProblems } from "../../src/core/workday.ts";
 import { pretty, readJson, readJsonIfExists, sha256, swapDir, writeFileAtomic } from "./files.ts";
-import { piOfSync } from "./pi-fence.ts";
 import { DOCS_REASONS, runProviderDocsCheck } from "./provider-docs-check.ts";
 
 // models.dev hides `openai-codex` (a ChatGPT subscription login) unless a client asks for it (models.dev f648ddb,
@@ -39,8 +38,8 @@ export interface SyncOptions {
   log?: (line: string) => void;
   /** Ignore the stored ETag and download again. Applies to every part that runs. */
   force?: boolean;
-  /** Run one part alone (`pi` or `docs`): other parts are not requested and their status is left as it was. */
-  only?: "pi" | "docs";
+  /** Run one part alone (`docs`): other parts are not requested and their status is left as it was. */
+  only?: "docs";
 }
 
 export interface PartReport {
@@ -51,19 +50,16 @@ export interface PartReport {
 }
 
 export interface SyncReport {
-  /** models.dev and the measurements did not fail. The pi part never changes it. */
+  /** models.dev and the measurements did not fail. */
   ok: boolean;
   upstream: PartReport;
   measurements: PartReport;
-  pi: PartReport;
   /** groundtruth's discovery file. Never changes `ok`: a failure keeps the last good file and is a warning of the build. */
   listed: PartReport;
   /** groundtruth's working-day benchmark file. Never changes `ok`, as the discovery file. */
   workday: PartReport;
   /** Provider documentation live-page check (`data/sources/provider-docs.json`). Outside `ok`: never fails sync or deploy. */
   docs?: PartReport;
-  /** For the commit message: 7 hexadecimal characters of the stored pi snapshot's revision, else "snapshot". */
-  piRevision7: string;
 }
 
 /** What data/sync-status.json can hold for a part: a part that did not run is never recorded there. */
@@ -78,8 +74,6 @@ export interface SyncStatus {
   last_error?: string;
   upstream: StoredStatus;
   measurements: StoredStatus;
-  /** The last attempt to import pi's catalog. */
-  pi?: PiSyncRecord;
   /** The last attempt to fetch groundtruth's discovery file. */
   listed?: ListedSyncRecord;
   /** The last attempt to fetch groundtruth's working-day benchmark file (same shape). */
@@ -498,7 +492,6 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
     // The same for the benchmark file and provider-docs check.
     let workdayRecord: ListedSyncRecord | undefined;
     let docsRecord: ListedSyncRecord | undefined;
-    let keptPiRecord: PiSyncRecord | undefined;
     let ok = true;
 
     const runDocsPart = async (): Promise<void> => {
@@ -530,7 +523,7 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
       }
     };
 
-    if (options.only === "pi" || options.only === "docs") {
+    if (options.only === "docs") {
       // The five fields of models.dev and the measurements, and nothing else, are kept from the file as it was
       // (absent where there were none). A file that does not parse counts as absent here.
       five = {};
@@ -543,24 +536,10 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
         if (keptWorkday.success) workdayRecord = keptWorkday.data;
         const keptDocs = ListedSyncRecord.safeParse(typeof kept === "object" && kept !== null ? (kept as { docs?: unknown }).docs : undefined);
         if (keptDocs.success) docsRecord = keptDocs.data;
-        if (options.only === "docs" && typeof kept === "object" && kept !== null && "pi" in kept) {
-          const piVal = (kept as { pi?: unknown }).pi;
-          if (piVal && typeof piVal === "object" && !Array.isArray(piVal)) keptPiRecord = piVal as PiSyncRecord;
-        }
       } catch (error) {
         options.log?.(`${statusPath} does not parse (${error instanceof Error ? error.message : String(error)}): it counts as absent, and its five fields are not kept.`);
       }
-      if (options.only === "docs") {
-        await runDocsPart();
-        const withOptional = {
-          ...(listedRecord ? { listed: listedRecord } : {}),
-          ...(workdayRecord ? { workday: workdayRecord } : {}),
-          ...(docsRecord ? { docs: docsRecord } : {}),
-          ...(keptPiRecord ? { pi: keptPiRecord } : {}),
-        };
-        writeFileAtomic(statusPath, pretty({ ...five, ...withOptional }));
-        return { ok: true, upstream, measurements, pi: { status: "skipped" }, listed, workday, docs, piRevision7: "snapshot" };
-      }
+      await runDocsPart();
     } else {
       const ranUpstream = await part(() => syncUpstream(options));
       const ranMeasurements = await part(() => syncMeasurements(options));
@@ -602,26 +581,20 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
         measurements: ranMeasurements.status,
       };
     }
-    // Written before the pi part: models.dev's five fields never wait on pi, and a process that dies inside the pi part
-    // leaves a record that says the attempt did not finish, never the previous attempt's success.
     const withListed = {
       ...(listedRecord ? { listed: listedRecord } : {}),
       ...(workdayRecord ? { workday: workdayRecord } : {}),
       ...(docsRecord ? { docs: docsRecord } : {}),
     };
-    writeFileAtomic(statusPath, pretty({ ...five, ...withListed, pi: { last_attempt_at: options.now().toISOString(), status: "failed", error: "The pi part did not finish." } }));
-    const pi = await piOfSync(options);
-    // And after it: a literal of three checked strings; no pi code and no schema runs between the part and the file.
-    const record: PiSyncRecord = { last_attempt_at: options.now().toISOString(), status: pi.report.status, ...(pi.report.error ? { error: pi.report.error } : {}) };
-    writeFileAtomic(statusPath, pretty({ ...five, ...withListed, pi: record }));
-    return { ok, upstream, measurements, pi: pi.report, listed, workday, ...(docs.status !== "skipped" ? { docs } : {}), piRevision7: pi.revision7 };
+    writeFileAtomic(statusPath, pretty({ ...five, ...withListed }));
+    return { ok, upstream, measurements, listed, workday, ...(docs.status !== "skipped" ? { docs } : {}) };
   } finally {
     release();
   }
 }
 
-/** The five fields of models.dev and the measurements in data/sync-status.json, without the `pi` record. */
-type FiveFields = Partial<Omit<SyncStatus, "pi">>;
+/** The five fields of models.dev and the measurements in data/sync-status.json. */
+type FiveFields = Partial<Omit<SyncStatus, "listed" | "workday" | "docs">>;
 
 /** The five fields of a parsed status file, where it has them, in their order. */
 function fiveFieldsOf(previous: unknown): FiveFields {
@@ -631,21 +604,18 @@ function fiveFieldsOf(previous: unknown): FiveFields {
 }
 
 /**
- * The step outputs of the `Import` step of the Publish workflow: `upstream=…`, `measurements=…`, `pi=…`, `listed=…`,
- * `workday=…` and `pi_revision7=…`, one line each, appended to the file GitHub names in GITHUB_OUTPUT. A part that did not run
- * (`--only=pi`) gets no line.
+ * The step outputs of the `Import` step of the Publish workflow: `upstream=…`, `measurements=…`, `listed=…`,
+ * `workday=…` and `docs=…`, one line each, appended to the file GitHub names in GITHUB_OUTPUT. A part that did not run
+ * (`--only=docs`) gets no line.
  */
 export function writeStepOutputs(report: SyncReport, path: string): void {
   const parts: [string, PartReport][] = [
     ["upstream", report.upstream],
     ["measurements", report.measurements],
-    ["pi", report.pi],
     ["listed", report.listed],
     ["workday", report.workday],
     ...(report.docs ? ([["docs", report.docs]] as [string, PartReport][]) : []),
   ];
   const lines = parts.flatMap(([name, part]) => (part.status === "skipped" ? [] : [`${name}=${part.status}\n`]));
-  // The pi part always runs: the seven characters of the stored snapshot's revision, for the commit message.
-  lines.push(`pi_revision7=${report.piRevision7}\n`);
   appendFileSync(path, lines.join(""));
 }

@@ -177,7 +177,7 @@ export const Facts = O({
   input_tokens: N.optional(),
   at: Instant.optional(),
 });
-export type RequestFacts = z.infer<typeof Facts>;
+export type SelectionFacts = z.infer<typeof Facts>;
 
 export const Source = z.enum(["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev", "listing"]);
 export const ProfileSource = z.enum(["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev"]);
@@ -269,6 +269,39 @@ export const Cache = O({
   retention: Retention.optional(),
 });
 
+/** Where a request fact may come from. Never Pi's catalog, and never a listing, which may carry it. */
+export const RequestSource = Source.exclude(["pi.dev", "listing"]);
+
+/** The cache rules of one caching mode on one API. */
+export const CacheRules = O({
+  min_tokens: z.int().nonnegative().nullable().optional(),
+  max_breakpoints: z.int().nonnegative().nullable().optional(),
+  targets: z.array(S).nullable().optional(),
+}).describe("The cache rules of one caching mode on one API: the smallest prefix that caches, the most cache markers, where a marker may sit.");
+
+/**
+ * What one API of this provider accepts in a request for this model. Published only for a provider and API that
+ * providers.dev has checked against the provider's documentation (data/authored/request-apis.yaml), so a block says
+ * the provider serves the model on this protocol, even when it states no further fact. `source` is where that
+ * statement comes from. Every fact is optional: omitted when no source states it, null when providers.dev withholds
+ * it, and false, 0 or an empty list when the provider states exactly that.
+ */
+export const RequestFacts = O({
+  source: RequestSource,
+  sources: z.record(S, RequestSource).optional(),
+  api_version: S.optional(),
+  thinking_types: z.record(S, z.boolean()).nullable().optional(),
+  temperature: z.boolean().nullable().optional(),
+  tools_strict: z.boolean().nullable().optional(),
+  tools_updates: z.array(z.enum(["add", "remove", "replace"])).nullable().optional(),
+  tools_freeform: z.array(S).nullable().optional(),
+  tools_search: z.boolean().nullable().optional(),
+  system_updates: z.boolean().nullable().optional(),
+  cache_rules: O({ explicit: CacheRules.optional(), implicit: CacheRules.optional() }).nullable().optional(),
+}).describe(
+  "What one API of the provider accepts in a request for this model. Published only for a provider and API providers.dev has checked against the provider's documentation, so the block says the provider serves the model on this API even with no further fact. source: where that statement comes from, and of every fact sources does not name. Each fact: omitted when no source states it, null when providers.dev withholds it, false, 0 or [] when the provider states exactly that. thinking_types: each thinking.type wire value, true accepted, false rejected; a value not named is unknown. temperature: a non-default temperature is accepted, on api_version. tools_strict: a tool may carry strict. tools_updates: how the tool list may change mid-conversation ([]: it may not). tools_freeform: free-form tool input formats. tools_search: the API's tool search is offered. system_updates: system or developer messages are accepted after the first turn. cache_rules: per caching mode, the smallest prefix that caches, the most markers and where a marker may sit. Readers should read known keys only: facts may be added.",
+);
+
 export const Reading = O({
   model: S,
   name: S,
@@ -285,6 +318,7 @@ export const Reading = O({
   service_tiers: z.array(S).nonempty().optional(),
   price: Price.optional(),
   cache: Cache.optional(),
+  request: z.record(S, RequestFacts).optional(),
 });
 export const ProviderReadings = O({
   provider: Provider,
@@ -295,6 +329,7 @@ export type CacheJSON = z.infer<typeof Cache>;
 export type CardJSON = z.infer<typeof Card>;
 export type ProfileJSON = z.infer<typeof Profile>;
 export type PriceJSON = z.infer<typeof Price>;
+export type RequestFactsJSON = z.infer<typeof RequestFacts>;
 export type RetentionOptionJSON = z.infer<typeof RetentionOption>;
 export type ReadingJSON = z.infer<typeof Reading>;
 export type ProviderReadingsJSON = z.infer<typeof ProviderReadings>;

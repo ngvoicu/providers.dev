@@ -2,7 +2,7 @@
 // built folder, over HTTP or from a save, or refused with the file at fault named. The publication here is made up:
 // four providers of the committed examples (data/examples/examples.json), one of them cut to its listing-only rows, so
 // a listing-only provider is there too. No request leaves: fetch is replaced by a stub that throws.
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -22,7 +22,7 @@ import {
   type FetchText,
   type V3Answers,
 } from "../scripts/lib/clients-check/answers.ts";
-import { routesOf } from "../scripts/lib/clients-check/routes.ts";
+import { routesOf, UNLISTED_PI_MODEL } from "../scripts/lib/clients-check/routes.ts";
 import { ROOT } from "./helpers.ts";
 
 type Snap = { contract_version: 3; dataset_version: string; generated_at: string };
@@ -49,10 +49,6 @@ const PI_ROUTES = [
   { pi_provider: "anthropic", api_key: ["anthropic"], login: null },
   { pi_provider: "openai-codex", api_key: null, login: ["openai-codex"] },
 ];
-const PI = {
-  anthropic: { "claude-fixture": { id: "claude-fixture", provider: "anthropic", contextWindow: 200000, maxTokens: 64000 } },
-  "openai-codex": { "codex-fixture": { id: "codex-fixture", provider: "openai-codex", contextWindow: 272000, maxTokens: 16384 } },
-};
 
 const summaryOf = (provider: string, one: ReadingJSON): SummaryJSON =>
   EntrySummary.parse({
@@ -111,29 +107,24 @@ let root = "";
 let made = 0;
 const fresh = (name: string): string => join(root, `${name}-${(made += 1)}`);
 
-/** A built folder as publish-v3.ts lays it out, with a Pi models folder beside it (pi/providers). */
-function publication(snapshot: Snap = A): { dir: string; pi: string } {
-  const base = fresh("built");
-  const dir = join(base, "v3");
+/** A built folder as publish-v3.ts lays it out. */
+function publication(snapshot: Snap = A): string {
+  const dir = join(fresh("built"), "v3");
   mkdirSync(join(dir, "readings"), { recursive: true });
   writeFileSync(join(dir, "meta.json"), json(metaOf(snapshot)));
   writeFileSync(join(dir, "index.json"), json({ meta: snapshot, entries: ENTRIES }));
   for (const shard of SHARDS) writeFileSync(join(dir, "readings", `${shard.provider}.json`), json({ meta: snapshot, data: shard }));
   writeFileSync(join(dir, "examples.json"), examplesText);
   writeFileSync(join(dir, "openapi.json"), json({ info: { version: "3.0.0" } }));
-  const pi = join(base, "pi", "providers");
-  mkdirSync(pi, { recursive: true });
-  for (const [id, models] of Object.entries(PI)) writeFileSync(join(pi, `${id}.json`), json({ id, models }));
-  return { dir, pi };
+  return dir;
 }
 
-/** providers.dev and pi.dev answering from a built folder, entries pages of 7 rows; every address asked is kept. */
+/** providers.dev answering from a built folder, entries pages of 7 rows; every address asked is kept. */
 function server(dir: string, seen: string[] = []): FetchText {
   const ok = (text: string) => ({ ok: true, status: 200, text: async () => text });
   return async (url) => {
     seen.push(url);
     const at = new URL(url);
-    if (at.origin === "https://pi.dev" && at.pathname === "/api/models") return ok(json(PI));
     if (at.origin !== ORIGIN) return { ok: false, status: 404, text: async () => "" };
     const file = (name: string) => ok(readFileSync(join(dir, name), "utf8"));
     if (at.pathname === "/api/v3/meta") return file("meta.json");
@@ -157,7 +148,7 @@ function server(dir: string, seen: string[] = []): FetchText {
   };
 }
 
-const fetched = (dir: string, includePiModels = true): Promise<V3Answers> => fetchV3Answers({ baseUrl: `${ORIGIN}/api/v3`, fetcher: server(dir), includePiModels });
+const fetched = (dir: string): Promise<V3Answers> => fetchV3Answers({ baseUrl: `${ORIGIN}/api/v3`, fetcher: server(dir) });
 
 /** A save whose snapshot.json records the files as they are now: a mixed folder that is consistent with its record. */
 function resign(dir: string, snapshot?: Snap): void {
@@ -185,11 +176,13 @@ afterAll(() => {
 
 describe("one publication, read whole", () => {
   it("a built folder, the same over HTTP and a save of either give the same answers, routes and legacy view", async () => {
-    const { dir, pi } = publication();
-    const local = loadV3Published(dir, pi);
+    const dir = publication();
+    const local = loadV3Published(dir);
     const seen: string[] = [];
-    const remote = await fetchV3Answers({ baseUrl: `${ORIGIN}/api/v3`, fetcher: server(dir, seen), includePiModels: true });
+    const remote = await fetchV3Answers({ baseUrl: `${ORIGIN}/api/v3`, fetcher: server(dir, seen) });
     expect(remote).toEqual(local);
+    // Only providers.dev's /api/v3 is asked: never Pi's catalog.
+    expect(seen.filter((url) => !url.startsWith(`${ORIGIN}/api/v3/`))).toEqual([]);
     expect(seen.filter((url) => url.startsWith(`${ORIGIN}/api/v3/entries`))).toEqual([0, 7, 14].map((offset) => `${ORIGIN}/api/v3/entries?limit=200&offset=${offset}`));
     expect(seen.filter((url) => url.includes("/readings/")).sort()).toEqual(IDS.map((id) => `${ORIGIN}/api/v3/readings/${id}`));
 
@@ -198,7 +191,6 @@ describe("one publication, read whole", () => {
     expect(local.readings.map((one) => one.provider)).toEqual(["anthropic", "antigravity", "deepseek", "openai-codex"]);
     expect(local.readings[1]!.readings.every((one) => one.listing_only === true)).toBe(true);
     expect(local.entries).toEqual(ENTRIES);
-    expect(local.piModels).toEqual(PI);
     // The examples keep their own snapshot and are pinned by their bytes.
     expect([local.examples.dataset_version, local.examples_sha256]).toEqual([examples.dataset_version, sha256Hex(examplesText)]);
     expect(local.examples.dataset_version).not.toBe(A.dataset_version);
@@ -208,11 +200,13 @@ describe("one publication, read whole", () => {
     const manifest = readJson(join(saved, MANIFEST)) as { saved_by: string; snapshot: Snap; files: Record<string, string> };
     expect(SAVED_SNAPSHOT).toBe(MANIFEST);
     expect([manifest.saved_by, manifest.snapshot]).toEqual(["check:clients", A]);
-    expect(Object.keys(manifest.files).sort()).toEqual(["entries.json", "examples.json", "listings.json", "meta.json", "openapi.json", "pi-models.json", "pi-providers.json", "readings.json", "summaries.json"]);
+    expect(Object.keys(manifest.files).sort()).toEqual(["entries.json", "examples.json", "listings.json", "meta.json", "openapi.json", "pi-providers.json", "readings.json", "summaries.json"]);
+    // The save writes those files and its record, nothing else: no Pi models.
+    expect(readdirSync(saved).sort()).toEqual([...Object.keys(manifest.files), MANIFEST].sort());
     for (const [name, sha] of Object.entries(manifest.files)) expect(sha256Hex(readFileSync(join(saved, name))), name).toBe(sha);
     expect(manifest.files["examples.json"]).toBe(sha256Hex(examplesText));
 
-    const replay = loadV3Answers(saved, undefined, A);
+    const replay = loadV3Answers(saved, A);
     expect(content(replay)).toEqual(content(local));
     expect(replay.readings_bytes).toBe(Buffer.byteLength(JSON.stringify(local.readings), "utf8"));
     expect(verifiedSnapshot(replay)).toEqual(A);
@@ -221,18 +215,22 @@ describe("one publication, read whole", () => {
     for (const name of Object.keys(manifest.files)) expect(readFileSync(join(again, name)).equals(readFileSync(join(saved, name))), name).toBe(true);
 
     const dataset = datasetFromV3(local);
-    expect(routesOf(datasetFromV3(replay), replay.piModels)).toEqual(routesOf(dataset, local.piModels));
-    expect(routesOf(dataset, local.piModels).length).toBeGreaterThan(0);
+    const routes = routesOf(dataset);
+    expect(routesOf(datasetFromV3(replay))).toEqual(routes);
+    expect(routes.length).toBeGreaterThan(0);
+    // The unlisted case of each Pi route of the directory, by its way in: the made-up model, which reaches nothing.
+    expect(routes.filter((one) => one.group === "no_entry" && one.route.kind !== "provimux").map((one) => [one.id, one.route, one.cases.map((item) => item.label)])).toEqual([
+      [`anthropic/${UNLISTED_PI_MODEL} (key, no entry)`, { kind: "pi_key", pi_provider: "anthropic", pi_model: UNLISTED_PI_MODEL }, ["base"]],
+      [`openai-codex/${UNLISTED_PI_MODEL} (login, no entry)`, { kind: "pi_login", pi_provider: "openai-codex", pi_model: UNLISTED_PI_MODEL }, ["base"]],
+    ]);
     // What the legacy view of the save gives, bound to the snapshot its parent verified.
-    expect(loadAnswers(saved, verifiedSnapshot(local)!)).toEqual({ dataset: JSON.parse(JSON.stringify(dataset)) as unknown, piModels: PI });
+    expect(loadAnswers(saved, verifiedSnapshot(local)!)).toEqual({ dataset: JSON.parse(JSON.stringify(dataset)) as unknown });
   });
 
-  it("--dataset may name a built folder; without a Pi folder, or over HTTP without pi.dev, Pi models are none", async () => {
-    const { dir } = publication();
-    expect(loadV3Answers(dir, undefined, A)).toEqual(loadV3Published(dir));
-    expect(loadV3Published(dir).piModels).toEqual({});
-    expect((await fetched(dir, false)).piModels).toEqual({});
-    expect(() => loadV3Answers(dir, undefined, A2)).toThrow(/ is of dataset 0123456789abcdef of 2026-12-01T10:00:00.000Z \(contract 3\), not of dataset 0123456789abcdef of 2026-12-01T11:00:00.000Z \(contract 3\) as expected \(generated_at differ\)/);
+  it("--dataset may name a built folder, bound to the snapshot expected", () => {
+    const dir = publication();
+    expect(loadV3Answers(dir, A)).toEqual(loadV3Published(dir));
+    expect(() => loadV3Answers(dir, A2)).toThrow(/ is of dataset 0123456789abcdef of 2026-12-01T10:00:00.000Z \(contract 3\), not of dataset 0123456789abcdef of 2026-12-01T11:00:00.000Z \(contract 3\) as expected \(generated_at differ\)/);
   });
 });
 
@@ -349,15 +347,15 @@ const BROKEN: Array<{ name: string; change: (dir: string) => void; local: RegExp
 
 describe("a mixed or broken publication is refused, built or over HTTP", () => {
   it.each(BROKEN)("$name", async ({ change, local, remote }) => {
-    const { dir, pi } = publication();
+    const dir = publication();
     change(dir);
-    expect(() => loadV3Published(dir, pi)).toThrow(local);
+    expect(() => loadV3Published(dir)).toThrow(local);
     if (remote) await expect(fetched(dir)).rejects.toThrow(remote);
     else await expect(fetched(dir)).resolves.toBeTruthy();
   });
 
   it("entries pages that do not cover the list once are refused", async () => {
-    const { dir } = publication();
+    const dir = publication();
     const serve = server(dir);
     const total = ENTRIES.length;
     // The list is 3 pages (offsets 0, 7, 14). A loader that asks for a 4th has not stopped where it should: the fixture
@@ -379,25 +377,11 @@ describe("a mixed or broken publication is refused, built or over HTTP", () => {
     await expect(read(paged((page) => ({ ...page, next_offset: null })))).rejects.toThrow(new RegExp(`answered 7 entries from 7 of ${total} and next_offset null`));
     await expect(read(paged((page) => ({ ...page, offset: 0 })))).rejects.toThrow(new RegExp(`offset=7 answered offset 0 of ${total} entries`));
   });
-
-  it("a Pi models folder missing a provider the directory routes, or holding another, is refused; pi.dev's answer must be models", async () => {
-    const missing = publication();
-    rmSync(join(missing.pi, "openai-codex.json"));
-    expect(() => loadV3Published(missing.dir, missing.pi)).toThrow(/openai-codex\.json is missing: meta\.json's directory routes the Pi provider openai-codex, so .* is not the Pi models of this publication/);
-    const other = publication();
-    writeFileSync(join(other.pi, "openai-codex.json"), json({ id: "anthropic", models: PI.anthropic }));
-    expect(() => loadV3Published(other.dir, other.pi)).toThrow(/openai-codex\.json does not hold the Pi provider openai-codex as \{ id, models \}/);
-    const { dir } = publication();
-    const serve = server(dir);
-    const fetcher: FetchText = async (url, init) => (url.startsWith("https://pi.dev/") ? { ok: true, status: 200, text: async () => json({ "openai-codex": ["gpt-6"] }) } : serve(url, init));
-    await expect(fetchV3Answers({ baseUrl: ORIGIN, fetcher, includePiModels: true })).rejects.toThrow(/the Pi models holds openai-codex, which is not an object of models/);
-  });
 });
 
 describe("a save is bound to the publication it was verified as", () => {
   const saveOf = (snapshot: Snap = A): { dir: string; answers: V3Answers } => {
-    const { dir: built, pi } = publication(snapshot);
-    const answers = loadV3Published(built, pi);
+    const answers = loadV3Published(publication(snapshot));
     const dir = fresh("save");
     saveV3Answers(dir, answers);
     return { dir, answers };
@@ -415,17 +399,17 @@ describe("a save is bound to the publication it was verified as", () => {
     expect(() => loadV3Answers(dir)).toThrow(fault("meta.json"));
     expect(() => loadAnswers(dir)).toThrow(fault("meta.json"));
     // A readings.json of other contents: the save of a publication where one reading has another name.
-    const { dir: built, pi } = publication(A);
+    const built = publication(A);
     edit(join(built, "readings", "deepseek.json"), (body) => ({ ...body, data: { ...(body.data as object), readings: readingsOf(body).map((one) => ({ ...one, name: `${one.name} (renamed)` })) } }));
     const renamed = fresh("save-renamed");
-    saveV3Answers(renamed, loadV3Published(built, pi));
+    saveV3Answers(renamed, loadV3Published(built));
     const mixed = saveOf(A).dir;
     cpSync(join(renamed, "readings.json"), join(mixed, "readings.json"));
     expect(() => loadV3Answers(mixed)).toThrow(fault("readings.json"));
   });
 
   it("any saved file changed since, the legacy view and examples.json included, is refused", () => {
-    for (const name of ["meta.json", "openapi.json", "examples.json", "entries.json", "readings.json", "pi-models.json", "summaries.json", "listings.json", "pi-providers.json"]) {
+    for (const name of ["meta.json", "openapi.json", "examples.json", "entries.json", "readings.json", "summaries.json", "listings.json", "pi-providers.json"]) {
       const { dir } = saveOf(A);
       writeFileSync(join(dir, name), `${readFileSync(join(dir, name), "utf8").trimEnd()} \n`);
       expect(() => loadV3Answers(dir), name).toThrow(fault(name));
@@ -440,6 +424,14 @@ describe("a save is bound to the publication it was verified as", () => {
     const second = saveOf().dir;
     edit(join(second, MANIFEST), (manifest) => ({ ...manifest, files: { ...(manifest.files as object), "readings.json": "not a digest" } }));
     expect(() => loadV3Answers(second)).toThrow(/snapshot\.json does not fit the v3 contract/);
+  });
+
+  it("a save made while saves held Pi's models (its record names pi-models.json) is refused: it is saved again", () => {
+    const { dir } = saveOf();
+    writeFileSync(join(dir, "pi-models.json"), "{}\n");
+    edit(join(dir, MANIFEST), (manifest) => ({ ...manifest, files: { ...(manifest.files as object), "pi-models.json": sha256Hex("{}\n") } }));
+    expect(() => loadV3Answers(dir)).toThrow(/snapshot\.json does not fit the v3 contract .*pi-models\.json/);
+    expect(() => loadAnswers(dir)).toThrow(/snapshot\.json does not fit the v3 contract .*pi-models\.json/);
   });
 
   it("a save whose record is consistent with mixed files still fails the publication's own checks at replay", () => {
@@ -464,8 +456,8 @@ describe("a save is bound to the publication it was verified as", () => {
 
   it("the run's parent states the snapshot it saved: a save of another is refused", () => {
     const { dir, answers } = saveOf(A);
-    expect(verifiedSnapshot(loadV3Answers(dir, undefined, verifiedSnapshot(answers)!))).toEqual(A);
-    expect(() => loadV3Answers(dir, undefined, A2)).toThrow(/is of dataset 0123456789abcdef of 2026-12-01T10:00:00\.000Z \(contract 3\), not of dataset 0123456789abcdef of 2026-12-01T11:00:00\.000Z \(contract 3\) as expected \(generated_at differ\)/);
+    expect(verifiedSnapshot(loadV3Answers(dir, verifiedSnapshot(answers)!))).toEqual(A);
+    expect(() => loadV3Answers(dir, A2)).toThrow(/is of dataset 0123456789abcdef of 2026-12-01T10:00:00\.000Z \(contract 3\), not of dataset 0123456789abcdef of 2026-12-01T11:00:00\.000Z \(contract 3\) as expected \(generated_at differ\)/);
     expect(() => loadAnswers(dir, C)).toThrow(/as expected \(dataset_version differ\)/);
   });
 
@@ -478,36 +470,35 @@ describe("a save is bound to the publication it was verified as", () => {
     const empty = fresh("empty");
     mkdirSync(empty);
     expect(() => loadV3Answers(empty)).toThrow(/is neither a built v3 publication \(index\.json and readings\/\) nor a check:clients save \(snapshot\.json\)/);
-    expect(() => loadAnswers(publication().dir)).toThrow(/is a built publication: the legacy view is read from a check:clients save/);
+    expect(() => loadAnswers(publication())).toThrow(/is a built publication: the legacy view is read from a check:clients save/);
   });
 
   it("only answers a loader verified are saved, and only as they were verified", () => {
     const { answers } = saveOf();
     const dir = fresh("refused");
     expect(() => saveV3Answers(dir, { ...answers })).toThrow(/these answers were not returned by a loader that verified them/);
-    const meta = loadV3Published(publication().dir);
+    const meta = loadV3Published(publication());
     meta.meta = metaOf(A2);
     expect(() => saveV3Answers(dir, meta)).toThrow(/the answers' meta is of dataset 0123456789abcdef of 2026-12-01T11:00:00\.000Z \(contract 3\), verified as dataset 0123456789abcdef of 2026-12-01T10:00:00\.000Z \(contract 3\)/);
-    const doubled = loadV3Published(publication().dir);
+    const doubled = loadV3Published(publication());
     doubled.readings.push(doubled.readings[2]!);
     expect(() => saveV3Answers(dir, doubled)).toThrow(/the readings of deepseek are there more than once/);
   });
 
   it("saving over a save replaces its record: the folder reads as the new one", () => {
     const { dir } = saveOf(A);
-    const { dir: built2, pi } = publication(A2);
-    saveV3Answers(dir, loadV3Published(built2, pi));
+    saveV3Answers(dir, loadV3Published(publication(A2)));
     expect(snapshotOf(loadV3Answers(dir).meta)).toEqual(A2);
     expect((readJson(join(dir, MANIFEST)) as { snapshot: Snap }).snapshot).toEqual(A2);
   });
 
   it("a save over a save, cut short, leaves no record: the folder is refused as cut short, not read as the old save", () => {
     const { dir } = saveOf(A);
-    const { dir: built2, pi } = publication(A2);
+    const built2 = publication(A2);
     // openapi.json, the second file a save writes, cannot be written: the save stops after meta.json.
     rmSync(join(dir, "openapi.json"));
     mkdirSync(join(dir, "openapi.json"));
-    expect(() => saveV3Answers(dir, loadV3Published(built2, pi))).toThrow(/EISDIR/);
+    expect(() => saveV3Answers(dir, loadV3Published(built2))).toThrow(/EISDIR/);
     expect((readJson(join(dir, "meta.json")) as Snap).generated_at).toBe(A2.generated_at);
     expect(() => loadV3Answers(dir)).toThrow(/has no snapshot\.json: a check:clients save from before saves recorded their publication, or one cut short/);
   });

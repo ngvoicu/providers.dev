@@ -190,6 +190,8 @@ export function authoredPageSha256(file: ProviderDocsFile, id: string): string {
     if (Object.keys(slice).length > 0) models[modelId] = { row: record.row, ...slice };
   }
   const quotes = file.quotes.filter((quote) => quote.page === id);
+  // What the page states of requests: only where it states some, so that every other page keeps its fingerprint.
+  const request = Object.fromEntries(Object.entries(file.request ?? {}).filter(([, section]) => section.page === id));
   return pureSha256(canonicalJson({
     id: file.id,
     page: id,
@@ -198,6 +200,7 @@ export function authoredPageSha256(file: ProviderDocsFile, id: string): string {
     models,
     quotes,
     ...(hasPricing ? { not_taken: file.not_taken } : {}),
+    ...(Object.keys(request).length > 0 ? { request } : {}),
   }));
 }
 

@@ -42,11 +42,6 @@ export function canonicalUpstreamModel(model: unknown): string {
   return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${encodeCanonical(item, key === "cost")}`).join(",")}}`;
 }
 
-/** Pi's `cost` is a flat record, so all Pi object keys are unordered. */
-export function canonicalPiModel(model: unknown): string {
-  return encodeCanonical(model, false);
-}
-
 type ModelsByProvider = Record<string, Record<string, unknown>>;
 type Hash = (text: string) => string;
 type Canonicalize = (model: unknown) => string;

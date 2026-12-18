@@ -206,6 +206,7 @@ export interface Issue {
     | "provider-docs-refused"
     | "provider-docs-control"
     | "provider-docs-differs"
+    | "request-api-orphan"
     | "effort-statement-differs"
     | "provider-docs-unrecorded"
     | "provider-docs-unrecorded-orphan"
@@ -293,7 +294,7 @@ export interface MetaListings {
   /** Models in them, all listings together. */
   models: number;
   /** Listings by the source of their models. */
-  by_basis: { listed: number; "providers.dev": number; "models.dev": number; "pi.dev": number };
+  by_basis: { listed: number; "providers.dev": number; "models.dev": number };
   /** The address the discovery file (listed.json) is fetched from. */
   source: string;
   /** When the discovery file this dataset is built on was fetched. Null = there is none. */

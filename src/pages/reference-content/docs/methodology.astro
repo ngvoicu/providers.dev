@@ -1,17 +1,12 @@
 ---
 import Doc from "../../../layouts/Doc.astro";
 import { IDENTITY_FIELDS } from "../../../core/resolve.ts";
-import { escapeHtml } from "../../../core/format.ts";
-import { PI_ACCEPTS_FLAGS, PI_FLAG_GROUPS, PI_FORMAT_WORDS, PI_OWN_FLAGS } from "../../../core/pi-words.ts";
-
-/** A word of the table of words: escaped, a field or value in backticks as code. */
-const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
 ---
 
 <Doc
   title="Methodology"
-  description="Where each value on providers.dev comes from: one value per quantity from five sources in a fixed order, a warning where they disagree, how the models.dev baseline is merged with corrections and evaluations, and what unknown means."
-  lead="The catalog is the latest verified import of models.dev, plus added providers, documented corrections, what a provider's own documentation states, and independent evaluations, with Pi's model catalog as the last source. Each quantity is shown as one value, chosen by one rule; where the sources disagree, a warning shows what each one states. This page explains how."
+  description="Where each value on providers.dev comes from: one value per quantity from four sources in a fixed order, a warning where they disagree, how the models.dev baseline is merged with corrections and evaluations, and what unknown means."
+  lead="The catalog is the latest verified import of models.dev, plus added providers, documented corrections, what a provider's own documentation states, and independent evaluations. Each quantity is shown as one value, chosen by one rule; where the sources disagree, a warning shows what each one states. This page explains how."
   toc={[
     { id: "kinds", label: "Sources" },
     { id: "safe-values", label: "One value per quantity" },
@@ -23,7 +18,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     { id: "listings", label: "Model lists" },
     { id: "merge", label: "Merge rules" },
     { id: "sync", label: "Daily import" },
-    { id: "pi", label: "Pi's catalog" },
+    { id: "pi", label: "Pi" },
     { id: "caching", label: "Documented caching" },
     { id: "evaluations", label: "Cache evaluations" },
     { id: "lifetimes", label: "Cache lifetimes" },
@@ -45,13 +40,12 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         If the record explicitly keeps a correction for a field it leaves blank, providers.dev can use that correction alongside the documented values. The <a href="/docs/proof/">proof report</a> lists every documentation set and page check, and <a href="/api/v3/meta"><code>/api/v3/meta</code></a> tracks <code>sources.provider_docs</code>.
       </li>
       <li><span class="origin upstream">models.dev</span> <strong>Imported.</strong> Copied from models.dev and not independently checked. Its date is when models.dev's record for that entry last changed. An entry unchanged since providers.dev's first models.dev snapshot carries 2026-11-13.</li>
-      <li><span class="origin pi">pi.dev</span> <strong>Pi's catalog.</strong> What the model catalog of the coding agent Pi states for an entry, imported and not independently checked (see <a href="#pi">Pi's catalog</a>). Its date is when Pi's record for that entry last changed. An entry unchanged since providers.dev's first Pi snapshot carries 2026-11-20.</li>
       <li><strong>API price.</strong> The reference price of the same model's API entry, carried by a subscription entry whose vendor publishes no per-use price of its own, and marked "API price". It is the only value an entry takes from another one (see <a href="#prices">Prices</a>).</li>
     </ul>
     <p>
       A page shows one value per quantity, chosen from these sources by one rule (see <a href="#safe-values">One value per quantity</a>). Beside every value it names the
       source the value is from and that source's date, with one of three words: <em>Measured</em> (providers.dev ran the test), <em>Stated with evidence</em> (providers.dev or
-      the provider's documentation) or <em>Imported, not checked</em> (models.dev or Pi's catalog). Each row of an entry's tables also says what every other source states:
+      the provider's documentation) or <em>Imported, not checked</em> (models.dev). Each row of an entry's tables also says what every other source states:
       that it agrees, or the value the shown one overrides. Where the sources that state a value do not agree, a warning sign beside the value opens what each of them states,
       with its date. The API keeps every source: the value, its source, and each source's own statement beside it.
     </p>
@@ -76,11 +70,10 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li><strong>providers.dev</strong>: a correction with its evidence, or the value of an entry providers.dev adds.</li>
       <li><strong>The provider's documentation</strong>: what the entry's own provider states on its pages, with the page and the day it was read.</li>
       <li><strong>models.dev</strong>: the entry as imported.</li>
-      <li><strong>pi.dev</strong>: Pi's catalog, where it lists the entry: for a limit and the price, never for a cache lifetime.</li>
     </ol>
     <p>
       Where no source states one, the value is <em>Unknown</em>. A price is taken whole from one source, never mixed: a part one source lacks, a cache-read price say, is not
-      filled in from another. providers.dev does not measure prices, so a price is providers.dev's, the provider's documentation's, models.dev's or Pi's.
+      filled in from another. providers.dev does not measure prices, so a price is providers.dev's, the provider's documentation's or models.dev's.
     </p>
     <h3>Which measurement counts</h3>
     <ul>
@@ -115,7 +108,6 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <ul>
       <li>A source that states nothing has no say: a field that is missing or <code>null</code>, and a limit of 0, which means none stated.</li>
       <li>A cache lifetime of 0 (the entry does not cache) and a listed price of 0 are statements. A stated lifetime of 0 is shown as <em>No cache</em>; a measured one, as <em>No safe lifetime</em> (see <a href="#lifetimes">Cache lifetimes</a>).</li>
-      <li>Pi writes 0 both for a price it does not charge and for one it has not recorded, so Pi's 0 states nothing. Pi states no price for a subscription entry.</li>
       <li>
         providers.dev can publish a value as unknown on purpose, where the imported one does not hold for an access method, or where the provider's own page gives the input
         limit by mode only, with no one limit for every request (Alibaba's Qwen4-Max). That is its statement: the value is{" "}
@@ -154,7 +146,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       A source that states nothing does not disagree, and prices agree only when exactly equal. The sign opens, for each source that states the value, what it states and its
       date; a measurement with its client and raw result, a correction with its evidence. The value on the page stays the first source's. On the price table the sign is on the
       row of each part that differs, and on the conditional rates for the tiers and the other rates; in the lists and the tiles, on the price as a whole. The sign opens with a
-      click, a tap, or Enter, and closes with Escape. In the API, <code>source_conflicts</code> lists primary-source disagreements and <code>client_drift</code> lists disagreements with Pi's catalog (per-source statements live in <code>evidence.statements</code>); the catalog's <em>Warning</em> filter is the parameter <code>disagree</code>.
+      click, a tap, or Enter, and closes with Escape. In the API, <code>source_conflicts</code> lists primary-source disagreements and <code>client_drift</code>, kept for disagreements with Pi's catalog, is empty, since that catalog is not imported (per-source statements live in <code>evidence.statements</code>); the catalog's <em>Warning</em> filter is the parameter <code>disagree</code>.
     </p>
 
     <h2 id="unknown">Unknown values</h2>
@@ -235,8 +227,8 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <h2 id="prices">Prices</h2>
     <ul>
       <li>
-        Prices are list prices in US dollars. The price of an entry is one source's, whole: providers.dev's where it corrects one, else the provider's own documentation's, else models.dev's (<code>cost</code>), else
-        Pi's (see <a href="#safe-values">One value per quantity</a>). Every price is printed with every digit the source states.
+        Prices are list prices in US dollars. The price of an entry is one source's, whole: providers.dev's where it corrects one, else the provider's own documentation's, else models.dev's (<code>cost</code>;
+        see <a href="#safe-values">One value per quantity</a>). Every price is printed with every digit the source states.
       </li>
       <li>
         Text is priced per million tokens. Audio, images, video and web search are charges of their own, each in the unit the source gives: per million tokens or characters, per second
@@ -316,10 +308,10 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <p>
       A provider's page has one table of its models: its entries, and the models the lists providers.dev has name for that provider and access method, evaluated or not. Its
       entries come first, with their values, prices and cache lifetimes. Under them, folded behind one line, are the models a model list names that have no entry: what the lists
-      state of them, and no price or cache data. The lists are published in each provider's readings at <code>/api/v3/readings/{"{provider}"}</code> (directory in <a href="/api/v3/meta"><code>/api/v3/meta</code></a>). A listing joins the lists of four
+      state of them, and no price or cache data. The lists are published in each provider's readings at <code>/api/v3/readings/{"{provider}"}</code> (directory in <a href="/api/v3/meta"><code>/api/v3/meta</code></a>). A listing joins the lists of three
       sources, each model once: the vendor's own list as one signed-in account received it (another plan's list may differ), read through a login by the daily discovery of <a href="https://github.com/ngvoicu/groundtruth">groundtruth</a> and published
-      in its <code>listed.json</code>, with the client that read it named beside the list; a list providers.dev states, with evidence; the models models.dev lists for the provider;
-      and the models Pi's catalog lists for it. No list is taken as the whole: a login reads only the models its own subscription offers, and a plan tier or a subscription
+      in its <code>listed.json</code>, with the client that read it named beside the list; a list providers.dev states, with evidence; and the models models.dev lists for the
+      provider. No list is taken as the whole: a login reads only the models its own subscription offers, and a plan tier or a subscription
       providers.dev does not hold can offer more, so the joined list too can miss a model. A model providers.dev leaves out of the provider with evidence is not on it, whichever
       list names it. The API names, per model, the lists that have it, and the page marks them in the model's sources, each with its list's date. An entry carries the mark of the
       vendor's own list where that list names it: <em>subscription</em> where it was read through a subscription login. Each value of a model without an entry (context window,
@@ -342,7 +334,6 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li><strong>Additions</strong>: providers and entries that models.dev does not have.</li>
       <li><strong>Corrections</strong>: single fields set on upstream entries. They take precedence.</li>
     </ol>
-    <p>Pi's catalog is a fourth input that sets no field of an entry and stands last: what it states is published under <code>evidence.pi_values</code> (with <code>?expand=evidence</code>), and its limits and prices are the last source of the safe values, and its cache lifetimes are none (see <a href="#pi">Pi's catalog</a>).</p>
     <p>A correction is a patch applied field by field:</p>
   </div>
   <div class="scroll max-w-[62rem]">
@@ -377,37 +368,20 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       must match their keys, and it must not be empty or have lost a large share of its entries since the previous import. If validation fails or models.dev is unavailable, the previous
       snapshot stays in place and keeps being served; the home page's footer and <code>/api/v3/meta</code> report the failed import. Visitors and API requests never trigger a fetch.
     </p>
-    <p>
-      The same run fetches Pi's model catalog from <a href="https://pi.dev/api/models"><code>pi.dev/api/models</code></a>, automatically and on its own: it is checked in the same way, and a
-      failure of either source leaves the other's import and its own last good snapshot as they were.
-    </p>
-    <p>The current import, source commit and counts are published at <a href="/api/v3/meta"><code>/api/v3/meta</code></a>, Pi's under <code>sources.pi</code>.</p>
+    <p>The current import, source commit and counts are published at <a href="/api/v3/meta"><code>/api/v3/meta</code></a>.</p>
 
-    <h2 id="pi">Pi's catalog</h2>
+    <h2 id="pi">Pi</h2>
     <p>
-      Pi is a coding agent (<a href="https://github.com/earendil-works/pi">github.com/earendil-works/pi</a>, MIT License). Its model catalog, <a href="https://pi.dev/models">pi.dev/models</a>,
-      says how Pi calls each model it supports and at what price and limits it reckons. providers.dev imports it beside models.dev and is not affiliated with Pi. A model that only Pi
-      lists is not an entry.
-    </p>
-    <p>
-      Pi is the last of the sources of a value (see <a href="#safe-values">One value per quantity</a>). Its context window, maximum output and prices
-      become the value of an entry only where no other source states one; there the page names pi.dev as the value's source, as the API does. Where Pi
-      states a value otherwise than another source, the value's Source column and its warning show Pi's figure beside the others'. Its cache lifetimes are no
-      source of a value: no client is given a lifetime only Pi states, so no page shows one; they stay in the entry's Pi values, compared with the value. Pi's figures are never written into <code>limit</code>,{" "}
-      <code>cost</code> or <code>capabilities</code>, and no value another source states changes with or without Pi's data.
-    </p>
-    <p>
-      A context window of Pi's can be the window Pi's own client works with rather than what the route accepts, and Pi's price for a subscription entry is a list price too: Pi
-      states no price there. Where Pi stands beside each field of the entry is published as well, in the entry's Pi values (<code>evidence.pi_values</code> via <code>?expand=evidence</code>); the pages do not
-      print it.
+      Pi is a coding agent (<a href="https://github.com/earendil-works/pi">github.com/earendil-works/pi</a>, MIT License). providers.dev is not affiliated with Pi and does not import
+      Pi's model catalog (<a href="https://pi.dev/models">pi.dev/models</a>): no value, model list or date here comes from it. Pi appears in two ways only: as a client the
+      evaluations run through (see <a href="#evaluations">Cache evaluations</a>), and in the Pi routes.
     </p>
     <p>
       Which provider here each of Pi's providers is, with an API key and with a subscription login, is published in <a href="/api/v3/meta"><code>/api/v3/meta</code></a> under <code>directory.pi_routes</code>.
-      Every provider of Pi's catalog is checked by hand: where the ids are equal or Pi's import pairs
-      the two, that pairing is kept once it is checked; otherwise the pairing is written with a reason and its sources, such as Pi's base URL and the provider's own page. Where one
-      key reaches two providers here at the same address (a pay-as-you-go API and a coding plan), both are named, and which one a request uses is not known. A provider
-      new to Pi's catalog is listed as not matched yet until it is. Where the pairing is written, Pi's import follows it too: the Pi data of an entry is
-      that of the Pi provider it pairs, so Pi's <code>zai</code>, which sends to Z.AI's coding plan, is read beside <code>zai-coding-plan</code>.
+      providers.dev writes each pairing by hand and checks it: where Pi's provider id is a provider's id here and both are the same service, the two are paired; otherwise the
+      pairing is written with a reason and its sources, such as Pi's base URL and the provider's own page, so Pi's <code>zai</code>, which sends to Z.AI's coding plan,
+      is <code>zai-coding-plan</code>. Where one key reaches two providers here at the same address (a pay-as-you-go API and a coding plan), both are named, and which one a request
+      uses is not known. A provider new to Pi has no route until its pairing is written.
     </p>
     <p>
       Pi itself does not read providers.dev. Three tools do, from <a href="/docs/api/"><code>/api/v3/readings/&lt;provider&gt;</code></a>: pi-cache-keeper, a Pi extension, writes
@@ -415,49 +389,6 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       the models of Provimux in Pi from the entries they route to; and Provimux, the gateway, prices its Savings receipts and shows the limits in its Console. An entry's page
       names them under <em>Used by</em>, with the entry's pairing to Pi's own providers and the values they receive for it, each with its source and date.
     </p>
-    <h3>In Pi's catalog</h3>
-    <ul>
-      <li>
-        The section <em>In Pi's catalog</em> of an entry's page holds what only Pi returns, as Pi states it: Pi's name for the model, the request format in words and in Pi's word,
-        the address, what Pi sends, whether Pi treats the model as one that reasons, the thinking levels with the value Pi sends for each (not the provider's list of effort values), Pi's
-        flags in three groups, and the request limits. None of it becomes a value of providers.dev's: Pi's catalog names no source, and a flag speaks of one request format at Pi's address.
-      </li>
-      <li>
-        What Pi does not state is <em>Not stated</em>, never "no": a flag Pi does not name follows Pi's own default, which is not published. A flag of the first group that is <code>true</code>
-        or <code>false</code> is said as Accepted or Not accepted (Required or Not required for the one that names a requirement), with Pi's name and value beside the
-        words. A flag the table below does not name is printed as Pi states it, under <em>Other flags</em>.
-      </li>
-      <li>
-        Where Pi spells a provider or model id otherwise, providers.dev pairs the two by hand, and only where they are certainly the same; nothing is matched by similarity. The page
-        then shows Pi's own spelling.
-      </li>
-      <li>
-        The page dates Pi's data by the last change to that entry's Pi record. An entry unchanged since providers.dev's first Pi snapshot carries 2026-11-20; the home page's footer separately says when the whole catalog was last checked and found
-        unchanged. Pi's values are imported, so they are never marked stale. When the last import failed, the home page's footer says so, and the last good catalog stays published, with its date.
-      </li>
-    </ul>
-    <p>The page's words for Pi's request formats and flags:</p>
-  </div>
-  <div class="scroll max-w-[62rem]">
-    <table class="facts">
-      <thead><tr><th scope="col">Request format (<code>api</code>)</th><th scope="col">On the page</th></tr></thead>
-      <tbody>
-        {Object.entries(PI_FORMAT_WORDS).map(([api, words]) => <tr><th scope="row"><code>{api}</code></th><td>{words}</td></tr>)}
-        <tr><th scope="row">Any other</th><td>Pi's word alone</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="scroll max-w-[62rem] mt-4">
-    <table class="facts">
-      <thead><tr><th scope="col">Pi's flag (<code>compat</code>)</th><th scope="col">Group</th><th scope="col">On the page</th></tr></thead>
-      <tbody>
-        {Object.entries(PI_ACCEPTS_FLAGS).map(([name, flag]) => <tr><th scope="row"><code>{name}</code></th><td class="whitespace-nowrap">{PI_FLAG_GROUPS.accepts.title}</td><td set:html={words(flag.label) + (flag.says === "accepted" ? ": Accepted or Not accepted" : flag.says === "required" ? ": Required or Not required" : ": the value as stated")} /></tr>)}
-        {PI_OWN_FLAGS.map((name) => <tr><th scope="row"><code>{name}</code></th><td class="whitespace-nowrap">{PI_FLAG_GROUPS.own.title}</td><td>As Pi states it: Pi's own switch, not a statement about the provider</td></tr>)}
-        <tr><th scope="row">Any other</th><td class="whitespace-nowrap">{PI_FLAG_GROUPS.other.title}</td><td>As Pi states it</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="prose">
 
     <h2 id="caching">Documented caching</h2>
     <ul>
@@ -545,7 +476,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <h2 id="lifetimes">Cache lifetimes</h2>
     <p>
       Every entry has a cache lifetime for each retention profile, short and long: how long a cached prompt can be relied on. It is a safe value like the others (see{" "}
-      <a href="#safe-values">One value per quantity</a>), from what was measured, what providers.dev, the provider's documentation and models.dev document, and what Pi states, in that order.
+      <a href="#safe-values">One value per quantity</a>), from what was measured and what providers.dev, the provider's documentation and models.dev document, in that order.
     </p>
     <ul>
       <li>
@@ -667,8 +598,8 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       changed.
     </p>
     <p>
-      Imported values, models.dev's and Pi's, are never marked stale: their date is when that source's record for the entry last changed. An entry unchanged since the first source
-      snapshot keeps that first observed date: 2026-11-13 for models.dev and 2026-11-20 for Pi. A value without a warning shows no date; the date of each source's statement is in
+      Imported values, models.dev's, are never marked stale: their date is when models.dev's record for the entry last changed. An entry unchanged since the first
+      snapshot keeps that first observed date: 2026-11-13. A value without a warning shows no date; the date of each source's statement is in
       the warning and in the API.
     </p>
     <p>Licences and attribution are on the <a href="/docs/licensing/">licensing</a> page. How to propose a correction or a measurement is on the <a href="/docs/contributing/">contributing</a> page.</p>

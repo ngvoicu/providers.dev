@@ -17,7 +17,7 @@ import {
   pureSha256,
   type ProviderDocsSetCheck,
 } from "../src/core/provider-docs.ts";
-import { checkProviderDocsSet } from "../src/core/provider-docs/anthropic.ts";
+import { checkProviderDocsSet, thinkingCell, thinkingMatrix } from "../src/core/provider-docs/anthropic.ts";
 import { checkOpenAiDocsSet } from "../src/core/provider-docs/openai.ts";
 import { detectBotChallenge, extractTable, htmlToMarkdown, parseDollars, parseFrontMatter, parseTokenSize, type FetchedDocPage } from "../src/core/provider-docs/page-text.ts";
 import { fetchDocPage, formatDocsCheckSummary, runProviderDocsCheck } from "../scripts/lib/provider-docs-check.ts";
@@ -215,14 +215,14 @@ describe("pure helpers and strict cell parsers", () => {
 });
 
 describe("saved fixture verification: anthropic-docs (A2) and claude-code-docs (A3)", () => {
-  it("confirms all 7 saved Anthropic pages (61/61 facts) with zero diffs, unreadable items, or warnings", () => {
+  it("confirms all 8 saved Anthropic pages (97/97 facts) with zero diffs, unreadable items, or warnings", () => {
     const result = checkProviderDocsSet({
       file: anthropicFile,
       fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES),
       today: "2026-12-07",
     });
     const pages = Object.values(result.pages);
-    expect(pages).toHaveLength(7);
+    expect(pages).toHaveLength(8);
     for (const p of pages) {
       expect(p.status, p.url).toBe("confirmed");
       expect(p.outcome, p.url).toBe("confirmed");
@@ -232,9 +232,41 @@ describe("saved fixture verification: anthropic-docs (A2) and claude-code-docs (
       expect(p.warnings).toEqual([]);
       expect(p.matched_facts).toBe(p.total_facts);
     }
-    expect(pages.reduce((sum, p) => sum + p.matched_facts, 0)).toBe(61);
+    expect(pages.reduce((sum, p) => sum + p.matched_facts, 0)).toBe(97);
+    // The Thinking page: each documented thinking type of 17 models (the matrix), and its two temperature sentences.
+    expect(result.pages.thinking).toMatchObject({ status: "confirmed", matched_facts: 36, total_facts: 36 });
     expect(result.values["claude-opus-5-5"]?.price).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-07" });
     expect(result.values["claude-opus-5-5"]?.default_effort).toEqual({ page: "effort", status: "confirmed", confirmed: "2026-12-07" });
+  });
+
+  it("reads the Thinking table cell by cell: a changed cell, or a temperature the sentences contradict, is a difference on that model", () => {
+    expect([thinkingCell("400 error"), thinkingCell("Thinking off"), thinkingCell("Extended thinking (deprecated)"), thinkingCell("Thinking off at `high` effort or below")])
+      .toEqual([false, true, true, undefined]);
+    const body = readFileSync(join(ANTHROPIC_FIXTURES, "thinking.md"), "utf8");
+    const matrix = thinkingMatrix(body);
+    if ("error" in matrix) throw new Error(matrix.error);
+    expect(matrix.get("Claude Opus 4.5")).toEqual({ adaptive: false, enabled: true, between_tools: false, disabled: true });
+    expect(matrix.get("Claude Opus 4.6")).toEqual({ adaptive: true, enabled: true, between_tools: false, disabled: true });
+    // A cell with a condition states nothing of its type.
+    expect(matrix.get("Claude Sonnet 5.5")).toEqual({ adaptive: true, enabled: false, disabled: false });
+
+    const thinking = anthropicFile.pages.thinking!;
+    const changedCell = body.replace("| Claude Opus 4.5 | Thinking off | 400 error |", "| Claude Opus 4.5 | Thinking off | Adaptive thinking |");
+    expect(changedCell).not.toBe(body);
+    const cell = checkProviderDocsSet({ file: anthropicFile, fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { thinking: okMd(thinking.url, changedCell) }), today: "2026-12-07" });
+    expect(cell.pages.thinking).toMatchObject({ status: "differs" });
+    // The dated and the undated id share the row: both differ.
+    expect(cell.pages.thinking!.differences.map(({ target, field }) => [target, field])).toEqual([
+      ["claude-opus-4-5", "request.messages.thinking_types"],
+      ["claude-opus-4-5-20251101", "request.messages.thinking_types"],
+    ]);
+
+    const wrong = structuredClone(anthropicFile);
+    wrong.request!.messages!.models["claude-opus-4-6"]!.temperature = false;
+    const temperature = checkProviderDocsSet({ file: wrong, fetched: allFixturePages(wrong, ANTHROPIC_FIXTURES), today: "2026-12-07" });
+    expect(temperature.pages.thinking!.differences.map(({ target, field, expected, actual }) => [target, field, expected, actual])).toEqual([
+      ["claude-opus-4-6", "request.messages.temperature", "false", "true"],
+    ]);
   });
 
   it("confirms all 3 saved Claude Code pages (14/14 facts) and reports the guarded control when a sentence is reworded", () => {
@@ -907,14 +939,14 @@ describe("end-to-end publish() and sync() integration", () => {
     const report = await sync({ dataDir, fetch: mockFetchFromMap(fixtureMap), only: "docs", now: () => new Date("2026-12-07T15:00:00Z") });
     expect(report.ok).toBe(true);
     expect(report.upstream.status).toBe("skipped");
-    expect(report.pi.status).toBe("skipped");
     expect(report.docs?.status).toBe("updated");
     expect(existsSync(join(dataDir, "sources/provider-docs.json"))).toBe(true);
     expect(existsSync(join(dataDir, "sources/provider-docs.meta.json"))).toBe(true);
     const stored = ProviderDocsCheckFile.parse(JSON.parse(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")));
     expect(Object.keys(stored.sets).sort()).toEqual(["anthropic-docs", "claude-code-docs"]);
     const status = JSON.parse(readFileSync(join(dataDir, "sync-status.json"), "utf8"));
-    expect(status).toMatchObject({ last_attempt_ok: true, upstream: "unchanged", pi: { status: "unchanged" }, docs: { status: "updated" } });
+    expect(status).toMatchObject({ last_attempt_ok: true, upstream: "unchanged", docs: { status: "updated" } });
+    expect(status).not.toHaveProperty("pi");
 
     // Second run same day -> unchanged.
     const second = await sync({ dataDir, fetch: mockFetchFromMap(fixtureMap), only: "docs", now: () => new Date("2026-12-07T18:00:00Z") });
@@ -924,7 +956,7 @@ describe("end-to-end publish() and sync() integration", () => {
     const outPath = join(tempDataDir(), "gh-output");
     writeFileSync(outPath, "");
     writeStepOutputs(report, outPath);
-    expect(readFileSync(outPath, "utf8")).toBe("docs=updated\npi_revision7=snapshot\n");
+    expect(readFileSync(outPath, "utf8")).toBe("docs=updated\n");
 
     // formatDocsCheckSummary prints a clean markdown table.
     const summaryMd = formatDocsCheckSummary(stored, "2026-12-07T15:00:00.000Z");

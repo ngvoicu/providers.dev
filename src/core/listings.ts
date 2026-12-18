@@ -3,11 +3,11 @@
 // belongs to a provider of the catalog. It is not a set of entries: a listed model need not have one.
 //
 // The sources, in one fixed order: `listed` (groundtruth's discovery, listed.json), `providers.dev` (an authored list
-// or statement, data/authored/listings/), `models.dev` (the imported entries of the provider), `pi.dev` (pi's models
-// of the provider). The models of a listing are every model any of them lists for the provider (since 1.6.0; before,
+// or statement, data/authored/listings/), `models.dev` (the imported entries of the provider). Pi's catalog is not a
+// source (since the request facts of API v3; before, `pi.dev` came last). The models of a listing are every model any of them lists for the provider (since 1.6.0; before,
 // the first source's list was taken whole), and each model names the sources that list it (`listed_by`); each field of
 // a model is from the first source that states it, and the model names that source per field; where the model's entry
-// has a measured input window, neither the vendor's list nor pi gives its window or max_input (since 1.6.1).
+// has a measured input window, the vendor's list gives neither its window nor max_input (since 1.6.1).
 //
 // Nothing here is written into an entry: a listing is a resource of its own, and no value of it reaches an entry's
 // `limit` or a safe value.
@@ -15,7 +15,7 @@
 import { ext, type AuthoredListing, type Catalog, type Issue, type ListedFile, type ListedModel, type ListingFields, type PublishedModel } from "./schema.ts";
 import type { ChangedLedger } from "./changed.ts";
 
-export const LISTING_SOURCES = ["listed", "providers.dev", "models.dev", "pi.dev"] as const;
+export const LISTING_SOURCES = ["listed", "providers.dev", "models.dev"] as const;
 export type ListingSource = (typeof LISTING_SOURCES)[number];
 
 export interface ListingReasoning {
@@ -86,7 +86,7 @@ export interface ListingModel {
   /** The sources whose list names this model, in the fixed order of LISTING_SOURCES. Never empty. Since 1.6.0. */
   listed_by: ListingSource[];
   /** Per-model source dates used by listing-only rows. */
-  changed: { "models.dev": string | null; "pi.dev": string | null };
+  changed: { "models.dev": string | null };
   sources: ListingSources;
 }
 
@@ -210,10 +210,6 @@ export function takeListed(model: ListedModel): Statement {
   return out;
 }
 
-// pi's models of a provider come as plain facts, handed over by the fence (scripts/lib/pi-fence.ts). Their shape is
-// pi's module's; this module imports only the types.
-import type { PiList, PiListModel } from "./pi.ts";
-
 export interface ListingsInput {
   /** The published catalog, after every override and exclusion. */
   catalog: Catalog;
@@ -234,8 +230,6 @@ export interface ListingsInput {
   client?: (raw: string) => { id: string; label: string };
   /** The address models.dev is imported from: the evidence of a value an added entry inherits from models.dev. */
   upstreamSource?: string;
-  /** pi's lists; undefined = no pi data in this dataset. */
-  pi?: { date: string | null; lists: PiList[] };
   /**
    * The entries an override leaves out, with evidence, by ref (`provider/model`): providers.dev states that the
    * provider does not offer them. No source brings one back into its provider's listing. Required, so that no caller
@@ -471,7 +465,6 @@ export function buildListings(input: ListingsInput): { listings: Listing[]; issu
   // Counted, not named: no key of the discovery file reaches /api/v1/meta.
   const unknown = Object.keys(listed).filter((id) => !Object.hasOwn(catalog, id)).length;
   if (unknown > 0) issues.push({ level: "warning", code: "listed-provider-unknown", target: "listed", message: `The discovery file lists ${unknown} provider${unknown === 1 ? "" : "s"} the catalog does not have. ${unknown === 1 ? "Its list is" : "Their lists are"} not published.` });
-  const piLists = new Map((input.pi?.lists ?? []).map((list) => [list.provider, list]));
   const ruledOut = new Map<string, Map<string, PublishedModel>>();
   for (const { ref, model } of input.ruledOut ?? []) {
     const slash = ref.indexOf("/");
@@ -494,7 +487,6 @@ export function buildListings(input: ListingsInput): { listings: Listing[]; issu
     const discovery = Object.hasOwn(listed, providerId) ? listed[providerId] : undefined;
     const left = ruledOut.get(providerId) ?? new Map<string, PublishedModel>();
     const imported = [...Object.keys(provider.models).filter((id) => ext(provider.models[id]!).origin === "upstream"), ...[...left.keys()].filter((id) => !Object.hasOwn(provider.models, id))].sort(byText);
-    const pi = piLists.get(providerId);
 
     // A model an override leaves out with evidence is left out whatever list names it. Where the vendor's own list
     // names one, a person should look at the override again: a warning names it (the id is the override's own).
@@ -534,15 +526,13 @@ export function buildListings(input: ListingsInput): { listings: Listing[]; issu
       ids: importedIds,
       listedAt: input.upstreamChanged?.providers[providerId]?.changed ?? input.upstreamDate,
     });
-    const piIds = pi ? kept("pi.dev", pi.models.map((model) => model.id)) : [];
-    if (piIds.length > 0) present.push({ source: "pi.dev", ids: piIds, listedAt: pi?.changed ?? input.pi?.date ?? null });
     if (present.length === 0) continue;
     const basis = present[0]!.source;
 
     // Every model any list names, once: the highest list's first, in its order, then each next list's new ones. Each
     // list counts a model once: the first time it names it.
     const listedBy = new Map<string, ListingSource[]>();
-    const lists: ListingLists = { listed: null, "providers.dev": null, "models.dev": null, "pi.dev": null };
+    const lists: ListingLists = { listed: null, "providers.dev": null, "models.dev": null };
     for (const { source, ids, listedAt } of present) {
       const once = new Set<string>();
       for (const id of ids) {
@@ -569,14 +559,13 @@ export function buildListings(input: ListingsInput): { listings: Listing[]; issu
     const applied = new Set<number>();
     const inheritedFrom: { text: string; date: string }[] = [];
     const discovered = new Map((discovery?.models ?? []).map((model) => [model.id, model]));
-    const piModels = new Map((pi?.models ?? []).map((model) => [model.id, model]));
     const models = unique.map((id) => {
       const statements: [ListingSource, Statement][] = [];
       const entry = Object.hasOwn(provider.models, id) ? provider.models[id]! : undefined;
       const own = entry ? ext(entry) : undefined;
-      // A measurement counts before a stated value: where the model's entry has a measured input window, neither the
-      // vendor's list nor pi gives the listing a window. Its context_window and max_input are then where the entry
-      // takes them (providers.dev, models.dev), or unknown.
+      // A measurement counts before a stated value: where the model's entry has a measured input window, the vendor's
+      // list gives the listing no window. Its context_window and max_input are then where the entry takes them
+      // (providers.dev, models.dev), or unknown.
       const measured = (own?.limits?.input_window?.measured_tokens ?? null) !== null;
       const found = discovered.get(id);
       if (found) statements.push(["listed", listedStatement(found, measured)]);
@@ -595,10 +584,6 @@ export function buildListings(input: ListingsInput): { listings: Listing[]; issu
           date: input.upstreamChanged?.entries[own.inherited.from]?.changed ?? input.upstreamDate,
         });
       }
-      // pi gives no limit to a model whose entry has a measured window: pi's figure would stand beside, and against,
-      // what providers.dev measured.
-      const fromPi = piModels.get(id);
-      if (fromPi) statements.push(["pi.dev", piStatement(fromPi, measured)]);
       const canonical = entry && typeof entry.canonical_id === "string" ? entry.canonical_id : null;
       const modelsDevChanged = listedBy.get(id)!.includes("models.dev")
         ? entry && own && own.origin !== "added"
@@ -611,7 +596,7 @@ export function buildListings(input: ListingsInput): { listings: Listing[]; issu
         statements,
         entry ? { provider: providerId, model: id } : null,
         canonical,
-        { "models.dev": modelsDevChanged, "pi.dev": fromPi ? fromPi.changed ?? input.pi?.date ?? null : null },
+        { "models.dev": modelsDevChanged },
       );
     });
     if (inheritedFrom.length > 0 && input.upstreamSource) {
@@ -642,15 +627,5 @@ function listedStatement(model: ListedModel, noWindow: boolean): Statement {
     delete out.context_window;
     delete out.max_input;
   }
-  return out;
-}
-
-/** What pi states of a model: its name, window, output limit, input kinds and whether it reasons. A 0 is no statement. */
-function piStatement(model: PiListModel, noLimits = false): Statement {
-  const out: Statement = { name: model.name, input_modalities: kinds(model.input), "reasoning.supported": model.reasoning };
-  if (model.input.length === 0) delete out.input_modalities;
-  if (noLimits) return out;
-  if (Number.isSafeInteger(model.context_window) && model.context_window > 0) out.context_window = model.context_window;
-  if (Number.isSafeInteger(model.max_output) && model.max_output > 0) out.max_output = model.max_output;
   return out;
 }

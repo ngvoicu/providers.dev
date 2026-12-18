@@ -223,14 +223,14 @@ describe.skipIf(!existsSync(join(published, "bundle")) || !existsSync(built("ent
   const tiles = (html: string): string => text(html.slice(html.indexOf('<div class="tiles'), html.indexOf('<section aria-labelledby="limits">')));
   const cacheRows = (html: string): string => text(html.slice(html.indexOf('<h2 id="cache">'), html.indexOf("<h3>Cache evaluations</h3>")));
 
-  it("reports models.dev price conflicts without assigning the same parts to pi.dev", () => {
+  it("reports models.dev price conflicts, and no pi.dev statement now that Pi's catalog is not imported", () => {
     for (const [ref, parts] of [
       ["openrouter/google/gemini-3.8-flash", "Input, Output, Cache read, Other rates"],
       ["vercel/anthropic/claude-fable-5.2", "Other rates"],
     ] as const) {
       const provenance = text(sectionOf(page(ref), "provenance"));
-      expect(provenance, ref).toContain(`Differs from models.dev on ${parts} · pi.dev agrees`);
-      expect(provenance, ref).not.toContain("Differs from models.dev and pi.dev on");
+      expect(provenance, ref).toContain(`Differs from models.dev on ${parts}`);
+      expect(provenance, ref).not.toContain("pi.dev");
     }
   });
 
@@ -312,7 +312,7 @@ describe.skipIf(!existsSync(join(published, "bundle")) || !existsSync(built("ent
     const html = page("github-copilot/claude-opus-5.5");
     expect(tiles(html)).toContain("Cache lifetime, short Unknown — Cache lifetime, long Unknown —");
     expect(text(sectionOf(html, "used-by"))).toContain("Cache lifetime, short cache.short_profile Unknown — Cache lifetime, long cache.long_profile Unknown —");
-    expect(text(sectionOf(html, "pi"))).toContain("Pi's cache lifetimes appear only in the API comparison");
+    expect(html).not.toContain("In Pi's catalog");
     expect(html).not.toContain("limit, price or cache lifetime");
   });
 

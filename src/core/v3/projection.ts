@@ -283,8 +283,35 @@ export function projectReading(reading: Omit<InternalReadingJSON, "comparison" |
   if (price !== undefined) out.price = price;
   const cache = projectCache(reading);
   if (cache !== undefined) out.cache = cache;
+  const request = projectRequest(reading, out.apis);
+  if (request !== undefined) out.request = request;
 
   return Reading.parse(out);
+}
+
+/**
+ * The request blocks, in the order of the reading's APIs (a listing-only reading's by name). A block's keys are a
+ * subset of the reading's APIs; `sources` names only facts the block has, each from another source than `source`;
+ * a stated `thinking_types` names at least one value; and nothing comes from Pi's catalog or a listing.
+ */
+function projectRequest(reading: Pick<InternalReadingJSON, "provider" | "model" | "request">, apis: readonly string[] | undefined): ReadingJSON["request"] {
+  const blocks = reading.request;
+  if (blocks === undefined) return undefined;
+  const ids = Object.keys(blocks);
+  if (ids.length === 0) halt("empty request", reading);
+  if (apis !== undefined && ids.some((id) => !apis.includes(id))) halt("request API not among apis", reading);
+  for (const block of Object.values(blocks)) {
+    // The types already rule both out; the build data is checked all the same.
+    const named: string[] = [block.source, ...Object.values(block.sources ?? {})];
+    if (named.some((source) => source === "pi.dev" || source === "listing")) halt("request source pi.dev or listing", reading);
+    for (const [fact, source] of Object.entries(block.sources ?? {})) {
+      if (source === block.source || (block as Record<string, unknown>)[fact] === undefined) halt("request sources names a fact it need not", reading);
+    }
+    if (block.sources !== undefined && Object.keys(block.sources).length === 0) halt("empty request sources", reading);
+    if (block.thinking_types !== undefined && block.thinking_types !== null && Object.keys(block.thinking_types).length === 0) halt("empty thinking_types", reading);
+  }
+  const order = apis ?? [...ids].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return Object.fromEntries(order.filter((id) => Object.hasOwn(blocks, id)).map((id) => [id, blocks[id]!]));
 }
 
 /** Order readings strictly by offer position (when listed) and project a full provider shard. */

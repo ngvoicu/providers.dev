@@ -118,6 +118,7 @@ export const QUOTED = [
   "audio_input",
   "price_conditions",
   "max_output",
+  "temperature",
 ] as const;
 
 export type Quoted = (typeof QUOTED)[number];
@@ -203,6 +204,31 @@ const DocsRecord = z.strictObject({
 
 export type DocsRecord = z.infer<typeof DocsRecord>;
 
+/** The `thinking.type` values a request can send on Anthropic's Messages API. */
+export const THINKING_TYPES = ["adaptive", "enabled", "between_tools", "disabled"] as const;
+export type ThinkingType = (typeof THINKING_TYPES)[number];
+
+/**
+ * What one model accepts on one API, as a page states it: a row of the page's table, read cell by cell. A value the
+ * page states only under a condition the fact cannot carry is left out (unknown), never written as true or false.
+ */
+const RequestRecord = z.strictObject({
+  /** The row of the page's table that speaks of the model. */
+  row: z.string().min(1),
+  /** Per thinking.type value: true accepted, false rejected (a 400 error). */
+  thinking_types: z.partialRecord(z.enum(THINKING_TYPES), z.boolean()).optional(),
+  /** A non-default temperature is accepted on `api_version`. Rests on the page's `temperature` quotes. */
+  temperature: z.boolean().optional(),
+});
+export type RequestRecord = z.infer<typeof RequestRecord>;
+
+/** What the set's pages state of requests on one API: the page, the API version the facts hold for, and each model. */
+const RequestSection = z.strictObject({
+  page: pageId,
+  api_version: z.string().min(1),
+  models: z.record(nonEmptyModelKey, RequestRecord),
+});
+
 export const ProviderDocsFile = z
   .strictObject({
     /** The set's id, `<file name>-docs`: shown in /api/v1/meta. */
@@ -220,6 +246,8 @@ export const ProviderDocsFile = z
     quotes: z.array(z.strictObject({ page: pageId, states: z.enum(QUOTED), text: z.string().min(1), control: z.string().min(1).optional() })).default([]),
     /** Rows of the pages' tables that have no record, each with its reason. */
     not_taken: z.array(z.strictObject({ rows: z.array(z.string().min(1)).min(1), reason: z.string().min(1) })).default([]),
+    /** What the pages state a request on an API accepts, per API and model id. Optional. */
+    request: z.record(z.string().min(1), RequestSection).optional(),
   })
   .superRefine((file, ctx) => {
     const page = (id: string, path: (string | number)[]): void => {
@@ -367,6 +395,15 @@ export const ProviderDocsFile = z
               ctx.addIssue({ code: "custom", path: at("price", "rows", rowIndex, "cache_read"), message: "anthropic-docs price rows must specify cache_read." });
             }
           });
+        }
+      }
+    }
+    for (const [api, section] of Object.entries(file.request ?? {})) {
+      page(section.page, ["request", api, "page"]);
+      for (const [id, record] of Object.entries(section.models)) {
+        needs(record.temperature, "temperature", section.page, ["request", api, "models", id, "temperature"]);
+        if (record.thinking_types !== undefined && Object.keys(record.thinking_types).length === 0) {
+          ctx.addIssue({ code: "custom", path: ["request", api, "models", id, "thinking_types"], message: "Leave thinking_types out where the page states no value; never write it empty." });
         }
       }
     }

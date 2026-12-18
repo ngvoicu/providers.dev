@@ -24,6 +24,12 @@ export const GROUP_LABELS: Record<Group, string> = {
   no_entry: "no entry",
 };
 
+/**
+ * The model a Pi provider's route is asked for in the unlisted case: an id made up so that providers.dev lists no
+ * model by it, never one read from Pi's catalog.
+ */
+export const UNLISTED_PI_MODEL = "unlisted-fixture-model";
+
 export interface Case { label: string; situation: Situation }
 export interface CheckedRoute { id: string; group: Group; route: Route; cases: Case[] }
 
@@ -38,6 +44,7 @@ interface Summary {
   safe: { price: { source: string | null; sources: Array<{ source: string; tiers: Array<{ input_tokens_above: number }> | null }> } };
   request_controls: { items: Array<{ id: string; options: Array<{ value: unknown }> | null }> };
 }
+/** A Pi route of meta.directory.pi_routes, as the dataset's pi_providers lay it out (datasetFromV3). */
 interface PiProvider { pi_provider: string; api_key: { providers: string[] } | null; login: { providers: string[] } | null }
 
 /** One option of a request control, as the facts of a situation: a lifetime or a service tier, never both. */
@@ -104,8 +111,21 @@ function casesOf(summaries: Summary[], at: string): Case[] {
   return cases;
 }
 
+/**
+ * A Pi provider's route, by one way in, to UNLISTED_PI_MODEL. Throws where an entry has the id, or the route reaches an
+ * entry or a listed model, since the case would then not be of a model providers.dev does not list.
+ */
+export function unlistedPiRoute(data: Dataset, kind: "pi_key" | "pi_login", piProvider: string): Extract<Route, { kind: "pi_key" | "pi_login" }> {
+  const named = (data.summaries as Summary[]).find((one) => one.model === UNLISTED_PI_MODEL);
+  if (named) throw new Error(`the entry ${named.ref} has the unlisted Pi model's id: it must be one no entry or listed model has`);
+  const route = { kind, pi_provider: piProvider, pi_model: UNLISTED_PI_MODEL };
+  const reached = entriesOf(data, route);
+  if (reached.length > 0) throw new Error(`${piProvider}/${UNLISTED_PI_MODEL} (${kind}) reaches ${reached.join(", ")}: the unlisted Pi model's id must be one no entry or listed model has`);
+  return route;
+}
+
 /** Every route in scope, with its cases; `only` keeps the routes whose entries or Pi provider it names (a provider or a ref). */
-export function routesOf(data: Dataset, piModels: Record<string, Record<string, unknown>>, only?: string): CheckedRoute[] {
+export function routesOf(data: Dataset, only?: string): CheckedRoute[] {
   const summaries = data.summaries as Summary[];
   const byRef = new Map(summaries.map((one) => [one.ref, one]));
   const byProvider = new Map<string, Summary[]>();
@@ -151,12 +171,11 @@ export function routesOf(data: Dataset, piModels: Record<string, Record<string, 
       if (summary.price_from && byRef.has(summary.price_from)) push("fallback", `${summary.ref} + ${summary.price_from}`, { kind: "provimux", model: summary.model, accounts: [account("login", summary.ref, id), account("key", summary.price_from, splitRef(summary.price_from)!.provider)] });
     }
   }
-  // No entry, per kind: a Pi model no summary is for (one per Pi provider and way in), and a gateway model whose accounts name no entry.
+  // No entry, per kind: a model providers.dev does not list (one per Pi provider of the directory's Pi routes and way
+  // in), and a gateway model whose accounts name no entry.
   for (const provider of pi) {
     for (const [kind, way] of [["pi_key", provider.api_key], ["pi_login", provider.login]] as const) {
-      if (!way) continue;
-      const model = Object.keys(piModels[provider.pi_provider] ?? {}).sort().find((id) => entriesOf(data, { kind, pi_provider: provider.pi_provider, pi_model: id }).length === 0);
-      if (model) push("no_entry", `${provider.pi_provider}/${model} (${kind === "pi_key" ? "key" : "login"}, no entry)`, { kind, pi_provider: provider.pi_provider, pi_model: model });
+      if (way) push("no_entry", `${provider.pi_provider}/${UNLISTED_PI_MODEL} (${kind === "pi_key" ? "key" : "login"}, no entry)`, unlistedPiRoute(data, kind, provider.pi_provider));
     }
   }
   for (const [providers, access] of [[PROVIMUX_LOGIN_PROVIDERS, "login"], [PROVIMUX_KEY_PROVIDERS, "key"]] as const) {

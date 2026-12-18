@@ -17,7 +17,7 @@ const temp = mkdtempSync(join(tmpdir(), "providers-v3-examples-"));
 const read = (file: string): unknown => JSON.parse(readFileSync(join(temp, "published", file), "utf8"));
 const schema = One(ProviderReadings);
 try {
-  for (const name of ["upstream", "authored", "sources", "pi", "sync-status.json"]) {
+  for (const name of ["upstream", "authored", "sources", "sync-status.json"]) {
     if (existsSync(join(DATA, name))) symlinkSync(join(DATA, name), join(temp, name));
   }
   const report = publish({ dataDir: temp, rootDir: ROOT, now: () => new Date(FIXTURE_GENERATED_AT), v3: true });
@@ -72,6 +72,11 @@ try {
       return [data, ext(model)] as const;
     });
     const internal = buildReadings("openai", built, listing, offers);
+    // What an API accepts does not change with the instant: the blocks are the publication's own.
+    for (const reading of internal.readings) {
+      const request = openai.readings.find(({ model }) => model === reading.model)?.request;
+      if (request) reading.request = request;
+    }
     const data = projectProviderReadings(internal);
     alternatives.set(name, schema.parse({ meta, data }));
   }
@@ -100,6 +105,11 @@ try {
     fableCache.profiles["1h"].through = { "agent+cliproxyapi": { rely_on_s: 3300, hits: 18, checks: 20 } };
   }
   alternatives.set("fixture_client_through", schema.parse({ meta: { contract_version, dataset_version, generated_at }, data: claudeSub }));
+
+  // Synthetic withheld request fact (`null`: sources of the same rank disagree). Never applied to the live reading.
+  const withheld = structuredClone(all.get("claude-subscription")!);
+  withheld.readings.find(({ model }) => model === "claude-opus-4-5-20251101")!.request!.messages!.thinking_types = null;
+  alternatives.set("fixture_request_withheld", schema.parse({ meta: { contract_version, dataset_version, generated_at }, data: withheld }));
 
   const fixtureDirectory = {
     providers: [...chosen].sort(),

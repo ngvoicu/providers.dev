@@ -179,14 +179,14 @@ describe("resolve: an entry added to a subscription has a basis", () => {
     }
   });
 
-  it("adds a model Pi's catalog lists for the plan, opted into on a provider that cites Pi: the API list price as a reference, no cache", () => {
-    const pi: Evidence[] = [{ kind: "listed", url: "https://pi.dev/api/models", date: "2026-12-11", note: "Pi's catalog lists listed-model for vendor." }];
+  it("adds a model the vendor's own page lists for the plan, opted into on a provider that cites that page: the API list price as a reference, no cache", () => {
+    const page: Evidence[] = [{ kind: "listed", url: "https://vendor.ai/plans/models", date: "2026-12-11", note: "The plan's page lists listed-model." }];
     const priced = upstream();
     priced.lab!.models["model-a"]!.cost = { text: { input: { price: 3, cache: { read: 0.15 } }, output: { price: 15 } } };
     priced.lab!.models["model-a"]!.capabilities = { cache: { implicit: { min_tokens: 4096 } } };
-    const piVendor = (models: AuthoredProvider["models"], cites = true): AuthoredProvider => ({ ...vendor(models), evidence: cites ? [...evidence, ...pi] : evidence });
-    const authored = { id: "listed-model", inherits: "lab/model-a", fields: { capabilities: { reasoning: { supported: true, effort: ["low", "high"] } } }, evidence: pi };
-    const { catalog, issues } = resolve(input([], { upstream: priced, additions: [piVendor([authored])] }));
+    const pageVendor = (models: AuthoredProvider["models"], cites = true): AuthoredProvider => ({ ...vendor(models), evidence: cites ? [...evidence, ...page] : evidence });
+    const authored = { id: "listed-model", inherits: "lab/model-a", fields: { capabilities: { reasoning: { supported: true, effort: ["low", "high"] } } }, evidence: page };
+    const { catalog, issues } = resolve(input([], { upstream: priced, additions: [pageVendor([authored])] }));
     expect(issues.filter((issue) => issue.target.startsWith("vendor/"))).toEqual([]);
     const model = catalog.vendor!.models["listed-model"]!;
     expect(model).toMatchObject({ name: "Model A", canonical_id: "lab/model-a", capabilities: { reasoning: { effort: ["low", "high"] } } });
@@ -196,8 +196,11 @@ describe("resolve: an entry added to a subscription has a basis", () => {
     expect((model.capabilities as { cache?: unknown }).cache).toBeUndefined();
     expect(ext(model).cache.documented.modes.implicit.support).toBe("unknown");
     expect(ext(model).safe.cache_short.value).toBeNull();
-    // The provider opts in by citing Pi's catalog itself; a model naming no API entry is judged by the other rules.
-    for (const provider of [piVendor([authored], false), piVendor([{ id: "listed-model", evidence: pi }])]) {
+    // The provider opts in by citing the page itself; a model naming no API entry is judged by the other rules; and
+    // Pi's catalog, which is not imported, is no basis whoever cites it.
+    const pi: Evidence[] = [{ kind: "listed", url: "https://pi.dev/api/models", date: "2026-12-11", note: "Pi's catalog lists listed-model for vendor." }];
+    const viaPi: AuthoredProvider = { ...vendor([{ ...authored, evidence: pi }]), evidence: [...evidence, ...pi] };
+    for (const provider of [pageVendor([authored], false), pageVendor([{ id: "listed-model", evidence: page }]), viaPi]) {
       const refused = resolve(input([], { upstream: priced, additions: [provider] }));
       expect(refused.catalog.vendor!.models["listed-model"]).toBeUndefined();
       expect(refused.issues).toContainEqual(expect.objectContaining({ level: "error", code: "entry-without-basis", target: "vendor/listed-model" }));

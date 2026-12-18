@@ -37,8 +37,8 @@ import {
 } from "../scripts/lib/clients-check/gateway.ts";
 import { accountMarkerProblems, addsNullRows, gatewayDifferences, gatewayNamesOf, gatewayRows, provimuxColumn, provimuxEntryOf, rowCounts, unroutedRows, UNNAMED_TYPES, type RowOf } from "../scripts/lib/clients-check/provimux-names.ts";
 import { emptyCounts, reportText, type Report } from "../scripts/lib/clients-check/report.ts";
-import { GROUPS, routesOf, unreachedSubscriptions } from "../scripts/lib/clients-check/routes.ts";
-import type { Dataset } from "../scripts/lib/reference-reader.ts";
+import { GROUPS, routesOf, UNLISTED_PI_MODEL, unreachedSubscriptions } from "../scripts/lib/clients-check/routes.ts";
+import { entriesOf, type Dataset } from "../scripts/lib/reference-reader.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
 
 const examples = JSON.parse(readFileSync(join(ROOT, "tests", "fixtures", "reading-examples-v1.json"), "utf8")) as { dataset: Dataset };
@@ -171,15 +171,40 @@ describe("what counts as a difference", () => {
 });
 
 describe("the routes and their cases, from the data", () => {
-  const piModels = { acme: { "acme-large": {}, "acme-unlisted": {} } };
-  const routes = routesOf(examples.dataset, piModels);
+  const routes = routesOf(examples.dataset);
   const byId = new Map(routes.map((one) => [one.id, one]));
 
-  it("Pi's routes with a key and with a login, and a Pi model no entry is for", () => {
+  it("Pi's routes with a key and with a login", () => {
     expect(byId.get("acme/acme-large (key)")?.group).toBe("pi_key");
     expect(byId.get("acme/mini (key)")?.route).toEqual({ kind: "pi_key", pi_provider: "acme", pi_model: "mini" });
     expect(byId.get("acme/acme-large (login)")?.group).toBe("pi_login");
-    expect(byId.get("acme/acme-unlisted (key, no entry)")?.group).toBe("no_entry");
+  });
+
+  it("the unlisted case of every Pi route and way in is the made-up model, which reaches no entry and no listed model", () => {
+    const unlisted = routes.filter((one) => one.group === "no_entry" && one.route.kind !== "provimux");
+    expect(unlisted.map((one) => [one.id, one.route])).toEqual([
+      [`acme/${UNLISTED_PI_MODEL} (key, no entry)`, { kind: "pi_key", pi_provider: "acme", pi_model: UNLISTED_PI_MODEL }],
+      [`acme/${UNLISTED_PI_MODEL} (login, no entry)`, { kind: "pi_login", pi_provider: "acme", pi_model: UNLISTED_PI_MODEL }],
+      [`other/${UNLISTED_PI_MODEL} (key, no entry)`, { kind: "pi_key", pi_provider: "other", pi_model: UNLISTED_PI_MODEL }],
+      [`google/${UNLISTED_PI_MODEL} (key, no entry)`, { kind: "pi_key", pi_provider: "google", pi_model: UNLISTED_PI_MODEL }],
+    ]);
+    for (const one of unlisted) expect(entriesOf(examples.dataset, one.route), one.id).toEqual([]);
+  });
+
+  it("stops where the made-up model is any entry's id, or a Pi route to it reaches an entry or a listed model", () => {
+    const summaries = examples.dataset.summaries as Array<{ ref: string; provider: string; model: string; pi: unknown }>;
+    const large = summaries.find((one) => one.ref === "acme/acme-large")!;
+    // An entry with the id, on a provider of a Pi route or of none.
+    for (const provider of ["acme", "nobody"]) {
+      const entry = { ...examples.dataset, summaries: [...summaries, { ...large, ref: `${provider}/${UNLISTED_PI_MODEL}`, provider, model: UNLISTED_PI_MODEL, pi: null }] };
+      expect(() => routesOf(entry), provider).toThrow(`the entry ${provider}/${UNLISTED_PI_MODEL} has the unlisted Pi model's id: it must be one no entry or listed model has`);
+    }
+    // An entry Pi names by the id, under another of its own.
+    const alias = { ...examples.dataset, summaries: summaries.map((one) => (one === large ? { ...one, pi: { ref: `acme/${UNLISTED_PI_MODEL}` } } : one)) };
+    expect(() => routesOf(alias)).toThrow(`acme/${UNLISTED_PI_MODEL} (pi_key) reaches acme/acme-large: the unlisted Pi model's id must be one no entry or listed model has`);
+    const listings = (examples.dataset.listings as Array<{ provider: string; models: unknown[] }>).map((one) => (one.provider === "acme-plan" ? { ...one, models: [...one.models, { id: UNLISTED_PI_MODEL, entry: null }] } : one));
+    const listed = { ...examples.dataset, listings };
+    expect(() => routesOf(listed)).toThrow(`acme/${UNLISTED_PI_MODEL} (pi_login) reaches acme-plan/${UNLISTED_PI_MODEL}`);
   });
 
   it("each fact the entry's data distinguishes varied alone, then each threshold at its edge with no option and with each option", () => {
@@ -208,7 +233,7 @@ describe("the routes and their cases, from the data", () => {
   });
 
   it("--only keeps the routes of a provider or a ref", () => {
-    const only = routesOf(examples.dataset, piModels, "acme-plan");
+    const only = routesOf(examples.dataset, "acme-plan");
     expect(only.map((one) => one.id).sort()).toEqual(["acme/acme-large (login)", "acme/acme-old (login)", "acme/acme-pro (login)"]);
   });
 });
@@ -238,7 +263,7 @@ describe("the cases of a route whose two entries state thresholds and options", 
     listings: [],
     pi_providers: [],
   };
-  const routes = routesOf(dataset, {});
+  const routes = routesOf(dataset);
   const factsOf = (id: string) => routes.find((one) => one.id === id)!.cases.map(({ label, situation }) => [label, situation.input_tokens, situation.lifetime, situation.service_tier, situation.at] as const);
 
   it("each fact alone first, as before; then each threshold at it and one above, alone and with each option alone; every request once", () => {
@@ -461,7 +486,7 @@ describe("Google AI Ultra on gateway protocol 3: the login's routes, and the ent
     listings: [{ provider: "google-ai-ultra", models: ULTRA.map((id) => ({ id, aliases: [], variants: [], entry: { provider: "google-ai-ultra", model: id } })) }],
     pi_providers: [{ pi_provider: "google-ai-ultra", api_key: null, login: { providers: ["google-ai-ultra"] } }],
   };
-  const routes = routesOf(dataset, { "google-ai-ultra": Object.fromEntries(ULTRA.map((model) => [model, {}])) });
+  const routes = routesOf(dataset);
   const byId = new Map(routes.map((one) => [one.id, one]));
   const ultra = SCRATCH_ACCOUNTS["google-ai-ultra"]!;
   const differencesOf = (list: GatewayList, ref: string) => gatewayDifferences(dataset, ref, gatewayRows(dataset, list, ref), SCRATCH_ACCOUNTS[ref.split("/")[0]!]!.choice === true, accountMarkerProblems(list));

@@ -360,12 +360,12 @@ describe("published /api/v3/ OpenAPI, build-time proofs, and pinned examples.jso
     for (const id of publishedMet) expect(observedMet.has(id)).toBe(true);
   });
 
-  it("keeps pinned v3 examples.json (213 worked cases) valid and checksum-pinned", () => {
+  it("keeps pinned v3 examples.json (217 worked cases) valid and checksum-pinned", () => {
     const bytes = readFileSync(join(ROOT, "data/examples/examples.json"));
-    expect(createHash("sha256").update(bytes).digest("hex")).toBe("ec44ac1e9249369a85469e61e207cf39bf7c8035a2b34157ece66ec9b022b1a7");
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe("aa1989a86ca7386d060d45adc20e1f0d5c4f463b2a321ab5da8fa9cf7559866a");
     const fixture = Examples.parse(JSON.parse(bytes.toString("utf8")));
     expect(fixture.contract_version).toBe(3);
-    expect(fixture.cases).toHaveLength(213);
+    expect(fixture.cases).toHaveLength(217);
     expect(fixture.providers).toHaveLength(40);
   });
 

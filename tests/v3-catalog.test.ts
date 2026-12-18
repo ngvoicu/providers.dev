@@ -107,10 +107,11 @@ describe("v3 snapshot schemas", () => {
     }
   });
 
-  it("publishes the independently changed dates of Gemini Flash", () => {
+  it("publishes the independently changed dates of Gemini Flash, and no Pi date on any entry", () => {
     const summary = index.entries.find(({ provider, model }) => provider === "google" && model === "gemini-3.8-flash")!;
+    expect(index.entries.filter(({ changed }) => changed["pi.dev"] !== null)).toEqual([]);
     expect({ changed: summary.changed, verified: summary.verified }).toEqual({
-      changed: { "models.dev": "2026-12-11", "providers.dev": "2026-11-30", "pi.dev": "2026-11-20" },
+      changed: { "models.dev": "2026-12-11", "providers.dev": "2026-11-30", "pi.dev": null },
       verified: "2026-11-30",
     });
   });
@@ -260,10 +261,10 @@ describe("v3 claims and catalog coverage", () => {
     expect(withheldAll[ref]).toEqual([{ meter: "text.input", when: {}, reason: "unsupported_condition", fields: ["input_images"] }]);
   });
 
-  it("keeps primary conflicts separate from comparably scoped Pi drift", () => {
+  it("keeps primary conflicts, and no client drift now that Pi's catalog is not imported", () => {
     const summary = index.entries.find((row) => row.provider === "openai" && row.model === "gpt-6.2-astra")!;
     expect(summary.source_conflicts).toEqual([]);
-    expect(summary.client_drift).toEqual(["input_window"]);
+    expect(index.entries.filter(({ client_drift }) => client_drift.length > 0)).toEqual([]);
     expect(summary).toMatchObject({
       price: { input: 8, output: 40, basis: "per_use", conditional: true },
       evaluation_count: 6,
@@ -275,7 +276,6 @@ describe("v3 claims and catalog coverage", () => {
     expect(openAI.effort_updates).toEqual({ responses: true });
     expect(openAI.effort_levels).toEqual(["low", "medium", "high", "xhigh", "max"]);
     expect(index.entries.some(({ source_conflicts }) => source_conflicts.length > 0)).toBe(true);
-    expect(index.entries.some(({ source_conflicts, client_drift }) => source_conflicts.some((quantity) => client_drift.includes(quantity)))).toBe(true);
   });
 
   it("validates access, billing, and reference independently on the full subscription cohort", () => {

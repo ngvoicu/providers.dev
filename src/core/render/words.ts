@@ -3,10 +3,9 @@ import type { Summary } from "../entries.ts";
 import type { PricingRule } from "../policy-contract.ts";
 import { escapeHtml as e, exact, isStale, plural, usdUnrounded, type Today } from "../format.ts";
 import type { Json } from "../merge.ts";
-import type { PiSummary } from "../pi.ts";
 import type { SafeQuantity, SafeValue } from "../safe.ts";
 import { blankText, safeCompact, sourceName, safeTitle, safeWarning, span, warnId } from "../safe-view.ts";
-import type { MetaPi, ModelExtension, Provenance, PublishedEvidence } from "../schema.ts";
+import type { ModelExtension, Provenance, PublishedEvidence } from "../schema.ts";
 
 export const UNKNOWN = '<span class="unknown" title="The source does not say. Unknown is not zero and not unlimited.">Unknown</span>';
 
@@ -36,24 +35,6 @@ export function dateTag(date: string | null, today: Today): string {
 export function importedChangedTitle(source: "models.dev" | "pi.dev", date: string): string {
   if (source === "models.dev") return date === "2026-11-13" ? "Unchanged in models.dev since 2026-11-13 (first import)." : "Last changed in models.dev on this date.";
   return date === "2026-11-20" ? "Unchanged in Pi's catalog since 2026-11-20 (first import)." : "Last changed in Pi's catalog on this date.";
-}
-
-/**
- * Whether pi's feed was checked again after the fetch: `checked_at` a later instant than `fetched_at`, however spelled.
- * The home page's footer says the check only then: on the fetch itself, checked_at is fetched_at.
- */
-export function piRechecked(meta: MetaPi | undefined): boolean {
-  const snapshot = meta?.snapshot;
-  return snapshot ? Date.parse(snapshot.checked_at) > Date.parse(snapshot.fetched_at) : false;
-}
-
-/** The same sourcing rule in the catalog section and the pi.dev badge on entry and list pages. */
-export const PI_SOURCE_NOTE = "The Source column names pi.dev for limits and prices where they apply. Pi's prices, including zero, never replace subscription reference prices. Pi's cache lifetimes appear only in the API comparison and never set a safe lifetime.";
-
-/** The pi.dev mark of an entry Pi's catalog also lists, with its meaning in the title. */
-export function piMark(pi: PiSummary): string {
-  const named = pi.match === "alias" ? `, as ${pi.ref}` : "";
-  return `<span class="origin pi" title="${e(`Pi's model catalog (pi.dev) also lists this entry${named}. Imported, not verified by providers.dev. ${PI_SOURCE_NOTE}`)}">pi.dev</span>`;
 }
 
 /** How a provider's prompt cache is switched on, in plain words. The data and the API keep models.dev's names: implicit, explicit. */

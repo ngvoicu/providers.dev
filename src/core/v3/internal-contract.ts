@@ -28,6 +28,7 @@ import {
   Provider,
   Quantity,
   Ref,
+  RequestFacts,
   S,
   Setting,
   Source,
@@ -198,6 +199,8 @@ export const InternalReading = InternalModel.extend({
   offers: z.array(Offer),
   pi: z.array(Pair),
   comparison: O({ input_window: Comparison, max_output: Comparison }),
+  /** What each checked API accepts in a request (src/core/v3/request.ts). Absent: no checked API serves the model. */
+  request: z.record(S, RequestFacts).optional(),
 });
 export const InternalProviderReadings = O({
   provider: Provider,

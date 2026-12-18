@@ -4,11 +4,10 @@
 // gives over the summaries, the listings and Pi's providers the readings were made from. `compareReadings` runs both
 // over every entry, every listed model, every way Pi reaches one and the consistency check's routes, each in every case
 // its own data distinguishes (each size, lifetime, service tier, instant, and a gateway that adds nothing or cannot say),
-// and lists every difference. Run by tests/readings.test.ts over the build's dataset and by scripts/compare-readings.ts
-// over the live one.
+// and lists every difference. Run by tests/readings.test.ts over the build's dataset.
 import { heldOf, PROVIMUX_READER_CLIENT as PROVIMUX_CLIENT, readFromReadings } from "../../src/core/reading.ts";
 import type { ProviderReadings } from "../../src/core/readings.ts";
-import { routesOf } from "./clients-check/routes.ts";
+import { routesOf, unlistedPiRoute } from "./clients-check/routes.ts";
 import { read, splitRef, type Dataset, type GatewayAccount, type Route, type Situation, type Values } from "./reference-reader.ts";
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -111,10 +110,10 @@ export interface Comparison {
 /**
  * Both readers over the whole dataset. Routes: every entry and every listed model as a gateway account names it (with
  * adds {} and adds null, and the gateway's client and none), every way Pi names a model (each Pi provider, sign-in and
- * model id the readings carry, and Pi's own catalog where it is given), and the consistency check's routes (R8 among
- * them: a login and its API fallback, an account that names nothing).
+ * model id the readings carry, and on each Pi provider a model providers.dev does not list), and the consistency
+ * check's routes (R8 among them: a login and its API fallback, an account that names nothing).
  */
-export function compareReadings(dataset: Dataset, readings: readonly ProviderReadings[], piModels: Record<string, Record<string, unknown>> = {}): Comparison {
+export function compareReadings(dataset: Dataset, readings: readonly ProviderReadings[]): Comparison {
   const meta = dataset.meta as { dataset_version: string; generated_at: string };
   const generatedAt = meta.generated_at;
   const held = heldOf(generatedAt, readings, dataset.pi_providers);
@@ -162,14 +161,19 @@ export function compareReadings(dataset: Dataset, readings: readonly ProviderRea
     for (const one of provider.readings) if (!one.entry) run("listed", one.ref, { kind: "provimux", model: one.model, accounts: [account(one.ref, {})] }, [{ input_tokens: 0, lifetime: null, service_tier: null, at: generatedAt }], [undefined]);
     run("listed", `${provider.provider}/not-a-model`, { kind: "provimux", model: "not-a-model", accounts: [account(`${provider.provider}/not-a-model`, {})] }, [{ input_tokens: 0, lifetime: null, service_tier: null, at: generatedAt }], [undefined]);
   }
-  // Every way Pi names a model: the ids the readings carry, those the summaries' Pi blocks name, and Pi's own catalog.
+  // Every way Pi names a model: the ids the readings carry, those the summaries' Pi blocks name, and on each Pi provider
+  // (the directory's Pi routes, laid out as pi_providers) the unlisted model, by both ways in.
   const piRoutes = new Set<string>();
   for (const one of readings.flatMap((provider) => provider.readings)) for (const pi of one.pi) piRoutes.add(JSON.stringify([pi.sign_in === "api_key" ? "pi_key" : "pi_login", pi.provider, pi.model]));
   for (const one of summaries) {
     const split = one.pi ? splitRef(one.pi.ref) : null;
     if (split) for (const kind of ["pi_key", "pi_login"]) piRoutes.add(JSON.stringify([kind, split.provider, split.model]));
   }
-  for (const [provider, models] of Object.entries(piModels)) for (const model of Object.keys(models)) for (const kind of ["pi_key", "pi_login"]) piRoutes.add(JSON.stringify([kind, provider, model]));
+  for (const { pi_provider } of dataset.pi_providers as Array<{ pi_provider: string }>) {
+    for (const kind of ["pi_key", "pi_login"] as const) {
+      piRoutes.add(JSON.stringify([kind, pi_provider, unlistedPiRoute(dataset, kind, pi_provider).pi_model]));
+    }
+  }
   for (const key of piRoutes) {
     const [kind, pi_provider, pi_model] = JSON.parse(key) as ["pi_key" | "pi_login", string, string];
     const route: Route = { kind, pi_provider, pi_model };
@@ -177,6 +181,6 @@ export function compareReadings(dataset: Dataset, readings: readonly ProviderRea
     run("pi", `${pi_provider}/${pi_model} (${kind})`, route, eachAlone(dimensionsOf(reached, generatedAt), generatedAt), [undefined]);
   }
   // The consistency check's routes and cases (scripts/lib/clients-check/routes.ts).
-  for (const one of routesOf(dataset, piModels)) run("check", `${one.group}: ${one.id}`, one.route, one.cases.map((item) => item.situation), [undefined]);
+  for (const one of routesOf(dataset)) run("check", `${one.group}: ${one.id}`, one.route, one.cases.map((item) => item.situation), [undefined]);
   return result;
 }

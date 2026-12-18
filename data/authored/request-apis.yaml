@@ -1,0 +1,88 @@
+# data/authored/request-apis.yaml
+# The provider APIs providers.dev has checked against the provider's own documentation. A reading's `request` block for
+# an API is published only for a provider and API listed here (src/core/v3/request.ts): for an entry that has the API,
+# for a listing-only model whose models.dev record has it, and for a model the provider's documentation states a
+# request fact of on it. A block states what the API accepts, never what a client chooses to send.
+#
+#   api_version     the version the block's facts hold for, where the provider versions its API by request header.
+#   same_api_as     the provider whose API this is, model for model: the block takes that provider's facts for the same
+#                   model id, and its own source is providers.dev, which states the sameness.
+#   reason, evidence
+#                   why the provider and API are listed.
+#
+# Every other provider and API is left out until it is checked against its provider's documentation.
+anthropic:
+  messages:
+    api_version: "2023-06-01"
+    reason: >-
+      Anthropic's Messages API, on the version providers.dev's clients send. Anthropic documents the thinking types and
+      the sampling parameters each model accepts on it (data/authored/provider-docs/anthropic.yaml, page thinking).
+    evidence:
+      - kind: documented
+        url: https://platform.claude.com/docs/en/api/versioning
+        date: "2026-12-18"
+        note: >-
+          "When making API requests, you must send an `anthropic-version` request header." Version history:
+          2026-10-21 (the temperature, top_p and top_k request parameters are removed) and 2023-06-01.
+      - kind: documented
+        url: https://platform.claude.com/docs/en/build-with-claude/thinking
+        date: "2026-12-18"
+        note: >-
+          "The following table shows what each model does with each `thinking` value a request can send." Also the
+          models that refuse a non-default temperature, and the rule for older models on versions before 2026-10-21.
+claude-subscription:
+  messages:
+    api_version: "2023-06-01"
+    same_api_as: anthropic
+    reason: >-
+      Claude Code with a Claude Pro or Max login sends its requests to Anthropic's own Messages API, api.anthropic.com
+      /v1/messages, with the login's token and the same anthropic-version header: the same API as anthropic's, model
+      for model.
+    evidence:
+      - kind: documented
+        url: https://code.claude.com/docs/en/llm-gateway-protocol
+        date: "2026-12-18"
+        note: >-
+          API formats: "Anthropic Messages | ANTHROPIC_BASE_URL | /v1/messages, /v1/messages/count_tokens (optional) |
+          anthropic-beta and anthropic-version request headers, plus Authorization when a claude.ai login authenticates
+          the request to Anthropic". Request headers: "anthropic-version | API version, currently 2023-06-01"; with a
+          claude.ai login and no gateway credential, "Authorization carries the login's token". Direct connections:
+          "The requests go to api.anthropic.com".
+openai:
+  responses:
+    reason: >-
+      OpenAI's Responses API. Its reference documents the request's tool definitions, a function tool's strict flag
+      among them.
+    evidence:
+      - kind: documented
+        url: https://developers.openai.com/api/reference/resources/responses/methods/create
+        date: "2026-12-18"
+        note: >-
+          "Create a model response", post /responses. Body parameter tools: "Function object { name, parameters,
+          strict, 6 more }"; strict: "Whether strict parameter validation is enforced for this function tool."
+moonshotai:
+  chat-completions:
+    reason: >-
+      Moonshot's Chat API on api.moonshot.ai, the base URL of moonshotai in models.dev. Its tool-use guide documents a
+      function's strict parameter, which models.dev records as accepted.
+    evidence:
+      - kind: documented
+        url: https://platform.kimi.ai/docs/api/tool-use
+        date: "2026-12-18"
+        note: >-
+          "Each function also supports a `strict` parameter (boolean, optional)": true is the default ("omitting is
+          equivalent to `true`"), and false "must be explicitly passed". The examples call
+          https://api.moonshot.ai/v1/chat/completions.
+moonshotai-cn:
+  chat-completions:
+    reason: >-
+      Moonshot's Chat API on api.moonshot.cn, the base URL of moonshotai-cn in models.dev. Its Chinese tool-use guide
+      documents a function's strict parameter, which models.dev records as accepted.
+    evidence:
+      - kind: documented
+        url: https://platform.kimi.com/docs/api/tool-use
+        date: "2026-12-18"
+        note: >-
+          "此外，每个 function 支持 `strict` 参数（boolean 类型，可选）": true is the default ("默认，不传等价于 `true`"),
+          and false must be passed ("需显式传入"). The examples call https://api.moonshot.cn/v1/chat/completions
+          (platform.moonshot.cn/docs redirects to platform.kimi.com/docs).

@@ -90,7 +90,7 @@ export const PiSummarySchema = z
 export const PiProviderAccessSchema = z
   .strictObject({
     providers: z.array(z.string()).describe("The providers.dev providers this way in is, by id, as in /api/v1/providers/{provider}. One: it is that provider. Several: it is one of them, and which one is not known from Pi's side (the same key or sign-in reaches either): a reader chooses among their readings by step 5 (R8) of the API guide's Reading the data as a client. Empty: it is not on providers.dev, and reason says why."),
-    match: z.enum(["same_id", "alias", "authored", "none"]).describe("How it is known. same_id: providers.dev has a provider with Pi's id, and the Pi import pairs them. alias: the Pi import pairs the two by hand, on an address both catalogs or the provider state (data/authored/pi-aliases.yaml). authored: providers.dev states it, with a reason and evidence, where the import has no pair, a wrong one, or none for a login. none: nothing pairs it, and providers is empty. Other values may be added."),
+    match: z.enum(["same_id", "alias", "authored", "none"]).describe("How it is known. same_id: providers.dev has a provider with Pi's id (data/authored/pi-providers.yaml says so). authored: providers.dev states it, with a reason and evidence, where the ids differ or for a login. alias: no longer given (Pi's catalog is not imported). none: nothing pairs it, and providers is empty. Other values may be added."),
     reason: z.string().nullable().describe("Why, in words. Null where nothing is said."),
     evidence: z.array(EvidenceSchema).describe("The sources: Pi's catalog (listed), Pi's code or the provider's documentation (documented). Empty for same_id, and where nothing pairs it."),
   })

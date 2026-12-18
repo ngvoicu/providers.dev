@@ -10,6 +10,7 @@
 // - Pure: no file IO, no network calls, no clock.
 
 import { authoredPageSha256, millionths, pageText, pureSha256, type CheckQuantity, type DocsDifference, type DocsRecord, type DocsUnreadable, type PageOutcome, type PageStatus, type ProviderDocsFile, type ProviderDocsPageCheck, type ProviderDocsSetCheck, type ProviderDocsValueCheck } from "../provider-docs.ts";
+import { THINKING_TYPES, type ThinkingType } from "./file.ts";
 import { type FetchedDocPage, cleanText, canonicalDocUrl, detectBotChallenge, looksLikeHtml, htmlToMarkdown, parseFrontMatter, extractTable, parseDollars, parseTokenSize } from "./page-text.ts";
 
 /** Strict backticked effort level cell: `` `high` ``, `` `medium` ``. */
@@ -49,6 +50,46 @@ const BATCH_PRICING_HEADER = ["Model", "Batch input", "Batch output"] as const;
 const MODEL_IDS_HEADER = ["Platform", "Model ID"] as const;
 
 const CAPABILITIES_HEADER = ["Feature", "Value"] as const;
+
+/** The cells of the Thinking page's table that state a value outright; any other wording is a condition, or new. */
+const THINKING_ACCEPTED = new Set(["Adaptive thinking", "Extended thinking", "Extended thinking (deprecated)", "Thinking off"]);
+
+/**
+ * What one cell of the Thinking page's table ("Configuring thinking") says of a thinking.type value: true accepted,
+ * false rejected ("400 error"), undefined where the cell states a condition ("Thinking off at `high` effort or below")
+ * or wording this reader does not know. A condition is never read as acceptance.
+ */
+export function thinkingCell(cell: string): boolean | undefined {
+  const text = words(cell);
+  if (text === "400 error") return false;
+  return THINKING_ACCEPTED.has(text) ? true : undefined;
+}
+
+/** Per row of the Thinking page's table, by its model name: each thinking.type value the row states outright. */
+export function thinkingMatrix(body: string): Map<string, Partial<Record<ThinkingType, boolean>>> | { error: string } {
+  const table = extractTable(body, "Configuring thinking");
+  if ("error" in table) return table;
+  const columns = table.header.map((cell) => THINKING_TYPES.find((type) => words(cell).includes(`"${type}"`)));
+  if (rowLabel(table.header[0]!) !== "Model" || THINKING_TYPES.some((type) => columns.filter((column) => column === type).length !== 1)) {
+    return { error: `unexpected header of the table under "Configuring thinking": ${cleanText(table.header.join(" | "), 160)}` };
+  }
+  const rows = new Map<string, Partial<Record<ThinkingType, boolean>>>();
+  for (const cells of table.rows) {
+    const stated: Partial<Record<ThinkingType, boolean>> = {};
+    columns.forEach((type, index) => {
+      const value = type === undefined ? undefined : thinkingCell(cells[index]!);
+      if (type !== undefined && value !== undefined) stated[type] = value;
+    });
+    rows.set(rowLabel(cells[0]!), stated);
+  }
+  return rows;
+}
+
+/** An object's keys in order, so that two statements of the same values compare equal. */
+const sortedKeys = (value: Readonly<Record<string, boolean>>): [string, boolean][] => Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+
+/** Whether a sentence names a model row: "Claude Opus 5" in "Claude Opus 5, Claude Sonnet 5", never in "Claude Opus 5.5". */
+const namesRow = (text: string, row: string): boolean => new RegExp(`${escapeRegExp(row)}(?![.\\d])`).test(text);
 
 type MutableValues = Record<string, Partial<Record<CheckQuantity, ProviderDocsValueCheck>>>;
 
@@ -706,6 +747,43 @@ export function checkAnthropicPage(input: {
       continue;
     }
     setValue(values, modelId, "default_effort", { page: pageId, status: "confirmed", confirmed: today });
+  }
+
+  // 6. What a request accepts (`request`): each row of the Thinking table, and temperature from the sampling sentences.
+  //    The sentence that lists the models refusing a non-default temperature names a row: false; one it does not
+  //    name: true, on the API version the section states.
+  for (const [api, section] of Object.entries(file.request ?? {})) {
+    if (section.page !== pageId) continue;
+    const needsMatrix = Object.values(section.models).some((record) => record.thinking_types !== undefined);
+    const matrix = needsMatrix ? thinkingMatrix(body) : new Map<string, Partial<Record<ThinkingType, boolean>>>();
+    const temperatureQuotes = quotesForState("temperature");
+    for (const [modelId, record] of Object.entries(section.models).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+      if (record.thinking_types !== undefined) {
+        totalFacts += 1;
+        const row = "error" in matrix ? undefined : matrix.get(record.row);
+        if ("error" in matrix || row === undefined) {
+          unreadable.push({ target: `${modelId}#request.${api}.thinking_types`, reason: "error" in matrix ? matrix.error : `no row "${cleanText(record.row, 80)}" in the table under "Configuring thinking"` });
+        } else if (JSON.stringify(sortedKeys(row)) !== JSON.stringify(sortedKeys(record.thinking_types))) {
+          differences.push({ target: modelId, field: `request.${api}.thinking_types`, expected: JSON.stringify(sortedKeys(record.thinking_types)), actual: JSON.stringify(sortedKeys(row)), message: `The Thinking table's row ${record.row} states other thinking.type values.` });
+        } else {
+          matchedFacts += 1;
+        }
+      }
+      if (record.temperature !== undefined) {
+        totalFacts += 1;
+        if (temperatureQuotes.length === 0 || temperatureQuotes.some((index) => !quoteOk.get(index))) {
+          const detail = temperatureQuotes.map((index) => quoteReasons.get(index)).filter(Boolean).join("; ") || "missing temperature quote";
+          unreadable.push({ target: `${modelId}#request.${api}.temperature`, reason: cleanText(detail, 200) });
+          continue;
+        }
+        const refused = temperatureQuotes.some((index) => namesRow(pageQuotes[index]!.text.replace(/\s+/g, " "), record.row));
+        if (refused === record.temperature) {
+          differences.push({ target: modelId, field: `request.${api}.temperature`, expected: String(record.temperature), actual: String(!refused), message: `The temperature sentences ${refused ? "name" : "do not name"} ${record.row} among the models that refuse a non-default temperature.` });
+        } else {
+          matchedFacts += 1;
+        }
+      }
+    }
   }
 
   if (totalFacts === 0) {

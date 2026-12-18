@@ -63,15 +63,11 @@ jobs:
           cache: npm
       - run: npm ci
 
-      - name: Import models.dev, the measurements and pi
+      - name: Import models.dev, the measurements and groundtruth's files
         id: sync
         if: github.event_name != 'push'
         continue-on-error: true
         run: npm run sync -- ${{ inputs.force && '--force' || '' }}
-
-      - name: Warn about a failed pi import
-        if: steps.sync.outputs.pi == 'failed'
-        run: echo "::warning title=The pi import failed::The site is built and deployed with the last good pi snapshot; models.dev was imported as usual. See the 'Import' step for the reason."
 
       - name: Warn about an unreadable discovery file
         if: steps.sync.outputs.listed == 'failed'
@@ -91,14 +87,6 @@ jobs:
         id: build
         run: npm run build
 
-      - name: Warn about pi data missing from the build
-        if: steps.build.outputs.pi == 'turned_away' || steps.build.outputs.pi == 'published_without_blocks'
-        run: echo "::warning title=pi data missing from the build::The dataset is built and deployed without pi's data, with pi's data but no pi block on any entry, or without the record of the last pi import. /api/v3/meta reports sources.pi.ok = false (pi-snapshot-unreadable, pi-no-blocks). The models.dev part is as usual; the safe values only pi states are published as unknown."
-
-      - name: Warn about Pi providers not matched yet
-        if: steps.build.outputs.pi_unmatched == 'true'
-        run: echo "::warning title=Pi providers not matched yet::Pi's catalog has a provider that data/authored/pi-providers.yaml has no line for. It is published in /api/v3/meta under directory.pi_routes with the Pi import's own pairing, and the data deploys as usual (pi-provider-unreviewed). Add a line for it."
-
       # Read-only comparison of active openrouter/* text-token prices against OpenRouter's public GET /api/v1/models
       # endpoint (scripts/openrouter-check.ts). Warning-only: never modifies data/, commits snapshots, or blocks Publish.
       - name: Check OpenRouter prices
@@ -112,24 +100,17 @@ jobs:
       - name: Keep the new snapshot
         id: keep
         if: steps.sync.outcome == 'success'
-        env:
-          PI_REVISION7: ${{ steps.sync.outputs.pi_revision7 }}
         run: |
           # Commit only when the imported data changed, not for a new "checked at" time.
-          if [ -n "$(git status --porcelain data/upstream/providers data/sources/observed.json data/sources/listed.json data/sources/workday.json data/sources/provider-docs.json data/sources/devin-page-check.json data/pi/providers)" ]; then
-            # The message names every primary source that changed: models.dev <commit7>, pi <revision7>, and
+          if [ -n "$(git status --porcelain data/upstream/providers data/sources/observed.json data/sources/listed.json data/sources/workday.json data/sources/provider-docs.json data/sources/devin-page-check.json)" ]; then
+            # The message names every primary source that changed: models.dev <commit7> and
             # measurements [<sha7>] (falling back to listed, workday, provider-docs, or devin-page-check when only those changed).
             upstream="$(git status --porcelain data/upstream/providers)"
-            pi="$(git status --porcelain data/pi/providers)"
             observed="$(git status --porcelain data/sources/observed.json)"
-            revision7="${PI_REVISION7:-snapshot}"
             parts=()
             if [ -n "$upstream" ]; then
               commit7="$(node -p "require('./data/upstream/meta.json').commit?.slice(0,7) ?? 'snapshot'")"
               parts+=("models.dev $commit7")
-            fi
-            if [ -n "$pi" ]; then
-              parts+=("pi $revision7")
             fi
             if [ -n "$observed" ]; then
               obs7="$(node -p "try { require('./data/sources/observed.meta.json').sha256?.slice(0,7) ?? '' } catch { '' }")"
@@ -150,8 +131,6 @@ jobs:
             git config user.name "providers.dev sync"
             git config user.email "actions@users.noreply.github.com"
             git add data/upstream data/sources data/sync-status.json
-            # data/pi/ exists once a pi import has succeeded; a repository that never held one has nothing to add.
-            if [ -d data/pi ]; then git add data/pi; fi
             git commit -m "$message"
             # The commit whose tree was built and tested, for the deploy's record.
             echo "built=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT:-/dev/null}"
@@ -177,7 +156,6 @@ jobs:
           SYNC_OUTCOME: ${{ steps.sync.outcome }}
           PART_UPSTREAM: ${{ steps.sync.outputs.upstream }}
           PART_MEASUREMENTS: ${{ steps.sync.outputs.measurements }}
-          PART_PI: ${{ steps.sync.outputs.pi }}
           PART_LISTED: ${{ steps.sync.outputs.listed }}
           PART_WORKDAY: ${{ steps.sync.outputs.workday }}
           PART_DOCS: ${{ steps.sync.outputs.docs }}

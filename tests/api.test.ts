@@ -29,8 +29,8 @@ import { CACHE_EVALUATION_PARAMS, LIMIT_EVALUATION_PARAMS, PARAMS, parseQuery, r
 import { canonicalModels, inputWindowRange, listEvaluations, withoutEntries } from "../src/core/resources.ts";
 import { listsPrice, splitRef } from "../src/core/resolve.ts";
 import type { Listing, ListingSource } from "../src/core/listings.ts";
-import { ext, type Catalog, type Meta, type ModelExtension } from "../src/core/schema.ts";
-import { COUNTING_RULES, askApi, builtPage, depsFrom, depsOf, type Deps, fetchReturning, fixturePi, fixtureUpstream, contractProblems, inputWindowRuleBreaks, lifetimeRuleBreaks, piShort, ROOT, safeBreaks, summaryOf, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import type { Catalog, Meta, ModelExtension } from "../src/core/schema.ts";
+import { COUNTING_RULES, askApi, builtPage, depsFrom, depsOf, type Deps, fetchReturning, fixtureUpstream, contractProblems, inputWindowRuleBreaks, lifetimeRuleBreaks, ROOT, safeBreaks, summaryOf, tempDataDir, writeAuthored } from "./helpers.ts";
 
 let deps: Deps;
 let published: string;
@@ -649,9 +649,8 @@ describe("HTTP behaviour", () => {
   });
 });
 
-describe("pi's catalog in the API (design/pi-source.md, section d)", () => {
-  it("puts the key pi on every entry summary and every full entry, null where pi's catalog has nothing for the entry", async () => {
-    // The fixture is built without a pi snapshot: every entry has the key, and it is null.
+describe("pi's catalog in the API, no longer imported (design/pi-source.md, section d)", () => {
+  it("keeps the key pi on every entry summary and every full entry, null on every one", async () => {
     const page = await json<{ total: number; data: Summary[] }>("/api/v1/entries?limit=200");
     expect(page.data.length).toBeGreaterThan(0);
     for (const entry of page.data) expect(entry).toHaveProperty("pi", null);
@@ -666,26 +665,24 @@ describe("pi's catalog in the API (design/pi-source.md, section d)", () => {
     expect(one.data.entry.providers_dev.pi).toBeNull();
   });
 
-  it("gives /meta a pi key with no snapshot and every count 0, and two licence keys", async () => {
+  it("gives /meta a pi key with no snapshot, no attempt and every count 0, and two licence keys", async () => {
     const meta = (await json<{ data: Meta }>("/api/v1/meta")).data;
     expect(meta.pi).toEqual({
       source: "https://pi.dev/api/models",
       snapshot: null,
-      // The fixture's sync asked pi for its catalog and got models.dev's body: a failed pi attempt is recorded.
-      sync: { last_attempt_at: expect.any(String), last_attempt_ok: false, last_error: expect.stringMatching(/^the pi feed/) },
+      sync: { last_attempt_at: null, last_attempt_ok: null, last_error: null },
       counts: { entries_with_block: 0, left_out_models: 0, unmatched_models: 0 },
     });
     expect(meta.license.pi).toBe("Pi (https://github.com/earendil-works/pi), MIT License, Copyright (c) 2025 Mario Zechner");
-    expect(meta.license.pi_notice).toBe("The Pi block of an entry (providers_dev.pi) is imported from https://pi.dev/api/models. providers.dev is not affiliated with or endorsed by Pi.");
+    expect(meta.license.pi_notice).toBe("Pi's model catalog (https://pi.dev/api/models) is not imported: no entry has a Pi block (providers_dev.pi). providers.dev is not affiliated with or endorsed by Pi.");
     expect(meta.license.data).toBe("MIT");
-    // A failed pi attempt does not touch the top-level sync, which speaks of models.dev and the measurements.
     expect(meta.sync.last_error ?? "").not.toMatch(/pi/);
   });
 
   it("is version 1.30.0, with the six pi components, the keys on the entry, the summary and /meta, and a guide section after Input window", async () => {
     const document = await json<{ info: { version: string; description: string }; "x-guide": { id: string; title: string; paragraphs: string[] }[]; components: { schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }> } }>("/api/v1/openapi.json");
     expect(document.info.version).toBe("1.30.0");
-    expect(document.info.description).toContain("A second catalog, Pi's (MIT), is imported beside it: what it states for an entry is under providers_dev.pi.");
+    expect(document.info.description).toContain("Pi's model catalog is not imported: providers_dev.pi is null on every entry.");
     const schemas = document.components.schemas;
     for (const name of ["PiBlock", "PiCost", "PiCostTier", "PiDifference", "PiSummary", "PiValue"]) expect(schemas[name], name).toBeDefined();
     expect(Object.keys(schemas.PiValue!.properties!)).toEqual(["field", "entry_field", "unit", "standing", "pi", "pi_tiers"]);
@@ -708,24 +705,6 @@ describe("pi's catalog in the API (design/pi-source.md, section d)", () => {
     for (const words of ["Since 1.2.0", "models.dev stays the reference", "not an entry", "match", "alias", "not false", "0 stands for no charge and for no price recorded alike", "Prices are compared exactly, with no tolerance", "cost.tiers", "/meta.pi", "unmatched_models", "Since 1.3.0", "subscription", "agrees, differs, only, not_compared or silent", "in no field of the entry", "providers_dev.safe", "Since 1.4.0 Pi is also the last source of the safe values", "Since 1.11.0. /api/v1/pi-providers lists every provider of Pi's catalog"]) expect(text).toContain(words);
     expect(Object.keys(schemas.PiProvider!.properties!)).toEqual(["pi_provider", "base_urls", "models", "reviewed", "api_key", "login"]);
     expect(Object.keys(schemas.PiProviderAccess!.properties!)).toEqual(["providers", "match", "reason", "evidence"]);
-  });
-
-  it("gives every pi block of /entries/{provider}/{model} values with nine items (1.3.0)", async () => {
-    const dataDir = tempDataDir();
-    await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
-    writeAuthored(dataDir);
-    writePiSnapshot(dataDir, fixturePi());
-    expect(publish({ dataDir, rootDir: ROOT }).pi).toBe("published");
-    const dir = join(dataDir, "published");
-    const local = depsFrom(dir);
-    expect(await contractProblems(dir)).toEqual([]);
-    const listed = local.index.entries.filter((entry) => entry.pi !== null);
-    expect(listed.length).toBeGreaterThan(100);
-    for (const summary of listed) {
-      const answer = (await (await handleApi(new Request(`https://providers.dev/api/v1${entryHref(summary.ref)}`), local)).json()) as { data: { entry: { providers_dev: ModelExtension } } };
-      const values = answer.data.entry.providers_dev.pi!.values;
-      expect(values.map((item) => item.field), summary.ref).toEqual(["context_window", "max_tokens", "cost.input", "cost.output", "cost.cache_read", "cost.cache_write", "cost.tiers", "prompt_cache.short", "prompt_cache.long"]);
-    }
   });
 
   it("still refuses an origin outside today's list on /entries and /providers", async () => {
@@ -822,8 +801,8 @@ describe("listings: the contract and the two paths (1.5.0)", () => {
   });
   const ask = async (local: ApiData, path: string): Promise<Response> => handleApi(new Request(`https://providers.dev${path}`), local);
   const sources = { name: null, owner: null, released: null, context_window: null, max_input: null, max_output: null, input_modalities: null, output_modalities: null, reasoning: { supported: null, levels: null, budget_min: null, budget_max: null, can_disable: null, dynamic: null, disable_with: null }, web_search: null, aliases: null, variants: null, plans: null, hidden: null, removed_on: null };
-  const model = { id: "m", name: null, owner: null, entry: null, canonical: null, released: null, context_window: null, max_input: null, max_output: null, input_modalities: null, output_modalities: null, reasoning: null, web_search: null, aliases: [], variants: [], plans: [], hidden: null, removed_on: null, listed_by: ["listed"] as ListingSource[], changed: { "models.dev": null, "pi.dev": null }, sources };
-  const listing = (provider: string): Listing => ({ provider, basis: "listed", listed_at: "2026-11-22", lists: { listed: { listed_at: "2026-11-22", model_count: 1 }, "providers.dev": null, "models.dev": null, "pi.dev": null }, client: "provimux", client_label: "Provimux", evidence: [], model_count: 1, models: [model] });
+  const model = { id: "m", name: null, owner: null, entry: null, canonical: null, released: null, context_window: null, max_input: null, max_output: null, input_modalities: null, output_modalities: null, reasoning: null, web_search: null, aliases: [], variants: [], plans: [], hidden: null, removed_on: null, listed_by: ["listed"] as ListingSource[], changed: { "models.dev": null }, sources };
+  const listing = (provider: string): Listing => ({ provider, basis: "listed", listed_at: "2026-11-22", lists: { listed: { listed_at: "2026-11-22", model_count: 1 }, "providers.dev": null, "models.dev": null }, client: "provimux", client_label: "Provimux", evidence: [], model_count: 1, models: [model] });
 
   it("answers an empty page when there is no listing", async () => {
     const response = await ask(withListings([]), "/api/v1/listings?view=full");
@@ -889,7 +868,7 @@ describe("listings: the contract and the two paths (1.5.0)", () => {
     for (const name of ["Listing", "ListingModel", "ListingReasoning", "ListingSources", "ListingReasoningSources", "ListingList", "ListingLists"]) expect(schemas[name]!.required, name).toEqual(Object.keys(schemas[name]!.properties));
     expect(Object.keys(schemas.Listing!.properties)).toEqual(["provider", "basis", "listed_at", "lists", "client", "client_label", "evidence", "model_count", "models"]);
     expect(Object.keys(schemas.ListingModel!.properties).slice(-3)).toEqual(["listed_by", "changed", "sources"]);
-    expect(Object.keys(schemas.ListingLists!.properties)).toEqual(["listed", "providers.dev", "models.dev", "pi.dev"]);
+    expect(Object.keys(schemas.ListingLists!.properties)).toEqual(["listed", "providers.dev", "models.dev"]);
     expect(Object.keys((schemas.Meta!.properties.listings as { properties: Record<string, unknown> }).properties)).toEqual(["count", "models", "by_basis", "source", "fetched_at", "checked_at", "listed_at", "sync"]);
     const text = document["x-guide"].find((section) => section.id === "listings")!.paragraphs.join(" ");
     for (const words of ["Since 1.5.0", "need not be an entry", "Since 1.6.0 the models of a listing are every model any of the four lists", "listed_by", "Until 1.5.1 the models were taken whole from basis", "no prices, allowances or quotas"]) expect(text).toContain(words);
@@ -1205,8 +1184,7 @@ describe("one dataset for the website and the API", () => {
     for (const entry of local.index.entries) {
       refs.add(entry.ref);
       const model = exported[entry.provider]!.models[entry.model]!;
-      // summarize() writes pi null; the build writes the block in short from the entry's checked block.
-      expect({ ...summarize(entry.provider, model, entry.shard, local.index.generated_at), pi: piShort(ext(model).pi) }).toEqual(entry);
+      expect(summarize(entry.provider, model, entry.shard, local.index.generated_at)).toEqual(entry);
     }
     const total = Object.values(exported).reduce((sum, provider) => sum + Object.keys(provider.models).length, 0);
     expect(refs.size).toBe(total);

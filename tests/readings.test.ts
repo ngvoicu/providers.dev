@@ -3,9 +3,10 @@
 // (scripts/lib/readings-compare.ts), the readings of the build's whole dataset give exactly the values the reference
 // reader gives over the summaries, the listings and Pi's providers they were made from. The same comparison runs over
 // the live dataset with `npm run compare:readings`.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { UNLISTED_PI_MODEL } from "../scripts/lib/clients-check/routes.ts";
 import { compareReadings } from "../scripts/lib/readings-compare.ts";
 import { handleApi, handleData } from "../src/core/api.ts";
 import { ProviderReadingsSchema } from "../src/core/contract.ts";
@@ -30,10 +31,7 @@ function built() {
   const piProviders = json<PiProvider[]>(join(DATA, "pi-providers.json"));
   const readingProviders = new Set([...index.providers.map((one) => one.id), ...listings.map((one) => one.provider)]);
   const readings = [...readingProviders].map((id) => json<ProviderReadings>(join(DATA, "readings", `${id}.json`)));
-  // Pi's own catalog, for the Pi models no entry is for: the snapshot the build read.
-  const piDir = join(ROOT, "data", "pi", "providers");
-  const piModels = existsSync(piDir) ? Object.fromEntries(readdirSync(piDir).map((file) => { const one = json<{ id: string; models: Record<string, unknown> }>(join(piDir, file)); return [one.id, one.models]; })) : {};
-  return { index, meta, listings, piProviders, readings, piModels, dataset: { meta, summaries: index.entries, listings, pi_providers: piProviders } };
+  return { index, meta, listings, piProviders, readings, dataset: { meta, summaries: index.entries, listings, pi_providers: piProviders } };
 }
 
 describe("the readings of the build's dataset", () => {
@@ -50,12 +48,22 @@ describe("the readings of the build's dataset", () => {
   });
 
   it("read by the guide's lines, give the values of the reference reader over the whole dataset, with no difference", () => {
-    const result = compareReadings(data.dataset, data.readings, data.piModels);
+    const result = compareReadings(data.dataset, data.readings);
     expect(result.first).toEqual([]);
     expect(result.differences).toBe(0);
     // Every entry is read, and each kind of route has cases.
     expect(result.by_kind.entry!.routes).toBeGreaterThanOrEqual(data.index.entries.length);
     for (const kind of ["entry", "listed", "pi", "check"]) expect(result.by_kind[kind]!.cases, kind).toBeGreaterThan(0);
+  });
+
+  it("ask each Pi provider for the made-up unlisted model, by both ways in, and stop where it is an entry's id", () => {
+    // With no entry, listing or reading, the Pi routes are the unlisted model's alone, and both readers know nothing of it.
+    const empty = compareReadings({ ...data.dataset, summaries: [], listings: [] }, []);
+    expect(data.piProviders.length).toBeGreaterThan(0);
+    expect([empty.by_kind.pi!.routes, empty.differences]).toEqual([2 * data.piProviders.length, 0]);
+    const summary = data.index.entries.find((one) => data.piProviders.some((pi) => pi.api_key?.providers.includes(one.provider)))!;
+    const clash = { ...summary, ref: `${summary.provider}/${UNLISTED_PI_MODEL}`, model: UNLISTED_PI_MODEL, pi: null };
+    expect(() => compareReadings({ ...data.dataset, summaries: [clash] }, [])).toThrow(`the entry ${clash.ref} has the unlisted Pi model's id`);
   });
 
   it("a copy made before 1.28.0, with no effort in its summaries or readings, reads as nothing stated, and compares with no difference", () => {
@@ -75,7 +83,7 @@ describe("the readings of the build's dataset", () => {
     for (const one of made) expect([one.effort_updates, one.default_effort, one.effort_by_api], one.ref).toEqual([null, null, []]);
     // Both readers over the old answers, read as served (no effort keys) and as made here.
     for (const held of [readings, readingsOf({ generated_at: data.meta.generated_at, providers: [...kept].map((id) => ({ id })), entries: summaries }, listings, data.piProviders)]) {
-      const result = compareReadings({ ...data.dataset, summaries, listings }, held, {});
+      const result = compareReadings({ ...data.dataset, summaries, listings }, held);
       expect(result.first).toEqual([]);
       expect(result.differences).toBe(0);
       expect(result.cases).toBeGreaterThan(0);
@@ -86,7 +94,7 @@ describe("the readings of the build's dataset", () => {
     const changed = structuredClone(data.readings);
     const priced = changed.flatMap((one) => one.readings).find((one) => one.prices[0]?.rows[0]?.input != null)!;
     priced.prices[0]!.rows[0]!.input! += 1;
-    const result = compareReadings(data.dataset, changed, data.piModels);
+    const result = compareReadings(data.dataset, changed);
     expect(result.differences).toBeGreaterThan(0);
     expect(result.first[0]!.route.startsWith(priced.ref)).toBe(true);
   });
@@ -116,7 +124,7 @@ describe("the readings of the build's dataset", () => {
     for (const { summary, key, listed } of fillable) {
       const changed = structuredClone(data.readings);
       Object.assign(entryReading(changed, summary.ref)[key], { value: listed, from: "listing" });
-      const result = compareReadings(data.dataset, changed, data.piModels);
+      const result = compareReadings(data.dataset, changed);
       expect(result.differences, `${summary.ref} ${key}`).toBeGreaterThan(0);
       expect(result.first.every((one) => one.reference.entries.includes(summary.ref) && one.readings.entries.includes(summary.ref)), `${summary.ref} ${key}`).toBe(true);
     }
@@ -132,12 +140,12 @@ describe("the readings of the build's dataset", () => {
       safe: { ...summary.safe, input_window: { ...summary.safe.input_window, value: null, source: "providers.dev" as const, date: "2026-12-12", sources: [{ source: "providers.dev" as const, value: null, withheld: true, at_least: false, below: null, scope: null, date: "2026-12-12", evidence_url: "https://example.com/docs", client: null, client_label: null, client_kind: null, evaluation_id: null }, ...summary.safe.input_window.sources] } },
     }));
     const dataset = { ...data.dataset, summaries };
-    const still = compareReadings(dataset, data.readings, data.piModels);
+    const still = compareReadings(dataset, data.readings);
     expect(still.differences).toBeGreaterThan(0);
     expect(still.first.every((one) => one.reference.entries.includes(filled.ref) && one.reference.window === null && one.readings.window === filled.window.value)).toBe(true);
     const left = structuredClone(data.readings);
     Object.assign(entryReading(left, filled.ref).window, { value: null, from: null });
-    const result = compareReadings(dataset, left, data.piModels);
+    const result = compareReadings(dataset, left);
     expect(result.first).toEqual([]);
     expect(result.differences).toBe(0);
   });
@@ -162,7 +170,7 @@ function entry(more: Partial<Summary> = {}): Summary {
   const base = summaryOf({ ref: "p/m", provider: "p", model: "m", ...more });
   return { ...base, price_at_publication: priceAtPublication(base.pricing, Date.parse(GENERATED)) };
 }
-const row = (id: string, more: Partial<ListingModel> = {}): ListingModel => ({ id, name: id, owner: null, entry: null, canonical: null, released: null, context_window: 100000, max_input: null, max_output: 8000, input_modalities: ["text"], output_modalities: ["text"], reasoning: null, web_search: null, aliases: [], variants: [], plans: [], hidden: null, removed_on: null, listed_by: ["listed"], changed: { "models.dev": null, "pi.dev": null }, sources: {} as ListingModel["sources"], ...more });
+const row = (id: string, more: Partial<ListingModel> = {}): ListingModel => ({ id, name: id, owner: null, entry: null, canonical: null, released: null, context_window: 100000, max_input: null, max_output: 8000, input_modalities: ["text"], output_modalities: ["text"], reasoning: null, web_search: null, aliases: [], variants: [], plans: [], hidden: null, removed_on: null, listed_by: ["listed"], changed: { "models.dev": null }, sources: {} as ListingModel["sources"], ...more });
 const readingOf = (summary: Summary, listings: Listing[] = [], pi: PiProvider[] = []): Reading[] => readingsOf({ generated_at: GENERATED, providers: [{ id: summary.provider }], entries: [summary] }, listings, pi)[0]!.readings;
 
 describe("a reading's price", () => {

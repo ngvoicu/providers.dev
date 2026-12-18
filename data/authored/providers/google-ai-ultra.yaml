@@ -1,98 +1,107 @@
 id: google-ai-ultra
 name: Google AI Ultra plan
-doc: https://ai.dev/connect
+doc: https://aistudio.google.com/docs/google-ai-plan-in-other-apps
 access: subscription
 access_basis: >-
   Reached with a Google AI Ultra sign-in on the Gemini API's per-user-quota Interactions endpoint
   (interactions:createPerUserQuota), not with a Gemini API key.
 note: >-
-  Entries are for the models Pi's catalog lists for this plan. Their rates are the Gemini API's list price for the same
-  model, as a reference: the plan's usage is included, not billed per token. Context, output limit, input kinds and
-  reasoning levels are what Pi's catalog states for the plan. Cache behaviour is unknown until it is evaluated on this
-  access method: nothing of the Gemini API entries' caching is copied.
+  Entries are for the models Google's page for the Google AI Ultra plan in other apps lists, during its pilot through
+  January 9, 2027. Their rates are the Gemini API's list price for the same model, as a reference: the plan's usage is
+  an allowance, not billed per token. Input kinds and reasoning levels are what Google's model pages state for each
+  model. Context and output limits are unknown until they are documented or measured on this access method: Google's
+  page states none for the plan, and the Gemini API's are not copied. Cache behaviour is unknown until it is evaluated
+  on this access method: nothing of the Gemini API entries' caching is copied.
 evidence:
   - kind: listed
-    url: https://pi.dev/api/models
-    date: "2026-12-11"
+    url: https://aistudio.google.com/docs/google-ai-plan-in-other-apps
+    date: "2026-12-18"
     note: >-
-      Pi's catalog lists google-ai-ultra ("Google AI Ultra plan") with 4 models (gemini-3.5-flash-lite,
-      gemini-4-carbon, gemini-4-hydrogen, gemini-4-neon) on api google-interactions at
-      https://generativelanguage.googleapis.com/v1beta and zero per-token costs.
+      "Use your Google AI Ultra plan in eligible coding agents": a fixed 30-day pilot (through January 9, 2027) with an
+      added monthly allowance in eligible coding agents, connected by selecting "Google AI Ultra plan" in the agent's
+      model provider settings. Its model table lists Gemini 4 Neon (gemini-4-neon), Gemini 4 Carbon (gemini-4-carbon),
+      Gemini 4 Hydrogen (gemini-4-hydrogen) and Gemini 3.5 Flash-Lite (gemini-flash-lite-latest,
+      gemini-3.5-flash-lite). "All available models and connected eligible apps draw from one shared monthly
+      third-party quota allowance." No context window, output limit or endpoint is stated.
   - kind: documented
-    url: https://ai.dev/connect
-    date: "2026-12-10"
+    url: https://github.com/ngvoicu/provimux/blob/v8.1.25-pmx.3/internal/runtime/executor/google_ultra_executor.go#L503-L505
+    date: "2026-12-18"
     note: >-
-      Google's sign-in guide linked from Pi's subscription documentation for using Gemini models on the Google AI
-      Ultra plan's monthly allowance rather than a billed Gemini API key.
-# The four models Pi's catalog lists for the plan (`piListedBasis` in src/core/resolve/baseline.ts): each names the
-# Gemini API entry whose list price it refers to (`inherits`, which also gives who the model is), and states, as its
-# fields, only what Pi's catalog states for the plan: the input kinds (`input`), the reasoning levels a request sends
-# (the values of `thinkingLevelMap` that are not null) and the endpoint (`api: google-interactions`, `baseUrl`). Pi's
-# context window and output limit (`contextWindow`, `maxTokens`) reach the entries as Pi's own statements when Pi's part
-# is laid, with Pi as their source. No cache field: Pi's catalog states none for the plan, and the Gemini API's are not
-# the plan's. Pi's zero costs are the plan's placeholder, not a price.
+      Provimux v8.1.25-pmx.3, the gateway's executor for this sign-in: requests go to
+      https://generativelanguage.googleapis.com/v1beta/interactions:createPerUserQuota, the Interactions API's
+      per-user-quota method.
+# The four models Google's page lists for the plan (`vendorListedBasis` in src/core/resolve/baseline.ts): each names
+# the Gemini API entry whose list price it refers to (`inherits`, which also gives who the model is) and states, as its
+# fields, what Google's own pages state of the model: the input kinds and the reasoning levels (the model's page, and
+# for Gemini 3.5 Flash-Lite the thinking page), and the endpoint, the Interactions API, that the plan's sign-in reaches.
+# The alias gemini-flash-lite-latest is not an entry: it names the same model. No context window, output limit or
+# cache field: Google states none for the plan, and the Gemini API's are not the plan's.
 models:
   - id: gemini-4-neon
     inherits: google/gemini-4-neon
     fields:
-      modalities: { input: [text, image] }
+      modalities: { input: [text, image, video, audio, pdf] }
       capabilities: { reasoning: { supported: true, effort: [low, medium, high, xhigh] } }
       api: { interactions: { base_url: https://generativelanguage.googleapis.com/v1beta } }
       recommended_api: interactions
     evidence:
       - kind: listed
-        url: https://pi.dev/api/models
-        date: "2026-12-11"
-        note: >-
-          Pi's catalog, provider google-ai-ultra, model gemini-4-neon ("Gemini 4 Neon"): api google-interactions,
-          baseUrl https://generativelanguage.googleapis.com/v1beta, reasoning true, thinkingLevelMap off null, minimal
-          null, low "low", medium "medium", high "high", xhigh "xhigh", max null; input text, image; contextWindow
-          1048576; maxTokens 65536; cost input 0, output 0, cacheRead 0, cacheWrite 0.
+        url: https://aistudio.google.com/docs/google-ai-plan-in-other-apps
+        date: "2026-12-18"
+        note: 'Gemini 4 Neon (gemini-4-neon) is in the page''s table of the models the plan offers in eligible coding agents.'
+      - kind: documented
+        url: https://aistudio.google.com/docs/models/gemini-4-neon
+        date: "2026-12-18"
+        note: 'Inputs: Text, Image, Video, Audio, and Documents (PDF, Office, OpenDocument). Thinking: Supported (low, medium, high, xhigh).'
   - id: gemini-4-hydrogen
     inherits: google/gemini-4-hydrogen
     fields:
-      modalities: { input: [text, image] }
+      modalities: { input: [text, image, video, audio, pdf] }
       capabilities: { reasoning: { supported: true, effort: [low, medium, high, xhigh] } }
       api: { interactions: { base_url: https://generativelanguage.googleapis.com/v1beta } }
       recommended_api: interactions
     evidence:
       - kind: listed
-        url: https://pi.dev/api/models
-        date: "2026-12-11"
-        note: >-
-          Pi's catalog, provider google-ai-ultra, model gemini-4-hydrogen ("Gemini 4 Hydrogen"): api
-          google-interactions, baseUrl https://generativelanguage.googleapis.com/v1beta, reasoning true,
-          thinkingLevelMap off null, minimal null, low "low", medium "medium", high "high", xhigh "xhigh", max null;
-          input text, image; contextWindow 1048576; maxTokens 65536; cost input 0, output 0, cacheRead 0, cacheWrite 0.
+        url: https://aistudio.google.com/docs/google-ai-plan-in-other-apps
+        date: "2026-12-18"
+        note: 'Gemini 4 Hydrogen (gemini-4-hydrogen) is in the page''s table of the models the plan offers in eligible coding agents.'
+      - kind: documented
+        url: https://aistudio.google.com/docs/models/gemini-4-hydrogen
+        date: "2026-12-18"
+        note: 'Inputs: Text, Image, Video, Audio, and Documents (PDF, Office, OpenDocument). Thinking: Supported (low, medium, high, xhigh).'
   - id: gemini-4-carbon
     inherits: google/gemini-4-carbon
     fields:
-      modalities: { input: [text, image] }
+      modalities: { input: [text, image, video, audio, pdf] }
       capabilities: { reasoning: { supported: true, effort: [low, medium, high] } }
       api: { interactions: { base_url: https://generativelanguage.googleapis.com/v1beta } }
       recommended_api: interactions
     evidence:
       - kind: listed
-        url: https://pi.dev/api/models
-        date: "2026-12-11"
-        note: >-
-          Pi's catalog, provider google-ai-ultra, model gemini-4-carbon ("Gemini 4 Carbon"): api google-interactions,
-          baseUrl https://generativelanguage.googleapis.com/v1beta, reasoning true, thinkingLevelMap off null, minimal
-          null, low "low", medium "medium", high "high", xhigh null, max null; input text, image; contextWindow
-          1048576; maxTokens 65536; cost input 0, output 0, cacheRead 0, cacheWrite 0.
+        url: https://aistudio.google.com/docs/google-ai-plan-in-other-apps
+        date: "2026-12-18"
+        note: 'Gemini 4 Carbon (gemini-4-carbon) is in the page''s table of the models the plan offers in eligible coding agents.'
+      - kind: documented
+        url: https://aistudio.google.com/docs/models/gemini-4-carbon
+        date: "2026-12-18"
+        note: 'Inputs: Text, Image, Video, Audio, and Documents (PDF, Office, OpenDocument). Thinking: Supported (low, medium, high).'
   - id: gemini-3.5-flash-lite
     inherits: google/gemini-3.5-flash-lite
     fields:
-      modalities: { input: [text, image] }
+      modalities: { input: [text, image, video, audio, pdf] }
       capabilities: { reasoning: { supported: true, effort: [minimal, low, medium, high] } }
       api: { interactions: { base_url: https://generativelanguage.googleapis.com/v1beta } }
       recommended_api: interactions
     evidence:
       - kind: listed
-        url: https://pi.dev/api/models
-        date: "2026-12-11"
-        note: >-
-          Pi's catalog, provider google-ai-ultra, model gemini-3.5-flash-lite ("Gemini 3.5 Flash-Lite"): api
-          google-interactions, baseUrl https://generativelanguage.googleapis.com/v1beta, reasoning true,
-          thinkingLevelMap off null, minimal "minimal", low "low", medium "medium", high "high", xhigh null, max null;
-          input text, image; contextWindow 1048576; maxTokens 65536; cost input 0, output 0, cacheRead 0, cacheWrite 0.
+        url: https://aistudio.google.com/docs/google-ai-plan-in-other-apps
+        date: "2026-12-18"
+        note: 'Gemini 3.5 Flash-Lite (gemini-3.5-flash-lite) is in the page''s table of the models the plan offers in eligible coding agents.'
+      - kind: documented
+        url: https://aistudio.google.com/docs/models/gemini-3.5-flash-lite
+        date: "2026-12-18"
+        note: 'Inputs: Text, Image, Video, Audio, and PDF. Thinking: supported.'
+      - kind: documented
+        url: https://aistudio.google.com/docs/thinking
+        date: "2026-12-18"
+        note: 'Thinking levels table: gemini-3.5-flash-lite, default On (minimal), levels minimal, low, medium, high.'

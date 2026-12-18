@@ -4,7 +4,6 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   advanceChangedLedger,
-  canonicalPiModel,
   canonicalUpstreamModel,
   ChangedItem,
   ChangedLedger,
@@ -17,14 +16,13 @@ import { ROOT, sha256, writeFileAtomic } from "./lib/files.ts";
 type Canonicalize = (model: unknown) => string;
 
 interface Source {
-  name: "models.dev" | "pi.dev";
-  directory: "data/upstream" | "data/pi";
+  name: "models.dev";
+  directory: "data/upstream";
   canonicalize: Canonicalize;
 }
 
 const SOURCES: readonly Source[] = [
   { name: "models.dev", directory: "data/upstream", canonicalize: canonicalUpstreamModel },
-  { name: "pi.dev", directory: "data/pi", canonicalize: canonicalPiModel },
 ];
 
 interface HistoryFile {
@@ -238,10 +236,7 @@ async function writeLedgers(): Promise<void> {
 
 export function checkLedgers(rootDir: string): void {
   for (const source of SOURCES) {
-    if (!existsSync(join(rootDir, source.directory))) {
-      if (source.directory === "data/pi") continue;
-      throw new Error(`${source.name} source directory is absent`);
-    }
+    if (!existsSync(join(rootDir, source.directory))) throw new Error(`${source.name} source directory is absent`);
     const checked = checkSource(rootDir, source);
     console.log(`${source.name}: ${checked.providers} current providers and ${checked.entries} current entries verified`);
   }

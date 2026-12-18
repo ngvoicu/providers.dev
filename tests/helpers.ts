@@ -35,18 +35,15 @@ import type { Index, Summary } from "../src/core/entries.ts";
 import { controlsOf, pricingOf } from "../src/core/policies.ts";
 import { emptyInputWindow, type InputWindow } from "../src/core/limits.ts";
 import { activePool, bindingPool, pooledLifetime, type Pool } from "../src/core/pooled.ts";
-import { countingKind, emptySafeValues, layPi, measuredLifetime, measuredWindow, mirror, piStatements, SAFE_QUANTITIES, safeNumber, VALUE_SOURCES, type EntryAccess, type SafeValue, type SafeValues, type SourceValue } from "../src/core/safe.ts";
+import { countingKind, emptySafeValues, measuredLifetime, measuredWindow, mirror, SAFE_QUANTITIES, safeNumber, VALUE_SOURCES, type EntryAccess, type SafeValue, type SafeValues, type SourceValue } from "../src/core/safe.ts";
 import { priceParts } from "../src/core/policies.ts";
-import { ext, type Catalog, type MeasuredLimit, type Meta, type ModelExtension, type ObservedRun, type PiAliases, type UpstreamCatalog } from "../src/core/schema.ts";
-import { piPart, type PiBlock, type PiCatalog, type PiModel, type PiReport, type PiSummary } from "../src/core/pi.ts";
-import { resolve, type ResolveInput, type ResolveResult } from "../src/core/resolve.ts";
-import { pretty, ROOT } from "../scripts/lib/files.ts";
+import { ext, type Catalog, type MeasuredLimit, type Meta, type ModelExtension, type ObservedRun, type UpstreamCatalog } from "../src/core/schema.ts";
+import { ROOT } from "../scripts/lib/files.ts";
 import { buildPages, type BuildPagesReport } from "../scripts/lib/build-pages.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { renderPage, type PageDeps } from "../src/core/pages.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import { workdayRunHref } from "../src/core/workday-view.ts";
-import { piProviderFile } from "../scripts/lib/pi-sync.ts";
 
 // ---- groundtruth's counting rules, redone for the runs the tests make
 // groundtruth decides how a cache run counts (its docs/counting-rules.md, section 2.5) and writes it into observed.json;
@@ -637,53 +634,6 @@ export function fixtureUpstream(providers = 30, modelsEach = 20): UpstreamCatalo
   return catalog;
 }
 
-/**
- * A small pi catalog in the feed's shape: provider ids `provider-00`… and the model ids of `fixtureUpstream`, so that
- * equal ids match. Every model has every field the import requires; some have the optional ones, `headers` included.
- */
-export function fixturePi(providers = 12, modelsEach = 30): PiCatalog {
-  const catalog: PiCatalog = {};
-  for (let p = 0; p < providers; p += 1) {
-    const provider = `provider-${String(p).padStart(2, "0")}`;
-    const models: Record<string, PiModel> = {};
-    for (let m = 0; m < modelsEach; m += 1) {
-      const id = m % 2 === 0 ? `lab/model-${m}` : `model-${m}`;
-      models[id] = {
-        id,
-        name: `Model ${m}`,
-        api: m % 3 === 0 ? "anthropic-messages" : "openai-completions",
-        provider,
-        baseUrl: m === 5 ? "" : `https://api.${provider}.example/v1`,
-        reasoning: m % 2 === 0,
-        input: m % 4 === 0 ? ["text", "image"] : ["text"],
-        cost: { input: m, output: m * 4, cacheRead: m / 10, cacheWrite: 0, ...(m === 3 ? { tiers: [{ inputTokensAbove: 199999, input: 6, output: 22.5, cacheRead: 0.6, cacheWrite: 7.5 }] } : {}) },
-        contextWindow: (m + 1) * 100000,
-        maxTokens: (m + 1) * 1000,
-        type: "chat",
-        ...(m % 5 === 0 ? { compat: { supportsStore: false, maxTokensField: "max_tokens" } } : {}),
-        ...(m % 6 === 0 ? { thinkingLevelMap: { minimal: null, high: "high" } } : {}),
-        ...(m % 7 === 0 ? { promptCache: { short: 300, long: 3600 } } : {}),
-        ...(m === 1 ? { headers: { "X-Example": "1" } } : {}),
-      };
-    }
-    catalog[provider] = models;
-  }
-  return catalog;
-}
-
-/**
- * Write data/pi/ as `npm run sync` writes it, and the pi key of sync-status.json (which must exist: run `sync` first).
- * Fetched and checked on the given times; `status` is the pi part of the last sync.
- */
-export function writePiSnapshot(dataDir: string, catalog: PiCatalog, times = { fetched_at: "2026-11-20T14:19:45.000Z", checked_at: "2026-11-21T04:17:12.000Z" }, status: object = { last_attempt_at: "2026-11-21T04:17:12.000Z", status: "unchanged" }): void {
-  mkdirSync(join(dataDir, "pi", "providers"), { recursive: true });
-  for (const [id, models] of Object.entries(catalog)) writeFileSync(join(dataDir, "pi", "providers", `${id}.json`), piProviderFile(id, models));
-  const models = Object.values(catalog).reduce((sum, items) => sum + Object.keys(items).length, 0);
-  writeFileSync(join(dataDir, "pi", "meta.json"), pretty({ source: "https://pi.dev/api/models", ...times, etag: '"p1"', revision: "sha256-dd93eb27", sha256: "ab".repeat(32), providers: Object.keys(catalog).length, models }));
-  const path = join(dataDir, "sync-status.json");
-  writeFileSync(path, pretty({ ...JSON.parse(readFileSync(path, "utf8")), pi: status }));
-}
-
 /** One request a `fetchByAddress` stand-in received. */
 export interface RecordedRequest {
   url: string;
@@ -811,59 +761,6 @@ export function askApi(path: string, deps: Deps, site = "https://providers.dev")
 export function depsOf(index: Index, meta: Meta, asset: ApiData["asset"]): Deps {
   return { ...fromIndex(index, meta), asset, index };
 }
-
-/**
- * resolve() and then pi's part over the finished dataset, as the build lays it (scripts/lib/pi-fence.ts), without the
- * fence: for the cases of pi's own code. `pi` is the report; null without a pi catalog.
- */
-export function resolveWithPi(input: ResolveInput, pi?: { catalog: PiCatalog; aliases?: PiAliases }): ResolveResult & { pi: PiReport | null } {
-  const result = resolve(input);
-  if (!pi) return { ...result, pi: null };
-  const lookup = (ref: string) => {
-    const slash = ref.indexOf("/");
-    return result.catalog[ref.slice(0, slash)]?.models[ref.slice(slash + 1)];
-  };
-  const part = piPart({
-    pi: pi.catalog,
-    aliases: pi.aliases,
-    before: result.before,
-    ruledOut: result.ruledOut,
-    entryOf: (ref) => {
-      const entry = lookup(ref);
-      if (!entry) return undefined;
-      const own = ext(entry);
-      return structuredClone({
-        limit: entry.limit,
-        cost: entry.cost,
-        access: own.access,
-        corrections: own.provenance.map(({ path, op }) => ({ path, op })),
-        documented_s: { short: own.cache.lifetime.short.documented_s, long: own.cache.lifetime.long.documented_s },
-      });
-    },
-  });
-  for (const { ref, block } of part.blocks) ext(lookup(ref)!).pi = block;
-  return { ...result, issues: [...result.issues, ...part.issues], pi: part.report };
-}
-
-/**
- * pi's statements laid over every entry of a catalog that has a pi block, and the copies made, as `publish()` does after
- * the fence (scripts/lib/publish.ts): the safe values a page prints, pi the last source of each.
- */
-export function layPiOver(catalog: Catalog, day: string | null): Catalog {
-  for (const provider of Object.values(catalog)) {
-    for (const entry of Object.values(provider.models)) {
-      const extension = ext(entry);
-      if (!extension.pi) continue;
-      extension.changed["pi.dev"] = day;
-      extension.safe = layPi(extension.safe, piStatements(extension.pi, day), { access: extension.access, chosen: extension.limits.input_window.measurements.filter((item) => item.chosen) });
-      mirror(extension);
-    }
-  }
-  return catalog;
-}
-
-/** The pi block in short, as the build writes it into a summary. */
-export const piShort = (block: PiBlock | null): PiSummary | null => (block ? { ref: block.ref, api: block.api, match: block.match, difference_count: block.differences.length } : null);
 
 /**
  * Every answer of the API from a published snapshot, checked against the definition the OpenAPI document is generated

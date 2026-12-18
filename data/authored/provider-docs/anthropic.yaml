@@ -32,6 +32,9 @@ pages:
   effort:
     url: https://platform.claude.com/docs/en/build-with-claude/effort
     read: "2026-12-03"
+  thinking:
+    url: https://platform.claude.com/docs/en/build-with-claude/thinking
+    read: "2026-12-18"
 models:
   claude-fable-5-2:                 # "Claude API | `claude-fable-5-2`"
     row: Claude Fable 5.2
@@ -164,6 +167,18 @@ quotes:
   - page: effort
     states: default_effort
     text: Claude Haiku 5.5 supports all five effort levels, and `medium` is the default.
+  - page: thinking
+    states: temperature
+    text: >-
+      On Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5,
+      Claude Mythos Preview, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Sonnet 5.5, Claude
+      Sonnet 5, and Claude Haiku 5.5, non-default `temperature`, `top_p`, or `top_k` values return a 400 error on every
+      request, regardless of whether thinking is used.
+  - page: thinking
+    states: temperature
+    text: >-
+      On older models in API versions before `2026-10-21`, the restriction applies only while thinking is on:
+      `temperature` and `top_k` are incompatible with thinking, and `top_p` is allowed at values between 0.95 and 1.
 not_taken:
   - rows: [Claude Fable 5.1, Claude Fable 5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Opus 4.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 4.5]
     reason: Earlier versions of their family, left out of the catalog by data/authored/catalog-rules.yaml; no entry.
@@ -171,3 +186,33 @@ not_taken:
     reason: Retired on the Claude API, as the pricing page marks them; models.dev has no Anthropic entry of them, and none was added.
   - rows: [Claude Mythos 5.2, Claude Mythos 5.1, Claude Mythos 5]
     reason: Limited availability; models.dev has no entry and none was added.
+# What a Messages API request may carry, per model, from the Thinking page (the table under "Configuring thinking" and
+# the sampling sentences), for API version 2023-06-01, the version providers.dev's clients send. thinking_types: each
+# thinking.type value a cell states outright, "400 error" false, "Adaptive thinking", "Extended thinking (deprecated)"
+# or "Thinking off" true; a cell with a condition ("Thinking off at `high` effort or below") gives no value.
+# temperature: false for the models the first temperature quote names; true for the older models, which on versions
+# before 2026-10-21 refuse it only while thinking is on (the second quote). One line per model id a reading of
+# anthropic, or of a provider data/authored/request-apis.yaml serves as anthropic's Messages API (claude-subscription),
+# carries: the dated and undated ids of one model share its row.
+request:
+  messages:
+    page: thinking
+    api_version: "2023-06-01"
+    models:
+      claude-fable-5-2: { row: Claude Fable 5.2, thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: false }, temperature: false }
+      claude-fable-5-1: { row: Claude Fable 5.1, thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: false }, temperature: false }
+      claude-fable-5: { row: Claude Fable 5, thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: false }, temperature: false }
+      claude-opus-5-5: { row: Claude Opus 5.5, thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: false }, temperature: false }
+      claude-opus-5: { row: Claude Opus 5, thinking_types: { adaptive: true, enabled: false, between_tools: false }, temperature: false }
+      claude-sonnet-5-5: { row: Claude Sonnet 5.5, thinking_types: { adaptive: true, enabled: false, disabled: false }, temperature: false }
+      claude-sonnet-5: { row: Claude Sonnet 5, thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: true }, temperature: false }
+      claude-haiku-5-5: { row: Claude Haiku 5.5, thinking_types: { adaptive: true, enabled: false, between_tools: false }, temperature: false }
+      claude-opus-4-8: { row: Claude Opus 4.8, thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: true }, temperature: false }
+      claude-opus-4-7: { row: Claude Opus 4.7, thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: true }, temperature: false }
+      claude-opus-4-6: { row: Claude Opus 4.6, thinking_types: { adaptive: true, enabled: true, between_tools: false, disabled: true }, temperature: true }
+      claude-sonnet-4-6: { row: Claude Sonnet 4.6, thinking_types: { adaptive: true, enabled: true, between_tools: false, disabled: true }, temperature: true }
+      claude-opus-4-5: { row: Claude Opus 4.5, thinking_types: { adaptive: false, enabled: true, between_tools: false, disabled: true }, temperature: true }
+      claude-opus-4-5-20251101: { row: Claude Opus 4.5, thinking_types: { adaptive: false, enabled: true, between_tools: false, disabled: true }, temperature: true }
+      claude-sonnet-4-5-20250929: { row: Claude Sonnet 4.5, thinking_types: { adaptive: false, enabled: true, between_tools: false, disabled: true }, temperature: true }
+      claude-haiku-4-5: { row: Claude Haiku 4.5, thinking_types: { adaptive: false, enabled: true, between_tools: false, disabled: true }, temperature: true }
+      claude-haiku-4-5-20251001: { row: Claude Haiku 4.5, thinking_types: { adaptive: false, enabled: true, between_tools: false, disabled: true }, temperature: true }

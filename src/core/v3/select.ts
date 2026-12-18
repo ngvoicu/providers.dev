@@ -1,6 +1,6 @@
 // Pure decision-table selector and v3 cache shorthand decoder.
 // Zero value imports so the browser calculator and Worker stay free of Zod and build-time code.
-import type { CacheJSON, CardJSON, Predicate, ProfileJSON, RequestFacts, RetentionOptionJSON } from "./contract.ts";
+import type { CacheJSON, CardJSON, Predicate, ProfileJSON, SelectionFacts, RetentionOptionJSON } from "./contract.ts";
 
 export interface Rule<T> {
   when: Predicate;
@@ -9,7 +9,7 @@ export interface Rule<T> {
 
 export type TextCard = CardJSON;
 
-type Fact = keyof RequestFacts;
+type Fact = keyof SelectionFacts;
 
 export const FACT_KEYS: readonly Fact[] = [
   "billing_mode",
@@ -65,7 +65,7 @@ export function structuralKey(value: unknown): string {
   return JSON.stringify(value);
 }
 
-export function normalizeFacts(input: Readonly<Record<string, unknown>>): RequestFacts {
+export function normalizeFacts(input: Readonly<Record<string, unknown>>): SelectionFacts {
   const clean: Record<string, unknown> = {};
   for (const key of FACT_KEYS) {
     const value = input[key];
@@ -81,7 +81,7 @@ export function testsFact(when: Predicate, key: Fact): boolean {
   return when[key] !== undefined;
 }
 
-function matches(when: Predicate, facts: RequestFacts, key: Fact): boolean {
+function matches(when: Predicate, facts: SelectionFacts, key: Fact): boolean {
   if (key === "input_tokens") return facts.input_tokens! > when.context_tokens_gt!;
   if (key !== "at") return facts[key] === when[key];
   const day = facts.at!.slice(0, 10);
@@ -94,7 +94,7 @@ function matches(when: Predicate, facts: RequestFacts, key: Fact): boolean {
   return utcWindow.days.includes(instant.getUTCDay() || 7) && minute >= utcWindow.start && minute < utcWindow.end;
 }
 
-export function match(when: Predicate, facts: RequestFacts): boolean | null {
+export function match(when: Predicate, facts: SelectionFacts): boolean | null {
   let missing = false;
   for (const key of FACT_KEYS) {
     if (!testsFact(when, key)) continue;
@@ -138,7 +138,7 @@ export function representatives(key: Fact, rows: readonly Predicate[]): Iterable
   return [...literals, other];
 }
 
-function selectFrom<T, U>(table: readonly Rule<T>[], start: number, facts: RequestFacts, project: (value: T) => U): U | null {
+function selectFrom<T, U>(table: readonly Rule<T>[], start: number, facts: SelectionFacts, project: (value: T) => U): U | null {
   for (let i = start; i < table.length; i++) {
     const { when, value } = table[i]!;
     const result = match(when, facts);

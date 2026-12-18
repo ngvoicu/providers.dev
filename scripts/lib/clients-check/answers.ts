@@ -12,7 +12,6 @@
 // sha256 of every file it wrote. loadV3Answers and loadAnswers read a save only through it, so a file changed or
 // taken from another save is refused, and either can be told which snapshot the run expects. A folder without
 // snapshot.json (saved before saves recorded it, or cut short) cannot show its files are of one generation: refused.
-// Pi models are no part of the publication's envelopes: a save binds them by sha256 only.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -35,7 +34,6 @@ import type { Dataset } from "../reference-reader.ts";
 import type { ExamplesChecksums } from "./report.ts";
 
 export const PROVIDERS_DEV = "https://providers.dev";
-export const PI_MODELS_URL = "https://pi.dev/api/models";
 
 export type V3Meta = z.infer<typeof V3MetaSchema>;
 export type V3Examples = z.infer<typeof Examples>;
@@ -54,7 +52,6 @@ export const V3_FILES = {
   examples: "examples.json",
   entries: "entries.json",
   readings: "readings.json",
-  piModels: "pi-models.json",
 } as const;
 
 export const FILES = {
@@ -62,7 +59,6 @@ export const FILES = {
   summaries: "summaries.json",
   listings: "listings.json",
   piProviders: "pi-providers.json",
-  piModels: "pi-models.json",
   readings: "readings.json",
 } as const;
 
@@ -80,14 +76,11 @@ export interface V3Answers {
   examples: V3Examples;
   /** Reading response payload sizes summed across providers (0 when loaded from index/saved without re-measuring). */
   readings_bytes: number;
-  /** Optional Pi model catalog (Pi provider id -> model id -> Pi model) for unlisted Pi route checks. */
-  piModels: Record<string, Record<string, Record<string, unknown>>>;
 }
 
 /** Legacy-compatible folder view consumed by routes.ts and provimux-names.ts. */
 export interface Answers {
   dataset: Dataset;
-  piModels: Record<string, Record<string, Record<string, unknown>>>;
 }
 
 export type FetchText = (url: string, init: RequestInit) => Promise<{ ok: boolean; status: number; text: () => Promise<string> }>;
@@ -164,24 +157,15 @@ function stamped(where: string, body: unknown, snapshot: V3Snapshot, remedy: str
   if (keys.length > 0) fail(`${where} is of ${snapshotText(stamp.data)}, meta.json of ${snapshotText(snapshot)} (${keys.join(", ")} differ): a mixed set; ${remedy}`);
 }
 
-function piModelsFault(piModels: unknown): string | null {
-  if (!isRecord(piModels)) return "is not an object of Pi providers";
-  for (const [provider, models] of Object.entries(piModels)) {
-    if (!isRecord(models)) return `holds ${provider}, which is not an object of models`;
-    for (const [model, value] of Object.entries(models)) if (!isRecord(value)) return `holds ${provider}/${model}, which is not a model`;
-  }
-  return null;
-}
-
 const listingOnly = (id: string, entries: readonly SummaryJSON[]): string => (entries.some((entry) => entry.provider === id) ? id : `${id} (listing-only)`);
 
 /**
  * What one generation holds, whatever it was read from: each provider of meta.json's directory once, with exactly one
  * readings shard in the directory's (sorted) order, listing-only providers included; each shard's models once; each
- * entry once, of a directory provider; the entries exactly the readings without listing_only: true; Pi models an object
- * of providers of models. Throws the first fault, naming `where`.
+ * entry once, of a directory provider; the entries exactly the readings without listing_only: true. Throws the first
+ * fault, naming `where`.
  */
-export function verifyV3Answers(answers: Pick<V3Answers, "meta" | "entries" | "readings" | "piModels">, where: string): void {
+export function verifyV3Answers(answers: Pick<V3Answers, "meta" | "entries" | "readings">, where: string): void {
   const ids = answers.meta.directory.providers;
   const directory = new Set(ids);
   if (directory.size !== ids.length) fail(`${where}: meta.json's directory lists ${ids.filter((id, at) => ids.indexOf(id) !== at).join(", ")} more than once`);
@@ -215,8 +199,6 @@ export function verifyV3Answers(answers: Pick<V3Answers, "meta" | "entries" | "r
   }
   const unlisted = [...entryReadings].filter((ref) => !entries.has(ref));
   if (unlisted.length > 0) fail(`${where}: ${unlisted.length} reading(s) without listing_only have no entry (first: ${unlisted[0]!})`);
-  const pi = piModelsFault(answers.piModels);
-  if (pi) fail(`${where}: the Pi models ${pi}`);
 }
 
 /** The answers a loader verified, with the snapshot they were verified as. Only these can be saved. */
@@ -262,7 +244,6 @@ function normalizeOrigin(baseUrl: string): string {
 export async function fetchV3Answers(options: {
   baseUrl?: string;
   fetcher?: FetchText;
-  includePiModels?: boolean;
 } = {}): Promise<V3Answers> {
   const origin = normalizeOrigin(options.baseUrl ?? process.env.PROVIDERS_DEV ?? PROVIDERS_DEV);
   const fetcher = options.fetcher ?? defaultFetch;
@@ -314,11 +295,7 @@ export async function fetchV3Answers(options: {
     );
   }
 
-  const piModels = options.includePiModels
-    ? await getJson<V3Answers["piModels"]>(fetcher, PI_MODELS_URL)
-    : {};
-
-  return verified({ api_version, meta, entries, readings, examples_bytes: examplesBytes, examples_sha256, examples, readings_bytes, piModels }, origin);
+  return verified({ api_version, meta, entries, readings, examples_bytes: examplesBytes, examples_sha256, examples, readings_bytes }, origin);
 }
 
 // ---- a built publication
@@ -328,7 +305,7 @@ const V3Index = z.strictObject({ meta: Snapshot, entries: z.array(EntrySummary) 
 const isPublished = (dir: string): boolean => existsSync(join(dir, "index.json")) && existsSync(join(dir, "readings")) && !existsSync(join(dir, V3_FILES.readings));
 
 /** Load a local built v3 publication folder (`data/published/v3`) without making HTTP requests. */
-export function loadV3Published(dir: string, piProvidersDir?: string): V3Answers {
+export function loadV3Published(dir: string): V3Answers {
   const metaPath = join(dir, "meta.json");
   const meta = fits(metaPath, V3MetaSchema, parsedJson(metaPath, readFileSync(metaPath, "utf8")));
   const snapshot = snapshotOf(meta);
@@ -364,20 +341,7 @@ export function loadV3Published(dir: string, piProvidersDir?: string): V3Answers
     readings.push(data);
   }
 
-  // Every Pi provider meta.json's directory routes has its file, holding that provider: none is skipped.
-  const piModels: V3Answers["piModels"] = {};
-  if (piProvidersDir && existsSync(piProvidersDir)) {
-    for (const route of meta.directory.pi_routes) {
-      const file = join(piProvidersDir, `${route.pi_provider}.json`);
-      if (!existsSync(file)) fail(`${file} is missing: meta.json's directory routes the Pi provider ${route.pi_provider}, so ${piProvidersDir} is not the Pi models of this publication`);
-      const parsed = parsedJson(file, readFileSync(file, "utf8"));
-      if (!isRecord(parsed) || parsed.id !== route.pi_provider || !isRecord(parsed.models)) fail(`${file} does not hold the Pi provider ${route.pi_provider} as { id, models }`);
-      if (Object.hasOwn(piModels, route.pi_provider)) fail(`${metaPath}: its directory routes the Pi provider ${route.pi_provider} more than once`);
-      piModels[route.pi_provider] = parsed.models as V3Answers["piModels"][string];
-    }
-  }
-
-  return verified({ api_version, meta, entries, readings, examples_bytes: examplesBytes, examples_sha256, examples, readings_bytes, piModels }, dir);
+  return verified({ api_version, meta, entries, readings, examples_bytes: examplesBytes, examples_sha256, examples, readings_bytes }, dir);
 }
 
 /** Project a V3Answers snapshot into the minimal Dataset shape used by route generation and gateway name checks. */
@@ -465,7 +429,6 @@ export const SavedSnapshot = z.strictObject({
     [V3_FILES.examples]: Sha256,
     [V3_FILES.entries]: Sha256,
     [V3_FILES.readings]: Sha256,
-    [V3_FILES.piModels]: Sha256,
     [FILES.summaries]: Sha256,
     [FILES.listings]: Sha256,
     [FILES.piProviders]: Sha256,
@@ -494,7 +457,6 @@ export function saveV3Answers(dir: string, answers: V3Answers): void {
   writeText(V3_FILES.examples, answers.examples_bytes);
   write(V3_FILES.entries, answers.entries);
   write(V3_FILES.readings, answers.readings);
-  write(V3_FILES.piModels, answers.piModels);
   const adapted = datasetFromV3(answers);
   write(FILES.summaries, adapted.summaries);
   write(FILES.listings, adapted.listings);
@@ -540,7 +502,6 @@ function loadSaved(dir: string): V3Answers {
   const readings = fits(join(dir, V3_FILES.readings), z.array(ProviderReadings), read(V3_FILES.readings));
   const examplesBytes = text.get(V3_FILES.examples)!;
   const examples = Examples.parse(JSON.parse(examplesBytes));
-  const piModels = read(V3_FILES.piModels) as V3Answers["piModels"];
   return verified(
     {
       api_version,
@@ -551,7 +512,6 @@ function loadSaved(dir: string): V3Answers {
       examples_sha256: sha256Hex(examplesBytes),
       examples,
       readings_bytes: Buffer.byteLength(JSON.stringify(readings), "utf8"),
-      piModels,
     },
     dir,
   );
@@ -561,8 +521,8 @@ function loadSaved(dir: string): V3Answers {
  * Load either a saved V3Answers folder (written by saveV3Answers) or a built `data/published/v3` folder. `expect`: the
  * snapshot the caller read (a run's parent, `verifiedSnapshot` of what it saved); any other is refused.
  */
-export function loadV3Answers(dir: string, piProvidersDir?: string, expect?: V3Snapshot): V3Answers {
-  const answers = isPublished(dir) ? loadV3Published(dir, piProvidersDir) : loadSaved(dir);
+export function loadV3Answers(dir: string, expect?: V3Snapshot): V3Answers {
+  const answers = isPublished(dir) ? loadV3Published(dir) : loadSaved(dir);
   expected(dir, answers.meta, expect);
   return answers;
 }
@@ -583,6 +543,5 @@ export function loadAnswers(dir: string, expect?: V3Snapshot): Answers {
       listings: read(FILES.listings) as unknown[],
       pi_providers: read(FILES.piProviders) as unknown[],
     },
-    piModels: existsSync(join(dir, FILES.piModels)) ? (read(FILES.piModels) as Answers["piModels"]) : {},
   };
 }
