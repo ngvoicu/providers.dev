@@ -2,7 +2,7 @@ import type { JsonObject } from "../../src/core/merge.ts";
 import type { AccountForecast } from "../../src/core/v3/contract.ts";
 import type { z } from "zod";
 
-export const FIXTURE_DATASET_VERSION = "e289f914f9a25d1f";
+export const FIXTURE_DATASET_VERSION = "0c5824839c1ef731";
 export const FIXTURE_GENERATED_AT = "2026-12-05T00:00:00.000Z";
 export const standardFacts = {
   at: "2026-12-05T12:00:00Z",

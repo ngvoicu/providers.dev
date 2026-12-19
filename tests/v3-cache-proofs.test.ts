@@ -362,7 +362,7 @@ describe("published /api/v3/ OpenAPI, build-time proofs, and pinned examples.jso
 
   it("keeps pinned v3 examples.json (217 worked cases) valid and checksum-pinned", () => {
     const bytes = readFileSync(join(ROOT, "data/examples/examples.json"));
-    expect(createHash("sha256").update(bytes).digest("hex")).toBe("99ed1227d6fa888b0b8b1ca64240b0713b5e0a448811713feaa6dc4b66408f36");
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe("301f57a853c3a6997a5b06e32cf2d3b0ccb7cd9ed5541f96b8ee3ed06369b54a");
     const fixture = Examples.parse(JSON.parse(bytes.toString("utf8")));
     expect(fixture.contract_version).toBe(3);
     expect(fixture.cases).toHaveLength(217);

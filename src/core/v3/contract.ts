@@ -113,6 +113,7 @@ export const MetaSources = O({
   measurements: SourceHealth,
   workday: SourceHealth,
   provider_docs: SourceHealth,
+  litellm: SourceHealth,
 });
 export const Meta = O({
   ...Snapshot.shape,

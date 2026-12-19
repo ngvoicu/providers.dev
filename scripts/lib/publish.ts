@@ -44,7 +44,10 @@ import { bundleDir, storedExport } from "./bundle-files.ts";
 import type { ExportFrame } from "../../src/core/gzip-export.ts";
 import { readJsonIfExists, sha256, swapDir } from "./files.ts";
 import { fenced } from "./fenced.ts";
+import { isLitellmReason, storedLitellm } from "./litellm-sync.ts";
 import { piOfBuild, type PiOfBuild } from "./pi-fence.ts";
+import { applyLitellmCatalogFills, matchLitellmSnapshot, planLitellmPhase0, type LitellmPhase0Plan } from "../../src/core/litellm.ts";
+import type { LitellmSourceHealth } from "../../src/core/v3/meta.ts";
 import { isListedReason, isWorkdayReason, LISTED_URL, loadUpstream, type SyncStatus } from "./sync.ts";
 import { WORKDAY_FILES, WorkdayFile, workdayProblems, workdayPublication, type WorkdayPublication } from "../../src/core/workday.ts";
 import { buildListings, type Listing } from "../../src/core/listings.ts";
@@ -256,6 +259,59 @@ export function publish(input: PublishOptions): PublishReport {
   }
   // Pi's statements may have given a referenced entry its safe price: the deprecated counted prices are copied again.
   layCounted(catalog);
+
+  // LiteLLM supplementary catalog (Phase 0): strictly optional, lowest priority, sourceless wire fills only
+  // (cache.support "yes", API service_tiers, effort_default), zero cache TTLs, zero `source: "litellm"` on V3
+  // limits/price/profiles, plus build-only comparison/conflict report (`data/published/litellm-report.json`).
+  const litellmStored = storedLitellm(dataDir);
+  const litellmRecord = ListedSyncRecord.safeParse((status as { litellm?: unknown } | undefined)?.litellm);
+  const litellmSyncError =
+    litellmRecord.success && litellmRecord.data.status === "failed"
+      ? (isLitellmReason(litellmRecord.data.error) ? litellmRecord.data.error : "litellm.json: refused")
+      : null;
+  const litellmIssues: Issue[] = [];
+  if (litellmStored.state === "unusable") {
+    litellmIssues.push({
+      level: "warning",
+      code: "litellm-sync-failed",
+      target: "data/sources/litellm.json",
+      message: `The stored LiteLLM snapshot does not read (${litellmStored.why}). The dataset is built without it.`,
+    });
+  }
+  if (litellmSyncError !== null) {
+    litellmIssues.push({
+      level: "warning",
+      code: "litellm-sync-failed",
+      target: "data/sources/litellm.json",
+      message: `The last attempt to fetch LiteLLM's catalog failed (${litellmSyncError}). The last good copy is used${litellmStored.state === "usable" ? "" : "; there is none"}.`,
+    });
+  }
+  const litellmHealth: LitellmSourceHealth = {
+    ok: litellmStored.state !== "unusable" && litellmSyncError === null,
+    fetched_at: litellmStored.state === "usable" ? litellmStored.meta.fetched_at : null,
+    checked_at: litellmStored.state === "usable" ? litellmStored.meta.checked_at : null,
+    ...(litellmStored.state === "usable" && litellmStored.meta.commit ? { commit: litellmStored.meta.commit } : {}),
+  };
+  let litellmPlan: LitellmPhase0Plan | undefined;
+  const litellmEffort = new Map<string, string>();
+  if (litellmStored.state === "usable") {
+    const matches = matchLitellmSnapshot(
+      litellmStored.snapshot,
+      catalog,
+      litellmStored.changed,
+      litellmStored.meta.fetched_at.slice(0, 10),
+    );
+    litellmPlan = planLitellmPhase0(matches, catalog, {
+      fetched_at: litellmStored.meta.fetched_at,
+      checked_at: litellmStored.meta.checked_at,
+      sha256: litellmStored.meta.sha256,
+      providers: litellmStored.meta.providers,
+      models: litellmStored.meta.models,
+    });
+    applyLitellmCatalogFills(catalog, litellmPlan);
+    for (const [ref, item] of litellmPlan.effortDefault) litellmEffort.set(ref, item.value);
+  }
+
   const withPi = (index: Index): Index => {
     for (const summary of index.entries) {
       const found = pi.entries.get(summary.ref);
@@ -267,7 +323,7 @@ export function publish(input: PublishOptions): PublishReport {
   // as the fence let it through only says which of its providers the file has no line for. Nothing of it is written
   // into an entry.
   const piTable = piProviders({ facts: pi.providers, file: piProvidersFile, catalog: new Set(Object.keys(catalog)) });
-  const issues = [...resolved, ...pi.issues, ...piTable.issues];
+  const issues = [...resolved, ...pi.issues, ...piTable.issues, ...litellmIssues];
 
   // The private report is pi's file, so its write goes through the guard, the one use of it in this module, and
   // before meta.json, so that a failure is a warning in it. Beside the published data, not under site/: never
@@ -289,6 +345,10 @@ export function publish(input: PublishOptions): PublishReport {
     if (!written.ok) {
       issues.push({ level: "warning", code: "pi-snapshot-unreadable", target: "data/published/pi-report.json", message: `Pi's report could not be written (${written.why}). The dataset is published with Pi's data as usual; only data/published/pi-report.json is missing.` });
     }
+  }
+  if (litellmPlan) {
+    mkdirSync(next, { recursive: true });
+    writeFileSync(join(next, "litellm-report.json"), `${JSON.stringify(litellmPlan.report, null, 1)}\n`);
   }
   const generatedAt = options.now().toISOString();
 
@@ -380,7 +440,16 @@ export function publish(input: PublishOptions): PublishReport {
   const requestFacts = Object.fromEntries([...request.blocks].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 
   const draft = withPi(buildIndex(catalog, "", generatedAt, upstream.meta.fetched_at));
-  const datasetVersion = sha256(compact({ catalog, exclusions, providers: draft.providers, entries: draft.entries, listings, request: requestFacts })).slice(0, 16);
+  const litellmEffortFacts = Object.fromEntries([...litellmEffort].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  const datasetVersion = sha256(compact({
+    catalog,
+    exclusions,
+    providers: draft.providers,
+    entries: draft.entries,
+    listings,
+    request: requestFacts,
+    ...(Object.keys(litellmEffortFacts).length > 0 ? { litellmEffort: litellmEffortFacts } : {}),
+  })).slice(0, 16);
   const index = withPi(buildIndex(catalog, datasetVersion, generatedAt, upstream.meta.fetched_at));
   // A page whose address another page has is not built (scripts/build-pages.ts); /api/v1/meta says which.
   issues.push(...takenIssues(sitePages(index).taken));
@@ -467,7 +536,24 @@ export function publish(input: PublishOptions): PublishReport {
     writeSnapshot(next, catalog, index, meta, listings, piTable.providers, workday, options.rootDir);
     verifySnapshot(next, index);
     const replacedBy = new Map((observed?.cache ?? []).flatMap((run) => (typeof run.replaced_by === "string" && run.replaced_by.length > 0 ? [[run.id, run.replaced_by] as const] : [])));
-    if (options.v3) writeV3Snapshot(join(next, "v3"), catalog, index, meta, listings, piTable.providers, upstream.catalog, request.blocks, promotionNotes, replacedBy, introductory?.folds, promotionalRefs);
+    if (options.v3) {
+      writeV3Snapshot(
+        join(next, "v3"),
+        catalog,
+        index,
+        meta,
+        listings,
+        piTable.providers,
+        upstream.catalog,
+        request.blocks,
+        promotionNotes,
+        replacedBy,
+        introductory?.folds,
+        promotionalRefs,
+        litellmEffort,
+        litellmHealth,
+      );
+    }
     const examples = join(dataDir, "examples/examples.json");
     if (options.v3 && existsSync(examples)) copyFileSync(examples, join(next, "v3/examples.json"));
   } catch (error) {

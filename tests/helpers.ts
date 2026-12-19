@@ -753,6 +753,8 @@ export function fetchReturning(body: string, init: ResponseInit = { status: 200,
     if (url.includes("listed.json")) return new Response("not found", { status: 404 });
     // No benchmark file yet either, until a test gives one.
     if (url.includes("workday.json")) return new Response("not found", { status: 404 });
+    // No LiteLLM file yet either, until a test gives one.
+    if (url.includes("model_prices_and_context_window.json")) return new Response("not found", { status: 404 });
     return new Response(body, init);
   }) as typeof fetch;
 }

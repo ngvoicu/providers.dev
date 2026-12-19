@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadPi, PI_DEADLINE_MS, piSnapshotFault, storedPi } from "../scripts/lib/pi-sync.ts";
 import { loadUpstream, OBSERVED_URL, sync, SyncBusyError, UPSTREAM_COMMIT_URL, UPSTREAM_URL, writeStepOutputs, type SyncOptions, type SyncStatus } from "../scripts/lib/sync.ts";
 import { ChangedLedger } from "../src/core/changed.ts";
-import { PI_URL, PiSyncRecord } from "../src/core/schema.ts";
+import { LITELLM_URL, PI_URL, PiSyncRecord } from "../src/core/schema.ts";
 import { sha256 } from "../scripts/lib/files.ts";
 import type { PiCatalog } from "../src/core/pi.ts";
 import { COUNTING_RULES, fetchByAddress, fixturePi, fixtureUpstream, observedRun, tempDataDir, type RecordedRequest } from "./helpers.ts";
@@ -239,6 +239,7 @@ describe("the pi import", () => {
       measurements: "unchanged",
       listed: { last_attempt_at: "2026-11-14T00:00:00.000Z", status: "absent" },
       workday: { last_attempt_at: "2026-11-14T00:00:00.000Z", status: "absent" },
+      litellm: { last_attempt_at: "2026-11-14T00:00:00.000Z", status: "absent" },
       pi: { last_attempt_at: "2026-11-14T00:00:00.000Z", status: "failed", error: report.pi.error },
     });
     expect(existsSync(join(dataDir, ".sync.lock"))).toBe(false);
@@ -364,7 +365,7 @@ describe("the pi deadline (release review, blocker 2)", () => {
     const answers = stand({ upstream: ok(changedUpstream(), { etag: '"u2"' }) });
     const slowFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       if (String(input) !== PI_URL) {
-        otherSignals.push(init?.signal ?? undefined);
+        if (String(input) !== LITELLM_URL) otherSignals.push(init?.signal ?? undefined);
         return answers(input, init);
       }
       piSignal = init?.signal ?? undefined;

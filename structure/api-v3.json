@@ -1220,6 +1220,9 @@
           },
           "provider_docs": {
             "$ref": "#/components/schemas/SourceHealth"
+          },
+          "litellm": {
+            "$ref": "#/components/schemas/SourceHealth"
           }
         },
         "required": [
@@ -1228,7 +1231,8 @@
           "listed",
           "measurements",
           "workday",
-          "provider_docs"
+          "provider_docs",
+          "litellm"
         ],
         "additionalProperties": false
       },

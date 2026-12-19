@@ -76,3 +76,21 @@ export const PiSyncRecord = z.strictObject({
 });
 
 export type PiSyncRecord = z.infer<typeof PiSyncRecord>;
+
+/** LiteLLM's model catalog (`model_prices_and_context_window.json`), optional supplementary source (Phase 0). */
+export const LITELLM_URL = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json";
+
+/** data/sources/litellm.meta.json: provenance, digest, and counts of the stored LiteLLM snapshot. */
+export const LitellmMeta = z.strictObject({
+  source: z.string(),
+  fetched_at: z.string(),
+  checked_at: z.string(),
+  etag: z.string().optional(),
+  commit: z.string().optional(),
+  commit_date: z.string().optional(),
+  sha256: z.string(),
+  providers: z.int().min(0),
+  models: z.int().min(0),
+});
+
+export type LitellmMeta = z.infer<typeof LitellmMeta>;

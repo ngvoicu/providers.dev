@@ -93,6 +93,7 @@ const metaOf = (snapshot: Snap, providers: string[] = IDS): z.infer<typeof Meta>
       measurements: { ok: true },
       workday: { ok: true },
       provider_docs: { ok: true },
+      litellm: { ok: true, fetched_at: null, checked_at: null },
     },
     directory: { providers, pi_routes: PI_ROUTES },
     providers: HEADERS,
