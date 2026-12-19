@@ -85,6 +85,10 @@ jobs:
         if: steps.sync.outputs.docs == 'failed'
         run: echo "::warning title=Provider docs check failed::The provider documentation check could not be saved; the last stored check snapshot is used. /api/v3/meta reports sources.provider_docs.ok = false (provider-docs-unreadable)."
 
+      - name: Warn about a failed LiteLLM import
+        if: steps.sync.outputs.litellm == 'failed'
+        run: echo "::warning title=LiteLLM import failed::LiteLLM's catalog could not be read; the last good snapshot is used. /api/v3/meta reports sources.litellm.ok = false (litellm-sync-failed)."
+
       # The build also checks providers.dev's Devin prices against Devin's models page (scripts/devin-check.ts): each
       # difference is a warning and a line of the job summary's "Devin page" section; it never fails the build.
       - name: Build the dataset and the site
@@ -116,9 +120,9 @@ jobs:
           PI_REVISION7: ${{ steps.sync.outputs.pi_revision7 }}
         run: |
           # Commit only when the imported data changed, not for a new "checked at" time.
-          if [ -n "$(git status --porcelain data/upstream/providers data/sources/observed.json data/sources/listed.json data/sources/workday.json data/sources/provider-docs.json data/sources/devin-page-check.json data/pi/providers)" ]; then
+          if [ -n "$(git status --porcelain data/upstream/providers data/sources/observed.json data/sources/listed.json data/sources/workday.json data/sources/provider-docs.json data/sources/litellm.json data/sources/devin-page-check.json data/pi/providers)" ]; then
             # The message names every primary source that changed: models.dev <commit7>, pi <revision7>, and
-            # measurements [<sha7>] (falling back to listed, workday, provider-docs, or devin-page-check when only those changed).
+            # measurements [<sha7>] (falling back to listed, workday, provider-docs, litellm, or devin-page-check when only those changed).
             upstream="$(git status --porcelain data/upstream/providers)"
             pi="$(git status --porcelain data/pi/providers)"
             observed="$(git status --porcelain data/sources/observed.json)"
@@ -139,6 +143,7 @@ jobs:
               if [ -n "$(git status --porcelain data/sources/listed.json)" ]; then parts+=("listed")
               elif [ -n "$(git status --porcelain data/sources/workday.json)" ]; then parts+=("workday")
               elif [ -n "$(git status --porcelain data/sources/provider-docs.json)" ]; then parts+=("provider-docs")
+              elif [ -n "$(git status --porcelain data/sources/litellm.json)" ]; then parts+=("litellm")
               else parts+=("devin-page-check")
               fi
             fi
@@ -181,6 +186,7 @@ jobs:
           PART_LISTED: ${{ steps.sync.outputs.listed }}
           PART_WORKDAY: ${{ steps.sync.outputs.workday }}
           PART_DOCS: ${{ steps.sync.outputs.docs }}
+          PART_LITELLM: ${{ steps.sync.outputs.litellm }}
           COMMITTED: ${{ steps.keep.outputs.committed }}
           BUILT: ${{ steps.keep.outputs.built }}
         run: node scripts/deploy-gate.ts

@@ -15,6 +15,7 @@
 
 import type { ChangedLedger } from "./changed.ts";
 import { canonicalPiModel } from "./changed.ts";
+import { FIRST_PARTY_APIS } from "./effort.ts";
 import { isObject } from "./merge.ts";
 import { priceParts } from "./policies.ts";
 import { ext, type Catalog, type PublishedModel } from "./schema.ts";
@@ -1196,7 +1197,9 @@ export function planLitellmPhase0(
       }
     }
 
-    // 3d. `effort_default`: sourceless, conflict-free fill when V3 has APIs, no effort_default, and known effort_levels include it.
+    // 3d. `effort_default`: sourceless, conflict-free fill ONLY on first-party lab APIs (`FIRST_PARTY_APIS` +
+    // `access === "api"`), matching `src/core/effort.ts` and `src/core/openapi.ts`. Non-first-party clouds, resellers,
+    // gateways, and subscriptions stay reported as candidates in `litellm-report.json` only (never emitted to V3).
     const llEffortDefault = typeof rec.default_reasoning_effort === "string" && rec.default_reasoning_effort.length > 0
       ? rec.default_reasoning_effort
       : null;
@@ -1205,13 +1208,27 @@ export function planLitellmPhase0(
     const hasApis = isObject(model.api) && Object.keys(model.api).length > 0;
     if (llEffortDefault !== null) {
       if (!hasAnyEffortDefault(model)) {
-        if (hasApis && v3EffortLevels !== null && v3EffortLevels.includes(llEffortDefault)) {
-          effortDefault.set(match.ref, {
+        if (match.access === "api" && FIRST_PARTY_APIS.has(match.provider)) {
+          if (hasApis && v3EffortLevels !== null && v3EffortLevels.includes(llEffortDefault)) {
+            effortDefault.set(match.ref, {
+              ref: match.ref,
+              litellm_key: match.litellmKey,
+              source: LITELLM_SOURCE,
+              date: match.date,
+              value: llEffortDefault,
+            });
+          }
+        } else {
+          candidateFills.push({
             ref: match.ref,
-            litellm_key: match.litellmKey,
-            source: LITELLM_SOURCE,
-            date: match.date,
+            field: "effort_default",
             value: llEffortDefault,
+            litellm_key: match.litellmKey,
+            date: match.date,
+            reason_not_emitted_phase0:
+              match.access !== "api"
+                ? "Subscription route excluded from imported effort_default (src/core/effort.ts FIRST_PARTY_APIS policy)."
+                : "Non-first-party host/reseller excluded from imported effort_default (src/core/effort.ts FIRST_PARTY_APIS policy).",
           });
         }
       } else if (v3EffortDefault !== null && v3EffortDefault !== llEffortDefault) {

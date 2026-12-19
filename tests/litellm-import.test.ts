@@ -27,7 +27,7 @@ import {
   type LitellmSnapshot,
 } from "../src/core/litellm.ts";
 import { ext, type Catalog } from "../src/core/schema.ts";
-import { Meta, One, ProviderReadings, type ReadingJSON } from "../src/core/v3/contract.ts";
+import { Examples, Meta, One, ProviderReadings, type ReadingJSON } from "../src/core/v3/contract.ts";
 import { evaluateReading } from "../src/core/v3/readings.ts";
 import { LITELLM_MAX_BYTES, LITELLM_REASONS, storedLitellm, syncLitellm } from "../scripts/lib/litellm-sync.ts";
 import { publish } from "../scripts/lib/publish.ts";
@@ -380,6 +380,111 @@ describe("2. Exact decimal unit normalization, schema validation & strict route 
     expect(matches.get("amazon-bedrock/openai.gpt-6-astra")?.litellmProvider).toBe("bedrock_mantle");
     expect(matches.has("openai/alias-stub")).toBe(false);
   });
+
+  it("enforces FIRST_PARTY_APIS + api access on LiteLLM effort_default fills (never fills subscriptions or non-first-party hosts)", () => {
+    const report = JSON.parse(readFileSync(join(PUBLISHED, "litellm-report.json"), "utf8")) as LitellmReport;
+    const catalog = JSON.parse(readFileSync(join(PUBLISHED, "site/api.json"), "utf8")) as Catalog;
+    const readShard = (provider: string) =>
+      One(ProviderReadings).parse(JSON.parse(readFileSync(join(PUBLISHED, `v3/readings/${provider}.json`), "utf8"))).data;
+
+    // Published Phase 0 fills: 0 non-first-party or subscription effort_default fills!
+    expect(report.totals.phase0_fills).toEqual({
+      cache_support_yes: 59,
+      service_tiers: 49,
+      effort_default: 0,
+      total: 108,
+    });
+    expect(report.fills.effort_default).toEqual([]);
+
+    // Non-first-party & subscription candidates (incl. github-copilot & opencode-go) stay in candidate_fills only, never on V3 readings!
+    const excludedRefs = [
+      "github-copilot/claude-opus-5.5",
+      "github-copilot/claude-haiku-5.5",
+      "opencode-go/claude-haiku-5-5",
+      "google-vertex/claude-opus-5-5@default",
+      "google-vertex/claude-haiku-5-5@default",
+      "databricks/databricks-claude-opus-5-5",
+      "databricks/databricks-claude-haiku-5-5",
+      "azure/claude-haiku-5-5",
+      "amazon-bedrock/in.anthropic.claude-haiku-5-5",
+    ];
+    for (const ref of excludedRefs) {
+      const slash = ref.indexOf("/");
+      const provider = ref.slice(0, slash);
+      const model = ref.slice(slash + 1);
+      const reading = readShard(provider).readings.find((r) => r.model === model)!;
+      expect(reading.effort_default, ref).toBeUndefined();
+      expect(ext(catalog[provider]!.models[model]!).effort.default, ref).toBeNull();
+      expect(
+        report.candidate_fills.some((item) => item.ref === ref && item.field === "effort_default"),
+        ref,
+      ).toBe(true);
+    }
+
+    // Synthetic unit check: a FIRST_PARTY_APIS API model without effort_default CAN accept a conflict-free fill,
+    // while opencode-go (reseller) and github-copilot (subscription) are rejected to candidate_fills.
+    const firstPartyModel = structuredClone(catalog.openai!.models["gpt-6.2-astra"]!);
+    ext(firstPartyModel).effort.default = null;
+    ext(firstPartyModel).effort.apis = [];
+    const subModel = structuredClone(catalog["github-copilot"]!.models["claude-opus-5.5"]!);
+    const resellerModel = structuredClone(catalog["opencode-go"]!.models["claude-haiku-5-5"]!);
+    const miniCatalog: Catalog = {
+      openai: { ...catalog.openai!, models: { "gpt-6.2-astra": firstPartyModel } },
+      "github-copilot": { ...catalog["github-copilot"]!, models: { "claude-opus-5.5": subModel } },
+      "opencode-go": { ...catalog["opencode-go"]!, models: { "claude-haiku-5-5": resellerModel } },
+    };
+    const matches = new Map([
+      [
+        "openai/gpt-6.2-astra",
+        {
+          ref: "openai/gpt-6.2-astra",
+          provider: "openai",
+          model: "gpt-6.2-astra",
+          access: "api" as const,
+          litellmProvider: "openai",
+          litellmKey: "openai/gpt-6.2-astra",
+          source: LITELLM_SOURCE,
+          date: "2026-12-18",
+          record: { litellm_provider: "openai", default_reasoning_effort: "medium" },
+        },
+      ],
+      [
+        "github-copilot/claude-opus-5.5",
+        {
+          ref: "github-copilot/claude-opus-5.5",
+          provider: "github-copilot",
+          model: "claude-opus-5.5",
+          access: "subscription" as const,
+          litellmProvider: "github_copilot",
+          litellmKey: "github_copilot/claude-opus-5.5",
+          source: LITELLM_SOURCE,
+          date: "2026-12-18",
+          record: { litellm_provider: "github_copilot", default_reasoning_effort: "medium" },
+        },
+      ],
+      [
+        "opencode-go/claude-haiku-5-5",
+        {
+          ref: "opencode-go/claude-haiku-5-5",
+          provider: "opencode-go",
+          model: "claude-haiku-5-5",
+          access: "api" as const,
+          litellmProvider: "opencode_go",
+          litellmKey: "opencode_go/claude-haiku-5-5",
+          source: LITELLM_SOURCE,
+          date: "2026-12-18",
+          record: { litellm_provider: "opencode_go", default_reasoning_effort: "medium" },
+        },
+      ],
+    ]);
+    const plan = planLitellmPhase0(matches, miniCatalog, report.snapshot);
+    expect([...plan.effortDefault.keys()]).toEqual(["openai/gpt-6.2-astra"]);
+    expect(plan.effortDefault.get("openai/gpt-6.2-astra")?.value).toBe("medium");
+    expect(plan.report.candidate_fills.filter((c) => c.field === "effort_default").map((c) => c.ref).sort()).toEqual([
+      "github-copilot/claude-opus-5.5",
+      "opencode-go/claude-haiku-5-5",
+    ]);
+  });
 });
 
 describe("3. m-6028 #3 concrete Google examples & strict non-TTL rule", () => {
@@ -560,6 +665,20 @@ describe("4. Released-client compatibility gate & zero-regression A/B build veri
     expect(totalReadings).toBeGreaterThan(11_000);
     expect(violations).toEqual([]);
 
+    // Also verify data/examples/examples.json emits ZERO source:'litellm' occurrences anywhere!
+    const examples = Examples.parse(JSON.parse(readFileSync(join(DATA, "examples/examples.json"), "utf8")));
+    for (const shard of examples.providers) {
+      expect(findBreakingLitellmSources(shard.provider, shard.readings), `examples/${shard.provider}`).toEqual([]);
+    }
+    for (const vector of examples.cases) {
+      if (vector.snapshot) {
+        expect(
+          findBreakingLitellmSources(vector.snapshot.data.provider, vector.snapshot.data.readings),
+          `examples/case/${vector.id}`,
+        ).toEqual([]);
+      }
+    }
+
     // Confirm the guard catches breaking emissions if ever introduced.
     expect(
       findBreakingLitellmSources("google", [
@@ -599,6 +718,7 @@ describe("4. Released-client compatibility gate & zero-regression A/B build veri
     let cacheSupportFills = 0;
     let serviceTierFills = 0;
     let effortDefaultFills = 0;
+    let guardTiersScoped = 0;
     let limitsChanged = 0;
     let requestChanged = 0;
     let cacheProfilesChanged = 0;
@@ -611,6 +731,7 @@ describe("4. Released-client compatibility gate & zero-regression A/B build veri
       for (let i = 0; i < withReadings.length; i += 1) {
         const before = baseReadings[i]!;
         const after = withReadings[i]!;
+        const ref = `${file.slice(0, -5)}/${after.model}`;
         if (JSON.stringify(before.limits) !== JSON.stringify(after.limits)) limitsChanged += 1;
         if (JSON.stringify(before.request) !== JSON.stringify(after.request)) requestChanged += 1;
         if (JSON.stringify(before.cache?.profiles) !== JSON.stringify(after.cache?.profiles)) cacheProfilesChanged += 1;
@@ -620,22 +741,54 @@ describe("4. Released-client compatibility gate & zero-regression A/B build veri
           expect(after.cache).toEqual({ support: "yes" });
           cacheSupportFills += 1;
         } else {
-          expect(after.cache, `${file}/${after.model}`).toEqual(before.cache);
+          expect(after.cache, ref).toEqual(before.cache);
         }
 
         if (before.service_tiers === undefined && after.service_tiers !== undefined) {
-          expect(after.access, `${file}/${after.model}`).toBe("api");
+          expect(after.access, ref).toBe("api");
           serviceTierFills += 1;
+          // Price check: only allowed diff on newly service_tiers-filled readings is guardTiers scoping
+          // (`when.service_tier = "standard"`), with ZERO changes to rates, source, date, billing, or other meters.
+          if (JSON.stringify(before.price) !== JSON.stringify(after.price)) {
+            guardTiersScoped += 1;
+            expect(after.price?.source, ref).toEqual(before.price?.source);
+            expect(after.price?.date, ref).toEqual(before.price?.date);
+            expect(after.price?.billing, ref).toEqual(before.price?.billing);
+            expect(after.price?.other, ref).toEqual(before.price?.other);
+            expect(after.price?.reference, ref).toEqual(before.price?.reference);
+            expect(after.price?.conditions, ref).toEqual(before.price?.conditions);
+            expect(after.price?.promotional, ref).toEqual(before.price?.promotional);
+            const beforeText = before.price?.text ?? [];
+            const afterText = after.price?.text ?? [];
+            expect(afterText.length, ref).toBe(beforeText.length);
+            for (let rowIdx = 0; rowIdx < beforeText.length; rowIdx += 1) {
+              expect(afterText[rowIdx]!.value, `${ref}#row${rowIdx}`).toEqual(beforeText[rowIdx]!.value);
+              expect(afterText[rowIdx]!.when, `${ref}#row${rowIdx}`).toEqual({
+                ...beforeText[rowIdx]!.when,
+                service_tier: "standard",
+              });
+            }
+            const standardFacts = {
+              at: withV3Meta.generated_at,
+              service_tier: "standard",
+              batch: false,
+              region: "global",
+              input_tokens: 0,
+              cache_hint: "none",
+            };
+            expect(evaluateReading(after, standardFacts, withV3Meta.generated_at).price, ref).toEqual(
+              evaluateReading(before, standardFacts, withV3Meta.generated_at).price,
+            );
+          }
         } else {
-          expect(after.service_tiers, `${file}/${after.model}`).toEqual(before.service_tiers);
+          expect(after.service_tiers, ref).toEqual(before.service_tiers);
+          expect(after.price, ref).toEqual(before.price);
         }
 
         if (before.effort_default === undefined && after.effort_default !== undefined) {
-          expect(after.effort_levels, `${file}/${after.model}`).toContain(after.effort_default);
-          expect(after.apis?.length ?? 0, `${file}/${after.model}`).toBeGreaterThan(0);
           effortDefaultFills += 1;
         } else {
-          expect(after.effort_default, `${file}/${after.model}`).toEqual(before.effort_default);
+          expect(after.effort_default, ref).toEqual(before.effort_default);
         }
       }
     }
@@ -645,7 +798,8 @@ describe("4. Released-client compatibility gate & zero-regression A/B build veri
     expect(cacheProfilesChanged).toBe(0);
     expect(cacheSupportFills).toBe(59);
     expect(serviceTierFills).toBe(49);
-    expect(effortDefaultFills).toBe(9);
+    expect(guardTiersScoped).toBe(19);
+    expect(effortDefaultFills).toBe(0);
 
     // Planning data is byte-identical with and without LiteLLM.
     const basePlan = JSON.parse(readFileSync(join(baseDir, "published/v3/planning.json"), "utf8")) as { data: unknown };

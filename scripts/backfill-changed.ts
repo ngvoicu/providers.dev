@@ -12,6 +12,11 @@ import {
   emptyChangedLedger,
   type ChangedLedger as ChangedLedgerType,
 } from "../src/core/changed.ts";
+import {
+  canonicalLitellmModel,
+  litellmModelsByProvider,
+  validateLitellmSnapshot,
+} from "../src/core/litellm.ts";
 import { ROOT, sha256, writeFileAtomic } from "./lib/files.ts";
 
 type Canonicalize = (model: unknown) => string;
@@ -236,6 +241,50 @@ async function writeLedgers(): Promise<void> {
   }
 }
 
+function checkLitellmLedger(rootDir: string): { providers: number; entries: number } | null {
+  const sourcesDir = join(rootDir, "data", "sources");
+  const snapshotPath = join(sourcesDir, "litellm.json");
+  const ledgerPath = join(sourcesDir, "litellm-changed.json");
+  const metaPath = join(sourcesDir, "litellm.meta.json");
+  if (!existsSync(snapshotPath) && !existsSync(ledgerPath)) return null;
+  if (!existsSync(snapshotPath) || !existsSync(ledgerPath) || !existsSync(metaPath)) {
+    throw new Error("litellm source snapshot, meta, or changed ledger is missing");
+  }
+  const ledger = ChangedLedger.parse(JSON.parse(readFileSync(ledgerPath, "utf8")));
+  const meta = JSON.parse(readFileSync(metaPath, "utf8")) as { fetched_at?: unknown };
+  const day = ChangedItem.shape.changed.parse(typeof meta.fetched_at === "string" ? meta.fetched_at.slice(0, 10) : "");
+  for (const [ref, item] of Object.entries(ledger.entries)) {
+    if (item.changed > day) throw new Error(`litellm ledger entry ${ref} has a date after ${day}`);
+  }
+  for (const [id, item] of Object.entries(ledger.providers)) {
+    if (item.changed > day) throw new Error(`litellm ledger provider ${id} has a date after ${day}`);
+  }
+  const validated = validateLitellmSnapshot(JSON.parse(readFileSync(snapshotPath, "utf8")));
+  if (!validated.ok) throw new Error(`litellm snapshot is invalid: ${validated.reason}`);
+  const byProvider = litellmModelsByProvider(validated.snapshot);
+  const providerIds = Object.keys(byProvider).sort(byCodeUnits);
+  let entryCount = 0;
+  for (const providerId of providerIds) {
+    const models = byProvider[providerId]!;
+    const ids = Object.keys(models).sort(byCodeUnits);
+    const digests: [string, string][] = [];
+    for (const modelId of ids) {
+      const ref = `${providerId}/${modelId}`;
+      const row = ledger.entries[ref];
+      if (!row) throw new Error(`litellm ledger has no entry for ${ref}`);
+      const digest = sha256(canonicalLitellmModel(models[modelId])).slice(0, 16);
+      if (row.sha256 !== digest) throw new Error(`litellm ledger hash does not match ${ref}`);
+      digests.push([modelId, digest]);
+      entryCount += 1;
+    }
+    const row = ledger.providers[providerId];
+    if (!row) throw new Error(`litellm ledger has no provider for ${providerId}`);
+    const digest = sha256(JSON.stringify(digests)).slice(0, 16);
+    if (row.sha256 !== digest) throw new Error(`litellm ledger provider hash does not match ${providerId}`);
+  }
+  return { providers: providerIds.length, entries: entryCount };
+}
+
 export function checkLedgers(rootDir: string): void {
   for (const source of SOURCES) {
     if (!existsSync(join(rootDir, source.directory))) {
@@ -244,6 +293,10 @@ export function checkLedgers(rootDir: string): void {
     }
     const checked = checkSource(rootDir, source);
     console.log(`${source.name}: ${checked.providers} current providers and ${checked.entries} current entries verified`);
+  }
+  const litellm = checkLitellmLedger(rootDir);
+  if (litellm) {
+    console.log(`litellm: ${litellm.providers} current providers and ${litellm.entries} current entries verified`);
   }
 }
 

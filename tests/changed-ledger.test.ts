@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkLedgers } from "../scripts/backfill-changed.ts";
@@ -45,6 +45,27 @@ describe("changed ledgers", () => {
     dateLedger.entries[Object.keys(dateLedger.entries)[0]!]!.changed = "2099-12-31";
     writeFileSync(datePath, JSON.stringify(dateLedger));
     expect(() => checkLedgers(dateRoot)).toThrow(/has a date after/);
+
+    // Also validates data/sources/litellm-changed.json when litellm.json is present.
+    const litellmRoot = tempDataDir();
+    const litellmData = join(litellmRoot, "data");
+    await sync({ dataDir: litellmData, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+    const sourcesDir = join(litellmData, "sources");
+    mkdirSync(sourcesDir, { recursive: true });
+    const litellmSnapshot = { "openai/m": { litellm_provider: "openai", mode: "chat" } };
+    writeFileSync(join(sourcesDir, "litellm.json"), JSON.stringify(litellmSnapshot));
+    writeFileSync(join(sourcesDir, "litellm.meta.json"), JSON.stringify({ fetched_at: "2026-12-18T00:00:00.000Z" }));
+    const goodLitellmLedger = advance(emptyChangedLedger(), { openai: { "openai/m": litellmSnapshot["openai/m"] } }, "2026-12-18", canonicalPiModel);
+    writeFileSync(join(sourcesDir, "litellm-changed.json"), changedLedgerText(goodLitellmLedger));
+    expect(() => checkLedgers(litellmRoot)).not.toThrow();
+
+    goodLitellmLedger.entries["openai/openai/m"]!.sha256 = "0".repeat(16);
+    writeFileSync(join(sourcesDir, "litellm-changed.json"), changedLedgerText(goodLitellmLedger));
+    expect(() => checkLedgers(litellmRoot)).toThrow(/litellm ledger hash does not match/);
+
+    const futureLitellmLedger = advance(emptyChangedLedger(), { openai: { "openai/m": litellmSnapshot["openai/m"] } }, "2099-12-31", canonicalPiModel);
+    writeFileSync(join(sourcesDir, "litellm-changed.json"), changedLedgerText(futureLitellmLedger));
+    expect(() => checkLedgers(litellmRoot)).toThrow(/litellm ledger entry .* has a date after/);
   });
 
   it("canonicalizes models.dev and Pi records with their distinct cost-order rules", () => {

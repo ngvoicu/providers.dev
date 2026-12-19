@@ -7,6 +7,7 @@ import type { PiProvider } from "../../src/core/pi-providers.ts";
 import { ext, type Catalog, type IntroductoryFold, type Meta, type UpstreamCatalog } from "../../src/core/schema.ts";
 import { One, ProviderReadings, type ProviderReadingsJSON, type RequestFactsJSON } from "../../src/core/v3/contract.ts";
 import type { WithheldJSON } from "../../src/core/v3/internal-contract.ts";
+import { FIRST_PARTY_APIS } from "../../src/core/effort.ts";
 import { findBreakingLitellmSources } from "../../src/core/litellm.ts";
 import { entryBuilder, matchingListing, providerHeader, summarizeEntry } from "../../src/core/v3/entries.ts";
 import { buildMeta, type LitellmSourceHealth } from "../../src/core/v3/meta.ts";
@@ -82,11 +83,13 @@ export function writeV3Snapshot(
   }
   if (placed !== request.size) throw new Error(`v3 request blocks: ${request.size - placed} without a reading`);
 
-  // Phase 0 sourceless LiteLLM `effort_default` fills: applied only when the reading has APIs and no existing default.
+  // Phase 0 sourceless LiteLLM `effort_default` fills: strictly gated to FIRST_PARTY_APIS + api access
+  // (matching `src/core/effort.ts`), only when the reading has APIs and no existing default.
   if (litellmEffort && litellmEffort.size > 0) {
     for (const { provider, readings } of internalReadings) {
+      if (!FIRST_PARTY_APIS.has(provider)) continue;
       for (const reading of readings) {
-        if (!reading.entry) continue;
+        if (!reading.entry || reading.access !== "api") continue;
         const fill = litellmEffort.get(`${provider}/${reading.model}`);
         if (fill === undefined) continue;
         const specs = Object.values(reading.apis);

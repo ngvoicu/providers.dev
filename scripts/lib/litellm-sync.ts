@@ -253,7 +253,10 @@ export async function syncLitellm(input: LitellmSyncOptions): Promise<RanPart & 
   let commit: Pick<LitellmMeta, "commit" | "commit_date"> = {};
   if (commitUrl) {
     try {
-      const answer = await input.fetch(commitUrl, { headers: { Accept: "application/vnd.github+json", "User-Agent": "providers.dev sync" } });
+      const answer = await input.fetch(commitUrl, {
+        headers: { Accept: "application/vnd.github+json", "User-Agent": "providers.dev sync" },
+        signal: AbortSignal.timeout(15_000),
+      });
       if (answer.ok) {
         const data = (await answer.json()) as { sha?: string; commit?: { committer?: { date?: string } } };
         if (data.sha) commit = { commit: data.sha, ...(data.commit?.committer?.date ? { commit_date: data.commit.committer.date } : {}) };

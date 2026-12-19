@@ -193,9 +193,45 @@ describe("deploy-gate workday and docs failure + recovery", () => {
     expect(deployDecision({ ...gateQuiet, liveImports: docsFailedMeta }).deploy).toBe(true);
 
     const allHealthyMeta = liveImportsOf({
-      sources: { models: { ok: true }, pi: { ok: true }, listed: { ok: true }, workday: { ok: true }, provider_docs: { ok: true } },
+      sources: { models: { ok: true }, pi: { ok: true }, listed: { ok: true }, workday: { ok: true }, provider_docs: { ok: true }, litellm: { ok: true } },
     });
     expect(allHealthyMeta).toEqual({ models: true, pi: true, listed: true });
     expect(deployDecision({ ...gateQuiet, liveImports: allHealthyMeta }).deploy).toBe(false);
+
+    // LiteLLM failure and recovery
+    expect(deployDecision({ ...gateQuiet, parts: { ...gateQuiet.parts, litellm: "failed" } }).deploy).toBe(true);
+    const litellmFailedMeta = liveImportsOf({
+      sources: { models: { ok: true }, pi: { ok: true }, listed: { ok: true }, workday: { ok: true }, provider_docs: { ok: true }, litellm: { ok: false } },
+    });
+    expect(litellmFailedMeta).toEqual({ models: true, pi: true, listed: true, litellm: false });
+    expect(deployDecision({ ...gateQuiet, liveImports: litellmFailedMeta }).deploy).toBe(true);
+  });
+
+  it("evaluates PART_LITELLM=failed in scripts/deploy-gate.ts and deploys without querying live state", async () => {
+    const work = tempDataDir();
+    mkdirSync(join(work, "data/published/v3"), { recursive: true });
+    const today = new Date().toISOString().slice(0, 10);
+    writeFileSync(join(work, "data/published/v3/meta.json"), JSON.stringify({ dataset_version: "ae57dc5cfefd7fa6", generated_at: `${today}T10:00:00.000Z` }));
+    const outputFile = join(work, "github-output.txt");
+    const { stdout } = await execFileAsync(process.execPath, [join(ROOT, "scripts/deploy-gate.ts")], {
+      cwd: work,
+      env: {
+        ...process.env,
+        EVENT: "schedule",
+        SYNC_OUTCOME: "success",
+        PART_UPSTREAM: "unchanged",
+        PART_MEASUREMENTS: "unchanged",
+        PART_PI: "unchanged",
+        PART_LISTED: "unchanged",
+        PART_WORKDAY: "unchanged",
+        PART_DOCS: "unchanged",
+        PART_LITELLM: "failed",
+        COMMITTED: "false",
+        BUILT: gateSha,
+        GITHUB_OUTPUT: outputFile,
+      },
+    });
+    expect(stdout.trim()).toBe("Deploy: a part of the import failed (litellm): the site must say so.");
+    expect(readFileSync(outputFile, "utf8")).toContain("deploy=true\n");
   });
 });

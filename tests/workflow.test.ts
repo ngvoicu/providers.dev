@@ -141,6 +141,14 @@ describe("Keep the new snapshot (release review, blocker 3)", () => {
     expect(withWorkday.status, withWorkday.stderr).toBe(0);
     expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("sync: workday");
     expect(git(dir, "status", "--porcelain")).toBe("");
+    write(dir, "data/sources/litellm.meta.json", '{"checked_at":"now"}\n');
+    expect(runKeep(dir).status).toBe(0);
+    expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("sync: workday");
+    write(dir, "data/sources/litellm.json", '{"sample_spec":{}}\n');
+    const litellmOnly = runKeep(dir);
+    expect(litellmOnly.status, litellmOnly.stderr).toBe(0);
+    expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("sync: litellm");
+    expect(git(dir, "status", "--porcelain")).toBe("");
     write(dir, "data/sources/devin-page-check.json", '{"schema":1}\n');
     const devinOnly = runKeep(dir);
     expect(devinOnly.status, devinOnly.stderr).toBe(0);
@@ -173,6 +181,18 @@ describe("the warning about a failed provider-docs check", () => {
     expect(step.run).toMatch(/^echo "::warning title=Provider docs check failed::[^"$`]*"$/);
     const gate = steps.find((item) => item.name === "Decide whether to deploy")!;
     expect(gate.env?.PART_DOCS).toBe("${{ steps.sync.outputs.docs }}");
+  });
+});
+
+describe("the warning about a failed LiteLLM import", () => {
+  it("follows the provider-docs warning with fixed text and feeds PART_LITELLM into the deploy gate", () => {
+    const docs = steps.findIndex((item) => item.name === "Warn about a failed provider-docs check");
+    const step = steps[docs + 1]!;
+    expect(step.name).toBe("Warn about a failed LiteLLM import");
+    expect(step.if).toBe("steps.sync.outputs.litellm == 'failed'");
+    expect(step.run).toMatch(/^echo "::warning title=LiteLLM import failed::[^"$`]*"$/);
+    const gate = steps.find((item) => item.name === "Decide whether to deploy")!;
+    expect(gate.env?.PART_LITELLM).toBe("${{ steps.sync.outputs.litellm }}");
   });
 });
 
