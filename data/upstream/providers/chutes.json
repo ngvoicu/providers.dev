@@ -103,13 +103,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.18,
+      "price": 0.225,
       "cache": {
-       "read": 0.045
+       "read": 0.05625
       }
      },
      "output": {
-      "price": 1.5
+      "price": 1.88
      }
     }
    },
@@ -179,13 +179,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.249,
+      "price": 0.31,
       "cache": {
-       "read": 0.09462
+       "read": 0.1178
       }
      },
      "output": {
-      "price": 2.43
+      "price": 3.04
      }
     }
    },
@@ -317,13 +317,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.075,
       "cache": {
-       "read": 0.01632
+       "read": 0.0204
       }
      },
      "output": {
-      "price": 1.25
+      "price": 1.56
      }
     }
    },
@@ -463,13 +463,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.029,
+      "price": 0.036,
       "cache": {
-       "read": 0.00145
+       "read": 0.0018
       }
      },
      "output": {
-      "price": 0.175
+      "price": 0.22
      }
     }
    },
@@ -647,14 +647,14 @@
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
-  "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE": {
-   "id": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE",
-   "name": "DeepSeek V4.1 Flash 1017 UNCENSORED TEE",
-   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+  "dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED-TEE": {
+   "id": "dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED-TEE",
+   "name": "DeepSeek V4.1 Flash 1214 UNCENSORED TEE",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
-   "release_date": "2026-10-17",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
    "limit": {
     "context": 1048576,
     "output": 393216
@@ -682,9 +682,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.35,
+      "price": 0.55,
       "cache": {
-       "read": 0.049
+       "read": 0.077
       }
      },
      "output": {
@@ -721,63 +721,7 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-10-17",
-   "recommended_api": "chat-completions"
-  },
-  "dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED-TEE": {
-   "id": "dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED-TEE",
-   "name": "DeepSeek V4.1 Flash 1214 UNCENSORED TEE",
-   "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
-   "type": "chat",
-   "family": "deepseek",
-   "release_date": "2026-12-17",
-   "limit": {
-    "context": 1048576,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.32,
-      "cache": {
-       "read": 0.0448
-      }
-     },
-     "output": {
-      "price": 1.28
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://llm.chutes.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-12-17",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "dealignai/GLM-5.3-Flash-UNCENSORED-TEE": {
@@ -1035,9 +979,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.35,
+      "price": 0.55,
       "cache": {
-       "read": 0.049
+       "read": 0.077
       }
      },
      "output": {
@@ -1107,13 +1051,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.032,
+      "price": 0.04,
       "cache": {
-       "read": 0.00864
+       "read": 0.0108
       }
      },
      "output": {
-      "price": 0.117
+      "price": 0.146
      }
     }
    },
@@ -1466,6 +1410,74 @@
    "last_updated": "2026-08-14",
    "recommended_api": "chat-completions"
   },
+  "sn120/SN120-I-9B-TEE": {
+   "id": "sn120/SN120-I-9B-TEE",
+   "name": "SN120 I 9B TEE",
+   "description": "Open-weight 9B reasoning model trained on Bittensor Subnet 120 for agentic coding, long context, and math",
+   "type": "chat",
+   "family": "affine",
+   "canonical_id": "affine/affine-i-9b",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0306,
+      "cache": {
+       "read": 0.00306
+      }
+     },
+     "output": {
+      "price": 0.1223
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://llm.chutes.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-18",
+   "recommended_api": "chat-completions"
+  },
   "thinkingmachines/Inkling-2-Mini-TEE": {
    "id": "thinkingmachines/Inkling-2-Mini-TEE",
    "name": "Inkling 2 Mini TEE",
@@ -1503,13 +1515,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0241,
+      "price": 0.06,
       "cache": {
-       "read": 0.0113993
+       "read": 0.02838
       }
      },
      "output": {
-      "price": 0.0965
+      "price": 0.24
      }
     }
    },

@@ -20,7 +20,11 @@ import { evaluateReading } from "../src/core/v3/readings.ts";
 import { ROOT } from "./helpers.ts";
 
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
-const file = ProviderDocsFile.parse(parseDocsYaml(read("data/authored/provider-docs/alibaba.yaml")));
+const current = ProviderDocsFile.parse(parseDocsYaml(read("data/authored/provider-docs/alibaba.yaml")));
+// Retain the December 12 layout and its own evidence for the historical mutation suite.
+const file = structuredClone(current);
+file.pages["qwen-pricing"]!.read = "2026-12-12";
+file.quotes.find((q) => q.page === "qwen-pricing")!.text = "| Web Search | \\$10 |";
 const providers = ["alibaba", "alibaba-token-plan", "alibaba-token-plan-cn"];
 const upstream: UpstreamCatalog = Object.fromEntries(providers.map((id) => [id, JSON.parse(read("data/upstream/providers/" + id + ".json"))]));
 const overrides = providers.map((id) => OverrideFile.parse(yaml(read("data/authored/overrides/" + id + ".yaml"))));

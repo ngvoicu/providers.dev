@@ -8,17 +8,20 @@
  "models": {
   "greenpt/deepseek-v4.1-flash": {
    "id": "greenpt/deepseek-v4.1-flash",
-   "name": "DeepSeek V4.1 Flash",
-   "description": "DeepSeek V4.1 Flash model for reasoning and agentic coding",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash",
-   "release_date": "2026-09-10",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
    "limit": {
     "context": 1000000,
-    "output": 384000
+    "output": 262144
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -35,20 +38,22 @@
       "minimal",
       "low",
       "medium",
-      "high"
+      "high",
+      "xhigh",
+      "max"
      ]
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.22,
+      "price": 0.364,
       "cache": {
-       "read": 0.011
+       "read": 0.075
       }
      },
      "output": {
-      "price": 1.1
+      "price": 1.434
      }
     }
    },
@@ -81,7 +86,7 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-09-10",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "greenpt/glm-5.3": {
@@ -97,6 +102,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -120,13 +128,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.1,
+      "price": 1.177,
       "cache": {
-       "read": 0.275
+       "read": 0.294
       }
      },
      "output": {
-      "price": 4.4
+      "price": 4.71
      }
     }
    },
@@ -170,6 +178,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -193,13 +204,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.11,
+      "price": 0.118,
       "cache": {
-       "read": 0.022
+       "read": 0.024
       }
      },
      "output": {
-      "price": 0.44
+      "price": 0.471
      }
     }
    },
@@ -228,6 +239,88 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-26",
+   "recommended_api": "chat-completions"
+  },
+  "greenpt/kimi-k3.1-pro": {
+   "id": "greenpt/kimi-k3.1-pro",
+   "name": "Kimi K3.1 Pro",
+   "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
+   "type": "chat",
+   "family": "kimi-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "release_date": "2026-10-23",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.312,
+      "cache": {
+       "read": 0.257
+      }
+     },
+     "output": {
+      "price": 11.56
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/tiff"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://gateway.inference.coop/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
   "regolo/apertus-70b": {
@@ -644,6 +737,86 @@
    "open_weights": true,
    "knowledge": "2024-06",
    "last_updated": "2025-08-05",
+   "recommended_api": "chat-completions"
+  },
+  "tinfoil/inkling-2-small": {
+   "id": "tinfoil/inkling-2-small",
+   "name": "Inkling 2 Small",
+   "description": "Multimodal MoE reasoning model (594B total, 17B active) for agentic coding, vision, and knowledge work",
+   "type": "chat",
+   "family": "inkling-small",
+   "canonical_id": "thinkingmachines/inkling-2-small",
+   "release_date": "2026-11-05",
+   "limit": {
+    "context": 524288,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://gateway.inference.coop/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-09",
+   "last_updated": "2026-11-12",
    "recommended_api": "chat-completions"
   },
   "tinfoil/whisper-large-v3-turbo": {

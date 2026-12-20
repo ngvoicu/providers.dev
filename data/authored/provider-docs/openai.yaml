@@ -623,6 +623,7 @@ unrecorded:
   gpt-image-2.6-flare: Image + text grouped pricing table (non-chat); published from models.dev.
   gpt-image-2.6-sunburst: Image + text grouped pricing table (non-chat); published from models.dev.
   gpt-live-1: Live session-minute pricing table (non-chat); published from models.dev.
+  gpt-live-1.2: Audio and incremental video session-minute rates are published from models.dev.
   gpt-live-1.1: Live session-minute pricing table (non-chat); published from models.dev.
   gpt-live-transcribe: Per-minute live transcription grouped pricing table (non-chat); published from models.dev.
   gpt-realtime-1.5: Audio + text + image grouped pricing table (non-chat); published from models.dev.

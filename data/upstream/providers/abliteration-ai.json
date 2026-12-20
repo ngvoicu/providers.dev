@@ -13,13 +13,16 @@
    "type": "chat",
    "release_date": "2026-01-06",
    "limit": {
-    "context": 150000,
-    "input": 150000,
-    "output": 8192
+    "context": 262144,
+    "input": 262144,
+    "output": 262134
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -27,7 +30,6 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true,
      "effort": [
       "none",
       "minimal",
@@ -42,9 +44,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3,
+      "price": 1,
       "cache": {
-       "read": 0.3
+       "read": 0.1
       }
      },
      "output": {
@@ -80,7 +82,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-07-28",
+   "last_updated": "2026-12-19",
    "recommended_api": "chat-completions"
   },
   "abliterated-model-large": {
@@ -88,6 +90,9 @@
    "name": "Abliterated Model Large",
    "description": "GLM-5.2 model abliterated and finetuned for cyber, ML red teaming, and agent testing",
    "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.2",
+   "status": "deprecated",
    "release_date": "2026-07-25",
    "limit": {
     "context": 1000000,
@@ -95,7 +100,12 @@
     "output": 999990
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -104,20 +114,23 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true,
      "effort": [
       "none",
       "high",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 5,
+      "price": 3,
       "cache": {
-       "read": 0.5
+       "read": 0.3
       }
      },
      "output": {
@@ -149,7 +162,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-07-28",
+   "last_updated": "2026-12-19",
    "recommended_api": "chat-completions"
   },
   "abliterated-model-large-flash": {
@@ -157,6 +170,8 @@
    "name": "Abliterated Model Large Flash",
    "description": "DeepSeek-V4.1-Flash model abliterated and finetuned for cyber, ML red teaming, and agent testing",
    "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,
@@ -164,7 +179,12 @@
     "output": 262144
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -178,7 +198,11 @@
       "low",
       "high",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -197,10 +221,10 @@
    "modalities": {
     "input": [
      "text",
-     "image/png",
      "image/jpeg",
-     "image/webp",
-     "image/gif"
+     "image/png",
+     "image/gif",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -222,7 +246,93 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-05",
    "last_updated": "2026-10-24",
+   "recommended_api": "chat-completions"
+  },
+  "abliterated-model-large-flash-v2": {
+   "id": "abliterated-model-large-flash-v2",
+   "name": "Abliterated Model Large Flash V2",
+   "description": "DeepSeek-V4.1-Flash-1214 model abliterated and finetuned for cyber, ML red teaming, and agent testing",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.abliteration.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-15",
    "recommended_api": "chat-completions"
   },
   "abliterated-model-large-v2": {
@@ -230,6 +340,8 @@
    "name": "Abliterated Model Large V2",
    "description": "GLM-5.3 model abliterated and finetuned for cyber, ML red teaming, and agent testing",
    "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.3",
    "release_date": "2026-08-29",
    "limit": {
     "context": 1000000,
@@ -237,7 +349,12 @@
     "output": 999990
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -250,15 +367,19 @@
       "low",
       "high",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 5,
+      "price": 3,
       "cache": {
-       "read": 0.5
+       "read": 0.3
       }
      },
      "output": {
@@ -290,7 +411,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-08-31",
+   "last_updated": "2026-12-19",
    "recommended_api": "chat-completions"
   }
  }

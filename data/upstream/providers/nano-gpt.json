@@ -2230,75 +2230,6 @@
    "last_updated": "2026-09-10",
    "recommended_api": "chat-completions"
   },
-  "TEE/deepseek-v4.1-flash-1017-uncensored": {
-   "id": "TEE/deepseek-v4.1-flash-1017-uncensored",
-   "name": "DeepSeek V4.1 Flash 1017 Uncensored TEE",
-   "description": "DeepSeek V4.1 Flash 1017 Uncensored TEE is dealignai's uncensored build of DeepSeek V4.1 Flash 1017, running inside a TEE (Trusted Execution Environment). It uses the same weights as DeepSeek V4.1 Flash 1017 Uncensored but is a separate private model. Text only, with a 1M-token context, tool calling, JSON output and optional reasoning (off by default; choose low, high or max effort). Its TEE status rests on the host's own hardware attestation, which is checked for each instance before a request is sent; the enclave measurement has not been independently verified.",
-   "type": "chat",
-   "family": "deepseek",
-   "release_date": "2026-11-29",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.35,
-      "cache": {
-       "read": 0.049
-      }
-     },
-     "output": {
-      "price": 1.4
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-11-29",
-   "recommended_api": "chat-completions"
-  },
   "TEE/deepseek-v4.1-flash-1214": {
    "id": "TEE/deepseek-v4.1-flash-1214",
    "name": "DeepSeek V4.1 Flash 1214 TEE",
@@ -2375,6 +2306,76 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
+  "TEE/deepseek-v4.1-flash-1214-uncensored": {
+   "id": "TEE/deepseek-v4.1-flash-1214-uncensored",
+   "name": "DeepSeek V4.1 Flash 1214 Uncensored TEE",
+   "description": "DealignAI's uncensored FP8 build of DeepSeek V4.1 Flash 1214 runs in a confidential computing enclave. It accepts text and images, supports tool calls and optional reasoning, and has a 1,048,576-token context window with up to 393,216 output tokens. Requests require verified hardware attestation and an approved enclave measurement.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 393216
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.55,
+      "cache": {
+       "read": 0.077
+      }
+     },
+     "output": {
+      "price": 1.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-18",
    "recommended_api": "chat-completions"
   },
   "TEE/deepseek-v4.1-flash-1214:thinking": {
@@ -3447,6 +3448,75 @@
    "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
+  "TEE/kimi-k3.1-pro-uncensored": {
+   "id": "TEE/kimi-k3.1-pro-uncensored",
+   "name": "Phala: Kimi K3.1 Pro Uncensored",
+   "description": "Phala's uncensored LoRA on the original Kimi K3.1 Pro weights runs in a RedPill TEE with signed completion receipts. It accepts text and images, calls tools, and returns structured output. Reasoning is always on with low, high, or max effort.",
+   "type": "chat",
+   "family": "kimi-pro",
+   "release_date": "2026-12-19",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2,
+      "cache": {
+       "read": 0.2
+      }
+     },
+     "output": {
+      "price": 10
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-19",
+   "recommended_api": "chat-completions"
+  },
   "TEE/llama3-3-70b": {
    "id": "TEE/llama3-3-70b",
    "name": "Llama 3.3 70B",
@@ -4115,6 +4185,78 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-23",
+   "recommended_api": "chat-completions"
+  },
+  "abliteration-ai/abliterated-model-large-flash-v2": {
+   "id": "abliteration-ai/abliterated-model-large-flash-v2",
+   "name": "Abliterated Large Flash v2",
+   "description": "Abliterated Large Flash v2 accepts text and images and returns text. It supports reasoning, parallel tool calls, and automatic prompt caching. Input and output share a 1,048,576-token context window, with up to 262,144 tokens available for output.",
+   "type": "chat",
+   "release_date": "2026-12-20",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-20",
    "recommended_api": "chat-completions"
   },
   "abliteration-ai/abliterated-model-large-v2": {
@@ -8291,13 +8433,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.6,
+      "price": 2,
       "cache": {
-       "read": 0.6
+       "read": 0.4
       }
      },
      "output": {
-      "price": 12.5
+      "price": 10
      }
     }
    },
@@ -8327,77 +8469,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-05",
-   "recommended_api": "chat-completions"
-  },
-  "astorias/kimi-k3.1-pro-uncensored:non-zdr": {
-   "id": "astorias/kimi-k3.1-pro-uncensored:non-zdr",
-   "name": "Kimi K3.1 Pro Uncensored (Astorias, Non-ZDR)",
-   "description": "The non-zero-retention option for Astorias' uncensored Kimi K3.1 Pro checkpoint. It is separate from the zero-retention offering and cannot serve requests that require zero data retention. It always reasons, with low to max effort, and supports tool calling, structured output and image input. Context and output limits are supplier-stated: supplier email + ZDR row (same model per supplier). This non-ZDR deployment passed a test with 899,107 input tokens; the full 1M context and maximum output were not tested.",
-   "type": "chat",
-   "family": "kimi-pro",
-   "release_date": "2026-12-06",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.8,
-      "cache": {
-       "read": 0.3
-      }
-     },
-     "output": {
-      "price": 12
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-06",
    "recommended_api": "chat-completions"
   },
   "auto-model": {
@@ -9398,138 +9469,6 @@
    "open_weights": true,
    "knowledge": "2024-06-01",
    "last_updated": "2025-08-21",
-   "recommended_api": "chat-completions"
-  },
-  "coralbricks/deepseek-v4.1-flash-abliterated": {
-   "id": "coralbricks/deepseek-v4.1-flash-abliterated",
-   "name": "DeepSeek V4.1 Flash Abliterated (CoralBricks)",
-   "description": "An abliterated DeepSeek V4.1 Flash deployment with text and image input, tool calling, parallel tools, structured JSON output and optional reasoning. Reasoning effort can be set to none, low, high or max. Input and output share a 1,048,576-token context window. This deployment has a separate identity from other abliterated DeepSeek offerings; identical weights have not been established.",
-   "type": "chat",
-   "family": "deepseek",
-   "release_date": "2026-12-09",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 1048576
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.29,
-      "cache": {
-       "read": 0.029
-      }
-     },
-     "output": {
-      "price": 0.99
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-09",
-   "recommended_api": "chat-completions"
-  },
-  "creekside/qwen4-35b-a3b-uncensored": {
-   "id": "creekside/qwen4-35b-a3b-uncensored",
-   "name": "Qwen4 35B A3B Heretic (Creekside)",
-   "description": "Catonooka’s Qwen4 35B A3B Heretic Abliterated checkpoint, hosted in FP8 by Creekside with zero data retention. A separate model from Kitani, Phala and Heabsy uncensored builds. Supports text input, tool calling and toggleable reasoning, with a 1,048,576-token context and up to 65,536 output tokens.",
-   "type": "chat",
-   "release_date": "2026-12-09",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.099,
-      "cache": {
-       "read": 0.0099
-      }
-     },
-     "output": {
-      "price": 0.594
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-12-09",
    "recommended_api": "chat-completions"
   },
   "dealignai/deepseek-v4.1-flash-1214-uncensored": {
@@ -10923,13 +10862,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.1425,
       "cache": {
        "read": 0.003
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.57
      }
     }
    },
@@ -11426,13 +11365,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0387,
+      "price": 0.08,
       "cache": {
-       "read": 0.0089
+       "read": 0.022
       }
      },
      "output": {
-      "price": 0.4
+      "price": 0.45
      }
     }
    },
@@ -11852,13 +11791,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.33,
+      "price": 0.3135,
       "cache": {
-       "read": 0.011
+       "read": 0.01
       }
      },
      "output": {
-      "price": 1.32
+      "price": 1.254
      }
     }
    },
@@ -11922,13 +11861,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.33,
+      "price": 0.3135,
       "cache": {
-       "read": 0.046
+       "read": 0.04675
       }
      },
      "output": {
-      "price": 1.32
+      "price": 1.254
      }
     }
    },
@@ -12074,13 +12013,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.1425,
       "cache": {
        "read": 0.003
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.57
      }
     },
     "multipliers": [
@@ -12417,13 +12356,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.1425,
       "cache": {
        "read": 0.003
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.57
      }
     },
     "multipliers": [
@@ -12604,13 +12543,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.33,
+      "price": 0.3135,
       "cache": {
-       "read": 0.009
+       "read": 0.00784
       }
      },
      "output": {
-      "price": 1.32
+      "price": 1.254
      }
     }
    },
@@ -12674,13 +12613,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.33,
+      "price": 0.3135,
       "cache": {
-       "read": 0.046
+       "read": 0.04675
       }
      },
      "output": {
-      "price": 1.32
+      "price": 1.254
      }
     }
    },
@@ -12748,13 +12687,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0387,
+      "price": 0.08,
       "cache": {
-       "read": 0.0089
+       "read": 0.022
       }
      },
      "output": {
-      "price": 0.4
+      "price": 0.45
      }
     }
    },
@@ -16093,6 +16032,80 @@
    "last_updated": "2026-11-10",
    "recommended_api": "chat-completions"
   },
+  "google/gemini-4-helium": {
+   "id": "google/gemini-4-helium",
+   "name": "Gemini Helium",
+   "description": "Gemini Helium accepts text, images, audio, video and documents (PDF, Office and OpenDocument). Video processing defaults to automatic. It supports function calling, structured text output and five thinking levels. Input, thinking and output share 1,048,576 tokens. Output defaults to 65,536 tokens and can use the remaining context. Caching is implicit only.",
+   "type": "chat",
+   "family": "gemini",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.075
+      }
+     },
+     "output": {
+      "price": 7.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video",
+     "audio",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-18",
+   "recommended_api": "chat-completions"
+  },
   "google/gemini-4-hydrogen": {
    "id": "google/gemini-4-hydrogen",
    "name": "Gemini 4 Hydrogen",
@@ -16275,11 +16288,11 @@
   "google/gemini-flash-latest": {
    "id": "google/gemini-flash-latest",
    "name": "Gemini Flash Latest",
-   "description": "High-efficiency Gemini model for agentic workflows, coding, and multimodal reasoning",
+   "description": "Google's most intelligent Flash model, engineered for long-horizon software engineering, autonomous agents, and complex enterprise workflows",
    "type": "chat",
    "family": "gemini-flash",
    "canonical_id": "google/gemini-flash-latest",
-   "release_date": "2026-08-13",
+   "release_date": "2026-09-02",
    "limit": {
     "context": 1048576,
     "input": 1048576,
@@ -16374,8 +16387,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2026-03",
-   "last_updated": "2026-08-13",
+   "last_updated": "2026-09-02",
    "recommended_api": "chat-completions"
   },
   "google/gemini-flash-lite-latest": {
@@ -16813,13 +16825,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07,
+      "price": 0.05625,
       "cache": {
-       "read": 0.046
+       "read": 0.028125
       }
      },
      "output": {
-      "price": 0.24
+      "price": 0.16875
      }
     }
    },
@@ -17065,6 +17077,74 @@
    },
    "open_weights": false,
    "last_updated": "2026-09-27",
+   "recommended_api": "chat-completions"
+  },
+  "heabsy/deepseek-v4.1-flash-1214-uncensored": {
+   "id": "heabsy/deepseek-v4.1-flash-1214-uncensored",
+   "name": "DeepSeek V4.1 Flash 1214 Uncensored by Heabsy",
+   "description": "Heabsy hosts its own FP8 edition of DeepSeek V4.1 Flash 1214 Uncensored in the US and EU. It accepts text and inline images and supports parallel tool calls and structured JSON output. Thinking is off by default.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.009
+      }
+     },
+     "output": {
+      "price": 0.99
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-18",
    "recommended_api": "chat-completions"
   },
   "heabsy/qwen3.8-27b-uncensored-fast": {
@@ -20460,6 +20540,82 @@
    "last_updated": "2026-12-08",
    "recommended_api": "chat-completions"
   },
+  "meta/muse-glimmer-1.5": {
+   "id": "meta/muse-glimmer-1.5",
+   "name": "Muse Glimmer 1.5",
+   "description": "Muse Glimmer 1.5 is a 30-billion-parameter dense open-weight multimodal model from Meta Superintelligence Labs, distilled from Muse Wonder for local agentic and coding workflows with a 1M-token context window.",
+   "type": "chat",
+   "family": "muse-glimmer",
+   "canonical_id": "meta/muse-glimmer-1.5",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.04
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-02-28",
+   "last_updated": "2026-12-18",
+   "recommended_api": "chat-completions"
+  },
   "meta/muse-glimmer-30b": {
    "id": "meta/muse-glimmer-30b",
    "name": "Muse Glimmer 30B",
@@ -22202,6 +22358,158 @@
    },
    "open_weights": true,
    "last_updated": "2025-12-02",
+   "recommended_api": "chat-completions"
+  },
+  "mistralai/mistral-5-flash": {
+   "id": "mistralai/mistral-5-flash",
+   "name": "Mistral 5 Flash",
+   "description": "Mistral's 422B-parameter (24B active) multimodal MoE reasoning model for agentic and coding work",
+   "type": "chat",
+   "family": "mistral-flash",
+   "canonical_id": "mistral/mistral-5-flash",
+   "release_date": "2026-12-17",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.105,
+      "cache": {
+       "read": 0.0125
+      }
+     },
+     "output": {
+      "price": 0.3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-17",
+   "recommended_api": "chat-completions"
+  },
+  "mistralai/mistral-5-nano": {
+   "id": "mistralai/mistral-5-nano",
+   "name": "Mistral 5 Nano",
+   "description": "Mistral's compact 95B-parameter (7B active) multimodal MoE reasoning model that runs on a single GPU",
+   "type": "chat",
+   "family": "mistral-nano",
+   "canonical_id": "mistral/mistral-5-nano",
+   "release_date": "2026-12-17",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0525,
+      "cache": {
+       "read": 0.00625
+      }
+     },
+     "output": {
+      "price": 0.15
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-17",
    "recommended_api": "chat-completions"
   },
   "mistralai/mistral-large-4": {
@@ -30939,6 +31247,74 @@
    "last_updated": "2026-08-04",
    "recommended_api": "chat-completions"
   },
+  "prime-intellect/intellect-4": {
+   "id": "prime-intellect/intellect-4",
+   "name": "Prime Intellect: INTELLECT-4",
+   "description": "Prime Intellect post-trained INTELLECT-4 from DeepSeek-V4-Flash-Base as a recursive language model for long-running agentic work. This MIT-licensed mixture of experts activates 13B of 284B parameters. It accepts text, calls tools in parallel and produces structured output. Reasoning is always on, with low, high and max effort.",
+   "type": "chat",
+   "family": "intellect",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1,
+      "cache": {
+       "read": 0.01
+      }
+     },
+     "output": {
+      "price": 0.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-18",
+   "recommended_api": "chat-completions"
+  },
   "prism-ml/ternary-bonsai-2-27b": {
    "id": "prism-ml/ternary-bonsai-2-27b",
    "name": "Ternary Bonsai 2 27B",
@@ -32401,13 +32777,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.18,
+      "price": 0.225,
       "cache": {
-       "read": 0.045
+       "read": 0.05625
       }
      },
      "output": {
-      "price": 1.5
+      "price": 1.88
      }
     }
    },
@@ -32480,13 +32856,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.18,
+      "price": 0.225,
       "cache": {
-       "read": 0.045
+       "read": 0.05625
       }
      },
      "output": {
-      "price": 1.5
+      "price": 1.88
      }
     }
    },
@@ -36131,13 +36507,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.2,
       "cache": {
-       "read": 0.0375
+       "read": 0.05
       }
      },
      "output": {
-      "price": 1.875
+      "price": 2.5
      }
     }
    },
@@ -36492,72 +36868,6 @@
    "last_updated": "2025-12-08",
    "recommended_api": "chat-completions"
   },
-  "ricursiveai/ripple-65b-preview": {
-   "id": "ricursiveai/ripple-65b-preview",
-   "name": "Ripple 65B Preview",
-   "description": "Dense 65B open-weight model pretrained from scratch on 12T tokens and post-trained for agentic coding",
-   "type": "chat",
-   "canonical_id": "ricursiveai/ripple-65b-preview",
-   "release_date": "2026-11-04",
-   "limit": {
-    "context": 16384,
-    "input": 16384,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.2,
-      "cache": {
-       "read": 0.05
-      }
-     },
-     "output": {
-      "price": 0.6
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-11-04",
-   "recommended_api": "chat-completions"
-  },
   "routerhub/gemma-4-26b-uncensored": {
    "id": "routerhub/gemma-4-26b-uncensored",
    "name": "Gemma 4 26B Uncensored (RouterHub)",
@@ -36805,224 +37115,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-07",
-   "recommended_api": "chat-completions"
-  },
-  "sakana/fugu-max": {
-   "id": "sakana/fugu-max",
-   "name": "Fugu Max",
-   "description": "Multi-agent model for routing expert agents across complex analytical tasks",
-   "type": "chat",
-   "family": "fugu-max",
-   "canonical_id": "sakana/fugu-max",
-   "release_date": "2026-09-11",
-   "limit": {
-    "context": 1000000,
-    "input": 1000000,
-    "output": 128000
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2,
-      "cache": {
-       "read": 0.25
-      }
-     },
-     "output": {
-      "price": 6
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-09-11",
-   "recommended_api": "chat-completions"
-  },
-  "sakana/fugu-ultra": {
-   "id": "sakana/fugu-ultra",
-   "name": "Fugu Ultra",
-   "description": "Quality-first multi-agent model for hard research, analysis, and competitions",
-   "type": "chat",
-   "family": "fugu-ultra",
-   "canonical_id": "sakana/fugu-ultra",
-   "release_date": "2026-06-15",
-   "limit": {
-    "context": 1000000,
-    "input": 1000000,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 5,
-      "cache": {
-       "read": 0.5
-      }
-     },
-     "output": {
-      "price": 30
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-06-15",
-   "recommended_api": "chat-completions"
-  },
-  "sakana/fugu-ultra-v1.1": {
-   "id": "sakana/fugu-ultra-v1.1",
-   "name": "Fugu Ultra v1.1",
-   "description": "Sakana AI's upgraded Fugu Ultra release with stronger coding, agentic task execution, and advanced reasoning through dynamic orchestration of frontier models.",
-   "type": "chat",
-   "family": "fugu-ultra",
-   "release_date": "2026-07-24",
-   "limit": {
-    "context": 1000000,
-    "input": 1000000,
-    "output": 16384
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 5,
-      "cache": {
-       "read": 0.5
-      }
-     },
-     "output": {
-      "price": 30
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-07-24",
    "recommended_api": "chat-completions"
   },
   "sarvam-105b": {
@@ -38112,8 +38204,8 @@
    "canonical_id": "thinkingmachines/inkling",
    "release_date": "2026-07-15",
    "limit": {
-    "context": 1040000,
-    "input": 1040000,
+    "context": 1048000,
+    "input": 1048000,
     "output": 32768
    },
    "capabilities": {
@@ -38133,13 +38225,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 1.35,
       "cache": {
-       "read": 0.17
+       "read": 0.3
       }
      },
      "output": {
-      "price": 4.05
+      "price": 5.5
      }
     }
    },
@@ -38338,8 +38430,8 @@
    "canonical_id": "thinkingmachines/inkling",
    "release_date": "2026-07-15",
    "limit": {
-    "context": 1040000,
-    "input": 1040000,
+    "context": 1048000,
+    "input": 1048000,
     "output": 32768
    },
    "capabilities": {
@@ -38366,13 +38458,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 1.35,
       "cache": {
-       "read": 0.17
+       "read": 0.3
       }
      },
      "output": {
-      "price": 4.05
+      "price": 5.5
      }
     }
    },
@@ -39262,7 +39354,7 @@
   "x-ai/grok-4.3": {
    "id": "x-ai/grok-4.3",
    "name": "Grok 4.3",
-   "description": "xAI's default Grok for chat, coding, agentic tools, and lower hallucination risk",
+   "description": "xAI's Grok for chat, coding, agentic tools, and lower hallucination risk",
    "type": "chat",
    "family": "grok",
    "canonical_id": "xai/grok-4.3",
@@ -40361,74 +40453,6 @@
    "last_updated": "2025-07-28",
    "recommended_api": "chat-completions"
   },
-  "z-ai/GLM-4.5:thinking": {
-   "id": "z-ai/GLM-4.5:thinking",
-   "name": "GLM 4.5 (Thinking)",
-   "description": "Hybrid-reasoning GLM release that made the 4.5 line broadly useful",
-   "type": "chat",
-   "family": "glm",
-   "canonical_id": "zhipuai/glm-4.5",
-   "release_date": "2025-07-28",
-   "limit": {
-    "context": 128000,
-    "input": 128000,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.6,
-      "cache": {
-       "read": 0.11
-      }
-     },
-     "output": {
-      "price": 2.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-04",
-   "last_updated": "2025-07-28",
-   "recommended_api": "chat-completions"
-  },
   "z-ai/GLM-4.6-turbo": {
    "id": "z-ai/GLM-4.6-turbo",
    "name": "GLM 4.6 Turbo",
@@ -40541,203 +40565,6 @@
    },
    "open_weights": true,
    "last_updated": "2025-10-02",
-   "recommended_api": "chat-completions"
-  },
-  "z-ai/glm-4.5": {
-   "id": "z-ai/glm-4.5",
-   "name": "GLM 4.5",
-   "description": "Hybrid-reasoning GLM release that made the 4.5 line broadly useful",
-   "type": "chat",
-   "family": "glm",
-   "canonical_id": "zhipuai/glm-4.5",
-   "release_date": "2025-07-28",
-   "limit": {
-    "context": 128000,
-    "input": 128000,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.6,
-      "cache": {
-       "read": 0.11
-      }
-     },
-     "output": {
-      "price": 2.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-04",
-   "last_updated": "2025-07-28",
-   "recommended_api": "chat-completions"
-  },
-  "z-ai/glm-4.5v": {
-   "id": "z-ai/glm-4.5v",
-   "name": "GLM 4.5V",
-   "description": "GLM vision model for visual reasoning, documents, and multimodal agents",
-   "type": "chat",
-   "family": "glmv",
-   "canonical_id": "zhipuai/glm-4.5v",
-   "release_date": "2025-08-11",
-   "limit": {
-    "context": 65536,
-    "input": 65536,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.6,
-      "cache": {
-       "read": 0.11
-      }
-     },
-     "output": {
-      "price": 1.8
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-04",
-   "last_updated": "2025-08-11",
-   "recommended_api": "chat-completions"
-  },
-  "z-ai/glm-4.5v:thinking": {
-   "id": "z-ai/glm-4.5v:thinking",
-   "name": "GLM 4.5V Thinking",
-   "description": "GLM vision model for visual reasoning, documents, and multimodal agents",
-   "type": "chat",
-   "family": "glmv",
-   "canonical_id": "zhipuai/glm-4.5v",
-   "release_date": "2025-08-11",
-   "limit": {
-    "context": 65536,
-    "input": 65536,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.6,
-      "cache": {
-       "read": 0.11
-      }
-     },
-     "output": {
-      "price": 1.8
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-04",
-   "last_updated": "2025-08-11",
    "recommended_api": "chat-completions"
   },
   "z-ai/glm-4.6": {
@@ -41692,73 +41519,6 @@
    "last_updated": "2026-02-12",
    "recommended_api": "chat-completions"
   },
-  "z-ai/glm-5-turbo": {
-   "id": "z-ai/glm-5-turbo",
-   "name": "GLM 5 Turbo",
-   "description": "Faster GLM-5 lane for coding agents that need lower latency",
-   "type": "chat",
-   "family": "glm-turbo",
-   "canonical_id": "zhipuai/glm-5-turbo",
-   "release_date": "2026-03-15",
-   "limit": {
-    "context": 202800,
-    "input": 202800,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.2,
-      "cache": {
-       "read": 0.24
-      }
-     },
-     "output": {
-      "price": 4
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-03-15",
-   "recommended_api": "chat-completions"
-  },
   "z-ai/glm-5.1": {
    "id": "z-ai/glm-5.1",
    "name": "GLM 5.1",
@@ -42573,13 +42333,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2,
+      "price": 0.1568,
       "cache": {
-       "read": 0.07
+       "read": 0.03135
       }
      },
      "output": {
-      "price": 0.8
+      "price": 0.5225
      }
     }
    },

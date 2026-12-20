@@ -634,6 +634,174 @@
    "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1214-fast": {
+   "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214-fast",
+   "name": "DeepSeek V4.1 Flash 1214 Fast",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "output": 384000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "prompt_cache_key": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.48,
+      "cache": {
+       "read": 0.0096
+      }
+     },
+     "output": {
+      "price": 1.92
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.together.xyz/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/togetherai",
+      "opencodeai": "@opencode/ai/providers/togetherai"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1214-spot": {
+   "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214-spot",
+   "name": "DeepSeek V4.1 Flash 1214 Spot",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "output": 384000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "prompt_cache_key": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.06,
+      "cache": {
+       "read": 0.0012
+      }
+     },
+     "output": {
+      "price": 0.24
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.together.xyz/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/togetherai",
+      "opencodeai": "@opencode/ai/providers/togetherai"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
   "elorian-labs/glimpse-1.0": {
    "id": "elorian-labs/glimpse-1.0",
    "name": "Glimpse 1.0",
@@ -1154,89 +1322,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-15",
-   "recommended_api": "chat-completions"
-  },
-  "reflection/Beam-1.0-501B-A23B": {
-   "id": "reflection/Beam-1.0-501B-A23B",
-   "name": "Beam 1.0 501B A23B",
-   "description": "Sparse mixture-of-experts reasoning model with 23B active parameters for coding and agentic workflows",
-   "type": "chat",
-   "family": "beam",
-   "canonical_id": "reflection/beam-1.0-501b-a23b",
-   "status": "deprecated",
-   "release_date": "2026-10-05",
-   "limit": {
-    "context": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "prompt_cache_key": true,
-    "system_updates": true,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.4,
-      "cache": {
-       "read": 0.04
-      }
-     },
-     "output": {
-      "price": 1.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.together.xyz/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/togetherai",
-      "opencodeai": "@opencode/ai/providers/togetherai"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2026-06-30",
-   "last_updated": "2026-10-16",
    "recommended_api": "chat-completions"
   },
   "ricursive-ai/Ripple-65B-Preview": {

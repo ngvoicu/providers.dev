@@ -578,7 +578,9 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/png",
+     "image/jpeg"
     ],
     "output": [
      "text"
@@ -591,64 +593,9 @@
      "sdk": {
       "aisdk": "@ai-sdk/typesafe-ai",
       "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-01",
-   "recommended_api": "systemone"
-  },
-  "Cloudflare/clef-flash": {
-   "id": "Cloudflare/clef-flash",
-   "name": "Clef Flash",
-   "description": "Cloudflare's fast 9B open-weight decision model that returns probabilities for typed choice, score and yes/no questions about text or images",
-   "type": "decision",
-   "family": "clef-flash",
-   "canonical_id": "cloudflare/clef-flash",
-   "status": "deprecated",
-   "release_date": "2026-10-01",
-   "limit": {
-    "context": 24576
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.0342
      },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "systemone": {
-     "base_url": "https://api.deepinfra.com/v1",
-     "path": "/decisions",
-     "sdk": {
-      "aisdk": "@ai-sdk/typesafe-ai",
-      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     "compatibility": {
+      "media_input": "root"
      }
     }
    },
@@ -5049,154 +4996,6 @@
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
-  "inclusionAI/Ling-3.0-flash": {
-   "id": "inclusionAI/Ling-3.0-flash",
-   "name": "Ling 3.0 Flash",
-   "description": "Hybrid-linear MoE reasoning model with 124B total and 5.1B active parameters for efficient agents",
-   "type": "chat",
-   "family": "ling-flash",
-   "canonical_id": "inclusionai/ling-3.0-flash",
-   "status": "deprecated",
-   "release_date": "2026-07-23",
-   "limit": {
-    "context": 131072,
-    "output": 32768
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "prompt_cache_key": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.06,
-      "cache": {
-       "read": 0.012
-      }
-     },
-     "output": {
-      "price": 0.18
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.deepinfra.com/v1/openai",
-     "sdk": {
-      "aisdk": "@ai-sdk/deepinfra",
-      "opencodeai": "@opencode/ai/providers/deepinfra"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-07-23",
-   "recommended_api": "chat-completions"
-  },
-  "inclusionAI/Ling-3.0-flash-VL": {
-   "id": "inclusionAI/Ling-3.0-flash-VL",
-   "name": "Ling 3.0 Flash VL",
-   "description": "Native multimodal hybrid MoE model for image and video understanding, reasoning, and visual agents",
-   "type": "chat",
-   "family": "ling-flash",
-   "canonical_id": "inclusionai/ling-3.0-flash-vl",
-   "status": "deprecated",
-   "release_date": "2026-09-10",
-   "limit": {
-    "context": 131072,
-    "output": 32768
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "prompt_cache_key": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.06,
-      "cache": {
-       "read": 0.012
-      }
-     },
-     "output": {
-      "price": 0.18
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/webp",
-     "video"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.deepinfra.com/v1/openai",
-     "sdk": {
-      "aisdk": "@ai-sdk/deepinfra",
-      "opencodeai": "@opencode/ai/providers/deepinfra"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-10",
-   "recommended_api": "chat-completions"
-  },
   "inclusionAI/Ling-3.2-flash": {
    "id": "inclusionAI/Ling-3.2-flash",
    "name": "Ling 3.2 Flash",
@@ -5279,7 +5078,6 @@
    "type": "chat",
    "family": "lingsante",
    "canonical_id": "inclusionai/lingsante-3.1-air-vl",
-   "status": "deprecated",
    "release_date": "2026-11-19",
    "limit": {
     "context": 131072,
@@ -5894,6 +5692,87 @@
    "last_updated": "2024-07-23",
    "recommended_api": "chat-completions"
   },
+  "meta-models/Muse-Glimmer-1.5-30B": {
+   "id": "meta-models/Muse-Glimmer-1.5-30B",
+   "name": "Muse Glimmer 1.5",
+   "description": "Muse Glimmer 1.5 is a 30-billion-parameter dense open-weight multimodal model from Meta Superintelligence Labs, distilled from Muse Wonder for local agentic and coding workflows with a 1M-token context window.",
+   "type": "chat",
+   "family": "muse-glimmer",
+   "canonical_id": "meta/muse-glimmer-1.5",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "prompt_cache_key": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.04
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepinfra",
+      "opencodeai": "@opencode/ai/providers/deepinfra"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-02-28",
+   "last_updated": "2026-12-18",
+   "recommended_api": "chat-completions"
+  },
   "meta-models/Muse-Glimmer-30B": {
    "id": "meta-models/Muse-Glimmer-30B",
    "name": "Muse Glimmer 30B",
@@ -5981,7 +5860,6 @@
    "type": "chat",
    "family": "phi",
    "canonical_id": "microsoft/phi-4",
-   "status": "deprecated",
    "release_date": "2024-12-12",
    "limit": {
     "context": 16384,
@@ -6590,134 +6468,6 @@
    "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
-  "nace-ai/drex-max": {
-   "id": "nace-ai/drex-max",
-   "name": "Drex Max",
-   "description": "27B dense multimodal System One decision model that returns typed, calibrated probabilities over text, JSON or images without generating text",
-   "type": "decision",
-   "family": "drex",
-   "canonical_id": "nace-ai/drex-max",
-   "status": "deprecated",
-   "release_date": "2026-10-14",
-   "limit": {
-    "context": 262144
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.06,
-      "cache": {
-       "read": 0.06
-      }
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "decision"
-    ]
-   },
-   "api": {
-    "systemone": {
-     "base_url": "https://api.deepinfra.com/v1",
-     "path": "/decisions",
-     "sdk": {
-      "aisdk": "@ai-sdk/typesafe-ai",
-      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-14",
-   "recommended_api": "systemone"
-  },
-  "nace-ai/drex-max-finance": {
-   "id": "nace-ai/drex-max-finance",
-   "name": "Drex Max Finance",
-   "description": "Multimodal System One decision model for finance that returns typed, calibrated probabilities over text, JSON or images without generating text",
-   "type": "decision",
-   "family": "drex",
-   "canonical_id": "nace-ai/drex-max-finance",
-   "status": "deprecated",
-   "release_date": "2026-11-01",
-   "limit": {
-    "context": 262144
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.06,
-      "cache": {
-       "read": 0.06
-      }
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "decision"
-    ]
-   },
-   "api": {
-    "systemone": {
-     "base_url": "https://api.deepinfra.com/v1",
-     "path": "/decisions",
-     "sdk": {
-      "aisdk": "@ai-sdk/typesafe-ai",
-      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-11-01",
-   "recommended_api": "systemone"
-  },
   "nace-ai/drex-max-v2": {
    "id": "nace-ai/drex-max-v2",
    "name": "Drex Max v2",
@@ -6779,122 +6529,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-11",
-   "recommended_api": "systemone"
-  },
-  "nace-ai/drex-v1.5": {
-   "id": "nace-ai/drex-v1.5",
-   "name": "Drex 1.5",
-   "description": "System One decision model for typed, calibrated probabilistic answers over text or structured state",
-   "type": "decision",
-   "family": "drex",
-   "canonical_id": "nace-ai/drex-v1.5",
-   "status": "deprecated",
-   "release_date": "2026-09-28",
-   "limit": {
-    "context": 131072
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.04
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "decision"
-    ]
-   },
-   "api": {
-    "systemone": {
-     "base_url": "https://api.deepinfra.com/v1",
-     "path": "/decisions",
-     "sdk": {
-      "aisdk": "@ai-sdk/typesafe-ai",
-      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-28",
-   "recommended_api": "systemone"
-  },
-  "nace-ai/drex-v2.0": {
-   "id": "nace-ai/drex-v2.0",
-   "name": "Drex 2.0",
-   "description": "35B mixture-of-experts System One decision model with 3B active parameters, returning typed, calibrated probabilities over text or structured state without generating text",
-   "type": "decision",
-   "family": "drex",
-   "canonical_id": "nace-ai/drex-v2.0",
-   "status": "deprecated",
-   "release_date": "2026-10-06",
-   "limit": {
-    "context": 131072
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.06
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "decision"
-    ]
-   },
-   "api": {
-    "systemone": {
-     "base_url": "https://api.deepinfra.com/v1",
-     "path": "/decisions",
-     "sdk": {
-      "aisdk": "@ai-sdk/typesafe-ai",
-      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-12",
    "recommended_api": "systemone"
   },
   "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B": {
@@ -8850,7 +8484,6 @@
    "type": "chat",
    "family": "inkling-small",
    "canonical_id": "thinkingmachines/inkling-small",
-   "status": "deprecated",
    "release_date": "2026-07-30",
    "limit": {
     "context": 524288,

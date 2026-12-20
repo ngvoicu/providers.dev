@@ -731,107 +731,6 @@
    "last_updated": "2026-10-07",
    "recommended_api": "messages"
   },
-  "claude-opus-4-1@20250805": {
-   "id": "claude-opus-4-1@20250805",
-   "name": "Claude Opus 4.1",
-   "description": "Flagship Claude model for deep reasoning, coding, and long-horizon agents",
-   "type": "chat",
-   "family": "claude-opus",
-   "canonical_id": "anthropic/claude-opus-4-1-20250805",
-   "status": "deprecated",
-   "release_date": "2025-08-05",
-   "limit": {
-    "context": 200000,
-    "output": 32000
-   },
-   "capabilities": {
-    "cache": {
-     "explicit": {
-      "ttl": [
-       "5m",
-       "1h"
-      ],
-      "min_tokens": 1024,
-      "max_breakpoints": 4,
-      "targets": [
-       "tools",
-       "system",
-       "messages"
-      ]
-     }
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "budget": {
-      "min": 1024
-     }
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 15,
-      "cache": {
-       "read": 1.5,
-       "write": {
-        "5m": 18.75,
-        "1h": 30
-       }
-      }
-     },
-     "output": {
-      "price": 75
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "messages": {
-     "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/anthropic/models",
-     "sdk": {
-      "aisdk": "@ai-sdk/google-vertex/anthropic",
-      "opencodeai": "@opencode/ai/providers/google-vertex/messages"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-03-31",
-   "last_updated": "2025-08-05",
-   "recommended_api": "messages"
-  },
   "claude-opus-4-5@20251101": {
    "id": "claude-opus-4-5@20251101",
    "name": "Claude Opus 4.5",
@@ -1372,107 +1271,6 @@
    "last_updated": "2026-05-28",
    "recommended_api": "messages"
   },
-  "claude-opus-4@20250514": {
-   "id": "claude-opus-4@20250514",
-   "name": "Claude Opus 4",
-   "description": "Flagship Claude model for deep reasoning, coding, and long-horizon agents",
-   "type": "chat",
-   "family": "claude-opus",
-   "canonical_id": "anthropic/claude-opus-4-20250514",
-   "status": "deprecated",
-   "release_date": "2025-05-22",
-   "limit": {
-    "context": 200000,
-    "output": 32000
-   },
-   "capabilities": {
-    "cache": {
-     "explicit": {
-      "ttl": [
-       "5m",
-       "1h"
-      ],
-      "min_tokens": 1024,
-      "max_breakpoints": 4,
-      "targets": [
-       "tools",
-       "system",
-       "messages"
-      ]
-     }
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "budget": {
-      "min": 1024
-     }
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 15,
-      "cache": {
-       "read": 1.5,
-       "write": {
-        "5m": 18.75,
-        "1h": 30
-       }
-      }
-     },
-     "output": {
-      "price": 75
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "messages": {
-     "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/anthropic/models",
-     "sdk": {
-      "aisdk": "@ai-sdk/google-vertex/anthropic",
-      "opencodeai": "@opencode/ai/providers/google-vertex/messages"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-03-31",
-   "last_updated": "2025-05-22",
-   "recommended_api": "messages"
-  },
   "claude-opus-5-5@default": {
    "id": "claude-opus-5-5@default",
    "name": "Claude Opus 5.5",
@@ -1880,107 +1678,6 @@
    "last_updated": "2026-03-13",
    "recommended_api": "messages"
   },
-  "claude-sonnet-4@20250514": {
-   "id": "claude-sonnet-4@20250514",
-   "name": "Claude Sonnet 4",
-   "description": "Balanced Claude model for coding, analysis, agent workflows, and cost control",
-   "type": "chat",
-   "family": "claude-sonnet",
-   "canonical_id": "anthropic/claude-sonnet-4-20250514",
-   "status": "deprecated",
-   "release_date": "2025-05-22",
-   "limit": {
-    "context": 200000,
-    "output": 64000
-   },
-   "capabilities": {
-    "cache": {
-     "explicit": {
-      "ttl": [
-       "5m",
-       "1h"
-      ],
-      "min_tokens": 1024,
-      "max_breakpoints": 4,
-      "targets": [
-       "tools",
-       "system",
-       "messages"
-      ]
-     }
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "budget": {
-      "min": 1024
-     }
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 3,
-      "cache": {
-       "read": 0.3,
-       "write": {
-        "5m": 3.75,
-        "1h": 6
-       }
-      }
-     },
-     "output": {
-      "price": 15
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "messages": {
-     "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/anthropic/models",
-     "sdk": {
-      "aisdk": "@ai-sdk/google-vertex/anthropic",
-      "opencodeai": "@opencode/ai/providers/google-vertex/messages"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-03-31",
-   "last_updated": "2025-05-22",
-   "recommended_api": "messages"
-  },
   "claude-sonnet-5-5@default": {
    "id": "claude-sonnet-5-5@default",
    "name": "Claude Sonnet 5.5",
@@ -2343,7 +2040,12 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
     }
    },
    "cost": {
@@ -2424,7 +2126,12 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
     }
    },
    "cost": {
@@ -3470,7 +3177,7 @@
      "priority"
     ],
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
      "supported": true,
@@ -3563,12 +3270,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/google-vertex",
       "opencodeai": "@opencode/ai/providers/google-vertex/images"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
      }
     },
     "generate-content": {
@@ -3576,12 +3277,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/google-vertex",
       "opencodeai": "@opencode/ai/providers/google-vertex/gemini"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
      }
     }
    },
@@ -4289,6 +3984,14 @@
          }
         },
         "output": 1.8
+       },
+       "audio": {
+        "input": {
+         "price": 1.8,
+         "cache": {
+          "read": 1.8
+         }
+        }
        }
       }
      },
@@ -4307,6 +4010,14 @@
          }
         },
         "output": 0.5
+       },
+       "audio": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        }
        }
       }
      },
@@ -4327,6 +4038,14 @@
          }
         },
         "output": 1.1
+       },
+       "audio": {
+        "input": {
+         "price": 1.1,
+         "cache": {
+          "read": 1.1
+         }
+        }
        }
       }
      },
@@ -4345,10 +4064,27 @@
          }
         },
         "output": 0.5
+       },
+       "audio": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        }
        }
       }
      }
     ],
+    "audio": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.03,
+       "storage": 1
+      }
+     }
+    },
     "web_search": {
      "price": 14
     }
@@ -4686,14 +4422,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
+       "read": 0.15,
        "storage": 1
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     },
     "multipliers": [
@@ -4780,24 +4516,24 @@
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
       "factor": {
        "text": {
         "input": {
-         "price": 2,
+         "price": 0.5,
          "cache": {
-          "read": 2
+          "read": 0.5
          }
         },
-        "output": 2
+        "output": 0.5
        },
        "audio": {
         "input": {
-         "price": 2,
+         "price": 0.5,
          "cache": {
-          "read": 2
+          "read": 0.5
          }
         }
        }
@@ -4832,9 +4568,9 @@
     ],
     "audio": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
+       "read": 0.15,
        "storage": 1
       }
      }
@@ -4931,7 +4667,6 @@
    "type": "chat",
    "family": "gemini-flash",
    "canonical_id": "google/gemini-3.7-flash",
-   "status": "deprecated",
    "release_date": "2026-08-13",
    "limit": {
     "context": 1048576,
@@ -4976,14 +4711,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
+       "read": 0.15,
        "storage": 1
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     },
     "multipliers": [
@@ -5070,24 +4805,24 @@
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
       "factor": {
        "text": {
         "input": {
-         "price": 2,
+         "price": 0.5,
          "cache": {
-          "read": 2
+          "read": 0.5
          }
         },
-        "output": 2
+        "output": 0.5
        },
        "audio": {
         "input": {
-         "price": 2,
+         "price": 0.5,
          "cache": {
-          "read": 2
+          "read": 0.5
          }
         }
        }
@@ -5122,9 +4857,9 @@
     ],
     "audio": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
+       "read": 0.15,
        "storage": 1
       }
      }
@@ -5265,14 +5000,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
+       "read": 0.15,
        "storage": 1
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     },
     "multipliers": [
@@ -5359,24 +5094,24 @@
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
       "factor": {
        "text": {
         "input": {
-         "price": 2,
+         "price": 0.5,
          "cache": {
-          "read": 2
+          "read": 0.5
          }
         },
-        "output": 2
+        "output": 0.5
        },
        "audio": {
         "input": {
-         "price": 2,
+         "price": 0.5,
          "cache": {
-          "read": 2
+          "read": 0.5
          }
         }
        }
@@ -5411,9 +5146,9 @@
     ],
     "audio": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
+       "read": 0.15,
        "storage": 1
       }
      }
@@ -5532,22 +5267,22 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5
+      "price": 1
      }
     },
     "multipliers": [
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
-      "factor": 2
+      "factor": 0.5
      }
     ],
     "audio": {
      "output": {
-      "price": 6
+      "price": 12
      }
     }
    },
@@ -5605,22 +5340,22 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5
+      "price": 1
      }
     },
     "multipliers": [
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
-      "factor": 2
+      "factor": 0.5
      }
     ],
     "audio": {
      "output": {
-      "price": 9
+      "price": 18
      }
     }
    },
@@ -6341,6 +6076,65 @@
    "last_updated": "2026-11-12",
    "recommended_api": "interactions"
   },
+  "gemini-4-live-translate": {
+   "id": "gemini-4-live-translate",
+   "name": "Gemini 4 Live Translate",
+   "description": "Real-time speech-to-speech translation model for more than 70 languages on the Live API",
+   "type": "realtime",
+   "family": "gemini-live-translate",
+   "canonical_id": "google/gemini-4-live-translate",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 16384,
+    "output": 16384
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "price": 3.5
+     },
+     "output": {
+      "price": 21
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/pcm"
+    ],
+    "output": [
+     "audio/pcm",
+     "text"
+    ]
+   },
+   "api": {
+    "bidi-generate-content": {
+     "base_url": "wss://aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1.LlmBidiService",
+     "path": "/BidiGenerateContent",
+     "sdk": {
+      "aisdk": "@ai-sdk/google-vertex"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
+   "recommended_api": "bidi-generate-content"
+  },
   "gemini-4-neon": {
    "id": "gemini-4-neon",
    "name": "Gemini 4 Neon",
@@ -6560,6 +6354,111 @@
    "knowledge": "2026-03",
    "last_updated": "2026-11-18",
    "recommended_api": "interactions"
+  },
+  "gemini-decision-2": {
+   "id": "gemini-decision-2",
+   "name": "Gemini Decision 2",
+   "description": "Google's multimodal decision model that returns calibrated probabilities for up to 1,000 yes/no, choice and score questions over shared text, images, audio, video and PDFs",
+   "type": "decision",
+   "family": "gemini-decision",
+   "canonical_id": "google/gemini-decision-2",
+   "status": "beta",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 262144
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "priority"
+    ],
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1
+     },
+     "output": {
+      "price": 0
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": 1.8
+     },
+     {
+      "when": {
+       "not": {
+        "region": {
+         "equals": "global"
+        }
+       }
+      },
+      "factor": 1.1
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "audio/x-aac",
+     "audio/flac",
+     "audio/mp3",
+     "audio/m4a",
+     "audio/mpeg",
+     "audio/mpga",
+     "audio/mp4",
+     "audio/ogg",
+     "audio/pcm",
+     "audio/wav",
+     "audio/webm",
+     "video/x-flv",
+     "video/quicktime",
+     "video/mpeg",
+     "video/mpegs",
+     "video/mpg",
+     "video/mp4",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "application/pdf"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "gemini-decisions": {
+     "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/google-vertex/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
+   "recommended_api": "gemini-decisions"
   },
   "gemini-embedding-001": {
    "id": "gemini-embedding-001",
@@ -7109,24 +7008,24 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 2,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      },
      "output": {
-      "price": 5
+      "price": 10
      }
     },
     "multipliers": [
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
       "factor": {
-       "text": 2
+       "text": 0.5
       }
      }
     ],
@@ -7226,28 +7125,28 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1
+      "price": 2
      },
      "output": {
-      "price": 5
+      "price": 10
      }
     },
     "multipliers": [
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
       "factor": {
-       "text": 2,
-       "audio": 2
+       "text": 0.5,
+       "audio": 0.5
       }
      }
     ],
     "audio": {
      "input": {
-      "price": 1
+      "price": 2
      }
     },
     "web_search": {
@@ -7741,7 +7640,10 @@
    "release_date": "2025-05-22",
    "limit": {
     "context": 16384,
-    "output": 0
+    "output": 0,
+    "pdf": {
+     "max_pages": 30
+    }
    },
    "capabilities": {
     "temperature": false,
@@ -8323,7 +8225,6 @@
    "type": "embedding",
    "family": "google-text-embedding",
    "canonical_id": "google/text-embedding-005",
-   "status": "deprecated",
    "release_date": "2024-11-18",
    "limit": {
     "context": 2048,
@@ -8394,7 +8295,6 @@
    "type": "embedding",
    "family": "google-text-embedding",
    "canonical_id": "google/text-multilingual-embedding-002",
-   "status": "deprecated",
    "release_date": "2024-05-14",
    "limit": {
     "context": 2048,
@@ -8931,7 +8831,7 @@
   "xai/grok-4.3": {
    "id": "xai/grok-4.3",
    "name": "Grok 4.3",
-   "description": "xAI's default Grok for chat, coding, agentic tools, and lower hallucination risk",
+   "description": "xAI's Grok for chat, coding, agentic tools, and lower hallucination risk",
    "type": "chat",
    "family": "grok",
    "canonical_id": "xai/grok-4.3",

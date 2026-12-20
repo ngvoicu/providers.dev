@@ -17,13 +17,29 @@ const and = (...values: (Condition | null)[]): Condition | null => {
   return conditions.length === 0 ? null : conditions.length === 1 ? conditions[0]! : { kind: "all", conditions };
 };
 
+// A discount before a day OR before a time on that day ends at one UTC instant.
+// Keep it as a dated rate so the page and the API switch at the same minute.
+function beforeInstant(parts: Condition[]): Condition | null {
+  if (parts.length !== 2) return null;
+  const before = parts.find((part) => part.kind === "predicate");
+  const lastDay = parts.find((part) => part.kind === "all");
+  if (before?.kind !== "predicate" || before.field !== "request.date" || before.op !== "lt"
+    || typeof before.value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(before.value)
+    || lastDay?.kind !== "all" || lastDay.conditions.length !== 2) return null;
+  if (!lastDay.conditions.some((part) => part.kind === "predicate" && part.field === "request.date" && part.op === "eq" && part.value === before.value)) return null;
+  const time = lastDay.conditions.find((part) => part.kind === "predicate" && part.field === "request.utc_hours");
+  if (time?.kind !== "predicate" || time.op !== "lt" || typeof time.value !== "string" || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time.value)) return null;
+  return { ...before, value: `${before.value}T${time.value}:00Z` };
+}
+
 export function conditionOf(value: Json | undefined): Condition | null {
   if (value === undefined) return null;
   if (!isObject(value) || Object.keys(value).length === 0) return unknown(value);
   const conditions: Condition[] = [];
   for (const [key, detail] of Object.entries(value)) {
     if ((key === "all" || key === "any") && Array.isArray(detail) && detail.length > 0) {
-      conditions.push({ kind: key, conditions: detail.map((item) => conditionOf(item) ?? unknown(item)) });
+      const parts = detail.map((item) => conditionOf(item) ?? unknown(item));
+      conditions.push((key === "any" && beforeInstant(parts)) || { kind: key, conditions: parts });
     } else if (key === "not") {
       conditions.push({ kind: "not", condition: conditionOf(detail) ?? unknown(detail) });
     } else if (fields[key] && isObject(detail) && Object.keys(detail).length > 0) {

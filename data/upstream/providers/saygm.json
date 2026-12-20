@@ -155,17 +155,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 9.785,
+      "price": 9.064,
       "cache": {
-       "read": 0.244625,
+       "read": 0.2266,
        "write": {
-        "5m": 12.23125,
-        "1h": 19.57
+        "5m": 11.33,
+        "1h": 18.128
        }
       }
      },
      "output": {
-      "price": 48.925
+      "price": 45.32
      }
     }
    },
@@ -257,17 +257,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 7.828,
+      "price": 7.2512,
       "cache": {
-       "read": 0.1957,
+       "read": 0.18128,
        "write": {
-        "5m": 9.785,
-        "1h": 15.656
+        "5m": 9.064,
+        "1h": 14.5024
        }
       }
      },
      "output": {
-      "price": 39.14
+      "price": 36.256
      }
     }
    },
@@ -454,12 +454,12 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09785,
+      "price": 0.09064,
       "cache": {
-       "read": 0.009785,
+       "read": 0.009064,
        "write": {
-        "5m": 0.1223125,
-        "1h": 0.1957
+        "5m": 0.1133,
+        "1h": 0.18128
        }
       },
       "overrides": [
@@ -469,19 +469,19 @@
           "gt": 100000
          }
         },
-        "price": 0.48925,
+        "price": 0.4532,
         "cache": {
-         "read": 0.048925,
+         "read": 0.04532,
          "write": {
-          "5m": 0.6115625,
-          "1h": 0.9785
+          "5m": 0.5665,
+          "1h": 0.9064
          }
         }
        }
       ]
      },
      "output": {
-      "price": 0.48925,
+      "price": 0.4532,
       "overrides": [
        {
         "when": {
@@ -489,7 +489,7 @@
           "gt": 100000
          }
         },
-        "price": 2.44625
+        "price": 2.266
        }
       ]
      }
@@ -977,17 +977,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.9355,
+      "price": 2.7192,
       "cache": {
-       "read": 0.29355,
+       "read": 0.27192,
        "write": {
-        "5m": 3.669375,
-        "1h": 5.871
+        "5m": 3.399,
+        "1h": 5.4384
        }
       }
      },
      "output": {
-      "price": 14.6775
+      "price": 13.596
      }
     }
    },
@@ -1174,17 +1174,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.957,
+      "price": 1.8128,
       "cache": {
-       "read": 0.09785,
+       "read": 0.09064,
        "write": {
-        "5m": 2.44625,
-        "1h": 3.914
+        "5m": 2.266,
+        "1h": 3.6256
        }
       }
      },
      "output": {
-      "price": 9.785
+      "price": 9.064
      }
     }
    },
@@ -1573,13 +1573,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1986561,
+      "price": 0.24411,
       "cache": {
-       "read": 0.003973122
+       "read": 0.0048822
       }
      },
      "output": {
-      "price": 0.7946244
+      "price": 0.97644
      }
     }
    },
@@ -1616,6 +1616,172 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek-v4.1-flash-1214": {
+   "id": "deepseek-v4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1000000,
+    "output": 384000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.2472,
+      "cache": {
+       "read": 0.004944
+      }
+     },
+     "output": {
+      "price": 0.9888
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek-v4.1-flash-1214-tee": {
+   "id": "deepseek-v4.1-flash-1214-tee",
+   "name": "DeepSeek V4.1 Flash 1214 TEE",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "output": 393216
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.35,
+      "cache": {
+       "read": 0.049
+      }
+     },
+     "output": {
+      "price": 1.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "ergo-1.0": {
@@ -1664,6 +1830,76 @@
      },
      "output": {
       "price": 2.874009
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-05",
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
+  "ergo-1.0-tee": {
+   "id": "ergo-1.0-tee",
+   "name": "Ergo 1.0 TEE",
+   "description": "Open-weights agentic reasoning model for software engineering and long-running professional work",
+   "type": "chat",
+   "family": "ergo",
+   "canonical_id": "amazon/ergo-1.0",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 3
      }
     }
    },
@@ -1802,15 +2038,15 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.412
+      "price": 0.38625
      },
      "output": {
-      "price": 2.472
+      "price": 2.3175
      }
     },
     "image": {
      "output": {
-      "price": 49.44
+      "price": 46.35
      }
     }
    },
@@ -1891,18 +2127,18 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.206,
+      "price": 0.193125,
       "cache": {
-       "read": 0.0206
+       "read": 0.0193125
       }
      },
      "output": {
-      "price": 1.236
+      "price": 1.15875
      }
     },
     "audio": {
      "input": {
-      "price": 0.412
+      "price": 0.38625
      }
     }
    },
@@ -1982,7 +2218,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
      "supported": true,
@@ -1995,15 +2231,15 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.206
+      "price": 0.193125
      },
      "output": {
-      "price": 1.236
+      "price": 1.15875
      }
     },
     "image": {
      "output": {
-      "price": 24.72
+      "price": 23.175
      }
     }
    },
@@ -2038,12 +2274,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/google",
       "opencodeai": "@opencode/ai/providers/google"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
      }
     }
    },
@@ -3118,6 +3348,84 @@
    "last_updated": "2026-12-08",
    "recommended_api": "generate-content"
   },
+  "gemma-4-26b-a4b-it-tee": {
+   "id": "gemma-4-26b-a4b-it-tee",
+   "name": "Gemma 4 26B A4B IT TEE",
+   "description": "Open Gemma instruction model for efficient chat and self-hosted deployments",
+   "type": "chat",
+   "family": "gemma",
+   "canonical_id": "google/gemma-4-26b-a4b-it",
+   "release_date": "2026-04-02",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.032,
+      "cache": {
+       "read": 0.00864
+      }
+     },
+     "output": {
+      "price": 0.117
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-04-02",
+   "recommended_api": "chat-completions"
+  },
   "gemma-4-31b-turbo-tee": {
    "id": "gemma-4-31b-turbo-tee",
    "name": "Gemma 4 31B Turbo TEE",
@@ -3708,9 +4016,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.266,
+      "price": 2.06,
       "cache": {
-       "read": 0.2266
+       "read": 0.206
       },
       "overrides": [
        {
@@ -3719,15 +4027,15 @@
           "gt": 272000
          }
         },
-        "price": 4.532,
+        "price": 4.12,
         "cache": {
-         "read": 0.4532
+         "read": 0.412
         }
        }
       ]
      },
      "output": {
-      "price": 13.596,
+      "price": 12.36,
       "overrides": [
        {
         "when": {
@@ -3735,7 +4043,7 @@
           "gt": 272000
          }
         },
-        "price": 20.394
+        "price": 18.54
        }
       ]
      }
@@ -3839,13 +4147,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.6798,
+      "price": 0.38625,
       "cache": {
-       "read": 0.06798
+       "read": 0.038625
       }
      },
      "output": {
-      "price": 4.0788
+      "price": 2.3175
      }
     }
    },
@@ -3946,13 +4254,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.18128,
+      "price": 0.103,
       "cache": {
-       "read": 0.018128
+       "read": 0.0103
       }
      },
      "output": {
-      "price": 1.133
+      "price": 0.64375
      }
     }
    },
@@ -4056,9 +4364,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.532,
+      "price": 4.12,
       "cache": {
-       "read": 0.4532
+       "read": 0.412
       },
       "overrides": [
        {
@@ -4067,15 +4375,15 @@
           "gt": 272000
          }
         },
-        "price": 9.064,
+        "price": 8.24,
         "cache": {
-         "read": 0.9064
+         "read": 0.824
         }
        }
       ]
      },
      "output": {
-      "price": 27.192,
+      "price": 24.72,
       "overrides": [
        {
         "when": {
@@ -4083,7 +4391,7 @@
           "gt": 272000
          }
         },
-        "price": 40.788
+        "price": 37.08
        }
       ]
      }
@@ -4181,7 +4489,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 27.192,
+      "price": 15.45,
       "overrides": [
        {
         "when": {
@@ -4189,12 +4497,12 @@
           "gt": 272000
          }
         },
-        "price": 54.384
+        "price": 30.9
        }
       ]
      },
      "output": {
-      "price": 163.152,
+      "price": 92.7,
       "overrides": [
        {
         "when": {
@@ -4202,7 +4510,7 @@
           "gt": 272000
          }
         },
-        "price": 244.728
+        "price": 139.05
        }
       ]
      }
@@ -4296,10 +4604,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.18128,
+      "price": 0.103,
       "cache": {
-       "read": 0.018128,
-       "write": 0.2266
+       "read": 0.0103,
+       "write": 0.12875
       },
       "overrides": [
        {
@@ -4308,16 +4616,16 @@
           "gt": 272000
          }
         },
-        "price": 0.36256,
+        "price": 0.206,
         "cache": {
-         "read": 0.036256,
-         "write": 0.4532
+         "read": 0.0206,
+         "write": 0.2575
         }
        }
       ]
      },
      "output": {
-      "price": 1.08768,
+      "price": 0.618,
       "overrides": [
        {
         "when": {
@@ -4325,7 +4633,7 @@
           "gt": 272000
          }
         },
-        "price": 1.63152
+        "price": 0.927
        }
       ]
      }
@@ -4432,10 +4740,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.532,
+      "price": 4.12,
       "cache": {
-       "read": 0.4532,
-       "write": 5.665
+       "read": 0.412,
+       "write": 5.15
       },
       "overrides": [
        {
@@ -4444,16 +4752,16 @@
           "gt": 272000
          }
         },
-        "price": 9.064,
+        "price": 8.24,
         "cache": {
-         "read": 0.9064,
-         "write": 11.33
+         "read": 0.824,
+         "write": 10.3
         }
        }
       ]
      },
      "output": {
-      "price": 27.192,
+      "price": 24.72,
       "overrides": [
        {
         "when": {
@@ -4461,7 +4769,7 @@
           "gt": 272000
          }
         },
-        "price": 40.788
+        "price": 37.08
        }
       ]
      }
@@ -4568,10 +4876,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.8128,
+      "price": 1.648,
       "cache": {
-       "read": 0.18128,
-       "write": 2.266
+       "read": 0.1648,
+       "write": 2.06
       },
       "overrides": [
        {
@@ -4580,16 +4888,16 @@
           "gt": 272000
          }
         },
-        "price": 3.6256,
+        "price": 3.296,
         "cache": {
-         "read": 0.36256,
-         "write": 4.532
+         "read": 0.3296,
+         "write": 4.12
         }
        }
       ]
      },
      "output": {
-      "price": 10.8768,
+      "price": 9.888,
       "overrides": [
        {
         "when": {
@@ -4597,7 +4905,7 @@
           "gt": 272000
          }
         },
-        "price": 16.3152
+        "price": 14.832
        }
       ]
      }
@@ -4703,10 +5011,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 9.064,
+      "price": 8.24,
       "cache": {
-       "read": 0.9064,
-       "write": 11.33
+       "read": 0.824,
+       "write": 10.3
       },
       "overrides": [
        {
@@ -4715,16 +5023,16 @@
           "gt": 272000
          }
         },
-        "price": 18.128,
+        "price": 16.48,
         "cache": {
-         "read": 1.8128,
-         "write": 22.66
+         "read": 1.648,
+         "write": 20.6
         }
        }
       ]
      },
      "output": {
-      "price": 45.32,
+      "price": 41.2,
       "overrides": [
        {
         "when": {
@@ -4732,7 +5040,7 @@
           "gt": 272000
          }
         },
-        "price": 67.98
+        "price": 61.8
        }
       ]
      }
@@ -4839,10 +5147,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09064,
+      "price": 0.0824,
       "cache": {
-       "read": 0.009064,
-       "write": 0.1133
+       "read": 0.00824,
+       "write": 0.103
       },
       "overrides": [
        {
@@ -4851,16 +5159,16 @@
           "gt": 272000
          }
         },
-        "price": 0.18128,
+        "price": 0.1648,
         "cache": {
-         "read": 0.018128,
-         "write": 0.2266
+         "read": 0.01648,
+         "write": 0.206
         }
        }
       ]
      },
      "output": {
-      "price": 0.4532,
+      "price": 0.412,
       "overrides": [
        {
         "when": {
@@ -4868,7 +5176,7 @@
           "gt": 272000
          }
         },
-        "price": 0.6798
+        "price": 0.618
        }
       ]
      }
@@ -4975,10 +5283,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.8128,
+      "price": 1.648,
       "cache": {
-       "read": 0.18128,
-       "write": 2.266
+       "read": 0.1648,
+       "write": 2.06
       },
       "overrides": [
        {
@@ -4987,16 +5295,16 @@
           "gt": 272000
          }
         },
-        "price": 3.6256,
+        "price": 3.296,
         "cache": {
-         "read": 0.36256,
-         "write": 4.532
+         "read": 0.3296,
+         "write": 4.12
         }
        }
       ]
      },
      "output": {
-      "price": 9.064,
+      "price": 8.24,
       "overrides": [
        {
         "when": {
@@ -5004,7 +5312,7 @@
           "gt": 272000
          }
         },
-        "price": 13.596
+        "price": 12.36
        }
       ]
      }
@@ -5110,10 +5418,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.8128,
+      "price": 1.648,
       "cache": {
-       "read": 0.09064,
-       "write": 2.266
+       "read": 0.0824,
+       "write": 2.06
       },
       "overrides": [
        {
@@ -5122,16 +5430,16 @@
           "gt": 272000
          }
         },
-        "price": 3.6256,
+        "price": 3.296,
         "cache": {
-         "read": 0.18128,
-         "write": 4.532
+         "read": 0.1648,
+         "write": 4.12
         }
        }
       ]
      },
      "output": {
-      "price": 9.064,
+      "price": 8.24,
       "overrides": [
        {
         "when": {
@@ -5139,7 +5447,7 @@
           "gt": 272000
          }
         },
-        "price": 13.596
+        "price": 12.36
        }
       ]
      }
@@ -5246,10 +5554,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.9064,
+      "price": 0.824,
       "cache": {
-       "read": 0.04532,
-       "write": 1.133
+       "read": 0.0412,
+       "write": 1.03
       },
       "overrides": [
        {
@@ -5258,16 +5566,16 @@
           "gt": 272000
          }
         },
-        "price": 1.8128,
+        "price": 1.648,
         "cache": {
-         "read": 0.09064,
-         "write": 2.266
+         "read": 0.0824,
+         "write": 2.06
         }
        }
       ]
      },
      "output": {
-      "price": 4.532,
+      "price": 4.12,
       "overrides": [
        {
         "when": {
@@ -5275,7 +5583,7 @@
           "gt": 272000
          }
         },
-        "price": 6.798
+        "price": 6.18
        }
       ]
      }
@@ -5381,10 +5689,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 7.2512,
+      "price": 6.592,
       "cache": {
-       "read": 0.36256,
-       "write": 9.064
+       "read": 0.3296,
+       "write": 8.24
       },
       "overrides": [
        {
@@ -5393,16 +5701,16 @@
           "gt": 272000
          }
         },
-        "price": 14.5024,
+        "price": 13.184,
         "cache": {
-         "read": 0.72512,
-         "write": 18.128
+         "read": 0.6592,
+         "write": 16.48
         }
        }
       ]
      },
      "output": {
-      "price": 36.256,
+      "price": 32.96,
       "overrides": [
        {
         "when": {
@@ -5410,7 +5718,7 @@
           "gt": 272000
          }
         },
-        "price": 54.384
+        "price": 49.44
        }
       ]
      }
@@ -5516,10 +5824,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.8128,
+      "price": 1.648,
       "cache": {
-       "read": 0.09064,
-       "write": 2.266
+       "read": 0.0824,
+       "write": 2.06
       },
       "overrides": [
        {
@@ -5528,16 +5836,16 @@
           "gt": 272000
          }
         },
-        "price": 3.6256,
+        "price": 3.296,
         "cache": {
-         "read": 0.18128,
-         "write": 4.532
+         "read": 0.1648,
+         "write": 4.12
         }
        }
       ]
      },
      "output": {
-      "price": 9.064,
+      "price": 8.24,
       "overrides": [
        {
         "when": {
@@ -5545,7 +5853,7 @@
           "gt": 272000
          }
         },
-        "price": 13.596
+        "price": 12.36
        }
       ]
      }
@@ -5651,10 +5959,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 7.2512,
+      "price": 6.592,
       "cache": {
-       "read": 0.36256,
-       "write": 9.064
+       "read": 0.3296,
+       "write": 8.24
       },
       "overrides": [
        {
@@ -5663,16 +5971,16 @@
           "gt": 272000
          }
         },
-        "price": 14.5024,
+        "price": 13.184,
         "cache": {
-         "read": 0.72512,
-         "write": 18.128
+         "read": 0.6592,
+         "write": 16.48
         }
        }
       ]
      },
      "output": {
-      "price": 36.256,
+      "price": 32.96,
       "overrides": [
        {
         "when": {
@@ -5680,7 +5988,7 @@
           "gt": 272000
          }
         },
-        "price": 54.384
+        "price": 49.44
        }
       ]
      }
@@ -6270,6 +6578,85 @@
    "open_weights": false,
    "knowledge": "2024-06",
    "last_updated": "2025-04-16",
+   "recommended_api": "chat-completions"
+  },
+  "qwen3.5-27b-tee": {
+   "id": "qwen3.5-27b-tee",
+   "name": "Qwen3.5 27B TEE",
+   "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3.5-27b",
+   "release_date": "2026-02-23",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.3
+      }
+     },
+     "output": {
+      "price": 2.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-02-23",
    "recommended_api": "chat-completions"
   },
   "qwen3.6-27b-tee": {

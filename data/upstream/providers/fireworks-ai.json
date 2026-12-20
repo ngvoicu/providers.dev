@@ -605,7 +605,17 @@
      "output": {
       "price": 15
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": 1.25
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -667,7 +677,16 @@
    },
    "open_weights": false,
    "last_updated": "2026-09-22",
-   "recommended_api": "chat-completions"
+   "recommended_api": "chat-completions",
+   "experimental": {
+    "modes": {
+     "priority": {
+      "body": {
+       "service_tier": "priority"
+      }
+     }
+    }
+   }
   },
   "accounts/fireworks/models/glm-5p3": {
    "id": "accounts/fireworks/models/glm-5p3",
@@ -1118,6 +1137,7 @@
       "opencodeai": "@opencode/ai/providers/fireworks"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -1246,6 +1266,7 @@
       "opencodeai": "@opencode/ai/providers/fireworks"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -1854,7 +1875,17 @@
      "output": {
       "price": 3.1
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": 1.5
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -1915,7 +1946,16 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-03",
-   "recommended_api": "chat-completions"
+   "recommended_api": "chat-completions",
+   "experimental": {
+    "modes": {
+     "priority": {
+      "body": {
+       "service_tier": "priority"
+      }
+     }
+    }
+   }
   },
   "accounts/fireworks/models/muse-spark-open": {
    "id": "accounts/fireworks/models/muse-spark-open",
@@ -2092,7 +2132,17 @@
      "output": {
       "price": 2.4
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": 1.25
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -2150,7 +2200,16 @@
    "open_weights": true,
    "knowledge": "2025-09",
    "last_updated": "2026-06-04",
-   "recommended_api": "chat-completions"
+   "recommended_api": "chat-completions",
+   "experimental": {
+    "modes": {
+     "priority": {
+      "body": {
+       "service_tier": "priority"
+      }
+     }
+    }
+   }
   },
   "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b": {
    "id": "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b",
@@ -2801,8 +2860,8 @@
    "last_updated": "2026-09-21",
    "recommended_api": "systemone"
   },
-  "accounts/fireworks/models/ultramarine-1-flash-us": {
-   "id": "accounts/fireworks/models/ultramarine-1-flash-us",
+  "accounts/fireworks/models/ultramarine-1-flash": {
+   "id": "accounts/fireworks/models/ultramarine-1-flash",
    "name": "Ultramarine 1 Flash",
    "description": "Paper Instruments' agentic model for professional knowledge work, RL-trained on GLM-5.3 Flash",
    "type": "chat",
@@ -2877,6 +2936,133 @@
       "opencodeai": "@opencode/ai/providers/fireworks"
      },
      "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-12",
+   "recommended_api": "chat-completions",
+   "experimental": {
+    "modes": {
+     "priority": {
+      "body": {
+       "service_tier": "priority"
+      }
+     }
+    }
+   }
+  },
+  "accounts/fireworks/models/ultramarine-1-flash-us": {
+   "id": "accounts/fireworks/models/ultramarine-1-flash-us",
+   "name": "Ultramarine 1 Flash (legacy -us ID)",
+   "description": "Paper Instruments' agentic model for professional knowledge work, RL-trained on GLM-5.3 Flash",
+   "type": "chat",
+   "family": "ultramarine",
+   "canonical_id": "paperinstruments/ultramarine-1-flash",
+   "release_date": "2026-11-12",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 0.5
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": 1.25
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/fireworks"
+     },
+     "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -3772,6 +3958,115 @@
      },
      "output": {
       "price": 0.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/fireworks"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
+  "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex-spot": {
+   "id": "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex-spot",
+   "name": "DeepSeek V4.1 Flash 1214 Flex Spot",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "output": 384000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0375,
+      "cache": {
+       "read": 0
+      }
+     },
+     "output": {
+      "price": 0.3
      }
     }
    },
@@ -5106,6 +5401,111 @@
      },
      "output": {
       "price": 0.25
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/fireworks"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-26",
+   "recommended_api": "chat-completions"
+  },
+  "accounts/fireworks/routers/glm-5p3-flash-ultrafast": {
+   "id": "accounts/fireworks/routers/glm-5p3-flash-ultrafast",
+   "name": "GLM 5.3 Flash Ultra-fast",
+   "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
+   "type": "chat",
+   "family": "glm-flash",
+   "canonical_id": "zhipuai/glm-5.3-flash",
+   "release_date": "2026-08-26",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 0.5
      }
     }
    },
@@ -7787,6 +8187,116 @@
      }
     }
    }
+  },
+  "accounts/fireworks/routers/minimax-m3p1-flash-spot": {
+   "id": "accounts/fireworks/routers/minimax-m3p1-flash-spot",
+   "name": "MiniMax-M3.1-Flash Spot",
+   "description": "Frontier multimodal coding model with 1M context window and tunable thinking depth",
+   "type": "chat",
+   "family": "minimax-m-flash",
+   "canonical_id": "minimax/MiniMax-M3.1-Flash",
+   "release_date": "2026-10-19",
+   "limit": {
+    "context": 1048576,
+    "output": 524288
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.075,
+      "cache": {
+       "read": 0.0075
+      }
+     },
+     "output": {
+      "price": 0.3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/fireworks"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-19",
+   "recommended_api": "chat-completions"
   },
   "accounts/fireworks/routers/muse-spark-open-spot": {
    "id": "accounts/fireworks/routers/muse-spark-open-spot",

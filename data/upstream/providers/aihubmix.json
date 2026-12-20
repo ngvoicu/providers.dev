@@ -4473,7 +4473,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
      "supported": true,
@@ -4531,12 +4531,6 @@
      "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
      }
     },
     "images": {
@@ -4544,12 +4538,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible/images"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
      }
     }
    },

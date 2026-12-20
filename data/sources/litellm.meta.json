@@ -1,8 +1,11 @@
 {
  "source": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
- "fetched_at": "2026-12-18T21:16:03.000Z",
- "checked_at": "2026-12-18T21:16:03.000Z",
- "sha256": "c77f295e0ae877ec0935e1748d41fa81645deb77244b1bed896b7afb18b6e096",
- "providers": 166,
- "models": 7505
+ "fetched_at": "2026-12-20T15:55:29.239Z",
+ "checked_at": "2026-12-20T15:55:29.239Z",
+ "etag": "W/\"fac786ccefd74728e047dbed89a18a2e32972bb8d1d17fe1a043ba684d6fc583\"",
+ "commit": "1ff4875f6f198a5d1014570619a3291d5f02702c",
+ "commit_date": "2026-12-20T11:53:02Z",
+ "sha256": "5c57274b8b388e6c5e94a22fd1b608b52363c5faebf915a6a7c05f09ce057d56",
+ "providers": 167,
+ "models": 7517
 }

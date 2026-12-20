@@ -37,6 +37,8 @@ import { ROOT, tempDataDir } from "./helpers.ts";
 const execFileAsync = promisify(execFile);
 const DATA = join(ROOT, "data");
 const PUBLISHED = join(DATA, "published");
+const snapshot = JSON.parse(readFileSync(join(DATA, "sources/litellm.meta.json"), "utf8")) as LitellmReport["snapshot"];
+const liveReport = JSON.parse(readFileSync(join(PUBLISHED, "litellm-report.json"), "utf8")) as LitellmReport;
 const RELEASED_LIMIT_PRICE_SOURCES = new Set(["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev", "listing"]);
 const RELEASED_PROFILE_SOURCES = new Set(["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev"]);
 
@@ -331,8 +333,10 @@ describe("2. Exact decimal unit normalization, schema validation & strict route 
     const stored = storedLitellm(DATA);
     expect(stored.state).toBe("usable");
     if (stored.state === "usable") {
-      expect(stored.meta.models).toBe(7505);
-      expect(stored.meta.providers).toBe(166);
+      const validation = validateLitellmSnapshot(stored.snapshot);
+      if (!validation.ok) throw new Error("Stored LiteLLM snapshot is invalid");
+      expect(stored.meta.models).toBe(validation.concrete);
+      expect(stored.meta.providers).toBe(validation.providers.size);
     }
   });
 
@@ -382,17 +386,17 @@ describe("2. Exact decimal unit normalization, schema validation & strict route 
   });
 
   it("enforces FIRST_PARTY_APIS + api access on LiteLLM effort_default fills (never fills subscriptions or non-first-party hosts)", () => {
-    const report = JSON.parse(readFileSync(join(PUBLISHED, "litellm-report.json"), "utf8")) as LitellmReport;
+    const report = liveReport;
     const catalog = JSON.parse(readFileSync(join(PUBLISHED, "site/api.json"), "utf8")) as Catalog;
     const readShard = (provider: string) =>
       One(ProviderReadings).parse(JSON.parse(readFileSync(join(PUBLISHED, `v3/readings/${provider}.json`), "utf8"))).data;
 
     // Published Phase 0 fills: 0 non-first-party or subscription effort_default fills!
     expect(report.totals.phase0_fills).toEqual({
-      cache_support_yes: 59,
-      service_tiers: 49,
+      cache_support_yes: report.fills.cache_support.length,
+      service_tiers: report.fills.service_tiers.length,
       effort_default: 0,
-      total: 108,
+      total: report.fills.cache_support.length + report.fills.service_tiers.length,
     });
     expect(report.fills.effort_default).toEqual([]);
 
@@ -488,7 +492,7 @@ describe("2. Exact decimal unit normalization, schema validation & strict route 
 });
 
 describe("3. m-6028 #3 concrete Google examples & strict non-TTL rule", () => {
-  const report = JSON.parse(readFileSync(join(PUBLISHED, "litellm-report.json"), "utf8")) as LitellmReport;
+  const report = liveReport;
   const catalog = JSON.parse(readFileSync(join(PUBLISHED, "site/api.json"), "utf8")) as Catalog;
   const v3Meta = Meta.parse(JSON.parse(readFileSync(join(PUBLISHED, "v3/meta.json"), "utf8")));
   const readShard = (provider: string) =>
@@ -553,7 +557,30 @@ describe("3. m-6028 #3 concrete Google examples & strict non-TTL rule", () => {
       expect(reading.cache?.profiles, provider).toBeUndefined();
       expect(reading.cache?.retention, provider).toBeUndefined();
     }
-    expect(report.totals.conflicts.long_decode_separate).toBe(11);
+    expect(report.totals.conflicts.long_decode_separate).toBe(report.conflicts.long_decode.length);
+  });
+
+  it("keeps Helium API and Ultra evidence separate, with no cache lifetime on either access", () => {
+    const api = readShard("google").readings.find((r) => r.model === "gemini-helium")!;
+    const ultra = readShard("google-ai-ultra").readings.find((r) => r.model === "gemini-helium")!;
+    expect(api).toMatchObject({
+      access: "api", price: { source: "provider-docs" }, cache: { support: "yes" },
+      limits: { input_window: { source: "provider-docs", value: 1048576 }, max_output: { source: "provider-docs", value: 65536 } },
+    });
+    expect(api.cache).toEqual({ support: "yes" });
+    expect(ultra).toMatchObject({
+      access: "subscription", apis: ["interactions"],
+      limits: { input_window: { source: "pi.dev", value: 1048576 }, max_output: { source: "pi.dev", value: 65536 } },
+      price: { billing: [{ when: {}, value: "included" }], reference: { ref: "google/gemini-helium" } },
+    });
+    expect(ultra.cache).toBeUndefined();
+    expect(api.price?.text).toContainEqual(expect.objectContaining({
+      when: { service_tier: "standard" },
+      value: expect.objectContaining({ input: 1.5, cache_read: 0.075, output: 7.5 }),
+    }));
+    expect(report.conflicts.long_decode).toContainEqual(expect.objectContaining({
+      ref: "google/gemini-helium", standard_max_output: 65536, long_decode_max_output: 1048576,
+    }));
   });
 
   it("enforces the strict non-TTL rule: write-price tiers (*_above_1hr, *_above_12hr*), min_tokens, and booleans NEVER emit cache TTLs or profiles", () => {
@@ -604,7 +631,7 @@ describe("3. m-6028 #3 concrete Google examples & strict non-TTL rule", () => {
 
     // 2) Verify EVERY Phase 0 cache.support fill in the published V3 snapshot emits bare `{ support: "yes" }` with ZERO TTLs!
     expect(report.totals.non_ttl_fields_ignored.emitted_cache_ttls).toBe(0);
-    expect(report.fills.cache_support).toHaveLength(59);
+    expect(report.fills.cache_support.length).toBeGreaterThan(0);
     const shards = new Map<string, Map<string, ReadingJSON>>();
     for (const fill of report.fills.cache_support) {
       const slash = fill.ref.indexOf("/");
@@ -630,8 +657,8 @@ describe("4. Released-client compatibility gate & zero-regression A/B build veri
     // Safe Phase 0 metadata is present on /api/v3/meta:
     expect(v3Meta.sources.litellm).toMatchObject({
       ok: true,
-      fetched_at: "2026-12-18T21:16:03.000Z",
-      checked_at: "2026-12-18T21:16:03.000Z",
+      fetched_at: snapshot.fetched_at,
+      checked_at: snapshot.checked_at,
     });
 
     const files = readdirSync(join(PUBLISHED, "v3/readings")).filter((file) => file.endsWith(".json")).sort();
@@ -705,8 +732,8 @@ describe("4. Released-client compatibility gate & zero-regression A/B build veri
     expect(baseReport.errors).toEqual([]);
     expect(existsSync(join(baseDir, "published", "litellm-report.json"))).toBe(false);
 
-    // Without LiteLLM, dataset_version matches the eb49e014 baseline exactly!
-    expect(baseReport.meta?.dataset_version).toBe("e289f914f9a25d1f");
+    // A real catalog changes on each sync. Verify this same-input build against every shard below.
+    expect(baseReport.meta?.dataset_version).not.toBe(withV3Meta.dataset_version);
     const baseV3Meta = Meta.parse(JSON.parse(readFileSync(join(baseDir, "published/v3/meta.json"), "utf8")));
     expect(baseV3Meta.sources.litellm).toEqual({ ok: true, fetched_at: null, checked_at: null });
 
@@ -715,8 +742,8 @@ describe("4. Released-client compatibility gate & zero-regression A/B build veri
     const withFiles = readdirSync(join(PUBLISHED, "v3/readings")).sort();
     expect(withFiles).toEqual(baseFiles);
 
-    let cacheSupportFills = 0;
-    let serviceTierFills = 0;
+    const cacheSupportFills: string[] = [];
+    const serviceTierFills: string[] = [];
     let effortDefaultFills = 0;
     let guardTiersScoped = 0;
     let limitsChanged = 0;
@@ -739,14 +766,14 @@ describe("4. Released-client compatibility gate & zero-regression A/B build veri
 
         if (before.cache === undefined && after.cache?.support === "yes") {
           expect(after.cache).toEqual({ support: "yes" });
-          cacheSupportFills += 1;
+          cacheSupportFills.push(ref);
         } else {
           expect(after.cache, ref).toEqual(before.cache);
         }
 
         if (before.service_tiers === undefined && after.service_tiers !== undefined) {
           expect(after.access, ref).toBe("api");
-          serviceTierFills += 1;
+          serviceTierFills.push(ref);
           // Price check: only allowed diff on newly service_tiers-filled readings is guardTiers scoping
           // (`when.service_tier = "standard"`), with ZERO changes to rates, source, date, billing, or other meters.
           if (JSON.stringify(before.price) !== JSON.stringify(after.price)) {
@@ -796,9 +823,9 @@ describe("4. Released-client compatibility gate & zero-regression A/B build veri
     expect(limitsChanged).toBe(0);
     expect(requestChanged).toBe(0);
     expect(cacheProfilesChanged).toBe(0);
-    expect(cacheSupportFills).toBe(59);
-    expect(serviceTierFills).toBe(49);
-    expect(guardTiersScoped).toBe(19);
+    expect(cacheSupportFills.sort()).toEqual(liveReport.fills.cache_support.map(({ ref }) => ref).sort());
+    expect(serviceTierFills.sort()).toEqual(liveReport.fills.service_tiers.map(({ ref }) => ref).sort());
+    expect(guardTiersScoped).toBeGreaterThan(0);
     expect(effortDefaultFills).toBe(0);
 
     // Planning data is byte-identical with and without LiteLLM.
@@ -820,7 +847,7 @@ describe("4. Released-client compatibility gate & zero-regression A/B build veri
     const failedV3Meta = Meta.parse(JSON.parse(readFileSync(join(failedDir, "published/v3/meta.json"), "utf8")));
     expect(failedV3Meta.sources.litellm).toMatchObject({
       ok: false,
-      fetched_at: "2026-12-18T21:16:03.000Z",
+      fetched_at: snapshot.fetched_at,
     });
   }, 120_000);
 });

@@ -59,169 +59,6 @@
    "last_updated": "2026-10-15",
    "recommended_api": "images"
   },
-  "black-forest-labs/flux.1-dev": {
-   "id": "black-forest-labs/flux.1-dev",
-   "name": "FLUX.1-dev",
-   "description": "Open-weight FLUX.1 text-to-image model for high-quality guidance-distilled generation",
-   "type": "image",
-   "family": "flux-dev",
-   "canonical_id": "black-forest-labs/flux-1-dev",
-   "release_date": "2024-08-01",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "image/jpeg"
-    ]
-   },
-   "api": {
-    "images": {
-     "base_url": "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-dev",
-     "sdk": {}
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-08",
-   "last_updated": "2024-08-01",
-   "recommended_api": "images"
-  },
-  "black-forest-labs/flux_1-kontext-dev": {
-   "id": "black-forest-labs/flux_1-kontext-dev",
-   "name": "FLUX.1-Kontext-dev",
-   "description": "Open-weight FLUX.1 Kontext model for instruction-based image editing",
-   "type": "image",
-   "family": "flux-kontext-dev",
-   "canonical_id": "black-forest-labs/flux-1-kontext-dev",
-   "release_date": "2025-05-29",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "image"
-    ]
-   },
-   "api": {
-    "images": {
-     "base_url": "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-kontext-dev",
-     "sdk": {}
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-05-29",
-   "recommended_api": "images"
-  },
-  "black-forest-labs/flux_1-schnell": {
-   "id": "black-forest-labs/flux_1-schnell",
-   "name": "FLUX.1-schnell",
-   "description": "Fast few-step FLUX.1 text-to-image model under Apache 2.0",
-   "type": "image",
-   "family": "flux-schnell",
-   "canonical_id": "black-forest-labs/flux-1-schnell",
-   "release_date": "2024-08-01",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "image"
-    ]
-   },
-   "api": {
-    "images": {
-     "base_url": "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-schnell",
-     "sdk": {}
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-07",
-   "last_updated": "2024-08-01",
-   "recommended_api": "images"
-  },
   "black-forest-labs/flux_2-klein-4b": {
    "id": "black-forest-labs/flux_2-klein-4b",
    "name": "FLUX.2 Klein 4B",
@@ -290,7 +127,8 @@
    "release_date": "2026-05-10",
    "limit": {
     "context": 0,
-    "output": 0
+    "output": 0,
+    "request_bytes": 262144
    },
    "capabilities": {
     "temperature": false,
@@ -333,59 +171,6 @@
    "last_updated": "2026-05-10",
    "recommended_api": "chat-completions"
   },
-  "google/google-paligemma": {
-   "id": "google/google-paligemma",
-   "name": "paligemma",
-   "description": "Vision-language model for answering questions about images and text",
-   "type": "chat",
-   "release_date": "2024-05-14",
-   "limit": {
-    "context": 8192,
-    "output": 8192
-   },
-   "capabilities": {
-    "temperature": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://integrate.api.nvidia.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2024-08-26",
-   "recommended_api": "chat-completions"
-  },
   "minimaxai/minimax-m3.1-flash": {
    "id": "minimaxai/minimax-m3.1-flash",
    "name": "MiniMax-M3.1-Flash",
@@ -403,7 +188,7 @@
     "top_k": false,
     "top_p": true,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -610,58 +395,6 @@
    "last_updated": "2026-04-16",
    "recommended_api": "chat-completions"
   },
-  "nvidia/bevformer": {
-   "id": "nvidia/bevformer",
-   "name": "bevformer",
-   "description": "Multi-frame bird's-eye-view 3D perception transformer for autonomous driving",
-   "type": "chat",
-   "release_date": "2025-03-18",
-   "limit": {
-    "context": 128000,
-    "output": 8192
-   },
-   "capabilities": {
-    "temperature": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "video"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://integrate.api.nvidia.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-07-20",
-   "recommended_api": "chat-completions"
-  },
   "nvidia/ising-calibration-1.5-31b": {
    "id": "nvidia/ising-calibration-1.5-31b",
    "name": "Ising Calibration 1.5 31B",
@@ -677,7 +410,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": false
@@ -894,6 +627,9 @@
        "updates": [],
        "async": false
       }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
      }
     }
    },
@@ -1222,8 +958,8 @@
    "canonical_id": "nvidia/nemotron-3.5-lightning",
    "release_date": "2026-08-11",
    "limit": {
-    "context": 262144,
-    "output": 262144
+    "context": 1048576,
+    "output": 1048576
    },
    "capabilities": {
     "temperature": true,
@@ -1237,7 +973,11 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "toggle": true,
+     "budget": {
+      "min": -1,
+      "max": 32768
+     }
     }
    },
    "cost": {
@@ -1270,6 +1010,9 @@
        "updates": [],
        "async": false
       }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
      }
     }
    },
@@ -1399,12 +1142,13 @@
    "release_date": "2026-10-15",
    "limit": {
     "context": 1048576,
-    "output": 8192
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "system_updates": true,
     "effort_updates": false,
     "tools": {
@@ -1412,7 +1156,15 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "effort": [
+      "none",
+      "low",
+      "high"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -1511,110 +1263,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-07-27",
-   "recommended_api": "chat-completions"
-  },
-  "nvidia/sparsedrive": {
-   "id": "nvidia/sparsedrive",
-   "name": "sparsedrive",
-   "description": "End-to-end autonomous driving stack for perception, prediction, and planning",
-   "type": "chat",
-   "release_date": "2025-03-18",
-   "limit": {
-    "context": 128000,
-    "output": 8192
-   },
-   "capabilities": {
-    "temperature": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "video"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://integrate.api.nvidia.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-07-20",
-   "recommended_api": "chat-completions"
-  },
-  "nvidia/streampetr": {
-   "id": "nvidia/streampetr",
-   "name": "streampetr",
-   "description": "Temporal 3D object detection model for autonomous driving",
-   "type": "chat",
-   "release_date": "2025-11-13",
-   "limit": {
-    "context": 128000,
-    "output": 8192
-   },
-   "capabilities": {
-    "temperature": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "video"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://integrate.api.nvidia.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-11-13",
    "recommended_api": "chat-completions"
   },
   "nvidia/studiovoice": {
@@ -1719,68 +1367,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-04-16",
-   "recommended_api": "chat-completions"
-  },
-  "openai/whisper-large-v3": {
-   "id": "openai/whisper-large-v3",
-   "name": "Whisper Large v3",
-   "description": "Open Whisper checkpoint for robust multilingual transcription and captioning",
-   "type": "transcription",
-   "family": "whisper",
-   "canonical_id": "openai/whisper-large-v3",
-   "release_date": "2023-11-06",
-   "limit": {
-    "context": 448,
-    "output": 448
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "audio/flac",
-     "audio/mpeg",
-     "audio/mp4",
-     "audio/ogg",
-     "audio/wav",
-     "audio/webm"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://integrate.api.nvidia.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2023-09",
-   "last_updated": "2023-11-06",
    "recommended_api": "chat-completions"
   },
   "perplexity-ai/pplx-decider-v1.3": {
@@ -2029,7 +1615,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2179,7 +1765,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true

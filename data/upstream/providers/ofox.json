@@ -3687,6 +3687,118 @@
    "last_updated": "2026-10-13",
    "recommended_api": "generate-content"
   },
+  "google/gemini-4-helium": {
+   "id": "google/gemini-4-helium",
+   "name": "Gemini Helium",
+   "description": "Google's fast, efficient Gemini model for high-volume workloads, parallel subagents and everyday coding, with five thinking levels and a 1M-token context window",
+   "type": "chat",
+   "family": "gemini",
+   "canonical_id": "google/gemini-helium",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.575,
+      "cache": {
+       "read": 0.0788
+      }
+     },
+     "output": {
+      "price": 7.875
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 1.575
+     }
+    },
+    "web_search": {
+     "price": 14.7
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "generate-content": {
+     "base_url": "https://api.ofox.ai/gemini/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-18",
+   "recommended_api": "generate-content"
+  },
   "google/gemini-4-hydrogen": {
    "id": "google/gemini-4-hydrogen",
    "name": "Gemini 4 Hydrogen",
@@ -6065,10 +6177,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.105,
       "cache": {
-       "read": 0.0085,
-       "write": 0.1063
+       "read": 0.0105,
+       "write": 0.1312
       },
       "overrides": [
        {
@@ -6077,16 +6189,16 @@
           "gt": 272000
          }
         },
-        "price": 0.17,
+        "price": 0.21,
         "cache": {
-         "read": 0.017,
-         "write": 0.2125
+         "read": 0.021,
+         "write": 0.2625
         }
        }
       ]
      },
      "output": {
-      "price": 0.425,
+      "price": 0.525,
       "overrides": [
        {
         "when": {
@@ -6094,7 +6206,7 @@
           "gt": 272000
          }
         },
-        "price": 0.6375
+        "price": 0.7875
        }
       ]
      }
@@ -6174,10 +6286,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.7,
+      "price": 2.1,
       "cache": {
-       "read": 0.17,
-       "write": 2.125
+       "read": 0.21,
+       "write": 2.625
       },
       "overrides": [
        {
@@ -6186,16 +6298,16 @@
           "gt": 272000
          }
         },
-        "price": 3.4,
+        "price": 4.2,
         "cache": {
-         "read": 0.34,
-         "write": 4.25
+         "read": 0.42,
+         "write": 5.25
         }
        }
       ]
      },
      "output": {
-      "price": 8.5,
+      "price": 10.5,
       "overrides": [
        {
         "when": {
@@ -6203,7 +6315,7 @@
           "gt": 272000
          }
         },
-        "price": 12.75
+        "price": 15.75
        }
       ]
      }
@@ -6282,10 +6394,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.7,
+      "price": 2.1,
       "cache": {
-       "read": 0.085,
-       "write": 2.125
+       "read": 0.105,
+       "write": 2.625
       },
       "overrides": [
        {
@@ -6294,16 +6406,16 @@
           "gt": 272000
          }
         },
-        "price": 3.4,
+        "price": 4.2,
         "cache": {
-         "read": 0.17,
-         "write": 4.25
+         "read": 0.21,
+         "write": 5.25
         }
        }
       ]
      },
      "output": {
-      "price": 8.5,
+      "price": 10.5,
       "overrides": [
        {
         "when": {
@@ -6311,7 +6423,7 @@
           "gt": 272000
          }
         },
-        "price": 12.75
+        "price": 15.75
        }
       ]
      }
@@ -6391,10 +6503,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.85,
+      "price": 1.05,
       "cache": {
-       "read": 0.0425,
-       "write": 1.0625
+       "read": 0.0525,
+       "write": 1.3125
       },
       "overrides": [
        {
@@ -6403,16 +6515,16 @@
           "gt": 272000
          }
         },
-        "price": 1.7,
+        "price": 2.1,
         "cache": {
-         "read": 0.085,
-         "write": 2.125
+         "read": 0.105,
+         "write": 2.625
         }
        }
       ]
      },
      "output": {
-      "price": 4.25,
+      "price": 5.25,
       "overrides": [
        {
         "when": {
@@ -6420,7 +6532,7 @@
           "gt": 272000
          }
         },
-        "price": 6.375
+        "price": 7.875
        }
       ]
      }
@@ -8646,7 +8758,7 @@
   "x-ai/grok-4.3": {
    "id": "x-ai/grok-4.3",
    "name": "Grok 4.3",
-   "description": "xAI's default Grok for chat, coding, agentic tools, and lower hallucination risk",
+   "description": "xAI's Grok for chat, coding, agentic tools, and lower hallucination risk",
    "type": "chat",
    "family": "grok",
    "canonical_id": "xai/grok-4.3",

@@ -1556,7 +1556,6 @@
    "type": "chat",
    "family": "hy",
    "canonical_id": "tencent/hy3",
-   "status": "deprecated",
    "release_date": "2026-07-06",
    "limit": {
     "context": 256000,
@@ -1685,6 +1684,19 @@
       "factor": {
        "text": 0.5
       }
+     },
+     {
+      "when": {
+       "date": {
+        "lt": "2027-01-01"
+       },
+       "not": {
+        "batch": {
+         "equals": true
+        }
+       }
+      },
+      "factor": 0.5
      }
     ]
    },
@@ -1810,7 +1822,6 @@
    "type": "chat",
    "family": "kimi",
    "canonical_id": "moonshotai/kimi-k2.6",
-   "status": "deprecated",
    "release_date": "2026-04-20",
    "limit": {
     "context": 262144,
@@ -1901,7 +1912,6 @@
    "type": "chat",
    "family": "kimi-code",
    "canonical_id": "moonshotai/kimi-k2.7-code",
-   "status": "deprecated",
    "release_date": "2026-06-12",
    "limit": {
     "context": 262144,
@@ -1991,7 +2001,6 @@
    "type": "chat",
    "family": "kimi-code",
    "canonical_id": "moonshotai/kimi-k2.7-code-highspeed",
-   "status": "deprecated",
    "release_date": "2026-06-12",
    "limit": {
     "context": 262144,
@@ -3329,7 +3338,6 @@
    "type": "chat",
    "family": "step",
    "canonical_id": "stepfun/step-5-preview",
-   "status": "deprecated",
    "release_date": "2026-09-16",
    "limit": {
     "context": 1000000,

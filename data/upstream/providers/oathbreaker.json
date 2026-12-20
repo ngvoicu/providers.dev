@@ -9,14 +9,15 @@
   "oathbreaker-deepseek-v4.1-flash": {
    "id": "oathbreaker-deepseek-v4.1-flash",
    "name": "Oathbreaker DeepSeek V4.1 Flash Abliterated",
-   "description": "DeepSeek V4.1 Flash 1017 Abliterated served through Oathbreaker's text-only OpenAI-compatible Chat Completions API",
+   "description": "DeepSeek V4.1 Flash Abliterated served through Oathbreaker's text-only OpenAI-compatible Chat Completions API",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
    "release_date": "2026-11-16",
    "limit": {
-    "context": 65536,
-    "output": 32768
+    "context": 524288,
+    "output": 32768,
+    "request_bytes": 6291456
    },
    "capabilities": {
     "cache": {
@@ -88,7 +89,93 @@
    },
    "open_weights": false,
    "knowledge": "2025-05",
-   "last_updated": "2026-11-16",
+   "last_updated": "2026-12-18",
+   "recommended_api": "chat-completions"
+  },
+  "oathbreaker-deepseek-v4.1-flash-1214": {
+   "id": "oathbreaker-deepseek-v4.1-flash-1214",
+   "name": "Oathbreaker DeepSeek V4.1 Flash 1214 Abliterated",
+   "description": "DeepSeek V4.1 Flash 1214 Abliterated served through Oathbreaker's text-only OpenAI-compatible Chat Completions API",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 524288,
+    "output": 32768,
+    "request_bytes": 6291456
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": false,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.4,
+      "cache": {
+       "read": 0.05
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://oathbreaker.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "oathbreaker-deepseek-v4.1-flash-fast": {
@@ -100,8 +187,9 @@
    "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
    "release_date": "2026-11-16",
    "limit": {
-    "context": 65536,
-    "output": 32768
+    "context": 524288,
+    "output": 32768,
+    "request_bytes": 6291456
    },
    "capabilities": {
     "cache": {
@@ -185,8 +273,9 @@
    "canonical_id": "zhipuai/glm-5.3",
    "release_date": "2026-11-09",
    "limit": {
-    "context": 131072,
-    "output": 32768
+    "context": 1048576,
+    "output": 32768,
+    "request_bytes": 6291456
    },
    "capabilities": {
     "cache": {
@@ -269,8 +358,9 @@
    "canonical_id": "zhipuai/glm-5.3-flash",
    "release_date": "2026-11-12",
    "limit": {
-    "context": 131072,
-    "output": 32768
+    "context": 1048576,
+    "output": 32768,
+    "request_bytes": 6291456
    },
    "capabilities": {
     "cache": {
@@ -354,7 +444,8 @@
    "release_date": "2026-11-17",
    "limit": {
     "context": 524288,
-    "output": 24576
+    "output": 24576,
+    "request_bytes": 6291456
    },
    "capabilities": {
     "cache": {
@@ -437,8 +528,9 @@
    "canonical_id": "alibaba/qwen4-35b-a3b",
    "release_date": "2026-12-05",
    "limit": {
-    "context": 65536,
-    "output": 24576
+    "context": 524288,
+    "output": 24576,
+    "request_bytes": 6291456
    },
    "capabilities": {
     "cache": {

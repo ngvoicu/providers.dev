@@ -1212,8 +1212,51 @@
     "multipliers": [
      {
       "when": {
-       "utc_hours": {
-        "gte": "14:00"
+       "not": {
+        "utc_days": {
+         "in": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+         ]
+        },
+        "any": [
+         {
+          "all": [
+           {
+            "utc_hours": {
+             "gte": "01:00"
+            }
+           },
+           {
+            "utc_hours": {
+             "lt": "04:00"
+            }
+           }
+          ]
+         },
+         {
+          "all": [
+           {
+            "utc_hours": {
+             "gte": "06:00"
+            }
+           },
+           {
+            "utc_hours": {
+             "lt": "10:00"
+            }
+           }
+          ]
+         }
+        ],
+        "not": {
+         "holiday": {
+          "equals": "CN"
+         }
+        }
        }
       },
       "factor": {
@@ -1483,8 +1526,51 @@
     "multipliers": [
      {
       "when": {
-       "utc_hours": {
-        "gte": "14:00"
+       "not": {
+        "utc_days": {
+         "in": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+         ]
+        },
+        "any": [
+         {
+          "all": [
+           {
+            "utc_hours": {
+             "gte": "01:00"
+            }
+           },
+           {
+            "utc_hours": {
+             "lt": "04:00"
+            }
+           }
+          ]
+         },
+         {
+          "all": [
+           {
+            "utc_hours": {
+             "gte": "06:00"
+            }
+           },
+           {
+            "utc_hours": {
+             "lt": "10:00"
+            }
+           }
+          ]
+         }
+        ],
+        "not": {
+         "holiday": {
+          "equals": "CN"
+         }
+        }
        }
       },
       "factor": {
@@ -1626,13 +1712,61 @@
     "multipliers": [
      {
       "when": {
-       "utc_hours": {
-        "gte": "14:00"
+       "not": {
+        "utc_days": {
+         "in": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+         ]
+        },
+        "any": [
+         {
+          "all": [
+           {
+            "utc_hours": {
+             "gte": "01:00"
+            }
+           },
+           {
+            "utc_hours": {
+             "lt": "04:00"
+            }
+           }
+          ]
+         },
+         {
+          "all": [
+           {
+            "utc_hours": {
+             "gte": "06:00"
+            }
+           },
+           {
+            "utc_hours": {
+             "lt": "10:00"
+            }
+           }
+          ]
+         }
+        ],
+        "not": {
+         "holiday": {
+          "equals": "CN"
+         }
+        }
        }
       },
-      "factor": 0.5
+      "factor": {
+       "text": 0.5
+      }
      }
-    ]
+    ],
+    "web_search": {
+     "price": 0.573411
+    }
    },
    "modalities": {
     "input": [
@@ -1769,8 +1903,51 @@
     "multipliers": [
      {
       "when": {
-       "utc_hours": {
-        "gte": "14:00"
+       "not": {
+        "utc_days": {
+         "in": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+         ]
+        },
+        "any": [
+         {
+          "all": [
+           {
+            "utc_hours": {
+             "gte": "01:00"
+            }
+           },
+           {
+            "utc_hours": {
+             "lt": "04:00"
+            }
+           }
+          ]
+         },
+         {
+          "all": [
+           {
+            "utc_hours": {
+             "gte": "06:00"
+            }
+           },
+           {
+            "utc_hours": {
+             "lt": "10:00"
+            }
+           }
+          ]
+         }
+        ],
+        "not": {
+         "holiday": {
+          "equals": "CN"
+         }
+        }
        }
       },
       "factor": {
@@ -1917,8 +2094,51 @@
     "multipliers": [
      {
       "when": {
-       "utc_hours": {
-        "gte": "14:00"
+       "not": {
+        "utc_days": {
+         "in": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+         ]
+        },
+        "any": [
+         {
+          "all": [
+           {
+            "utc_hours": {
+             "gte": "01:00"
+            }
+           },
+           {
+            "utc_hours": {
+             "lt": "04:00"
+            }
+           }
+          ]
+         },
+         {
+          "all": [
+           {
+            "utc_hours": {
+             "gte": "06:00"
+            }
+           },
+           {
+            "utc_hours": {
+             "lt": "10:00"
+            }
+           }
+          ]
+         }
+        ],
+        "not": {
+         "holiday": {
+          "equals": "CN"
+         }
+        }
        }
       },
       "factor": {
@@ -3533,6 +3753,22 @@
        {
         "when": {
          "resolution": {
+          "equals": "4K HDR"
+         }
+        },
+        "price": 0.2964
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4K"
+         }
+        },
+        "price": 0.2964
+       },
+       {
+        "when": {
+         "resolution": {
           "equals": "720P"
          }
         },
@@ -3552,6 +3788,22 @@
       "unit": "second",
       "price": 0.2695,
       "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "4K HDR"
+         }
+        },
+        "price": 0.5689
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4K"
+         }
+        },
+        "price": 0.494
+       },
        {
         "when": {
          "resolution": {
@@ -7395,7 +7647,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -7406,6 +7659,23 @@
       "price": 1.99083
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5,
+       "image": 0.5,
+       "video": 0.5,
+       "audio": {
+        "input": 0.5
+       }
+      }
+     }
+    ],
     "image": {
      "input": {
       "price": 0.32931
@@ -7504,7 +7774,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -7515,6 +7786,23 @@
       "price": 5.987459
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5,
+       "image": 0.5,
+       "video": 0.5,
+       "audio": {
+        "input": 0.5
+       }
+      }
+     }
+    ],
     "image": {
      "input": {
       "price": 1.047805
@@ -10895,7 +11183,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -10905,7 +11194,19 @@
      "output": {
       "price": 0
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [

@@ -1355,12 +1355,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
+     "text"
     ],
     "output": [
      "text"
@@ -1460,12 +1455,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
+     "text"
     ],
     "output": [
      "text"
@@ -1565,12 +1555,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
+     "text"
     ],
     "output": [
      "text"
@@ -2130,12 +2115,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
+     "text"
     ],
     "output": [
      "text"
@@ -2235,12 +2215,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
+     "text"
     ],
     "output": [
      "text"
@@ -2340,12 +2315,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
+     "text"
     ],
     "output": [
      "text"

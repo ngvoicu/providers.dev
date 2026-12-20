@@ -1,7 +1,7 @@
 {
  "id": "minimax-cn-coding-plan",
  "name": "MiniMax Token Plan (minimax.cn)",
- "doc": "https://platform.minimaxi.com/docs/token-plan/intro",
+ "doc": "https://platform.minimaxi.com/docs/m-plan/intro",
  "env": [
   "MINIMAX_API_KEY"
  ],
@@ -989,9 +989,9 @@
     "cache": {
      "implicit": true
     },
-    "temperature": true,
+    "temperature": false,
     "top_k": false,
-    "top_p": true,
+    "top_p": false,
     "structured_output": false,
     "system_updates": true,
     "effort_updates": false,
@@ -1110,9 +1110,9 @@
     "cache": {
      "implicit": true
     },
-    "temperature": true,
+    "temperature": false,
     "top_k": false,
-    "top_p": true,
+    "top_p": false,
     "structured_output": false,
     "system_updates": true,
     "effort_updates": false,
@@ -1235,9 +1235,9 @@
     "output": 524288
    },
    "capabilities": {
-    "temperature": true,
+    "temperature": false,
     "top_k": false,
-    "top_p": true,
+    "top_p": false,
     "system_updates": true,
     "effort_updates": false,
     "tools": {

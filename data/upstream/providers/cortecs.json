@@ -46,14 +46,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3.411,
+      "price": 3.278,
       "cache": {
-       "read": 0.341,
-       "write": 4.264
+       "read": 0.328,
+       "write": 4.097
       }
      },
      "output": {
-      "price": 17.058
+      "price": 16.39
      }
     }
    },
@@ -130,14 +130,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3.411,
+      "price": 3.278,
       "cache": {
-       "read": 0.341,
-       "write": 4.264
+       "read": 0.328,
+       "write": 4.097
       }
      },
      "output": {
-      "price": 17.058
+      "price": 16.39
      }
     }
    },
@@ -214,14 +214,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.137,
+      "price": 1.093,
       "cache": {
-       "read": 0.114,
-       "write": 1.421
+       "read": 0.109,
+       "write": 1.366
       }
      },
      "output": {
-      "price": 5.687
+      "price": 5.464
      }
     }
    },
@@ -295,14 +295,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.114,
+      "price": 0.109,
       "cache": {
        "read": 0.011,
-       "write": 0.143
+       "write": 0.137
       }
      },
      "output": {
-      "price": 0.569
+      "price": 0.547
      }
     }
    },
@@ -376,14 +376,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5.687,
+      "price": 5.464,
       "cache": {
-       "read": 0.569,
-       "write": 7.108
+       "read": 0.547,
+       "write": 6.83
       }
      },
      "output": {
-      "price": 28.436
+      "price": 27.323
      }
     }
    },
@@ -457,14 +457,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.548,
+      "price": 4.37,
       "cache": {
-       "read": 0.227,
-       "write": 5.686
+       "read": 0.218,
+       "write": 5.463
       }
      },
      "output": {
-      "price": 22.743
+      "price": 21.853
      }
     }
    },
@@ -545,14 +545,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5.687,
+      "price": 5.464,
       "cache": {
-       "read": 0.569,
-       "write": 7.108
+       "read": 0.547,
+       "write": 6.83
       }
      },
      "output": {
-      "price": 28.436
+      "price": 27.323
      }
     }
    },
@@ -629,14 +629,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5.687,
+      "price": 5.464,
       "cache": {
-       "read": 0.569,
-       "write": 7.108
+       "read": 0.547,
+       "write": 6.83
       }
      },
      "output": {
-      "price": 28.436
+      "price": 27.323
      }
     }
    },
@@ -710,14 +710,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5.687,
+      "price": 5.464,
       "cache": {
-       "read": 0.569,
-       "write": 7.108
+       "read": 0.547,
+       "write": 6.83
       }
      },
      "output": {
-      "price": 28.436
+      "price": 27.323
      }
     }
    },
@@ -791,14 +791,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5.687,
+      "price": 5.464,
       "cache": {
-       "read": 0.569,
-       "write": 7.108
+       "read": 0.547,
+       "write": 6.83
       }
      },
      "output": {
-      "price": 28.436
+      "price": 27.323
      }
     }
    },
@@ -872,14 +872,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.275,
+      "price": 2.186,
       "cache": {
-       "read": 0.227,
-       "write": 2.844
+       "read": 0.218,
+       "write": 2.733
       }
      },
      "output": {
-      "price": 11.372
+      "price": 10.927
      }
     }
    },
@@ -953,14 +953,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.275,
+      "price": 2.186,
       "cache": {
-       "read": 0.114,
-       "write": 2.842
+       "read": 0.109,
+       "write": 2.731
       }
      },
      "output": {
-      "price": 11.372
+      "price": 10.927
      }
     }
    },
@@ -1033,13 +1033,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.368,
+      "price": 0.353,
       "cache": {
-       "read": 0.037
+       "read": 0.035
       }
      },
      "output": {
-      "price": 1.103
+      "price": 1.06
      }
     }
    },
@@ -1068,6 +1068,75 @@
    },
    "open_weights": false,
    "last_updated": "2025-07-30",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek-tng-r1t2-chimera": {
+   "id": "deepseek-tng-r1t2-chimera",
+   "name": "DeepSeek R1T2 Chimera",
+   "description": "Open TNG merge of DeepSeek R1-0528, R1 and V3-0324 that reasons with fewer output tokens",
+   "type": "chat",
+   "family": "chimera",
+   "canonical_id": "tngtech/deepseek-tng-r1t2-chimera",
+   "release_date": "2025-07-02",
+   "limit": {
+    "context": 65536,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.07,
+      "cache": {
+       "read": 0.214
+      }
+     },
+     "output": {
+      "price": 3.211
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.cortecs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-07-02",
    "recommended_api": "chat-completions"
   },
   "deepseek-v4-flash-0731": {
@@ -1104,13 +1173,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.24,
       "cache": {
-       "read": 0.062
+       "read": 0.06
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.288
      }
     }
    },
@@ -1182,13 +1251,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.7,
+      "price": 1.633,
       "cache": {
-       "read": 0.15
+       "read": 0.145
       }
      },
      "output": {
-      "price": 3.4
+      "price": 3.267
      }
     }
    },
@@ -1221,80 +1290,6 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-04-24",
-   "recommended_api": "chat-completions"
-  },
-  "deepseek-v4-pro-0813": {
-   "id": "deepseek-v4-pro-0813",
-   "name": "DeepSeek V4 Pro 0813",
-   "description": "DeepSeek V4 Pro snapshot with million-token context and support for thinking and non-thinking modes",
-   "type": "chat",
-   "family": "deepseek-pro",
-   "canonical_id": "deepseek/deepseek-v4-pro-0813",
-   "release_date": "2026-08-13",
-   "limit": {
-    "context": 1048576,
-    "output": 64000
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2,
-      "cache": {
-       "read": 0.5
-      }
-     },
-     "output": {
-      "price": 3.999
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.cortecs.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-22",
    "recommended_api": "chat-completions"
   },
   "deepseek-v4.1-flash": {
@@ -1331,13 +1326,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.288,
       "cache": {
-       "read": 0.075
+       "read": 0.072
       }
      },
      "output": {
-      "price": 1.2
+      "price": 1.153
      }
     }
    },
@@ -1410,13 +1405,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.213,
+      "price": 0.204,
       "cache": {
-       "read": 0.006
+       "read": 0.005
       }
      },
      "output": {
-      "price": 0.637
+      "price": 0.612
      }
     }
    },
@@ -1489,13 +1484,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.213,
+      "price": 0.153,
       "cache": {
-       "read": 0.006
+       "read": 0.003
       }
      },
      "output": {
-      "price": 0.637
+      "price": 0.51
      }
     }
    },
@@ -1561,13 +1556,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.478,
+      "price": 0.459,
       "cache": {
        "read": 0.045
       }
      },
      "output": {
-      "price": 2.392
+      "price": 2.298
      }
     }
    },
@@ -1638,13 +1633,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.02,
+      "price": 0.98,
       "cache": {
-       "read": 0.03
+       "read": 0.029
       }
      },
      "output": {
-      "price": 3.062
+      "price": 2.943
      }
     }
    },
@@ -1717,14 +1712,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.299,
+      "price": 0.287,
       "cache": {
-       "read": 0.029,
-       "write": 0.097
+       "read": 0.028,
+       "write": 0.093
       }
      },
      "output": {
-      "price": 2.491
+      "price": 2.393
      }
     }
    },
@@ -1816,14 +1811,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.495,
+      "price": 1.436,
       "cache": {
-       "read": 0.242,
-       "write": 0.434
+       "read": 0.232,
+       "write": 0.417
       }
      },
      "output": {
-      "price": 9.964
+      "price": 9.574
      }
     }
    },
@@ -1910,14 +1905,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.272,
+      "price": 0.261,
       "cache": {
-       "read": 0.025,
-       "write": 0.082
+       "read": 0.024,
+       "write": 0.079
       }
      },
      "output": {
-      "price": 1.631
+      "price": 1.567
      }
     }
    },
@@ -2005,14 +2000,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.649,
+      "price": 1.584,
       "cache": {
-       "read": 0.165,
-       "write": 1
+       "read": 0.158,
+       "write": 0.961
       }
      },
      "output": {
-      "price": 9.899
+      "price": 9.512
      }
     }
    },
@@ -2099,14 +2094,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.33,
+      "price": 0.317,
       "cache": {
-       "read": 0.033,
-       "write": 0.082
+       "read": 0.032,
+       "write": 0.079
       }
      },
      "output": {
-      "price": 2.749
+      "price": 2.642
      }
     }
    },
@@ -2194,14 +2189,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 0.72,
       "cache": {
-       "read": 0.075,
-       "write": 0.038
+       "read": 0.072,
+       "write": 0.036
       }
      },
      "output": {
-      "price": 3.75
+      "price": 3.603
      }
     }
    },
@@ -2288,14 +2283,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 0.72,
       "cache": {
-       "read": 0.075,
-       "write": 0.038
+       "read": 0.072,
+       "write": 0.036
       }
      },
      "output": {
-      "price": 3.75
+      "price": 3.603
      }
     }
    },
@@ -2383,14 +2378,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.825,
+      "price": 0.793,
       "cache": {
-       "read": 0.082,
-       "write": 0.084
+       "read": 0.079,
+       "write": 0.08
       }
      },
      "output": {
-      "price": 4.125
+      "price": 3.964
      }
     }
    },
@@ -2477,13 +2472,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.6,
+      "price": 4.42,
       "cache": {
-       "read": 0.229
+       "read": 0.221
       }
      },
      "output": {
-      "price": 22.999
+      "price": 22.098
      }
     }
    },
@@ -2571,13 +2566,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.6,
+      "price": 4.42,
       "cache": {
-       "read": 0.229
+       "read": 0.221
       }
      },
      "output": {
-      "price": 22.999
+      "price": 22.098
      }
     }
    },
@@ -2666,13 +2661,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.688,
+      "price": 1.622,
       "cache": {
-       "read": 0.085
+       "read": 0.081
       }
      },
      "output": {
-      "price": 8.437
+      "price": 8.107
      }
     }
    },
@@ -2761,13 +2756,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3.412,
+      "price": 3.279,
       "cache": {
-       "read": 0.17
+       "read": 0.164
       }
      },
      "output": {
-      "price": 17.061
+      "price": 16.393
      }
     }
    },
@@ -2848,10 +2843,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.099
+      "price": 0.095
      },
      "output": {
-      "price": 0.299
+      "price": 0.287
      }
     }
    },
@@ -2891,7 +2886,7 @@
    "canonical_id": "google/gemma-4-26b-a4b-it",
    "release_date": "2026-04-02",
    "limit": {
-    "context": 262000,
+    "context": 262144,
     "output": 81920
    },
    "capabilities": {
@@ -2911,10 +2906,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1
+      "price": 0.096
      },
      "output": {
-      "price": 0.39
+      "price": 0.375
      }
     }
    },
@@ -2980,10 +2975,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.223
+      "price": 0.214
      },
      "output": {
-      "price": 0.39
+      "price": 0.375
      }
     }
    },
@@ -3050,10 +3045,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.08
+      "price": 0.077
      },
      "output": {
-      "price": 0.478
+      "price": 0.459
      }
     }
    },
@@ -3121,13 +3116,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.483,
+      "price": 1.425,
       "cache": {
-       "read": 0.375
+       "read": 0.361
       }
      },
      "output": {
-      "price": 4.448
+      "price": 4.274
      }
     }
    },
@@ -3195,13 +3190,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.53,
+      "price": 0.51,
       "cache": {
-       "read": 0.159
+       "read": 0.153
       }
      },
      "output": {
-      "price": 2.123
+      "price": 2.04
      }
     }
    },
@@ -3266,13 +3261,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.106,
+      "price": 0.102,
       "cache": {
-       "read": 0.019
+       "read": 0.018
       }
      },
      "output": {
-      "price": 0.372
+      "price": 0.358
      }
     }
    },
@@ -3339,13 +3334,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.429,
+      "price": 1.373,
       "cache": {
-       "read": 0.265
+       "read": 0.255
       }
      },
      "output": {
-      "price": 4.492
+      "price": 4.316
      }
     }
    },
@@ -3410,13 +3405,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.275,
+      "price": 2.186,
       "cache": {
-       "read": 0.569
+       "read": 0.547
       }
      },
      "output": {
-      "price": 9.097
+      "price": 8.741
      }
     }
    },
@@ -3485,13 +3480,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.455,
+      "price": 0.437,
       "cache": {
-       "read": 0.114
+       "read": 0.109
       }
      },
      "output": {
-      "price": 1.819
+      "price": 1.748
      }
     }
    },
@@ -3560,13 +3555,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.114,
+      "price": 0.109,
       "cache": {
-       "read": 0.031
+       "read": 0.03
       }
      },
      "output": {
-      "price": 0.455
+      "price": 0.437
      }
     }
    },
@@ -3635,13 +3630,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.844,
+      "price": 2.733,
       "cache": {
-       "read": 1.421
+       "read": 1.366
       }
      },
      "output": {
-      "price": 11.372
+      "price": 10.927
      }
     }
    },
@@ -3710,13 +3705,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.17,
+      "price": 0.164,
       "cache": {
-       "read": 0.086
+       "read": 0.082
       }
      },
      "output": {
-      "price": 0.683
+      "price": 0.656
      }
     }
    },
@@ -3791,13 +3786,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.427,
+      "price": 1.371,
       "cache": {
-       "read": 0.145
+       "read": 0.139
       }
      },
      "output": {
-      "price": 11.372
+      "price": 10.927
      }
     }
    },
@@ -3871,13 +3866,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.29,
+      "price": 0.278,
       "cache": {
-       "read": 0.031
+       "read": 0.03
       }
      },
      "output": {
-      "price": 2.275
+      "price": 2.186
      }
     }
    },
@@ -3951,13 +3946,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.062,
+      "price": 0.06,
       "cache": {
        "read": 0.01
       }
      },
      "output": {
-      "price": 0.455
+      "price": 0.437
      }
     }
    },
@@ -4031,13 +4026,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.427,
+      "price": 1.371,
       "cache": {
-       "read": 0.145
+       "read": 0.139
       }
      },
      "output": {
-      "price": 11.372
+      "price": 10.927
      }
     }
    },
@@ -4111,13 +4106,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.844,
+      "price": 2.733,
       "cache": {
-       "read": 0.29
+       "read": 0.278
       }
      },
      "output": {
-      "price": 17.058
+      "price": 16.39
      }
     }
    },
@@ -4192,14 +4187,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.227,
+      "price": 0.218,
       "cache": {
-       "read": 0.031,
-       "write": 0.29
+       "read": 0.03,
+       "write": 0.278
       }
      },
      "output": {
-      "price": 1.364
+      "price": 1.31
      }
     }
    },
@@ -4274,14 +4269,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.548,
+      "price": 4.37,
       "cache": {
-       "read": 0.455,
-       "write": 5.687
+       "read": 0.437,
+       "write": 5.464
       }
      },
      "output": {
-      "price": 22.743
+      "price": 21.853
      }
     }
    },
@@ -4356,14 +4351,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.275,
+      "price": 2.186,
       "cache": {
-       "read": 0.227,
-       "write": 2.844
+       "read": 0.218,
+       "write": 2.733
       }
      },
      "output": {
-      "price": 13.64
+      "price": 13.106
      }
     }
    },
@@ -4438,14 +4433,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 12.408,
+      "price": 11.922,
       "cache": {
-       "read": 1.241,
-       "write": 15.51
+       "read": 1.192,
+       "write": 14.903
       }
      },
      "output": {
-      "price": 62.041
+      "price": 59.613
      }
     }
    },
@@ -4520,14 +4515,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.124,
+      "price": 0.119,
       "cache": {
        "read": 0.012,
-       "write": 0.155
+       "write": 0.149
       }
      },
      "output": {
-      "price": 0.62
+      "price": 0.596
      }
     }
    },
@@ -4602,14 +4597,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.482,
+      "price": 2.385,
       "cache": {
-       "read": 0.248,
-       "write": 3.102
+       "read": 0.239,
+       "write": 2.981
       }
      },
      "output": {
-      "price": 12.408
+      "price": 11.922
      }
     }
    },
@@ -4684,14 +4679,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.482,
+      "price": 2.385,
       "cache": {
-       "read": 0.124,
-       "write": 3.102
+       "read": 0.119,
+       "write": 2.981
       }
      },
      "output": {
-      "price": 12.408
+      "price": 11.922
      }
     }
    },
@@ -4763,14 +4758,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.241,
+      "price": 1.192,
       "cache": {
-       "read": 0.062,
-       "write": 1.551
+       "read": 0.06,
+       "write": 1.49
       }
      },
      "output": {
-      "price": 6.204
+      "price": 5.961
      }
     }
    },
@@ -4845,14 +4840,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 9.925,
+      "price": 9.536,
       "cache": {
-       "read": 0.497,
-       "write": 12.406
+       "read": 0.477,
+       "write": 11.92
       }
      },
      "output": {
-      "price": 49.622
+      "price": 47.68
      }
     }
    },
@@ -4927,14 +4922,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.482,
+      "price": 2.385,
       "cache": {
-       "read": 0.124,
-       "write": 3.102
+       "read": 0.119,
+       "write": 2.981
       }
      },
      "output": {
-      "price": 12.408
+      "price": 11.922
      }
     }
    },
@@ -5009,14 +5004,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 9.3,
+      "price": 8.936,
       "cache": {
-       "read": 0.465,
-       "write": 11.625
+       "read": 0.446,
+       "write": 11.17
       }
      },
      "output": {
-      "price": 46.496
+      "price": 44.676
      }
     }
    },
@@ -5062,7 +5057,7 @@
    "canonical_id": "openai/gpt-oss-120b",
    "release_date": "2025-08-05",
    "limit": {
-    "context": 131000,
+    "context": 131072,
     "output": 131000
    },
    "capabilities": {
@@ -5087,13 +5082,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.089,
+      "price": 0.086,
       "cache": {
        "read": 0.01
       }
      },
      "output": {
-      "price": 0.446
+      "price": 0.428
      }
     }
    },
@@ -5160,10 +5155,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.045
+      "price": 0.043
      },
      "output": {
-      "price": 0.167
+      "price": 0.161
      }
     }
    },
@@ -5230,10 +5225,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.179
+      "price": 0.172
      },
      "output": {
-      "price": 0.697
+      "price": 0.67
      }
     }
    },
@@ -5294,10 +5289,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.996
+      "price": 0.957
      },
      "output": {
-      "price": 2.989
+      "price": 2.872
      }
     }
    },
@@ -5327,6 +5322,83 @@
    "open_weights": true,
    "knowledge": "2024-08-31",
    "last_updated": "2025-08-26",
+   "recommended_api": "chat-completions"
+  },
+  "hy4-flash": {
+   "id": "hy4-flash",
+   "name": "Hy4 flash",
+   "description": "Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.",
+   "type": "chat",
+   "family": "hy-flash",
+   "canonical_id": "tencent/hy4-flash",
+   "release_date": "2026-11-16",
+   "limit": {
+    "context": 1048576,
+    "input": 983040,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.321,
+      "cache": {
+       "read": 0.064
+      }
+     },
+     "output": {
+      "price": 0.642
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.cortecs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-16",
    "recommended_api": "chat-completions"
   },
   "inkling-2-small": {
@@ -5368,13 +5440,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.306,
+      "price": 0.294,
       "cache": {
-       "read": 0.061
+       "read": 0.059
       }
      },
      "output": {
-      "price": 1.023
+      "price": 0.983
      }
     }
    },
@@ -5443,13 +5515,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.817,
+      "price": 0.727,
       "cache": {
-       "read": 0.169
+       "read": 0.153
       }
      },
      "output": {
-      "price": 3.715
+      "price": 3.478
      }
     }
    },
@@ -5524,13 +5596,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.668,
+      "price": 0.642,
       "cache": {
-       "read": 0.159
+       "read": 0.153
       }
      },
      "output": {
-      "price": 3.715
+      "price": 3.57
      }
     }
    },
@@ -5607,10 +5679,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3
+      "price": 2.883
      },
      "output": {
-      "price": 14.999
+      "price": 14.412
      }
     }
    },
@@ -5680,13 +5752,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.042,
+      "price": 1.962,
       "cache": {
-       "read": 0.204
+       "read": 0.196
       }
      },
      "output": {
-      "price": 10.209
+      "price": 9.809
      }
     }
    },
@@ -5753,13 +5825,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.167,
+      "price": 0.161,
       "cache": {
-       "read": 0.084
+       "read": 0.08
       }
      },
      "output": {
-      "price": 0.613
+      "price": 0.589
      }
     }
    },
@@ -5821,10 +5893,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.724
+      "price": 0.696
      },
      "output": {
-      "price": 0.724
+      "price": 0.696
      }
     }
    },
@@ -5886,10 +5958,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.349
+      "price": 0.335
      },
      "output": {
-      "price": 1.405
+      "price": 1.35
      }
     }
    },
@@ -5953,10 +6025,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.359
+      "price": 0.345
      },
      "output": {
-      "price": 1.435
+      "price": 1.379
      }
     }
    },
@@ -6020,13 +6092,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.348,
+      "price": 0.334,
       "cache": {
        "read": 0.075
       }
      },
      "output": {
-      "price": 1.39
+      "price": 1.336
      }
     }
    },
@@ -6092,13 +6164,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.288,
       "cache": {
-       "read": 0.06
+       "read": 0.058
       }
      },
      "output": {
-      "price": 1.2
+      "price": 1.153
      }
     }
    },
@@ -6142,7 +6214,7 @@
    "canonical_id": "minimax/MiniMax-M3.1-Flash",
    "release_date": "2026-10-19",
    "limit": {
-    "context": 1048576,
+    "context": 1000000,
     "output": 500000
    },
    "capabilities": {
@@ -6169,13 +6241,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.153,
+      "price": 0.147,
       "cache": {
-       "read": 0.016
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.613
+      "price": 0.589
      }
     }
    },
@@ -6236,13 +6308,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.24,
+      "price": 0.23,
       "cache": {
        "read": 0.022
       }
      },
      "output": {
-      "price": 0.24
+      "price": 0.23
      }
     }
    },
@@ -6309,13 +6381,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.123,
+      "price": 0.118,
       "cache": {
        "read": 0.012
       }
      },
      "output": {
-      "price": 0.123
+      "price": 0.118
      }
     }
    },
@@ -6379,13 +6451,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.179,
+      "price": 0.172,
       "cache": {
        "read": 0.017
       }
      },
      "output": {
-      "price": 0.179
+      "price": 0.172
      }
     }
    },
@@ -6446,10 +6518,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.159
+      "price": 0.153
      },
      "output": {
-      "price": 0.219
+      "price": 0.211
      }
     }
    },
@@ -6501,10 +6573,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.284
+      "price": 4.117
      },
      "output": {
-      "price": 12.952
+      "price": 12.446
      }
     }
    },
@@ -6572,13 +6644,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.765,
+      "price": 0.735,
       "cache": {
-       "read": 0.079
+       "read": 0.076
       }
      },
      "output": {
-      "price": 2.351
+      "price": 2.259
      }
     }
    },
@@ -6642,13 +6714,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.532,
+      "price": 1.472,
       "cache": {
-       "read": 0.154
+       "read": 0.148
       }
      },
      "output": {
-      "price": 7.843
+      "price": 7.536
      }
     }
    },
@@ -6713,10 +6785,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.111
+      "price": 0.107
      },
      "output": {
-      "price": 0.334
+      "price": 0.321
      }
     }
    },
@@ -6784,13 +6856,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.156,
+      "price": 0.15,
       "cache": {
-       "read": 0.016
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.625
+      "price": 0.6
      }
     }
    },
@@ -6856,10 +6928,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1
+      "price": 0.096
      },
      "output": {
-      "price": 0.312
+      "price": 0.3
      }
     }
    },
@@ -6925,10 +6997,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.488
+      "price": 0.469
      },
      "output": {
-      "price": 0.758
+      "price": 0.728
      }
     }
    },
@@ -6987,13 +7059,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.061,
+      "price": 0.059,
       "cache": {
-       "read": 0.03
+       "read": 0.029
       }
      },
      "output": {
-      "price": 0.245
+      "price": 0.235
      }
     }
    },
@@ -7058,13 +7130,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.204,
+      "price": 0.196,
       "cache": {
-       "read": 0.041
+       "read": 0.04
       }
      },
      "output": {
-      "price": 0.51
+      "price": 0.49
      }
     }
    },
@@ -7127,10 +7199,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.24
+      "price": 0.23
      },
      "output": {
-      "price": 0.707
+      "price": 0.68
      }
     }
    },
@@ -7193,10 +7265,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.373
+      "price": 0.359
      },
      "output": {
-      "price": 3.144
+      "price": 3.021
      }
     }
    },
@@ -7263,10 +7335,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.069
+      "price": 0.066
      },
      "output": {
-      "price": 0.275
+      "price": 0.264
      }
     }
    },
@@ -7333,10 +7405,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04
+      "price": 0.039
      },
      "output": {
-      "price": 0.159
+      "price": 0.153
      }
     }
    },
@@ -7399,10 +7471,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.918
+      "price": 0.882
      },
      "output": {
-      "price": 3.671
+      "price": 3.527
      }
     }
    },
@@ -7469,10 +7541,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06
+      "price": 0.058
      },
      "output": {
-      "price": 0.24
+      "price": 0.23
      }
     }
    },
@@ -7504,16 +7576,16 @@
    "last_updated": "2025-12-15",
    "recommended_api": "chat-completions"
   },
-  "orion-plus": {
-   "id": "orion-plus",
-   "name": "Orion Plus",
-   "description": "Substrate AI's efficient Orion chat and vision model for high-volume, latency-sensitive work: chat, classification and extraction",
+  "orion-plus-27.1": {
+   "id": "orion-plus-27.1",
+   "name": "Orion Plus 27.1",
+   "description": "Substrate AI's efficient Orion chat and vision model for high-volume work over long inputs: chat, classification and extraction, with a 1M-token context",
    "type": "chat",
    "family": "orion-plus",
-   "canonical_id": "substrate-ai/orion-plus",
-   "release_date": "2026-09-22",
+   "canonical_id": "substrate-ai/orion-plus-27.1",
+   "release_date": "2026-12-09",
    "limit": {
-    "context": 262144,
+    "context": 1048576,
     "output": 32768
    },
    "capabilities": {
@@ -7531,19 +7603,24 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "xhigh"
+     ]
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.107,
+      "price": 0.055,
       "cache": {
-       "read": 0.027
+       "read": 0.003
       }
      },
      "output": {
-      "price": 0.637
+      "price": 0.333
      }
     }
    },
@@ -7575,7 +7652,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-09-22",
+   "last_updated": "2026-12-18",
    "recommended_api": "chat-completions"
   },
   "orion-pro": {
@@ -7616,13 +7693,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.153,
+      "price": 0.147,
       "cache": {
-       "read": 0.038
+       "read": 0.036
       }
      },
      "output": {
-      "price": 1.592
+      "price": 1.53
      }
     }
    },
@@ -7687,10 +7764,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.993
+      "price": 1.915
      },
      "output": {
-      "price": 5.978
+      "price": 5.744
      }
     }
    },
@@ -7756,10 +7833,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.014
+      "price": 0.974
      },
      "output": {
-      "price": 1.014
+      "price": 0.974
      }
     }
    },
@@ -7821,13 +7898,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.836,
+      "price": 0.803,
       "cache": {
        "read": 0.018
       }
      },
      "output": {
-      "price": 2.507
+      "price": 2.408
      }
     }
    },
@@ -7888,10 +7965,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.099
+      "price": 0.095
      },
      "output": {
-      "price": 0.299
+      "price": 0.287
      }
     }
    },
@@ -7952,10 +8029,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.179
+      "price": 0.172
      },
      "output": {
-      "price": 0.697
+      "price": 0.67
      }
     }
    },
@@ -8016,13 +8093,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.179,
+      "price": 0.172,
       "cache": {
        "read": 0.014
       }
      },
      "output": {
-      "price": 0.697
+      "price": 0.67
      }
     }
    },
@@ -8083,10 +8160,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.167
+      "price": 0.161
      },
      "output": {
-      "price": 0.891
+      "price": 0.856
      }
     }
    },
@@ -8147,13 +8224,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.617,
+      "price": 0.593,
       "cache": {
        "read": 0.052
       }
      },
      "output": {
-      "price": 3.119
+      "price": 2.997
      }
     }
    },
@@ -8220,10 +8297,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.668
+      "price": 0.642
      },
      "output": {
-      "price": 4.01
+      "price": 3.853
      }
     }
    },
@@ -8284,10 +8361,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.111
+      "price": 0.107
      },
      "output": {
-      "price": 0.167
+      "price": 0.161
      }
     }
    },
@@ -8354,10 +8431,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.446
+      "price": 0.428
      },
      "output": {
-      "price": 3.008
+      "price": 2.89
      }
     }
    },
@@ -8403,7 +8480,7 @@
    "canonical_id": "alibaba/qwen3.6-35b-a3b",
    "release_date": "2026-04-17",
    "limit": {
-    "context": 262144,
+    "context": 262000,
     "output": 64000
    },
    "capabilities": {
@@ -8423,13 +8500,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.107,
+      "price": 0.182,
       "cache": {
        "read": 0.027
       }
      },
      "output": {
-      "price": 0.637
+      "price": 1.231
      }
     }
    },
@@ -8466,80 +8543,6 @@
    "last_updated": "2026-04-17",
    "recommended_api": "chat-completions"
   },
-  "qwen3.8-2.4t-a95b": {
-   "id": "qwen3.8-2.4t-a95b",
-   "name": "Qwen3.8 2.4T A95B",
-   "description": "Open-weight sparse MoE (2.4T total, 95B active), the open-weight twin of Qwen3.8 Max for coding, research, complex reasoning, and agentic workflows",
-   "type": "chat",
-   "family": "qwen",
-   "canonical_id": "alibaba/qwen3.8-2.4t-a95b",
-   "release_date": "2026-08-12",
-   "limit": {
-    "context": 262144,
-    "output": 262144
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "xhigh"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.5,
-      "cache": {
-       "read": 0.625
-      }
-     },
-     "output": {
-      "price": 6
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.cortecs.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-12",
-   "recommended_api": "chat-completions"
-  },
   "qwen3.8-27b": {
    "id": "qwen3.8-27b",
    "name": "Qwen3.8 27B",
@@ -8574,13 +8577,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.106,
+      "price": 0.102,
       "cache": {
-       "read": 0.042
+       "read": 0.041
       }
      },
      "output": {
-      "price": 0.424
+      "price": 0.408
      }
     }
    },
@@ -8763,13 +8766,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.057,
+      "price": 0.055,
       "cache": {
        "read": 0.003
       }
      },
      "output": {
-      "price": 0.346
+      "price": 0.333
      }
     }
    },
@@ -8838,13 +8841,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.123,
+      "price": 0.118,
       "cache": {
        "read": 0.012
       }
      },
      "output": {
-      "price": 0.368
+      "price": 0.353
      }
     }
    },

@@ -7175,18 +7175,7 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ],
-     "default": {
-      "type": "effort",
-      "value": "medium"
-     }
+     "supported": true
     },
     "batch": true
    },
@@ -9677,6 +9666,9 @@
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
+    "service_tier": [
+     "ultrafast"
+    ],
     "tools": {
      "supported": true
     },
@@ -10039,6 +10031,9 @@
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
+    "service_tier": [
+     "ultrafast"
+    ],
     "tools": {
      "supported": true
     },
@@ -15821,7 +15816,13 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high"
+     ]
     },
     "batch": true
    },
@@ -16064,7 +16065,13 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high"
+     ]
     }
    },
    "cost": {
@@ -16886,6 +16893,9 @@
     "prompt_cache_key": true,
     "system_updates": false,
     "effort_updates": false,
+    "service_tier": [
+     "ultrafast"
+    ],
     "tools": {
      "supported": true
     },
@@ -17357,6 +17367,9 @@
     "prompt_cache_key": true,
     "system_updates": false,
     "effort_updates": false,
+    "service_tier": [
+     "ultrafast"
+    ],
     "tools": {
      "supported": true
     },
@@ -18619,7 +18632,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -18641,6 +18655,14 @@
          }
         },
         "price": 0.07
+       },
+       {
+        "when": {
+         "batch": {
+          "equals": true
+         }
+        },
+        "price": 0.07
        }
       ]
      },
@@ -18659,6 +18681,14 @@
         "when": {
          "service_tier": {
           "equals": "flex"
+         }
+        },
+        "price": 0.3
+       },
+       {
+        "when": {
+         "batch": {
+          "equals": true
          }
         },
         "price": 0.3
@@ -18742,7 +18772,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -18764,6 +18795,14 @@
          }
         },
         "price": 0.03
+       },
+       {
+        "when": {
+         "batch": {
+          "equals": true
+         }
+        },
+        "price": 0.03
        }
       ]
      },
@@ -18782,6 +18821,14 @@
         "when": {
          "service_tier": {
           "equals": "flex"
+         }
+        },
+        "price": 0.1
+       },
+       {
+        "when": {
+         "batch": {
+          "equals": true
          }
         },
         "price": 0.1
@@ -18860,7 +18907,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -18887,6 +18935,16 @@
        }
       },
       "factor": 0.5
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
      }
     ]
    },
@@ -19340,7 +19398,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -19362,6 +19421,14 @@
          }
         },
         "price": 0.07
+       },
+       {
+        "when": {
+         "batch": {
+          "equals": true
+         }
+        },
+        "price": 0.07
        }
       ]
      },
@@ -19380,6 +19447,14 @@
         "when": {
          "service_tier": {
           "equals": "flex"
+         }
+        },
+        "price": 0.6
+       },
+       {
+        "when": {
+         "batch": {
+          "equals": true
          }
         },
         "price": 0.6
@@ -19444,7 +19519,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -19466,6 +19542,14 @@
          }
         },
         "price": 0.26
+       },
+       {
+        "when": {
+         "batch": {
+          "equals": true
+         }
+        },
+        "price": 0.26
        }
       ]
      },
@@ -19484,6 +19568,14 @@
         "when": {
          "service_tier": {
           "equals": "flex"
+         }
+        },
+        "price": 1.33
+       },
+       {
+        "when": {
+         "batch": {
+          "equals": true
          }
         },
         "price": 1.33
@@ -19936,18 +20028,7 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ],
-     "default": {
-      "type": "effort",
-      "value": "medium"
-     }
+     "supported": true
     },
     "batch": true
    },
@@ -23621,6 +23702,9 @@
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
+    "service_tier": [
+     "ultrafast"
+    ],
     "tools": {
      "supported": true
     },
@@ -23983,6 +24067,9 @@
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
+    "service_tier": [
+     "ultrafast"
+    ],
     "tools": {
      "supported": true
     },
@@ -25972,6 +26059,10 @@
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
     "tools": {
      "supported": false
     },
@@ -25987,7 +26078,25 @@
      "output": {
       "price": 0.6
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": 1.75
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": 0.5
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -26007,6 +26116,13 @@
      "sdk": {
       "aisdk": "@ai-sdk/amazon-bedrock",
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
+     }
+    },
+    "chat-completions": {
+     "base_url": "https://bedrock-mantle.${AWS_REGION}.api.aws/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/amazon-bedrock/mantle",
+      "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      }
     }
    },
@@ -26146,7 +26262,7 @@
   "xai.grok-4.3": {
    "id": "xai.grok-4.3",
    "name": "Grok 4.3",
-   "description": "xAI's default Grok for chat, coding, agentic tools, and lower hallucination risk",
+   "description": "xAI's Grok for chat, coding, agentic tools, and lower hallucination risk",
    "type": "chat",
    "family": "grok",
    "canonical_id": "xai/grok-4.3",

@@ -442,7 +442,7 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
 
     it("reads the API at the next change even when both printed prices agree with the entry", () => {
       const { found } = changed(data, databricks, (copy) => {
-        const row = copy.price!.text!.find(({ when }) => when.region === "global" && when.date_range?.from === "2027-02-01")!;
+        const row = copy.price!.text!.find(({ when }) => when.region === "global" && !when.date_range)!;
         expect(row.value!.input).toBe(0.625);
         row.value!.input = 9.625;
       });

@@ -14,7 +14,7 @@ const file = ProviderDocsFile.parse(parseDocsYaml(read("data/authored/provider-d
 const overrides = OverrideFile.parse(yaml(read("data/authored/overrides/google.yaml")));
 const upstream = JSON.parse(read("data/upstream/providers/google.json")) as UpstreamCatalog[string];
 const catalogRules = CatalogRules.parse(yaml(read("data/authored/catalog-rules.yaml")));
-const today = "2026-12-17";
+const today = "2026-12-20";
 const carbon = "gemini-4-carbon";
 const neon = "gemini-4-neon";
 const hydrogen = "gemini-4-hydrogen";
@@ -42,13 +42,13 @@ function resolved(docs: ProviderDocsFile = file, corrections = overrides) {
 describe("Gemini Developer API documentation", () => {
   it("verifies every fixture, including all paid columns, caching, schedules and quoted controls", () => {
     const result = ProviderDocsSetCheck.parse(checkGoogleDocsSet({ file, fetched: fixtures, today }));
-    expect(Object.keys(result.pages)).toHaveLength(16);
+    expect(Object.keys(result.pages)).toHaveLength(17);
     for (const [id, page] of Object.entries(result.pages)) {
       expect(page, id).toMatchObject({ status: "confirmed", confirmed: today, unreadable: [], differences: [], warnings: [] });
       expect(page.matched_facts, id).toBe(page.total_facts);
       expect(page.total_facts).toBeGreaterThan(0);
     }
-    expect(result.pages.pricing!.matched_facts).toBe(59);
+    expect(result.pages.pricing!.matched_facts).toBe(75);
     for (const [id, record] of Object.entries(file.models)) {
       const expected = ["input_window", ...(record.limits?.max_output ? ["max_output"] : []),
         ...(record.effort ? ["default_effort"] : []), ...(record.price ? ["price"] : [])];
@@ -57,9 +57,9 @@ describe("Gemini Developer API documentation", () => {
     }
   });
 
-  it("compiles all seven prices exactly, including audio, service tiers, and the dated non-batch write", () => {
+  it("compiles all eight prices exactly, including audio, service tiers, and the dated non-batch write", () => {
     const priced = Object.entries(file.models).filter(([, record]) => record.price);
-    expect(priced).toHaveLength(7);
+    expect(priced).toHaveLength(8);
     for (const [id, record] of priced) {
       expect(docsCost(record.price!), id).toEqual({ cost: upstream.models[id]!.cost });
     }
@@ -210,7 +210,7 @@ describe("Gemini docs beside hand corrections", () => {
       if (record.limits!.max_output) expect(entry.safe.max_output.source, id).toBe("provider-docs");
       if (record.effort) expect(entry.effort.default_from?.source, id).toBe("provider-docs");
     }
-    for (const id of [carbon, neon, hydrogen]) {
+    for (const id of [carbon, neon, hydrogen, "gemini-helium"]) {
       const entry = model(id);
       expect(entry.cache.documented.modes.explicit.support).toBe("unsupported");
       expect(entry.request_controls.items.find((control) => control.id === "cache.retention")?.support).toBe("unsupported");

@@ -6,33 +6,6 @@
 # The page has no cache-write column, so no cache-write price is stated.
 provider: github-copilot
 rules:
-  - models: [mai-code-1.1-flash]
-    reason: >-
-      GitHub's models and pricing page for Copilot states the per-token price of MAI-Code-1.1-Flash: $0.20 input, $0.02
-      cached input and $1.20 output per million tokens.
-    pricing:
-      coverage: partial
-      billing: per_use
-      reference_ref: null
-      rule_order: listed
-      unparsed: []
-      rules:
-        - { id: list.input, when: null, meter: text.input, operation: set, amount: 0.2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: list.output, when: null, meter: text.output, operation: set, amount: 1.2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: list.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.02, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-      evidence:
-        - kind: documented
-          url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
-          date: "2026-12-03"
-          note: >-
-            "additional usage is billed in GitHub AI Credits at the per-token rates shown in the pricing tables below
-            (1 AI credit = $0.01 USD)". Microsoft table, Model | Release status | Category | Input | Cached input |
-            Output: "MAI-Code-1.1-Flash | GA | Lightweight | $0.20 | $0.02 | $1.20".
-    evidence:
-      - kind: documented
-        url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
-        date: "2026-12-03"
-        note: '"MAI-Code-1.1-Flash | GA | Lightweight | $0.20 | $0.02 | $1.20"'
   - models: [mai-code-2]
     reason: >-
       GitHub's models and pricing page for Copilot says MAI Code 2 is at a promotional price until May 17, 2027, and

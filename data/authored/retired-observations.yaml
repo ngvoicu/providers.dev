@@ -39,3 +39,12 @@ entries:
   - entry: openrouter/~unbiased/pareto-latest
     delisted: "2026-11-25"
     reason: Removed from upstream models.dev OpenRouter snapshot (commit c2b10ec); 2026-11-18 probe run retained in groundtruth.
+  - entry: openrouter/inclusionai/ling-3.0-flash-vl
+    delisted: "2026-12-15"
+    reason: Absent from the OpenRouter catalog at models.dev commit cdb74a4. Groundtruth retains the historical measurements.
+  - entry: openrouter/particle-ai/particle-1:free
+    delisted: "2026-12-10"
+    reason: Absent from the OpenRouter catalog at models.dev commit 839f916. Groundtruth retains the historical measurements.
+  - entry: openrouter/tencent/hy4-preview
+    delisted: "2026-12-09"
+    reason: Absent from the OpenRouter catalog at models.dev commit 376b710. Groundtruth retains the historical measurements.

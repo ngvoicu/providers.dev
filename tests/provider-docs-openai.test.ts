@@ -547,6 +547,7 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
       "gpt-image-2.6-sunburst",
       "gpt-live-1",
       "gpt-live-1.1",
+      "gpt-live-1.2",
       "gpt-live-transcribe",
       "gpt-realtime-1.5",
       "gpt-realtime-2",

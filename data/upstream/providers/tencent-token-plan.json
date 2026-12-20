@@ -350,6 +350,14 @@
        ]
       },
       "factor": 2
+     },
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.3
      }
     ]
    },
@@ -1035,7 +1043,6 @@
    "type": "chat",
    "family": "hy",
    "canonical_id": "tencent/hy3",
-   "status": "deprecated",
    "release_date": "2026-07-06",
    "limit": {
     "context": 256000,
@@ -1101,7 +1108,6 @@
    "type": "chat",
    "family": "hy",
    "canonical_id": "tencent/hy3",
-   "status": "deprecated",
    "release_date": "2026-07-06",
    "limit": {
     "context": 256000,
@@ -1342,7 +1348,6 @@
    "type": "chat",
    "family": "kimi-code",
    "canonical_id": "moonshotai/kimi-k2.7-code",
-   "status": "deprecated",
    "release_date": "2026-06-12",
    "limit": {
     "context": 262144,
@@ -1472,7 +1477,17 @@
      "output": {
       "price": 4.028806
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.8
+     }
+    ]
    },
    "modalities": {
     "input": [

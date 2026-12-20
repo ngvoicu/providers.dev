@@ -118,6 +118,17 @@ rules:
           Page "Latest update: November 2026". Context caching: "Supported (Implicit only)", "Note: Explicit caching is
           not supported." Pricing: "Implicit caching only (explicit caching is not supported)."
     request_controls: *noRetention
+  - models: [gemini-helium]
+    set:
+      capabilities:
+        cache: { explicit: false }
+    reason: Google documents implicit caching only for Gemini Helium.
+    evidence:
+      - kind: documented
+        url: https://aistudio.google.com/docs/models/gemini-helium
+        date: "2026-12-20"
+        note: The model page explicitly excludes explicit caching. Implicit caching has no guaranteed lifetime.
+    request_controls: *noRetention
   # ---- Genie 4: Google's model page says context caching is not supported and gives no caching price. models.dev
   # says nothing of caching for it.
   - models: [genie-4]
@@ -182,23 +193,6 @@ rules:
           $12.00 / $18.00, context caching $0.20 / $0.40 and $4.50 per 1M tokens per hour. Flex: input $1.00 / $2.00,
           output $6.00 / $9.00, context caching "Same as Standard". Priority: input $3.60 / $7.20, output $21.60 /
           $32.40, context caching $0.36 / $0.72 and $8.10 per 1M tokens per hour.
-  # ---- The effort a request gets when it names none (API 1.28.0, providers_dev.effort). Google's thinking page states
-  # the default thinking level of each model in a table; models.dev gives the same level for every model of it but
-  # this one, which it leaves without a default.
-  - models: [gemini-3.1-flash-lite]
-    set:
-      capabilities:
-        reasoning: { default: { type: effort, value: minimal } }
-    reason: >-
-      Google's thinking page states that gemini-3.1-flash-lite thinks at the minimal level by default. models.dev states
-      no default.
-    evidence:
-      - kind: documented
-        url: https://ai.google.dev/gemini-api/docs/thinking#thinking-levels
-        date: "2026-12-03"
-        note: >-
-          Table "Model | Default Thinking | Levels Supported": "gemini-3.1-flash-lite | On (minimal) | minimal, low,
-          medium, high". The page is served from https://aistudio.google.com/docs/thinking.
   # ---- Retired models: Google has deprecated Gemini 3.5 Flash and Gemini 3.7 Flash and routes every API request for
   # them to their replacements. The ids answer, but the models behind them are no longer served: they are not listed.
   - models: [gemini-3.5-flash]

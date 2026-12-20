@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { CACHE_AGES_S } from "../src/core/cache.ts";
 import { buildIndex } from "../src/core/entries.ts";
 import { emptyInputWindow } from "../src/core/limits.ts";
+import type { Json } from "../src/core/merge.ts";
 import { openapi } from "../src/core/openapi.ts";
 import { conditionOf, controlsOf, pricingOf } from "../src/core/policies.ts";
 import { PricingDeclarationSchema, PricingSchema, RequestControlDeclarationSchema, RequestControlsSchema } from "../src/core/policy-contract.ts";
 import { CONTROL_EXAMPLE, PRICING_DECLARATION_EXAMPLE, PRICING_EXAMPLE } from "../src/core/policy-examples.ts";
+import { priceAtPublication, priceAt } from "../src/core/price-at.ts";
 import { entryHtml } from "../src/core/render/entry.ts";
 import { rowHtml } from "../src/core/render/row.ts";
 import { resolve } from "../src/core/resolve.ts";
@@ -26,6 +28,17 @@ function fixture(authored = false) {
 }
 
 describe("uniform pricing and controls", () => {
+  it("ends a date plus partial-day discount at the stated UTC minute", () => {
+    const day = "2027-01-04";
+    const when: { any: Json[] } = { any: [{ date: { lt: day } }, { date: { equals: day }, utc_hours: { lt: "21:59" } }] };
+    const pricing = pricingOf({ cost: { text: cost.text, multipliers: [{ when, factor: { text: 0.95 } }] } }, "api", null, evidence);
+    const cutoff = "2027-01-04T21:59:00.000Z";
+    expect(priceAtPublication(pricing, Date.parse("2026-12-20")).next_change?.at).toBe(cutoff);
+    expect(priceAt(pricing, "input", Date.parse(cutoff) - 1)).toBe(1.9);
+    expect(priceAt(pricing, "input", Date.parse(cutoff))).toBe(2);
+    expect(conditionOf({ any: [when.any[0]!, { date: { equals: "2027-01-05" }, utc_hours: { lt: "21:59" } }] })?.kind).toBe("any");
+  });
+
   it("preserves context thresholds, TTL write prices, zero and combined conditions", () => {
     const pricing = PricingSchema.parse(pricingOf({ cost }, "api", null, evidence));
     expect(pricing.coverage).toBe("partial");

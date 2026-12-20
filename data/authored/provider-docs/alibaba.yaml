@@ -3,7 +3,7 @@ name: "Alibaba Cloud Model Studio documentation (Singapore International)"
 providers: [alibaba]
 pages:
   ali-max: { url: "https://www.alibabacloud.com/help/en/model-studio/qwen4-max", read: "2026-12-12" }
-  qwen-pricing: { url: "https://docs.qwencloud.com/developer-guides/getting-started/pricing", read: "2026-12-12" }
+  qwen-pricing: { url: "https://docs.qwencloud.com/developer-guides/getting-started/pricing", read: "2026-12-20" }
   ali-cache: { url: "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4", read: "2026-12-12" }
   qwen-cache: { url: "https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4", read: "2026-12-12" }
   ali-35b: { url: "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b", read: "2026-12-12" }
@@ -11,7 +11,7 @@ pages:
   ali-decision: { url: "https://www.alibabacloud.com/help/en/model-studio/decision-model-stable", read: "2026-12-12" }
   ali-glm: { url: "https://www.alibabacloud.com/help/en/model-studio/glm-5-4", read: "2026-12-12" }
   ali-happy: { url: "https://www.alibabacloud.com/help/en/model-studio/happywan", read: "2026-12-12" }
-  ali-prime: { url: "https://www.alibabacloud.com/help/en/model-studio/happywan-prime", read: "2026-12-12" }
+  ali-prime: { url: "https://www.alibabacloud.com/help/en/model-studio/happywan-prime", read: "2026-12-20" }
 models:
   qwen4-max:
     row: qwen4-max
@@ -62,7 +62,7 @@ models:
     limits: { page: ali-glm, context_window: 1048576, max_output: 131072 }
     price: { page: ali-glm, rows: [{ input: 1.4, output: 4.4, cache_read: 0.28 }] }
 quotes:
-  - { page: qwen-pricing, states: web_search_per_1000, text: "| Web Search | \\$10 |" }
+  - { page: qwen-pricing, states: web_search_per_1000, text: "| Web search | 1,000 searches | \\$10.00 |" }
   - { page: ali-search, states: web_search_per_1000, text: "International deployment scope: Singapore" }
   - { page: ali-search, states: web_search_per_1000, text: "\\$10.00" }
   - { page: qwen-cache, states: cache_control, text: "`qwen4-max`, `qwen4-35b-a3b`", control: "request_controls.cache.retention" }
@@ -73,11 +73,13 @@ quotes:
   - { page: ali-cache, states: min_tokens, text: "at least 1,024 tokens." }
   - { page: ali-cache, states: max_breakpoints, text: "last 4 valid breakpoints." }
   - { page: ali-happy, states: price_conditions, text: 'the input and output unit prices are determined by the resolution of the output video.' }
-  - { page: ali-prime, states: price_conditions, text: 'the input and output unit prices are determined by the resolution of the output video.' }
+  - { page: ali-prime, states: price_conditions, text: 'the input and output unit prices are determined by the resolution and dynamic range of the output video.' }
   - { page: ali-cache, states: cache_control, text: '/compatible-mode/v1/chat/completions' }
   - { page: ali-cache, states: cache_control, text: '/compatible-mode/v1/responses' }
   - { page: ali-cache, states: cache_control, text: '/apps/anthropic/v1/messages' }
 unrecorded:
+  deepseek-v4.1-flash-1214: Third-party DeepSeek model, imported from models.dev.
+  glm-5.2-fast-preview: Third-party GLM preview, imported from models.dev.
   "ZHIPU/GLM-5.2": "No verified record for this model yet."
   "ZHIPU/GLM-5.3": "No verified record for this model yet."
   "deepseek-v4-flash-0731": "No verified record for this model yet."

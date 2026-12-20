@@ -244,7 +244,7 @@
    "release_date": "2026-10-06",
    "limit": {
     "context": 200000,
-    "output": 200000
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -257,7 +257,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -311,7 +312,7 @@
    "release_date": "2026-10-07",
    "limit": {
     "context": 262144,
-    "output": 262144
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -324,7 +325,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -391,7 +393,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -514,6 +517,84 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-14",
+   "recommended_api": "chat-completions"
+  },
+  "Qwen4-35B-A3B": {
+   "id": "Qwen4-35B-A3B",
+   "name": "Qwen4 35B-A3B",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0,
+      "cache": {
+       "read": 0
+      }
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.tokenlab.amd.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   }
  }

@@ -51,12 +51,9 @@ rules:
         note: '"Prompt caching with Moonshot AI is automated and does not require any additional configuration."'
   - models:
       - z-ai/glm-4.5-air
-      - z-ai/glm-4.5
-      - z-ai/glm-4.5v
       - z-ai/glm-4.6
       - z-ai/glm-4.6v
       - z-ai/glm-4.7
-      - z-ai/glm-5-turbo
       - z-ai/glm-5.1
       - z-ai/glm-5.2
       - z-ai/glm-5.3-flash

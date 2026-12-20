@@ -240,7 +240,7 @@ describe("saved fixture verification: anthropic-docs (A2) and claude-code-docs (
   });
 
   it("reads the Thinking table cell by cell: a changed cell, or a temperature the sentences contradict, is a difference on that model", () => {
-    expect([thinkingCell("400 error"), thinkingCell("Thinking off"), thinkingCell("Extended thinking (deprecated)"), thinkingCell("Thinking off at `high` effort or below")])
+    expect([thinkingCell("400 error"), thinkingCell("Off"), thinkingCell("Extended (deprecated)"), thinkingCell("Off at `high` effort or below")])
       .toEqual([false, true, true, undefined]);
     const body = readFileSync(join(ANTHROPIC_FIXTURES, "thinking.md"), "utf8");
     const matrix = thinkingMatrix(body);
@@ -251,7 +251,7 @@ describe("saved fixture verification: anthropic-docs (A2) and claude-code-docs (
     expect(matrix.get("Claude Sonnet 5.5")).toEqual({ adaptive: true, enabled: false, disabled: false });
 
     const thinking = anthropicFile.pages.thinking!;
-    const changedCell = body.replace("| Claude Opus 4.5 | Thinking off | 400 error |", "| Claude Opus 4.5 | Thinking off | Adaptive thinking |");
+    const changedCell = body.replace("| Opus 4.5 | Off | 400 error |", "| Opus 4.5 | Off | Adaptive |");
     expect(changedCell).not.toBe(body);
     const cell = checkProviderDocsSet({ file: anthropicFile, fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { thinking: okMd(thinking.url, changedCell) }), today: "2026-12-07" });
     expect(cell.pages.thinking).toMatchObject({ status: "differs" });
@@ -812,10 +812,10 @@ describe("end-to-end publish() and sync() integration", () => {
     const setCheck = checkProviderDocsSet({
       file: anthropicFile,
       fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { pricing: okMd(anthropicFile.pages.pricing!.url, changedPricing) }),
-      today: "2026-12-07",
+      today: "2026-12-21",
     });
     const dataDir = smallAnthropicDataDir({ withClaudeCode: true, checkFile: { schema: 1, sets: { "anthropic-docs": setCheck } } });
-    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-07T15:00:00Z") });
+    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-21T15:00:00Z") });
     expect(report.ok).toBe(true);
     const { index, meta, entries } = readPublished(dataDir);
 
@@ -828,13 +828,13 @@ describe("end-to-end publish() and sync() integration", () => {
     expect(opus.safe.price.sources.map((s) => s.source)).not.toContain("provider-docs");
     expect(opusSub.safe.price.source).toBe("models.dev");
     // Opus limits, cache, effort remain confirmed on provider-docs with date bumped to confirmed day.
-    expect(opus.safe.input_window).toMatchObject({ source: "provider-docs", date: "2026-12-07" });
-    expect(opus.safe.max_output).toMatchObject({ source: "provider-docs", date: "2026-12-07" });
-    expect(opus.effort.default_from).toMatchObject({ source: "provider-docs", date: "2026-12-07" });
+    expect(opus.safe.input_window).toMatchObject({ source: "provider-docs", date: "2026-12-21" });
+    expect(opus.safe.max_output).toMatchObject({ source: "provider-docs", date: "2026-12-21" });
+    expect(opus.effort.default_from).toMatchObject({ source: "provider-docs", date: "2026-12-21" });
     // Sonnet price (on the very same pricing page!) remains provider-docs with confirmed date.
-    expect(sonnet.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-07" });
-    expect(sonnetSub.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-07" });
-    expect(entries("anthropic")["claude-sonnet-5-5"]!.providers_dev.pricing.evidence[0]!.date).toBe("2026-12-07");
+    expect(sonnet.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-21" });
+    expect(sonnetSub.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-21" });
+    expect(entries("anthropic")["claude-sonnet-5-5"]!.providers_dev.pricing.evidence[0]!.date).toBe("2026-12-21");
 
     // Warning emitted; quote-only claude-code-docs produces zero provider-docs-unrecorded warnings.
     expect(meta.issues.filter((i) => i.code === "provider-docs-withdrawn").map((i) => i.target)).toEqual(["anthropic/claude-opus-5-5#price"]);
@@ -847,7 +847,7 @@ describe("end-to-end publish() and sync() integration", () => {
       expect(PAGE_STATUSES).toContain(p.status);
     }
     expect(metaAnthropic.pages.find((p) => p.url.endsWith("/pricing"))).toMatchObject({ status: "differs", confirmed: null });
-    expect(metaAnthropic.pages.find((p) => p.url.endsWith("/effort"))).toMatchObject({ status: "confirmed", confirmed: "2026-12-07" });
+    expect(metaAnthropic.pages.find((p) => p.url.endsWith("/effort"))).toMatchObject({ status: "confirmed", confirmed: "2026-12-21" });
     // claude-code-docs had no entry in checkFile -> unchecked.
     const metaCc = meta.provider_docs.find((s) => s.id === "claude-code-docs")!;
     expect(metaCc.pages.every((p) => p.status === "unchecked" && p.confirmed === null)).toBe(true);
@@ -858,23 +858,23 @@ describe("end-to-end publish() and sync() integration", () => {
     const setCheck = checkProviderDocsSet({
       file: anthropicFile,
       fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { pricing: okMd(anthropicFile.pages.pricing!.url, changedPricing) }),
-      today: "2026-12-07",
+      today: "2026-12-21",
     });
     const dataDir = smallAnthropicDataDir({
       checkFile: { schema: 1, sets: { "anthropic-docs": setCheck } },
       mutateAnthropic: (raw) => {
         const doc = parseYaml(raw) as Record<string, unknown>;
-        (doc.pages as Record<string, { read: string }>).pricing!.read = "2026-12-07";
+        (doc.pages as Record<string, { read: string }>).pricing!.read = "2026-12-21";
         return stringify(doc);
       },
     });
-    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-07T16:00:00Z") });
+    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-21T16:00:00Z") });
     expect(report.ok).toBe(true);
     const { index, meta } = readPublished(dataDir);
-    expect(index.entries.find((e) => e.ref === "anthropic/claude-opus-5-5")!.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-07" });
+    expect(index.entries.find((e) => e.ref === "anthropic/claude-opus-5-5")!.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-21" });
     expect(meta.provider_docs[0]!.pages.find((p) => p.url.endsWith("/pricing"))).toEqual({
       url: anthropicFile.pages.pricing!.url,
-      read: "2026-12-07",
+      read: "2026-12-21",
       confirmed: null,
       status: "unchecked",
     });

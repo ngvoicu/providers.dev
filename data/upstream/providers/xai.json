@@ -320,6 +320,7 @@
    "description": "Grok model for agentic tool use, reasoning, coding, and live assistance",
    "type": "chat",
    "family": "grok",
+   "status": "beta",
    "release_date": "2026-03-09",
    "limit": {
     "context": 1000000,
@@ -1759,9 +1760,15 @@
      "audio/wav",
      "audio/mpeg",
      "audio/ogg",
+     "audio/opus",
      "audio/flac",
      "audio/aac",
-     "audio/mp4"
+     "audio/mp4",
+     "audio/webm",
+     "audio/x-matroska",
+     "audio/pcm",
+     "audio/basic",
+     "audio/alaw"
     ],
     "output": [
      "text"

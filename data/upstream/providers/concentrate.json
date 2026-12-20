@@ -6,6 +6,174 @@
   "CONCENTRATE_API_KEY"
  ],
  "models": {
+  "all-minilm-l12-v2": {
+   "id": "all-minilm-l12-v2",
+   "name": "all-MiniLM-L12-v2",
+   "description": "Sentence and short-paragraph embedding model for clustering and semantic search",
+   "type": "embedding",
+   "family": "minilm",
+   "canonical_id": "sentence-transformers/all-minilm-l12-v2",
+   "release_date": "2021-08-30",
+   "limit": {
+    "context": 128,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.005
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2021-08-30",
+   "recommended_api": "embeddings"
+  },
+  "all-minilm-l6-v2": {
+   "id": "all-minilm-l6-v2",
+   "name": "all-MiniLM-L6-v2",
+   "description": "Sentence and short-paragraph embedding model for clustering and semantic search",
+   "type": "embedding",
+   "family": "minilm",
+   "canonical_id": "sentence-transformers/all-minilm-l6-v2",
+   "release_date": "2021-08-30",
+   "limit": {
+    "context": 256,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.005
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2021-08-30",
+   "recommended_api": "embeddings"
+  },
+  "all-mpnet-base-v2": {
+   "id": "all-mpnet-base-v2",
+   "name": "all-mpnet-base-v2",
+   "description": "Sentence and short-paragraph embedding model for clustering and semantic search",
+   "type": "embedding",
+   "family": "mpnet",
+   "canonical_id": "sentence-transformers/all-mpnet-base-v2",
+   "release_date": "2021-08-30",
+   "limit": {
+    "context": 384,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.005
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2021-08-30",
+   "recommended_api": "embeddings"
+  },
   "beam-1.0-501b-a23b": {
    "id": "beam-1.0-501b-a23b",
    "name": "Beam 1.0 501B A23B",
@@ -82,6 +250,286 @@
    "knowledge": "2026-06-30",
    "last_updated": "2026-10-16",
    "recommended_api": "responses"
+  },
+  "bge-base-en-v1.5": {
+   "id": "bge-base-en-v1.5",
+   "name": "BGE Base EN v1.5",
+   "description": "English text embedding model for retrieval and semantic search",
+   "type": "embedding",
+   "family": "bge-base",
+   "canonical_id": "baai/bge-base-en-v1.5",
+   "release_date": "2023-09-12",
+   "limit": {
+    "context": 512,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0666
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2023-09-12",
+   "recommended_api": "embeddings"
+  },
+  "bge-en-icl": {
+   "id": "bge-en-icl",
+   "name": "BGE EN ICL",
+   "description": "LLM-based English embedding model that takes few-shot examples in the query",
+   "type": "embedding",
+   "family": "bge",
+   "canonical_id": "baai/bge-en-icl",
+   "release_date": "2024-07-25",
+   "limit": {
+    "context": 8192,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.01
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2024-07-25",
+   "recommended_api": "embeddings"
+  },
+  "bge-large-en-v1.5": {
+   "id": "bge-large-en-v1.5",
+   "name": "BGE Large EN v1.5",
+   "description": "English text embedding model for retrieval and semantic search",
+   "type": "embedding",
+   "family": "bge-large",
+   "canonical_id": "baai/bge-large-en-v1.5",
+   "release_date": "2023-09-12",
+   "limit": {
+    "context": 512,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.204
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2023-09-12",
+   "recommended_api": "embeddings"
+  },
+  "bge-m3": {
+   "id": "bge-m3",
+   "name": "BGE M3",
+   "description": "Multilingual embedding model combining dense, sparse, and multi-vector retrieval",
+   "type": "embedding",
+   "family": "bge",
+   "canonical_id": "baai/bge-m3",
+   "release_date": "2024-01-30",
+   "limit": {
+    "context": 8192,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0118
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2024-01-30",
+   "recommended_api": "embeddings"
+  },
+  "bge-small-en-v1.5": {
+   "id": "bge-small-en-v1.5",
+   "name": "BGE Small EN v1.5",
+   "description": "Small English text embedding model producing 384-dimensional vectors",
+   "type": "embedding",
+   "family": "bge-small",
+   "canonical_id": "baai/bge-small-en-v1.5",
+   "release_date": "2023-09-12",
+   "limit": {
+    "context": 512,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0202
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2023-09-12",
+   "recommended_api": "embeddings"
   },
   "claude-fable-5": {
    "id": "claude-fable-5",
@@ -1885,6 +2333,62 @@
    "last_updated": "2025-07-30",
    "recommended_api": "responses"
   },
+  "codestral-embed": {
+   "id": "codestral-embed",
+   "name": "Codestral Embed",
+   "description": "Embedding model for code search, retrieval, and code-aware RAG pipelines",
+   "type": "embedding",
+   "family": "codestral-embed",
+   "canonical_id": "mistral/codestral-embed-2505",
+   "release_date": "2025-05-28",
+   "limit": {
+    "context": 8192,
+    "output": 3072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-05-28",
+   "recommended_api": "embeddings"
+  },
   "deepseek-r1": {
    "id": "deepseek-r1",
    "name": "DeepSeek-R1",
@@ -2082,86 +2586,6 @@
    },
    "open_weights": true,
    "last_updated": "2025-08-21",
-   "recommended_api": "responses"
-  },
-  "deepseek-v4-1-fast": {
-   "id": "deepseek-v4-1-fast",
-   "name": "DeepSeek V4.1 Flash 1017",
-   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
-   "type": "chat",
-   "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
-   "release_date": "2026-10-17",
-   "limit": {
-    "context": 1000000,
-    "output": 262144
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.6,
-      "cache": {
-       "read": 0.014
-      }
-     },
-     "output": {
-      "price": 2.4
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "responses": {
-     "base_url": "https://api.concentrate.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-05",
-   "last_updated": "2026-10-17",
    "recommended_api": "responses"
   },
   "deepseek-v4-1-flash": {
@@ -2928,6 +3352,454 @@
    "last_updated": "2026-10-19",
    "recommended_api": "systemone"
   },
+  "embed-english-light-v3.0": {
+   "id": "embed-english-light-v3.0",
+   "name": "Embed English Light 3",
+   "description": "Smaller, faster English embedding model",
+   "type": "embedding",
+   "family": "cohere-embed-light",
+   "canonical_id": "cohere/embed-english-light-v3.0",
+   "release_date": "2023-11-02",
+   "limit": {
+    "context": 512,
+    "output": 384
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2023-11-02",
+   "recommended_api": "embeddings"
+  },
+  "embed-english-v3.0": {
+   "id": "embed-english-v3.0",
+   "name": "Embed English 3",
+   "description": "English embedding model for search, classification, and clustering",
+   "type": "embedding",
+   "family": "cohere-embed",
+   "canonical_id": "cohere/embed-english-v3.0",
+   "release_date": "2023-11-02",
+   "limit": {
+    "context": 512,
+    "output": 1024
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2023-11-02",
+   "recommended_api": "embeddings"
+  },
+  "embed-multilingual-light-v3.0": {
+   "id": "embed-multilingual-light-v3.0",
+   "name": "Embed Multilingual Light 3",
+   "description": "Smaller, faster multilingual embedding model",
+   "type": "embedding",
+   "family": "cohere-embed-light",
+   "canonical_id": "cohere/embed-multilingual-light-v3.0",
+   "release_date": "2023-11-02",
+   "limit": {
+    "context": 512,
+    "output": 384
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2023-11-02",
+   "recommended_api": "embeddings"
+  },
+  "embed-multilingual-v3.0": {
+   "id": "embed-multilingual-v3.0",
+   "name": "Embed Multilingual 3",
+   "description": "Multilingual embedding model covering over 100 languages",
+   "type": "embedding",
+   "family": "cohere-embed",
+   "canonical_id": "cohere/embed-multilingual-v3.0",
+   "release_date": "2023-11-02",
+   "limit": {
+    "context": 512,
+    "output": 1024
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2023-11-02",
+   "recommended_api": "embeddings"
+  },
+  "embed-v4.0": {
+   "id": "embed-v4.0",
+   "name": "Embed 4",
+   "description": "Multimodal embedding model for text, images, and mixed text-and-image documents",
+   "type": "embedding",
+   "family": "cohere-embed",
+   "canonical_id": "cohere/embed-v4.0",
+   "release_date": "2025-04-15",
+   "limit": {
+    "context": 128000,
+    "output": 1536
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.12
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-04-15",
+   "recommended_api": "embeddings"
+  },
+  "embed-v5.0-fast": {
+   "id": "embed-v5.0-fast",
+   "name": "Embed 5 Fast",
+   "description": "Faster, lighter Embed 5 model sharing Embed 5 Pro's embedding space",
+   "type": "embedding",
+   "family": "cohere-embed-fast",
+   "canonical_id": "cohere/embed-v5.0-fast",
+   "release_date": "2026-09-30",
+   "limit": {
+    "context": 128000,
+    "output": 2048
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.08
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-30",
+   "recommended_api": "embeddings"
+  },
+  "embed-v5.0-pro": {
+   "id": "embed-v5.0-pro",
+   "name": "Embed 5 Pro",
+   "description": "Cohere's most capable multimodal embedding model for text, images, and mixed documents",
+   "type": "embedding",
+   "family": "cohere-embed-pro",
+   "canonical_id": "cohere/embed-v5.0-pro",
+   "release_date": "2026-09-30",
+   "limit": {
+    "context": 128000,
+    "output": 2048
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.12
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-30",
+   "recommended_api": "embeddings"
+  },
+  "embeddinggemma-2": {
+   "id": "embeddinggemma-2",
+   "name": "EmbeddingGemma 2",
+   "description": "Open multimodal embedding model for text, code, images, video and audio",
+   "type": "embedding",
+   "family": "gemma-embedding",
+   "canonical_id": "google/embeddinggemma-2",
+   "release_date": "2026-10-06",
+   "limit": {
+    "context": 8192,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.02
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-06",
+   "recommended_api": "embeddings"
+  },
   "ergo-1.0": {
    "id": "ergo-1.0",
    "name": "Ergo 1.0",
@@ -2954,14 +3826,7 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
+     "supported": true
     }
    },
    "cost": {
@@ -4095,6 +4960,206 @@
    "open_weights": false,
    "last_updated": "2026-11-11",
    "recommended_api": "systemone"
+  },
+  "gemini-embedding-001": {
+   "id": "gemini-embedding-001",
+   "name": "Gemini Embedding 001",
+   "description": "Embedding model for semantic search, retrieval, clustering, and ranking pipelines",
+   "type": "embedding",
+   "family": "gemini-embedding",
+   "canonical_id": "google/gemini-embedding-001",
+   "release_date": "2025-07-14",
+   "limit": {
+    "context": 2048,
+    "output": 1
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-05",
+   "last_updated": "2025-07-14",
+   "recommended_api": "embeddings"
+  },
+  "gemini-embedding-2": {
+   "id": "gemini-embedding-2",
+   "name": "Gemini Embedding 2",
+   "description": "Multimodal embedding model mapping text, images, video, audio, and PDFs into a unified embedding space",
+   "type": "embedding",
+   "family": "gemini-embedding",
+   "canonical_id": "google/gemini-embedding-2",
+   "release_date": "2026-04-22",
+   "limit": {
+    "context": 8192,
+    "output": 3072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.2
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-11",
+   "last_updated": "2026-04-22",
+   "recommended_api": "embeddings"
+  },
+  "gemini-helium": {
+   "id": "gemini-helium",
+   "name": "Gemini Helium",
+   "description": "Google's fast, efficient Gemini model for high-volume workloads, parallel subagents and everyday coding, with five thinking levels and a 1M-token context window",
+   "type": "chat",
+   "family": "gemini",
+   "canonical_id": "google/gemini-helium",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 4096
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.075
+      }
+     },
+     "output": {
+      "price": 7.5
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "responses": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-18",
+   "recommended_api": "responses"
   },
   "gemma-3-12b": {
    "id": "gemma-3-12b",
@@ -7925,7 +8990,7 @@
   "grok-4.3": {
    "id": "grok-4.3",
    "name": "Grok 4.3",
-   "description": "xAI's default Grok for chat, coding, agentic tools, and lower hallucination risk",
+   "description": "xAI's Grok for chat, coding, agentic tools, and lower hallucination risk",
    "type": "chat",
    "family": "grok",
    "canonical_id": "xai/grok-4.3",
@@ -8345,6 +9410,118 @@
    "knowledge": "2026-05",
    "last_updated": "2026-09-21",
    "recommended_api": "responses"
+  },
+  "gte-base": {
+   "id": "gte-base",
+   "name": "GTE Base",
+   "description": "English text embedding model producing 768-dimensional vectors",
+   "type": "embedding",
+   "family": "gte",
+   "canonical_id": "thenlper/gte-base",
+   "release_date": "2023-07",
+   "limit": {
+    "context": 512,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.008
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2023-07",
+   "recommended_api": "embeddings"
+  },
+  "gte-large": {
+   "id": "gte-large",
+   "name": "GTE Large",
+   "description": "English text embedding model producing 1024-dimensional vectors",
+   "type": "embedding",
+   "family": "gte",
+   "canonical_id": "thenlper/gte-large",
+   "release_date": "2023-07",
+   "limit": {
+    "context": 512,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.016
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2023-07",
+   "recommended_api": "embeddings"
   },
   "hy3": {
    "id": "hy3",
@@ -8842,6 +10019,64 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-14",
+   "recommended_api": "systemone"
+  },
+  "jev-1.16.0": {
+   "id": "jev-1.16.0",
+   "name": "Jev 1.16",
+   "description": "System One model for fast, typed probabilistic decisions over text or structured state",
+   "type": "decision",
+   "family": "jev",
+   "canonical_id": "typesafe/jev-1.16.0",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 64000
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.021
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
    "recommended_api": "systemone"
   },
   "kimi-k2-5": {
@@ -10499,6 +11734,62 @@
    "last_updated": "2025-12-02",
    "recommended_api": "responses"
   },
+  "mistral-embed": {
+   "id": "mistral-embed",
+   "name": "Mistral Embed",
+   "description": "Embedding model for semantic search, retrieval, clustering, and ranking pipelines",
+   "type": "embedding",
+   "family": "mistral-embed",
+   "canonical_id": "mistral/mistral-embed",
+   "release_date": "2023-12-11",
+   "limit": {
+    "context": 8000,
+    "output": 3072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2023-12-11",
+   "recommended_api": "embeddings"
+  },
   "mistral-large-4": {
    "id": "mistral-large-4",
    "name": "Mistral Large 4",
@@ -10712,6 +12003,118 @@
    "knowledge": "2023-10-31",
    "last_updated": "2025-06-20",
    "recommended_api": "responses"
+  },
+  "multi-qa-mpnet-base-dot-v1": {
+   "id": "multi-qa-mpnet-base-dot-v1",
+   "name": "multi-qa-mpnet-base-dot-v1",
+   "description": "Semantic search embedding model trained on 215M question-answer pairs",
+   "type": "embedding",
+   "family": "mpnet",
+   "canonical_id": "sentence-transformers/multi-qa-mpnet-base-dot-v1",
+   "release_date": "2021-08-23",
+   "limit": {
+    "context": 512,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.005
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2021-08-23",
+   "recommended_api": "embeddings"
+  },
+  "multilingual-e5-large-instruct": {
+   "id": "multilingual-e5-large-instruct",
+   "name": "Multilingual E5 Large Instruct",
+   "description": "Instruction-tuned multilingual text embedding model for retrieval and semantic similarity",
+   "type": "embedding",
+   "family": "e5-multilingual",
+   "canonical_id": "intfloat/multilingual-e5-large-instruct",
+   "release_date": "2024-02-08",
+   "limit": {
+    "context": 512,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.01
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2024-02-08",
+   "recommended_api": "embeddings"
   },
   "muse-ember": {
    "id": "muse-ember",
@@ -11323,6 +12726,62 @@
    "last_updated": "2026-10-12",
    "recommended_api": "responses"
   },
+  "mxbai-embed-large-v1": {
+   "id": "mxbai-embed-large-v1",
+   "name": "mxbai-embed-large-v1",
+   "description": "English text embedding model for retrieval with Matryoshka and binary quantization support",
+   "type": "embedding",
+   "family": "mxbai-embed",
+   "canonical_id": "mixedbread/mxbai-embed-large-v1",
+   "release_date": "2024-03-07",
+   "limit": {
+    "context": 512,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.016
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2024-03-07",
+   "recommended_api": "embeddings"
+  },
   "nemotron-3-120b": {
    "id": "nemotron-3-120b",
    "name": "Nemotron 3 Super 120B A12B",
@@ -11392,6 +12851,118 @@
    "knowledge": "2025-06",
    "last_updated": "2026-03-11",
    "recommended_api": "responses"
+  },
+  "nemotron-3-embed-1b": {
+   "id": "nemotron-3-embed-1b",
+   "name": "Nemotron 3 Embed 1B",
+   "description": "Open text embedding model for retrieval, RAG, and code search",
+   "type": "embedding",
+   "family": "nemotron-embed",
+   "canonical_id": "nvidia/nemotron-3-embed-1b",
+   "release_date": "2026-07-16",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.015
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-07-16",
+   "recommended_api": "embeddings"
+  },
+  "nemotron-3-embed-8b": {
+   "id": "nemotron-3-embed-8b",
+   "name": "Nemotron 3 Embed 8B",
+   "description": "Open multilingual text embedding model for retrieval and semantic similarity",
+   "type": "embedding",
+   "family": "nemotron-embed",
+   "canonical_id": "nvidia/nemotron-3-embed-8b",
+   "release_date": "2026-07-16",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.035
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-07-16",
+   "recommended_api": "embeddings"
   },
   "nemotron-3-nano-30b": {
    "id": "nemotron-3-nano-30b",
@@ -11540,6 +13111,118 @@
    "last_updated": "2026-06-04",
    "recommended_api": "responses"
   },
+  "nemotron-3.5-embed-1b": {
+   "id": "nemotron-3.5-embed-1b",
+   "name": "Nemotron 3.5 Embed 1B",
+   "description": "Multimodal multilingual embedding model for text and document-image retrieval",
+   "type": "embedding",
+   "family": "nemotron-embed",
+   "canonical_id": "nvidia/nemotron-3.5-embed-1b",
+   "release_date": "2026-10-20",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.015
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-20",
+   "recommended_api": "embeddings"
+  },
+  "nemotron-3.5-embed-8b": {
+   "id": "nemotron-3.5-embed-8b",
+   "name": "Nemotron 3.5 Embed 8B",
+   "description": "Multimodal multilingual embedding model for text and document-image retrieval",
+   "type": "embedding",
+   "family": "nemotron-embed",
+   "canonical_id": "nvidia/nemotron-3.5-embed-8b",
+   "release_date": "2026-10-19",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.035
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-19",
+   "recommended_api": "embeddings"
+  },
   "nemotron-3.5-super-vl": {
    "id": "nemotron-3.5-super-vl",
    "name": "Nemotron 3.5 Super VL 120B A12B",
@@ -11686,6 +13369,118 @@
    "last_updated": "2026-08-11",
    "recommended_api": "responses"
   },
+  "nomic-embed-text-v1": {
+   "id": "nomic-embed-text-v1",
+   "name": "Nomic Embed Text v1",
+   "description": "Long-context open text embedding model for retrieval and semantic similarity",
+   "type": "embedding",
+   "family": "nomic-embed",
+   "canonical_id": "nomic-ai/nomic-embed-text-v1",
+   "release_date": "2024-01-31",
+   "limit": {
+    "context": 8192,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.008
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2024-01-31",
+   "recommended_api": "embeddings"
+  },
+  "nomic-embed-text-v1.5": {
+   "id": "nomic-embed-text-v1.5",
+   "name": "Nomic Embed Text v1.5",
+   "description": "Long-context open text embedding model with resizable output dimensions",
+   "type": "embedding",
+   "family": "nomic-embed",
+   "canonical_id": "nomic-ai/nomic-embed-text-v1.5",
+   "release_date": "2024-02-10",
+   "limit": {
+    "context": 8192,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.008
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2024-02-10",
+   "recommended_api": "embeddings"
+  },
   "nova-2-lite": {
    "id": "nova-2-lite",
    "name": "Nova 2 Lite",
@@ -11758,6 +13553,61 @@
    "knowledge": "2025-10",
    "last_updated": "2025-12-01",
    "recommended_api": "responses"
+  },
+  "nova-2-multimodal-embeddings": {
+   "id": "nova-2-multimodal-embeddings",
+   "name": "Nova Multimodal Embeddings",
+   "description": "Amazon embedding model that maps text, documents, images, video and audio into one vector space",
+   "type": "embedding",
+   "canonical_id": "amazon/nova-2-multimodal-embeddings",
+   "release_date": "2025-10-28",
+   "limit": {
+    "context": 8000,
+    "output": 3072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.135
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-10-28",
+   "recommended_api": "embeddings"
   },
   "nova-lite": {
    "id": "nova-lite",
@@ -11958,6 +13808,62 @@
    "knowledge": "2024-10",
    "last_updated": "2024-12-03",
    "recommended_api": "responses"
+  },
+  "paraphrase-minilm-l6-v2": {
+   "id": "paraphrase-minilm-l6-v2",
+   "name": "paraphrase-MiniLM-L6-v2",
+   "description": "Sentence embedding model for paraphrase detection and semantic similarity",
+   "type": "embedding",
+   "family": "minilm",
+   "canonical_id": "sentence-transformers/paraphrase-minilm-l6-v2",
+   "release_date": "2021-05-19",
+   "limit": {
+    "context": 128,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.005
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2021-05-19",
+   "recommended_api": "embeddings"
   },
   "qwen-flash": {
    "id": "qwen-flash",
@@ -12713,6 +14619,174 @@
    "open_weights": true,
    "last_updated": "2026-02-03",
    "recommended_api": "responses"
+  },
+  "qwen3-embedding-0.6b": {
+   "id": "qwen3-embedding-0.6b",
+   "name": "Qwen3 Embedding 0.6B",
+   "description": "Compact multilingual text embedding model for retrieval, code search, classification, and clustering",
+   "type": "embedding",
+   "family": "qwen-embedding",
+   "canonical_id": "alibaba/qwen3-embedding-0.6b",
+   "release_date": "2025-06-05",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0118
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-06-05",
+   "recommended_api": "embeddings"
+  },
+  "qwen3-embedding-4b": {
+   "id": "qwen3-embedding-4b",
+   "name": "Qwen3 Embedding 4B",
+   "description": "Multilingual text embedding model for retrieval, code search, classification, and clustering",
+   "type": "embedding",
+   "family": "qwen-embedding",
+   "canonical_id": "alibaba/qwen3-embedding-4b",
+   "release_date": "2025-06-05",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.02
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-06-05",
+   "recommended_api": "embeddings"
+  },
+  "qwen3-embedding-8b": {
+   "id": "qwen3-embedding-8b",
+   "name": "Qwen3 Embedding 8B",
+   "description": "Multilingual text embedding model for retrieval, code search, classification, and clustering",
+   "type": "embedding",
+   "family": "qwen-embedding",
+   "canonical_id": "alibaba/qwen3-embedding-8b",
+   "release_date": "2025-06-05",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-06-05",
+   "recommended_api": "embeddings"
   },
   "qwen3-max": {
    "id": "qwen3-max",
@@ -15053,6 +17127,398 @@
    "knowledge": "2026-03-01",
    "last_updated": "2026-05-29",
    "recommended_api": "responses"
+  },
+  "text-embedding-005": {
+   "id": "text-embedding-005",
+   "name": "Text Embedding 005",
+   "description": "Gecko-based text embedding model specialized in English and code tasks, producing up to 768-dimensional vectors",
+   "type": "embedding",
+   "family": "google-text-embedding",
+   "canonical_id": "google/text-embedding-005",
+   "release_date": "2024-11-18",
+   "limit": {
+    "context": 2048,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.025
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-11-18",
+   "recommended_api": "embeddings"
+  },
+  "text-embedding-3-large": {
+   "id": "text-embedding-3-large",
+   "name": "text-embedding-3-large",
+   "description": "Most capable OpenAI embedding model for English and non-English text",
+   "type": "embedding",
+   "family": "text-embedding",
+   "canonical_id": "openai/text-embedding-3-large",
+   "release_date": "2024-01-25",
+   "limit": {
+    "context": 8192,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.13
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-01-25",
+   "recommended_api": "embeddings"
+  },
+  "text-embedding-3-small": {
+   "id": "text-embedding-3-small",
+   "name": "text-embedding-3-small",
+   "description": "Small, efficient OpenAI text embedding model",
+   "type": "embedding",
+   "family": "text-embedding",
+   "canonical_id": "openai/text-embedding-3-small",
+   "release_date": "2024-01-25",
+   "limit": {
+    "context": 8192,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.02
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-01-25",
+   "recommended_api": "embeddings"
+  },
+  "text-embedding-ada-002": {
+   "id": "text-embedding-ada-002",
+   "name": "text-embedding-ada-002",
+   "description": "Legacy OpenAI text embedding model",
+   "type": "embedding",
+   "family": "text-embedding",
+   "canonical_id": "openai/text-embedding-ada-002",
+   "release_date": "2022-12-15",
+   "limit": {
+    "context": 8192,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2022-12-15",
+   "recommended_api": "embeddings"
+  },
+  "text-multilingual-embedding-002": {
+   "id": "text-multilingual-embedding-002",
+   "name": "Text Multilingual Embedding 002",
+   "description": "Gecko-based multilingual text embedding model producing up to 768-dimensional vectors",
+   "type": "embedding",
+   "family": "google-text-embedding",
+   "canonical_id": "google/text-multilingual-embedding-002",
+   "release_date": "2024-05-14",
+   "limit": {
+    "context": 2048,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.025
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-05-14",
+   "recommended_api": "embeddings"
+  },
+  "titan-embed-text-v2": {
+   "id": "titan-embed-text-v2",
+   "name": "Titan Text Embeddings V2",
+   "description": "Amazon's second-generation text embedding model with selectable output dimensions",
+   "type": "embedding",
+   "family": "titan-embed",
+   "canonical_id": "amazon/titan-embed-text-v2",
+   "release_date": "2024-04-30",
+   "limit": {
+    "context": 8192,
+    "output": 1024
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.02
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-04-30",
+   "recommended_api": "embeddings"
+  },
+  "uae-large-v1": {
+   "id": "uae-large-v1",
+   "name": "UAE Large V1",
+   "description": "English text embedding model trained with angle-optimized contrastive learning",
+   "type": "embedding",
+   "family": "uae",
+   "canonical_id": "whereisai/uae-large-v1",
+   "release_date": "2023-12-04",
+   "limit": {
+    "context": 512,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.016
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2023-12-04",
+   "recommended_api": "embeddings"
   },
   "ultramarine-1-flash": {
    "id": "ultramarine-1-flash",

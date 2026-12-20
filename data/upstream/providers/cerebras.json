@@ -81,6 +81,13 @@
      },
      "capabilities": {
       "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "strict": true,
        "updates": [],
        "async": false
       }
@@ -103,7 +110,11 @@
    "release_date": "2026-11-05",
    "limit": {
     "context": 262144,
-    "output": 40960
+    "output": 40960,
+    "request_bytes": 10485760,
+    "image": {
+     "max_per_request": 10
+    }
    },
    "capabilities": {
     "cache": {
@@ -174,6 +185,12 @@
      },
      "capabilities": {
       "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
        "strict": true,
        "updates": [],
        "async": false
@@ -196,7 +213,11 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 131072,
-    "output": 40960
+    "output": 40960,
+    "request_bytes": 10485760,
+    "image": {
+     "max_per_request": 10
+    }
    },
    "capabilities": {
     "cache": {
@@ -264,6 +285,13 @@
      },
      "capabilities": {
       "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "strict": true,
        "updates": [],
        "async": false
       }

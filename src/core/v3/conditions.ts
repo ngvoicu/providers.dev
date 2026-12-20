@@ -46,14 +46,20 @@ function laterDay(date: string): string {
 }
 
 function outsideWindows(scopes: Scope[]): Scope[] | undefined {
-  const windows = scopes.flatMap(({ when, fields, write }) =>
-    fields.length === 0 && !write && Object.keys(when).length === 1 && when.utc_window ? [when.utc_window] : []);
+  const windows = scopes.flatMap(({ when, write }) =>
+    !write && Object.keys(when).length === 1 && when.utc_window ? [when.utc_window] : []);
   if (windows.length !== scopes.length || windows.length === 0) return;
   const minutes = [...new Set([0, 1440, ...windows.flatMap(({ start, end }) => [start, end])])].sort((a, b) => a - b);
-  return minutes.slice(0, -1).flatMap((start, i) => {
+  // Outside every window the negated condition holds even when a holiday is unknown.
+  // Inside a window, preserve that uncertainty. Mixed or overlapping alternatives
+  // with different unresolved facts cannot be inverted independently.
+  const unresolved = scopes.filter(({ fields }) => fields.length > 0);
+  if (unresolved.length && scopes.some(({ fields }) => fields.length !== 1 || fields[0] !== "holiday")) return;
+  const outside = minutes.slice(0, -1).flatMap((start, i) => {
     const days = allDays.filter((day) => !windows.some((window) => window.days.includes(day) && window.start <= start && start < window.end));
     return days.length > 0 ? [scope({ utc_window: { days, start, end: minutes[i + 1]! } })] : [];
   });
+  return [...outside, ...unresolved];
 }
 
 /** Translate source conditions into ordered alternatives and keep the supported conjuncts of unresolved conditions. */

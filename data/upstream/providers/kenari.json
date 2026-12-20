@@ -836,13 +836,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0903,
+      "price": 0.1806,
       "cache": {
-       "read": 0.0026
+       "read": 0.0053
       }
      },
      "output": {
-      "price": 0.1667
+      "price": 0.3333
      }
     }
    },
@@ -4823,7 +4823,7 @@
   },
   "muse-image": {
    "id": "muse-image",
-   "name": "Muse Image",
+   "name": "Muse Image 1",
    "description": "Agentic image generation and editing model that plans, searches and refines before rendering",
    "type": "image",
    "family": "muse-image",
@@ -4859,6 +4859,7 @@
      "text",
      "image/png",
      "image/jpeg",
+     "image/gif",
      "image/webp"
     ],
     "output": [
@@ -5002,13 +5003,7 @@
    },
    "modalities": {
     "input": [
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf",
-     "text",
-     "video/mp4"
+     "text"
     ],
     "output": [
      "text"
@@ -5157,13 +5152,7 @@
    },
    "modalities": {
     "input": [
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf",
-     "text",
-     "video/mp4"
+     "text"
     ],
     "output": [
      "text"
@@ -5412,7 +5401,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
      "supported": true,
@@ -5461,12 +5450,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible/images"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
      }
     }
    },

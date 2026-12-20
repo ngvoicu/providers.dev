@@ -52,7 +52,7 @@ const MODEL_IDS_HEADER = ["Platform", "Model ID"] as const;
 const CAPABILITIES_HEADER = ["Feature", "Value"] as const;
 
 /** The cells of the Thinking page's table that state a value outright; any other wording is a condition, or new. */
-const THINKING_ACCEPTED = new Set(["Adaptive thinking", "Extended thinking", "Extended thinking (deprecated)", "Thinking off"]);
+const THINKING_ACCEPTED = new Set(["Adaptive", "Extended", "Extended (deprecated)", "Off"]);
 
 /**
  * What one cell of the Thinking page's table ("Configuring thinking") says of a thinking.type value: true accepted,
@@ -80,7 +80,9 @@ export function thinkingMatrix(body: string): Map<string, Partial<Record<Thinkin
       const value = type === undefined ? undefined : thinkingCell(cells[index]!);
       if (type !== undefined && value !== undefined) stated[type] = value;
     });
-    rows.set(rowLabel(cells[0]!), stated);
+    const name = "Claude " + rowLabel(cells[0]!);
+    if (rows.has(name)) return { error: "duplicate thinking row " + name };
+    rows.set(name, stated);
   }
   return rows;
 }
@@ -88,8 +90,13 @@ export function thinkingMatrix(body: string): Map<string, Partial<Record<Thinkin
 /** An object's keys in order, so that two statements of the same values compare equal. */
 const sortedKeys = (value: Readonly<Record<string, boolean>>): [string, boolean][] => Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 
-/** Whether a sentence names a model row: "Claude Opus 5" in "Claude Opus 5, Claude Sonnet 5", never in "Claude Opus 5.5". */
-const namesRow = (text: string, row: string): boolean => new RegExp(`${escapeRegExp(row)}(?![.\\d])`).test(text);
+/** The sampling rules for Messages before 2026-10-21 split the model families at Claude 4.7. */
+function acceptsTemperature(row: string): boolean | undefined {
+  const match = /^Claude (?:Opus|Sonnet|Haiku|Fable) (\d+)(?:\.(\d+))?$/.exec(row);
+  if (!match) return undefined;
+  const major = Number(match[1]);
+  return major < 4 || (major === 4 && Number(match[2] ?? 0) < 7);
+}
 
 type MutableValues = Record<string, Partial<Record<CheckQuantity, ProviderDocsValueCheck>>>;
 
@@ -129,7 +136,7 @@ function quoteMatchesAuthored(pageId: string, quote: ProviderDocsFile["quotes"][
   } else if (quote.states === "min_tokens") {
     for (const [modelId, record] of pageModels) {
       if (record.cache?.page === pageId && record.cache.min_tokens !== undefined) {
-        const pattern = new RegExp(`^${record.cache.min_tokens} tokens for .*\\b${escapeRegExp(record.row)}\\b`);
+        const pattern = new RegExp(`^\\| ${record.cache.min_tokens} tokens \\| .*\\b${escapeRegExp(record.row)}\\b`);
         if (!pattern.test(normalized)) {
           return `quote for min_tokens does not state ${record.cache.min_tokens} tokens for ${record.row} (${modelId})`;
         }
@@ -750,8 +757,6 @@ export function checkAnthropicPage(input: {
   }
 
   // 6. What a request accepts (`request`): each row of the Thinking table, and temperature from the sampling sentences.
-  //    The sentence that lists the models refusing a non-default temperature names a row: false; one it does not
-  //    name: true, on the API version the section states.
   for (const [api, section] of Object.entries(file.request ?? {})) {
     if (section.page !== pageId) continue;
     const needsMatrix = Object.values(section.models).some((record) => record.thinking_types !== undefined);
@@ -771,14 +776,14 @@ export function checkAnthropicPage(input: {
       }
       if (record.temperature !== undefined) {
         totalFacts += 1;
-        if (temperatureQuotes.length === 0 || temperatureQuotes.some((index) => !quoteOk.get(index))) {
+        const accepted = acceptsTemperature(record.row);
+        if (accepted === undefined || section.api_version !== "2023-06-01" || temperatureQuotes.length !== 2 || temperatureQuotes.some((index) => !quoteOk.get(index))) {
           const detail = temperatureQuotes.map((index) => quoteReasons.get(index)).filter(Boolean).join("; ") || "missing temperature quote";
           unreadable.push({ target: `${modelId}#request.${api}.temperature`, reason: cleanText(detail, 200) });
           continue;
         }
-        const refused = temperatureQuotes.some((index) => namesRow(pageQuotes[index]!.text.replace(/\s+/g, " "), record.row));
-        if (refused === record.temperature) {
-          differences.push({ target: modelId, field: `request.${api}.temperature`, expected: String(record.temperature), actual: String(!refused), message: `The temperature sentences ${refused ? "name" : "do not name"} ${record.row} among the models that refuse a non-default temperature.` });
+        if (accepted !== record.temperature) {
+          differences.push({ target: modelId, field: `request.${api}.temperature`, expected: String(record.temperature), actual: String(accepted), message: `The sampling rules for ${record.row} disagree with the recorded temperature setting.` });
         } else {
           matchedFacts += 1;
         }

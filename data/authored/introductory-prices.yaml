@@ -17,55 +17,55 @@
 # gpt-6.2-astra/sol ultrafast x3 before 2027-03-01, x6 from it (a service tier tied to a date).
 folds:
   - entry: databricks/databricks-gemini-3-7-flash
-    date: "2026-11-30"
-    when: {"date": {"gte": "2027-01-01"}}
-    factor: 2
-    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+    date: "2026-12-20"
+    when: {"date": {"lt": "2027-01-01"}}
+    factor: 0.5
+    reason: "The half-price introductory period ends on January 1, 2027. The entry shows the regular price."
   - entry: databricks/databricks-gemini-3-8-flash
-    date: "2026-11-30"
-    when: {"date": {"gte": "2027-01-01"}}
-    factor: 2
-    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+    date: "2026-12-20"
+    when: {"date": {"lt": "2027-01-01"}}
+    factor: 0.5
+    reason: "The half-price introductory period ends on January 1, 2027. The entry shows the regular price."
   - entry: google-vertex/gemini-3.6-flash
-    date: "2026-11-30"
-    when: {"date": {"gte": "2027-01-01"}}
-    factor: {"text": {"input": {"price": 2, "cache": {"read": 2}}, "output": 2}, "audio": {"input": {"price": 2, "cache": {"read": 2}}}}
-    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+    date: "2026-12-20"
+    when: {"date": {"lt": "2027-01-01"}}
+    factor: {"text": {"input": {"price": 0.5, "cache": {"read": 0.5}}, "output": 0.5}, "audio": {"input": {"price": 0.5, "cache": {"read": 0.5}}}}
+    reason: "The half-price introductory period ends on January 1, 2027. The entry shows the regular price."
   - entry: google-vertex/gemini-3.7-flash
-    date: "2026-11-30"
-    when: {"date": {"gte": "2027-01-01"}}
-    factor: {"text": {"input": {"price": 2, "cache": {"read": 2}}, "output": 2}, "audio": {"input": {"price": 2, "cache": {"read": 2}}}}
-    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+    date: "2026-12-20"
+    when: {"date": {"lt": "2027-01-01"}}
+    factor: {"text": {"input": {"price": 0.5, "cache": {"read": 0.5}}, "output": 0.5}, "audio": {"input": {"price": 0.5, "cache": {"read": 0.5}}}}
+    reason: "The half-price introductory period ends on January 1, 2027. The entry shows the regular price."
   - entry: google-vertex/gemini-3.8-flash
-    date: "2026-11-30"
-    when: {"date": {"gte": "2027-01-01"}}
-    factor: {"text": {"input": {"price": 2, "cache": {"read": 2}}, "output": 2}, "audio": {"input": {"price": 2, "cache": {"read": 2}}}}
-    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+    date: "2026-12-20"
+    when: {"date": {"lt": "2027-01-01"}}
+    factor: {"text": {"input": {"price": 0.5, "cache": {"read": 0.5}}, "output": 0.5}, "audio": {"input": {"price": 0.5, "cache": {"read": 0.5}}}}
+    reason: "The half-price introductory period ends on January 1, 2027. The entry shows the regular price."
   - entry: google-vertex/gemini-3.8-flash-lite-tts
-    date: "2026-11-30"
-    when: {"date": {"gte": "2027-01-01"}}
-    factor: 2
-    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+    date: "2026-12-20"
+    when: {"date": {"lt": "2027-01-01"}}
+    factor: 0.5
+    reason: "The half-price introductory period ends on January 1, 2027. The entry shows the regular price."
   - entry: google-vertex/gemini-3.8-flash-tts
-    date: "2026-11-30"
-    when: {"date": {"gte": "2027-01-01"}}
-    factor: 2
-    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+    date: "2026-12-20"
+    when: {"date": {"lt": "2027-01-01"}}
+    factor: 0.5
+    reason: "The half-price introductory period ends on January 1, 2027. The entry shows the regular price."
   - entry: google-vertex/gemini-robotics-er-2-preview
-    date: "2026-11-30"
-    when: {"date": {"gte": "2027-01-01"}}
-    factor: {"text": 2}
-    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+    date: "2026-12-20"
+    when: {"date": {"lt": "2027-01-01"}}
+    factor: {"text": 0.5}
+    reason: "The half-price introductory period ends on January 1, 2027. The entry shows the regular price."
   - entry: google/gemini-3.6-flash
-    date: "2026-11-30"
-    when: {"date": {"gte": "2027-01-01"}}
-    factor: {"text": 2, "audio": 2}
-    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+    date: "2026-12-20"
+    when: {"date": {"lt": "2027-01-01"}}
+    factor: {"text": 0.5, "audio": 0.5}
+    reason: "The half-price introductory period ends on January 1, 2027. The entry shows the regular price."
   - entry: google/gemini-3.8-flash
-    date: "2026-11-30"
-    when: {"date": {"gte": "2027-01-01"}}
-    factor: {"text": 2, "audio": 2}
-    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+    date: "2026-12-20"
+    when: {"date": {"lt": "2027-01-01"}}
+    factor: {"text": 0.5, "audio": 0.5}
+    reason: "The half-price introductory period ends on January 1, 2027. The entry shows the regular price."
   - entry: google/gemini-3.8-flash-lite-tts
     date: "2026-11-30"
     when: {"date": {"gte": "2027-01-01"}}
@@ -77,10 +77,10 @@ folds:
     factor: 2
     reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
   - entry: google/gemini-flash-latest
-    date: "2026-11-30"
-    when: {"date": {"gte": "2027-01-01"}}
-    factor: {"text": 2, "audio": 2}
-    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+    date: "2026-12-20"
+    when: {"date": {"lt": "2027-01-01"}}
+    factor: {"text": 0.5, "audio": 0.5}
+    reason: "The half-price introductory period ends on January 1, 2027. The entry shows the regular price."
   - entry: google/gemini-robotics-er-2-preview
     date: "2026-11-30"
     when: {"date": {"gte": "2027-01-01"}}

@@ -5,3 +5,5 @@ The files retain Google's Markdown and HTML tables, which replaced its Markdoc t
 stayed the same, so the read dates did too. Trailing whitespace and final blank lines are stripped.
 Where a value changes, refresh its fixture together with its authored page, quotes and read date. The live checker
 stores the hash of the unmodified response.
+
+Updated the pricing page, the Helium thinking row and the Helium model properties on 2026-12-20 UTC.

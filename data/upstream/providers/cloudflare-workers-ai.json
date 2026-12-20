@@ -601,8 +601,8 @@
   "@cf/cloudflare/clairic-flash": {
    "id": "@cf/cloudflare/clairic-flash",
    "name": "Clairic Flash",
-   "description": "Efficient model for low-latency assistance, extraction, and routine automation",
-   "type": "chat",
+   "description": "System One-style multimodal extraction model for typed fields over text, images, and PDF documents",
+   "type": "extraction",
    "status": "beta",
    "release_date": "2026-10-29",
    "limit": {
@@ -634,24 +634,24 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "application/pdf"
     ],
     "output": [
      "text"
     ]
    },
    "api": {
-    "chat-completions": {
-     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/cloudflare-workers-ai"
-     }
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run",
+     "sdk": {}
     }
    },
    "open_weights": true,
    "last_updated": "2026-10-29",
-   "recommended_api": "chat-completions"
+   "recommended_api": "workers-ai-run"
   },
   "@cf/cloudflare/clef": {
    "id": "@cf/cloudflare/clef",
@@ -1191,7 +1191,6 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
-   "status": "deprecated",
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,

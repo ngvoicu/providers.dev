@@ -402,7 +402,7 @@
      }
     },
     "web_search": {
-     "price": 35
+     "price": 14
     }
    },
    "modalities": {
@@ -861,7 +861,7 @@
    "type": "realtime",
    "family": "gemini-live",
    "canonical_id": "google/gemini-2.5-flash-native-audio-preview-12-2025",
-   "status": "deprecated",
+   "status": "beta",
    "release_date": "2025-12-12",
    "limit": {
     "context": 131072,
@@ -943,7 +943,7 @@
    "description": "Speech generation model for controllable voice, narration, and audio delivery",
    "type": "speech",
    "family": "gemini-tts-flash",
-   "status": "deprecated",
+   "status": "beta",
    "release_date": "2025-05-01",
    "limit": {
     "context": 8192,
@@ -1040,14 +1040,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "storage": 0.5
+       "read": 0.15,
+       "storage": 1
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     },
     "multipliers": [
@@ -1090,11 +1090,11 @@
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
       "factor": {
-       "text": 2
+       "text": 0.5
       }
      },
      {
@@ -1117,7 +1117,7 @@
      }
     ],
     "web_search": {
-     "price": 35
+     "price": 14
     }
    },
    "modalities": {
@@ -1229,7 +1229,7 @@
    "description": "Speech generation model for controllable voice, narration, and audio delivery",
    "type": "speech",
    "family": "gemini-tts-pro",
-   "status": "deprecated",
+   "status": "beta",
    "release_date": "2025-05-01",
    "limit": {
     "context": 8192,
@@ -1722,7 +1722,6 @@
    "description": "Low-latency Gemini model for high-volume multimodal and agent workloads",
    "type": "chat",
    "family": "gemini-flash-lite",
-   "status": "deprecated",
    "release_date": "2026-05-07",
    "limit": {
     "context": 1048576,
@@ -1753,7 +1752,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "minimal"
+     }
     },
     "batch": true
    },
@@ -1942,7 +1945,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
      "supported": true,
@@ -2016,12 +2019,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/google",
       "opencodeai": "@opencode/ai/providers/google/images"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
      }
     },
     "generate-content": {
@@ -2029,12 +2026,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/google",
       "opencodeai": "@opencode/ai/providers/google"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
      }
     },
     "interactions": {
@@ -2042,12 +2033,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/google",
       "opencodeai": "@opencode/ai/providers/google/interactions-images"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
      }
     }
    },
@@ -2164,7 +2149,7 @@
    "type": "speech",
    "family": "gemini-tts-flash",
    "canonical_id": "google/gemini-3.1-flash-tts-preview",
-   "status": "deprecated",
+   "status": "beta",
    "release_date": "2026-04-15",
    "limit": {
     "context": 8192,
@@ -2181,7 +2166,7 @@
      "supported": false
     },
     "reasoning": {
-     "supported": true
+     "supported": false
     },
     "batch": true
    },
@@ -2504,7 +2489,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     },
     "batch": true
    },
@@ -3365,14 +3354,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "storage": 0.5
+       "read": 0.15,
+       "storage": 1
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     },
     "multipliers": [
@@ -3431,12 +3420,12 @@
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
       "factor": {
-       "text": 2,
-       "audio": 2
+       "text": 0.5,
+       "audio": 0.5
       }
      },
      {
@@ -3468,10 +3457,10 @@
     ],
     "audio": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "storage": 0.5
+       "read": 0.15,
+       "storage": 1
       }
      }
     },
@@ -3626,13 +3615,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075
+       "read": 0.15
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     },
     "multipliers": [
@@ -3691,12 +3680,12 @@
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
       "factor": {
-       "text": 2,
-       "audio": 2
+       "text": 0.5,
+       "audio": 0.5
       }
      },
      {
@@ -3728,7 +3717,7 @@
     ],
     "audio": {
      "input": {
-      "price": 0.75
+      "price": 1.5
      }
     },
     "web_search": {
@@ -3887,14 +3876,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "storage": 0.5
+       "read": 0.15,
+       "storage": 1
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     },
     "multipliers": [
@@ -3953,12 +3942,12 @@
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
       "factor": {
-       "text": 2,
-       "audio": 2
+       "text": 0.5,
+       "audio": 0.5
       }
      },
      {
@@ -3990,10 +3979,10 @@
     ],
     "audio": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "storage": 0.5
+       "read": 0.15,
+       "storage": 1
       }
      }
     },
@@ -4201,6 +4190,12 @@
      "sdk": {
       "aisdk": "@ai-sdk/google",
       "opencodeai": "@opencode/ai/providers/google/speech"
+     }
+    },
+    "interactions": {
+     "base_url": "https://generativelanguage.googleapis.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google"
      }
     }
    },
@@ -5840,7 +5835,6 @@
    "description": "Embedding model for semantic search, retrieval, clustering, and ranking pipelines",
    "type": "embedding",
    "family": "gemini-embedding",
-   "status": "deprecated",
    "release_date": "2025-07-14",
    "limit": {
     "context": 2048,
@@ -6061,14 +6055,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "storage": 0.5
+       "read": 0.15,
+       "storage": 1
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     },
     "multipliers": [
@@ -6127,12 +6121,12 @@
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
       "factor": {
-       "text": 2,
-       "audio": 2
+       "text": 0.5,
+       "audio": 0.5
       }
      },
      {
@@ -6164,10 +6158,10 @@
     ],
     "audio": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "storage": 0.5
+       "read": 0.15,
+       "storage": 1
       }
      }
     },
@@ -6530,6 +6524,257 @@
    "last_updated": "2026-07-21",
    "recommended_api": "interactions"
   },
+  "gemini-helium": {
+   "id": "gemini-helium",
+   "name": "Gemini Helium",
+   "description": "Google's fast, efficient Gemini model for high-volume workloads, parallel subagents and everyday coding, with five thinking levels and a 1M-token context window",
+   "type": "chat",
+   "family": "gemini",
+   "canonical_id": "google/gemini-helium",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 4096
+     }
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.075
+      },
+      "overrides": [
+       {
+        "when": {
+         "date": {
+          "gte": "2027-01-12"
+         },
+         "not": {
+          "batch": {
+           "equals": true
+          }
+         }
+        },
+        "price": 1.5,
+        "cache": {
+         "read": 0.075,
+         "write": 1.875
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 7.5
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": 1.8,
+       "audio": 1.8
+      }
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": 0.5,
+       "audio": 0.5
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5,
+       "audio": 0.5
+      }
+     }
+    ],
+    "audio": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.075
+      },
+      "overrides": [
+       {
+        "when": {
+         "date": {
+          "gte": "2027-01-12"
+         },
+         "not": {
+          "batch": {
+           "equals": true
+          }
+         }
+        },
+        "price": 1.5,
+        "cache": {
+         "read": 0.075,
+         "write": 1.875
+        }
+       }
+      ]
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "generate-content": {
+     "base_url": "https://generativelanguage.googleapis.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "strict": true,
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "chat-completions": {
+     "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "strict": true,
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "interactions": {
+     "base_url": "https://generativelanguage.googleapis.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google/interactions"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "strict": true,
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-18",
+   "recommended_api": "interactions"
+  },
   "gemini-live-1": {
    "id": "gemini-live-1",
    "name": "Gemini Live 1",
@@ -6637,11 +6882,119 @@
        "async": false
       }
      }
+    },
+    "live-interactions": {
+     "base_url": "https://generativelanguage.googleapis.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
     }
    },
    "open_weights": false,
    "last_updated": "2026-12-16",
    "recommended_api": "bidi-generate-content"
+  },
+  "gemini-live-duplex-1": {
+   "id": "gemini-live-duplex-1",
+   "name": "Gemini Live Duplex 1",
+   "description": "Full-duplex audio-visual model that listens, sees, thinks and speaks on one continuous timeline",
+   "type": "realtime",
+   "family": "gemini-live-duplex",
+   "canonical_id": "google/gemini-live-duplex-1",
+   "status": "beta",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.075
+      }
+     },
+     "output": {
+      "price": 7.5
+     }
+    },
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.09
+     }
+    },
+    "video": {
+     "input": {
+      "unit": "minute",
+      "price": 0.015
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "video",
+     "audio/pcm"
+    ],
+    "output": [
+     "text",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "live-interactions": {
+     "base_url": "https://generativelanguage.googleapis.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "live-interactions"
   },
   "gemini-nano-banana-2.1": {
    "id": "gemini-nano-banana-2.1",
@@ -7644,6 +7997,12 @@
       "aisdk": "@ai-sdk/google",
       "opencodeai": "@opencode/ai/providers/google/transcriptions"
      }
+    },
+    "interactions": {
+     "base_url": "https://generativelanguage.googleapis.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google"
+     }
     }
    },
    "open_weights": false,
@@ -7938,6 +8297,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "interactions"
   },

@@ -238,6 +238,11 @@
     "xhigh": null,
     "max": null
    },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
+   },
    "inputLimits": {
     "images": {
      "resize": {
@@ -640,7 +645,7 @@
     "cacheRead": 0,
     "cacheWrite": 0
    },
-   "contextWindow": 262144,
+   "contextWindow": 1048576,
    "maxTokens": 131072,
    "compat": {
     "supportsStore": false,

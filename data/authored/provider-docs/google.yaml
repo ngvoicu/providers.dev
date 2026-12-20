@@ -7,16 +7,19 @@ providers: [google]
 pages:
   pricing:
     url: https://aistudio.google.com/docs/pricing
-    read: "2026-12-17"
+    read: "2026-12-20"
   caching:
     url: https://aistudio.google.com/docs/caching
     read: "2026-12-12"
   thinking:
     url: https://aistudio.google.com/docs/thinking
-    read: "2026-12-12"
+    read: "2026-12-20"
   gemini-4-carbon:
     url: https://aistudio.google.com/docs/models/gemini-4-carbon
     read: "2026-12-12"
+  gemini-helium:
+    url: https://aistudio.google.com/docs/models/gemini-helium
+    read: "2026-12-20"
   gemini-4-neon:
     url: https://aistudio.google.com/docs/models/gemini-4-neon
     read: "2026-12-12"
@@ -59,7 +62,7 @@ models:
   # Explicit caches and retention controls stay disabled by overrides/google.yaml. The implicit cache
   # has no guaranteed lifetime today. The upcoming write charge is conditional on both date and Batch.
   gemini-4-carbon:
-    row: Gemini 4 Carbon
+    row: Gemini Carbon
     retain_overrides: [max_output, explicit_cache]
     limits:
       page: gemini-4-carbon
@@ -85,7 +88,7 @@ models:
       default: medium
 
   gemini-4-neon:
-    row: Gemini 4 Neon
+    row: Gemini Neon
     retain_overrides: [explicit_cache]
     limits:
       page: gemini-4-neon
@@ -112,10 +115,37 @@ models:
       default: high
 
   gemini-4-hydrogen:
-    row: Gemini 4 Hydrogen
+    row: Gemini Hydrogen
     retain_overrides: [explicit_cache]
     limits:
       page: gemini-4-hydrogen
+      context_window: 1048576
+      max_output: 65536
+    price:
+      page: pricing
+      rows:
+        - { input: 1.50, output: 7.50, cache_read: 0.075 }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { input: 2.70, output: 13.50, cache_read: 0.135 }
+        - tier: flex
+          rows:
+            - { input: 0.75, output: 3.75, cache_read: 0.0375 }
+      batch:
+        - { input: 0.75, output: 3.75, cache_read: 0.0375 }
+      web_search_per_1000: 14
+      audio_input: text
+      scheduled_cache_write: { from: "2027-01-12", input_factor: 1.25, exclude_batch: true }
+    effort:
+      page: thinking
+      default: high
+
+  gemini-helium:
+    row: Gemini Helium
+    retain_overrides: [explicit_cache]
+    limits:
+      page: gemini-helium
       context_window: 1048576
       max_output: 65536
     price:
@@ -282,6 +312,10 @@ quotes:
   - page: thinking
     states: default_effort
     control: effort.default
+    text: "| gemini-helium | On (high) | minimal, low, medium, high, xhigh |"
+  - page: thinking
+    states: default_effort
+    control: effort.default
     text: "| gemini-4-carbon | On (medium) | low, medium, high |"
   - page: thinking
     states: default_effort
@@ -333,14 +367,15 @@ not_taken:
     reason: World streaming with a separate video meter and no published token window.
   - rows:
       - Gemini Live Duplex 1
-    reason: Live audio/video model on the pricing page with no entry in the imported models.dev catalog yet.
+    reason: Session minutes and separate thinking tokens cannot share a single token rate.
 
 unrecorded:
+  gemini-live-duplex-1: Live Interactions session pricing and thinking tokens are published from models.dev.
   deep-research-max-preview-04-2026: Earlier agentic research preview; published from models.dev.
   deep-research-preview-04-2026: Earlier agentic research preview; published from models.dev.
   gemini-3-pro-image: Earlier image generation model with image output meter; published from models.dev.
   gemini-3.1-flash-image: Earlier image generation model with image output meter; published from models.dev.
-  gemini-3.1-flash-lite: Earlier model with hand effort override in data/authored/overrides/google.yaml.
+  gemini-3.1-flash-lite: Earlier model with the minimal effort default supplied by models.dev.
   gemini-3.1-flash-lite-image: Earlier image generation model with image output meter; published from models.dev.
   gemini-3.1-flash-live-preview: Earlier Live API multimodal preview; published from models.dev.
   gemini-3.1-flash-tts-preview: Earlier TTS preview; published from models.dev.

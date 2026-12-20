@@ -2534,154 +2534,12 @@
   },
   "deepseek/deepseek-chat": {
    "id": "deepseek/deepseek-chat",
-   "name": "DeepSeek V4 Flash",
-   "description": "Fast DeepSeek V4 lane for economical reasoning, coding, and long-context work",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4-flash",
-   "release_date": "2026-04-24",
-   "limit": {
-    "context": 1000000,
-    "output": 384000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.39,
-      "cache": {
-       "read": 0.0078
-      }
-     },
-     "output": {
-      "price": 1.56
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.aimlapi.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-05",
-   "last_updated": "2026-04-24",
-   "recommended_api": "chat-completions"
-  },
-  "deepseek/deepseek-chat-v3-0324": {
-   "id": "deepseek/deepseek-chat-v3-0324",
-   "name": "DeepSeek V3",
-   "description": "DeepSeek chat model for instruction following, coding, and analysis",
-   "type": "chat",
-   "family": "deepseek",
-   "canonical_id": "deepseek/deepseek-chat-v3-0324",
-   "release_date": "2025-03-24",
-   "limit": {
-    "context": 128000,
-    "output": 124000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.2645,
-      "cache": {
-       "read": 0.14812
-      }
-     },
-     "output": {
-      "price": 1.058
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.aimlapi.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-07-31",
-   "last_updated": "2025-03-24",
-   "recommended_api": "chat-completions"
-  },
-  "deepseek/deepseek-v4-flash": {
-   "id": "deepseek/deepseek-v4-flash",
-   "name": "DeepSeek V4 Flash",
-   "description": "Fast DeepSeek V4 lane for economical reasoning, coding, and long-context work",
-   "type": "chat",
-   "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4-flash",
-   "release_date": "2026-04-24",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
    "limit": {
     "context": 1000000,
     "output": 384000
@@ -2797,7 +2655,200 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-04-24",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek/deepseek-chat-v3-0324": {
+   "id": "deepseek/deepseek-chat-v3-0324",
+   "name": "DeepSeek V3",
+   "description": "DeepSeek chat model for instruction following, coding, and analysis",
+   "type": "chat",
+   "family": "deepseek",
+   "canonical_id": "deepseek/deepseek-chat-v3-0324",
+   "release_date": "2025-03-24",
+   "limit": {
+    "context": 128000,
+    "output": 124000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.2645,
+      "cache": {
+       "read": 0.14812
+      }
+     },
+     "output": {
+      "price": 1.058
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.aimlapi.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-07-31",
+   "last_updated": "2025-03-24",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek/deepseek-v4-flash": {
+   "id": "deepseek/deepseek-v4-flash",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1000000,
+    "output": 384000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.003
+      }
+     },
+     "output": {
+      "price": 0.6
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "utc_days": {
+        "in": [
+         "mon",
+         "tue",
+         "wed",
+         "thu",
+         "fri"
+        ]
+       },
+       "any": [
+        {
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "01:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "04:00"
+           }
+          }
+         ]
+        },
+        {
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "06:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "10:00"
+           }
+          }
+         ]
+        }
+       ],
+       "not": {
+        "holiday": {
+         "equals": "CN"
+        }
+       }
+      },
+      "factor": 2
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.aimlapi.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "deepseek/deepseek-v4-flash-vision-exp": {
@@ -3961,11 +4012,11 @@
   "google/gemini-flash-latest": {
    "id": "google/gemini-flash-latest",
    "name": "Gemini Flash Latest",
-   "description": "High-efficiency Gemini model for agentic workflows, coding, and multimodal reasoning",
+   "description": "Google's most intelligent Flash model, engineered for long-horizon software engineering, autonomous agents, and complex enterprise workflows",
    "type": "chat",
    "family": "gemini-flash",
    "canonical_id": "google/gemini-flash-latest",
-   "release_date": "2026-08-13",
+   "release_date": "2026-09-02",
    "limit": {
     "context": 1048576,
     "output": 65536
@@ -4058,8 +4109,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2026-03",
-   "last_updated": "2026-08-13",
+   "last_updated": "2026-09-02",
    "recommended_api": "chat-completions"
   },
   "google/gemma-2-27b-it": {

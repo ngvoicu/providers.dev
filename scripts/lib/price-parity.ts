@@ -808,6 +808,14 @@ function outsideWindows(rates: Rates, at: string): string {
       if (!windows.some((window) => window.days.includes(weekday) && minute >= window.start && minute < window.end)) return new Date(instant).toISOString();
     }
   }
+  // A negated peak period can cover the entire week with discounted and
+  // holiday-dependent rows. Probe the latter for the undiscounted list price.
+  for (const { when, fields } of rates.withheld) {
+    if (when.utc_window && fields.includes("holiday")) {
+      const instant = instantOf(when, at);
+      if (instant) return instant;
+    }
+  }
   return at;
 }
 
@@ -832,7 +840,7 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
   const meters = new Set([...rates.other.map((meter) => meter.meter), ...(page.pricing.rules ?? []).map((rule) => rule.meter)]);
   const textSlot = (meter: string, key: string | null = null): Slot => ({ meter, currency: "USD", unit: "token", per: 1_000_000, key });
   const held = (meter: string, request: PriceRequest): boolean => rates.withheld.some((item) => covers(item.meter, meter) && match(item.when, request) !== false);
-  const { rates: authoredBase, next_change: next } = priceAtPublication(authored, Date.parse(generatedAt));
+  const { rates: authoredBase, next_change: next, date_rules: dated } = priceAtPublication(authored, Date.parse(generatedAt));
   const own = ownPrice(page);
   const checkWords = (field: string, htmlWords: string | null, mdWords: string | undefined, expected: string) => {
     figure();
@@ -1052,7 +1060,13 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
     const cell = between(group, '<td class="rates-cell span-row">', "</td>") ?? "";
     const field = `conditional rate "${label}"`;
     const period = row.rules.find((rule) => rule.period)?.period;
-    const mark = row.rules.every(({ id }) => next?.begins.includes(id)) ? " Next" : "";
+    const marks = new Set(row.rules.map(({ id }) => {
+      const rule = dated.find((r) => r.id === id);
+      if (rule?.sets_rate) return " Applies now";
+      if (rule?.holds) return " Replaced";
+      return next?.begins.includes(id) ? " Next" : "";
+    }));
+    const mark = marks.size === 1 ? [...marks][0] : "";
     const condition = period ? PERIOD_LABEL[period] + " " + label : label + mark;
     const mdHeader = mdRows[index]?.split(" | ")[0]?.slice(2).replaceAll("**", "").replaceAll("<br>", " ");
     checkWords(field + " condition", header && plain(header.replace('<div class="hint">', " ")), mdHeader, condition);

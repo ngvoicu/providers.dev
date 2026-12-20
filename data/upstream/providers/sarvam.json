@@ -78,7 +78,10 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 384000,
+    "image": {
+     "max_per_request": 999
+    }
    },
    "capabilities": {
     "cache": {
@@ -179,7 +182,10 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 384000,
+    "image": {
+     "max_per_request": 999
+    }
    },
    "capabilities": {
     "cache": {
@@ -280,7 +286,10 @@
    "release_date": "2026-12-14",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 384000,
+    "image": {
+     "max_per_request": 999
+    }
    },
    "capabilities": {
     "cache": {
@@ -437,7 +446,10 @@
    "release_date": "2026-04-02",
    "limit": {
     "context": 262144,
-    "output": 32768
+    "output": 32768,
+    "image": {
+     "max_per_request": 30
+    }
    },
    "capabilities": {
     "cache": {

@@ -1897,12 +1897,112 @@
     }
    }
   },
+  "mistral-5-flash": {
+   "id": "mistral-5-flash",
+   "name": "Mistral 5 Flash",
+   "reasoning": true,
+   "thinkingLevelMap": {
+    "off": null,
+    "minimal": null,
+    "low": "low",
+    "medium": null,
+    "high": "high",
+    "xhigh": null,
+    "max": "max"
+   },
+   "input": [
+    "text",
+    "image"
+   ],
+   "contextWindow": 1048576,
+   "maxTokens": 262144,
+   "type": "chat",
+   "lab": "Mistral AI",
+   "cost": {
+    "input": 0.21,
+    "output": 0.6,
+    "cacheRead": 0.025,
+    "cacheWrite": 0
+   },
+   "enabled": true,
+   "providers": [
+    {
+     "id": "openrouter",
+     "name": "OpenRouter",
+     "credential": "radius",
+     "source": "radius"
+    }
+   ],
+   "api": "pi-messages",
+   "provider": "radius",
+   "baseUrl": "https://radius.pi.dev/v1",
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   }
+  },
+  "mistral-5-nano": {
+   "id": "mistral-5-nano",
+   "name": "Mistral 5 Nano",
+   "reasoning": true,
+   "thinkingLevelMap": {
+    "off": null,
+    "minimal": null,
+    "low": "low",
+    "medium": null,
+    "high": "high",
+    "xhigh": null,
+    "max": "max"
+   },
+   "input": [
+    "text",
+    "image"
+   ],
+   "contextWindow": 1048576,
+   "maxTokens": 262144,
+   "type": "chat",
+   "lab": "Mistral AI",
+   "cost": {
+    "input": 0.105,
+    "output": 0.3,
+    "cacheRead": 0.0125,
+    "cacheWrite": 0
+   },
+   "enabled": true,
+   "providers": [
+    {
+     "id": "openrouter",
+     "name": "OpenRouter",
+     "credential": "radius",
+     "source": "radius"
+    }
+   ],
+   "api": "pi-messages",
+   "provider": "radius",
+   "baseUrl": "https://radius.pi.dev/v1",
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   }
+  },
   "mistral-large-4": {
    "id": "mistral-large-4",
    "name": "Mistral Large 4",
    "reasoning": true,
    "thinkingLevelMap": {
-    "off": "none",
+    "off": null,
     "minimal": null,
     "low": null,
     "medium": null,

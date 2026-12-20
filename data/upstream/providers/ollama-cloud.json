@@ -96,6 +96,68 @@
    "last_updated": "2026-10-16",
    "recommended_api": "chat-completions"
   },
+  "clef-2:35b-a3b": {
+   "id": "clef-2:35b-a3b",
+   "name": "Clef 2",
+   "description": "Cloudflare's second-generation open-weight decision model that returns probabilities for typed choice, score and yes/no questions about text or images",
+   "type": "decision",
+   "family": "clef",
+   "canonical_id": "cloudflare/clef-2",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.24
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://ollama.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     },
+     "compatibility": {
+      "media_input": "root"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-11",
+   "recommended_api": "systemone"
+  },
   "clef:27b": {
    "id": "clef:27b",
    "name": "Clef",

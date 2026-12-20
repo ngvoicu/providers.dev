@@ -107,11 +107,12 @@ describe("v3 snapshot schemas", () => {
     }
   });
 
-  it("publishes the independently changed dates of Gemini Flash", () => {
+  it("records the synced catalogs and the reviewed fold for Gemini Flash", () => {
     const summary = index.entries.find(({ provider, model }) => provider === "google" && model === "gemini-3.8-flash")!;
+    const changed = (source: string) => read<{ entries: Record<string, { changed: string }> }>(`../${source}/changed.json`).entries["google/gemini-3.8-flash"]!.changed;
     expect({ changed: summary.changed, verified: summary.verified }).toEqual({
-      changed: { "models.dev": "2026-12-11", "providers.dev": "2026-11-30", "pi.dev": "2026-11-20" },
-      verified: "2026-11-30",
+      changed: { "models.dev": changed("upstream"), "providers.dev": "2026-12-20", "pi.dev": changed("pi") },
+      verified: "2026-12-20",
     });
   });
 });
@@ -423,7 +424,8 @@ describe("v3 source_conflicts on folded introductory prices", () => {
     const foldedRefs = new Set(introYaml.folds.map((f) => f.entry));
     const priceConflicts = index.entries.filter((e) => e.source_conflicts.includes("price")).map((e) => `${e.provider}/${e.model}`);
     expect(priceConflicts.filter((ref) => foldedRefs.has(ref))).toEqual([]);
-    expect(priceConflicts).toContain("azure/claude-sonnet-5-5");
+    expect(priceConflicts).not.toContain("azure/claude-sonnet-5-5");
+    expect(priceConflicts).toContain("alibaba/qwen4-max");
     expect(priceConflicts).toContain("openrouter/google/gemini-3.8-flash");
   });
 });

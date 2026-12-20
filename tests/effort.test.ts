@@ -128,7 +128,7 @@ describe("the effort the build publishes", () => {
 
   it.skipIf(!index)("cites the Google page that states each Gemini default", () => {
     for (const [model, level] of Object.entries({
-      "gemini-4-neon": "high", "gemini-4-hydrogen": "high", "gemini-4-carbon": "medium",
+      "gemini-helium": "high", "gemini-4-neon": "high", "gemini-4-hydrogen": "high", "gemini-4-carbon": "medium",
       "gemini-nano-banana-3": "medium", "gemini-4-live": "minimal", "gemini-live-1": "minimal",
     })) {
       const path = model === "gemini-4-live" || model === "gemini-live-1" ? `models/${model}` : "thinking";
@@ -146,6 +146,6 @@ describe("the effort the build publishes", () => {
       }
     }
     for (const plan of ["alibaba-token-plan", "alibaba-token-plan-cn"]) expect(effort(`${plan}/qwen4-max`)).toMatchObject({ default: "high", default_from: { evidence_url: "https://docs.qwencloud.com/developer-guides/getting-started/latest-model" } });
-    for (const ref of ["minimax-coding-plan/MiniMax-M3.1-Flash", "zai-coding-plan/glm-5.4", "volcengine-coding-plan/kimi-k3", "zhipuai-coding-plan/glm-5.3"]) expect(effort(ref), ref).toMatchObject({ default: null, default_from: null });
+    for (const ref of ["minimax-coding-plan/MiniMax-M3.1-Flash", "zai-coding-plan/glm-5.4", "volcengine-coding-plan/kimi-k3.1-pro", "zhipuai-coding-plan/glm-5.3"]) expect(effort(ref), ref).toMatchObject({ default: null, default_from: null });
   });
 });

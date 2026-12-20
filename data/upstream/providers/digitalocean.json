@@ -872,7 +872,7 @@
     "temperature": false,
     "top_k": false,
     "top_p": false,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "service_tier": [
      "fast"
@@ -3820,6 +3820,7 @@
       "opencodeai": "@opencode/ai/providers/digitalocean"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -7401,7 +7402,7 @@
     "top_k": false,
     "top_p": true,
     "structured_output": true,
-    "system_updates": true,
+    "system_updates": false,
     "effort_updates": false,
     "service_tier": [
      "flex",
@@ -7637,7 +7638,7 @@
     "top_k": false,
     "top_p": true,
     "structured_output": true,
-    "system_updates": true,
+    "system_updates": false,
     "effort_updates": false,
     "service_tier": [
      "flex",
@@ -7873,7 +7874,7 @@
     "top_k": false,
     "top_p": true,
     "structured_output": true,
-    "system_updates": true,
+    "system_updates": false,
     "effort_updates": false,
     "service_tier": [
      "flex",
@@ -8109,7 +8110,7 @@
     "top_k": false,
     "top_p": false,
     "structured_output": true,
-    "system_updates": true,
+    "system_updates": false,
     "effort_updates": false,
     "service_tier": [
      "flex",
@@ -8343,7 +8344,7 @@
     "top_k": false,
     "top_p": false,
     "structured_output": true,
-    "system_updates": true,
+    "system_updates": false,
     "effort_updates": false,
     "service_tier": [
      "flex",
@@ -8622,7 +8623,7 @@
     "top_k": false,
     "top_p": true,
     "structured_output": true,
-    "system_updates": true,
+    "system_updates": false,
     "effort_updates": false,
     "service_tier": [
      "flex",
@@ -8857,7 +8858,7 @@
     "top_k": false,
     "top_p": true,
     "structured_output": true,
-    "system_updates": true,
+    "system_updates": false,
     "effort_updates": false,
     "service_tier": [
      "flex",

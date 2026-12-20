@@ -297,7 +297,9 @@ function limitsOf(page: Section[], id: string): { input?: string; output?: strin
   const size = (label: RegExp): string | undefined => {
     const line = unique(limits.filter((text) => label.test(text)));
     if (!line) return undefined;
-    const tokens = line.replace(label, "").replace(/ tokens$/, "").replace(/ \(default synchronous\) \/ up to [\d,]+ \(with long decode\)$/, "");
+    const tokens = line.replace(label, "").replace(/ tokens$/, "")
+      .replace(/ \(default synchronous\) \/ up to [\d,]+ \(with long decode\)$/, "")
+      .replace(/ \(default per request\) \/ up to [\d,]+ \(shared across the unified 1M-token context window\)$/, "");
     return parseTokenSize(tokens + " tokens")?.toString();
   };
   return {

@@ -29,6 +29,11 @@
     "xhigh": null,
     "max": null
    },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
+   },
    "inputLimits": {
     "images": {
      "resize": {
@@ -68,6 +73,11 @@
     "high": "high",
     "xhigh": null,
     "max": null
+   },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
    },
    "inputLimits": {
     "images": {
@@ -109,6 +119,11 @@
     "xhigh": null,
     "max": null
    },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
+   },
    "inputLimits": {
     "images": {
      "resize": {
@@ -148,6 +163,11 @@
     "high": "high",
     "xhigh": null,
     "max": null
+   },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
    },
    "inputLimits": {
     "images": {
@@ -189,6 +209,11 @@
     "xhigh": null,
     "max": null
    },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
+   },
    "inputLimits": {
     "images": {
      "resize": {
@@ -228,6 +253,11 @@
     "high": "high",
     "xhigh": null,
     "max": null
+   },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
    },
    "inputLimits": {
     "images": {
@@ -269,6 +299,11 @@
     "xhigh": null,
     "max": null
    },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
+   },
    "inputLimits": {
     "images": {
      "resize": {
@@ -308,6 +343,11 @@
     "high": "high",
     "xhigh": null,
     "max": null
+   },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
    },
    "inputLimits": {
     "images": {
@@ -349,6 +389,11 @@
     "xhigh": null,
     "max": null
    },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
+   },
    "inputLimits": {
     "images": {
      "resize": {
@@ -388,6 +433,11 @@
     "high": "high",
     "xhigh": null,
     "max": null
+   },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
    },
    "inputLimits": {
     "images": {
@@ -429,6 +479,11 @@
     "xhigh": null,
     "max": null
    },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
+   },
    "inputLimits": {
     "images": {
      "resize": {
@@ -468,6 +523,11 @@
     "high": "high",
     "xhigh": "xhigh",
     "max": null
+   },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
    },
    "inputLimits": {
     "images": {
@@ -509,6 +569,11 @@
     "xhigh": "xhigh",
     "max": null
    },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
+   },
    "inputLimits": {
     "images": {
      "resize": {
@@ -548,6 +613,11 @@
     "high": "high",
     "xhigh": null,
     "max": null
+   },
+   "compat": {
+    "thinkingConfig": "level",
+    "requiresToolCallId": true,
+    "supportsStrictMode": true
    },
    "inputLimits": {
     "images": {

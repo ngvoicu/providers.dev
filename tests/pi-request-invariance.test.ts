@@ -40,7 +40,7 @@ function poisonedCatalog(): Map<string, Record<string, unknown>> {
   for (const provider of new Set([...upstream, ...piProviders])) {
     const path = join(DATA, "upstream", "providers", `${provider}.json`);
     let ids = upstream.includes(provider) ? Object.keys((JSON.parse(readFileSync(path, "utf8")) as { models: Record<string, unknown> }).models) : [];
-    if (provider === "google-ai-ultra") ids = ["gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-3.5-flash-lite"];
+    if (provider === "google-ai-ultra") ids = ["gemini-helium", "gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-3.5-flash-lite"];
     catalog.set(provider, Object.fromEntries([...ids, "pi-only-model", "pi-only-model-2"].map((id) => [id, poisoned(provider, id)])));
   }
   return catalog;
@@ -175,8 +175,8 @@ describe("Pi's catalog beside the request facts, the routes and the planning", (
       }
     }
     expect(stamped).toBeGreaterThan(400);
-    // Google's page for the AI Ultra plan states no limit: each of its four models has Pi's two.
-    for (const model of ["gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-3.5-flash-lite"]) {
+    // Google's page for the AI Ultra plan states no limit: each of its five models has Pi's two.
+    for (const model of ["gemini-helium", "gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-3.5-flash-lite"]) {
       const { limits } = build.readings.get(`google-ai-ultra/${model}`)!;
       expect([limits?.input_window?.source, limits?.max_output?.source], model).toEqual(["pi.dev", "pi.dev"]);
     }

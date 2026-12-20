@@ -783,9 +783,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.085,
-    "output": 0.125,
-    "cacheRead": 0.0765,
+    "input": 0.073,
+    "output": 0.107,
+    "cacheRead": 0.065,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -948,49 +948,6 @@
    },
    "type": "chat"
   },
-  "Qwen/Qwen3.8-Flash-Next": {
-   "id": "Qwen/Qwen3.8-Flash-Next",
-   "name": "Qwen3.8 Flash Next",
-   "api": "openai-completions",
-   "provider": "huggingface",
-   "baseUrl": "https://router.huggingface.co/v1",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "cost": {
-    "input": 0.15,
-    "output": 0.5,
-    "cacheRead": 0.03,
-    "cacheWrite": 0
-   },
-   "contextWindow": 262144,
-   "maxTokens": 131072,
-   "compat": {
-    "supportsStrictMode": true
-   },
-   "thinkingLevelMap": {
-    "off": null,
-    "minimal": null,
-    "low": "low",
-    "medium": "medium",
-    "high": null,
-    "xhigh": "xhigh",
-    "max": null
-   },
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   },
-   "type": "chat"
-  },
   "Qwen/Qwen4-35B-A3B": {
    "id": "Qwen/Qwen4-35B-A3B",
    "name": "Qwen4 35B-A3B",
@@ -1046,9 +1003,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.15,
-    "output": 1.875,
-    "cacheRead": 0.0375,
+    "input": 0.2,
+    "output": 2.5,
+    "cacheRead": 0.05,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -1155,9 +1112,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.35,
+    "input": 0.14,
     "output": 0.28,
-    "cacheRead": 0.06,
+    "cacheRead": 0.0028,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -1416,7 +1373,7 @@
     "text"
    ],
    "cost": {
-    "input": 0.888188,
+    "input": 0.881228,
     "output": 1.5082,
     "cacheRead": 0.2,
     "cacheWrite": 0
@@ -1972,9 +1929,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.13,
-    "output": 0.9,
-    "cacheRead": 0.02,
+    "input": 0.3,
+    "output": 1.2,
+    "cacheRead": 0.04,
     "cacheWrite": 0
    },
    "contextWindow": 131072,
@@ -2076,6 +2033,92 @@
     "high": "high",
     "xhigh": null,
     "max": null
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "mistralai/NemoChonk-Flash-422B-A24B-Preview": {
+   "id": "mistralai/NemoChonk-Flash-422B-A24B-Preview",
+   "name": "Mistral 5 Flash",
+   "api": "openai-completions",
+   "provider": "huggingface",
+   "baseUrl": "https://router.huggingface.co/v1",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "cost": {
+    "input": 0.105,
+    "output": 0.3,
+    "cacheRead": 0.0125,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 262144,
+   "compat": {
+    "supportsStrictMode": true
+   },
+   "thinkingLevelMap": {
+    "off": null,
+    "minimal": null,
+    "low": "low",
+    "medium": null,
+    "high": "high",
+    "xhigh": null,
+    "max": "max"
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "mistralai/NemoChonk-Nano-95B-A7B-Preview": {
+   "id": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+   "name": "Mistral 5 Nano",
+   "api": "openai-completions",
+   "provider": "huggingface",
+   "baseUrl": "https://router.huggingface.co/v1",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "cost": {
+    "input": 0.0525,
+    "output": 0.15,
+    "cacheRead": 0.00625,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 262144,
+   "compat": {
+    "supportsStrictMode": true
+   },
+   "thinkingLevelMap": {
+    "off": null,
+    "minimal": null,
+    "low": "low",
+    "medium": null,
+    "high": "high",
+    "xhigh": null,
+    "max": "max"
    },
    "inputLimits": {
     "images": {
@@ -2380,7 +2423,7 @@
     "cacheRead": 0.005,
     "cacheWrite": 0
    },
-   "contextWindow": 1048576,
+   "contextWindow": 262144,
    "maxTokens": 262144,
    "compat": {
     "supportsStrictMode": true
@@ -2942,9 +2985,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.25,
-    "output": 0.9,
-    "cacheRead": 0.05,
+    "input": 0.0698,
+    "output": 1.32,
+    "cacheRead": 0,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,

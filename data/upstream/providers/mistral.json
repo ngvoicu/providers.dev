@@ -1200,6 +1200,242 @@
    "last_updated": "2025-12-02",
    "recommended_api": "chat-completions"
   },
+  "mistral-5-flash": {
+   "id": "mistral-5-flash",
+   "name": "Mistral 5 Flash",
+   "description": "Mistral's 422B-parameter (24B active) multimodal MoE reasoning model for agentic and coding work",
+   "type": "chat",
+   "family": "mistral-flash",
+   "canonical_id": "mistral/mistral-5-flash",
+   "status": "beta",
+   "release_date": "2026-12-17",
+   "limit": {
+    "context": 1048576,
+    "output": 256000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 64
+     }
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "prompt_cache_key": true,
+    "stream_usage": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.21,
+      "cache": {
+       "read": 0.025
+      }
+     },
+     "output": {
+      "price": 0.6
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.mistral.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/mistral",
+      "opencodeai": "@opencode/ai/providers/mistral"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "strict": true,
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-17",
+   "recommended_api": "chat-completions"
+  },
+  "mistral-5-nano": {
+   "id": "mistral-5-nano",
+   "name": "Mistral 5 Nano",
+   "description": "Mistral's compact 95B-parameter (7B active) multimodal MoE reasoning model that runs on a single GPU",
+   "type": "chat",
+   "family": "mistral-nano",
+   "canonical_id": "mistral/mistral-5-nano",
+   "status": "beta",
+   "release_date": "2026-12-17",
+   "limit": {
+    "context": 1048576,
+    "output": 256000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 64
+     }
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "prompt_cache_key": true,
+    "stream_usage": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.105,
+      "cache": {
+       "read": 0.0125
+      }
+     },
+     "output": {
+      "price": 0.3
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.mistral.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/mistral",
+      "opencodeai": "@opencode/ai/providers/mistral"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "strict": true,
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-17",
+   "recommended_api": "chat-completions"
+  },
   "mistral-embed": {
    "id": "mistral-embed",
    "name": "Mistral Embed",
@@ -1921,7 +2157,10 @@
    "release_date": "2025-12-18",
    "limit": {
     "context": 16384,
-    "output": 0
+    "output": 0,
+    "pdf": {
+     "max_pages": 1000
+    }
    },
    "capabilities": {
     "temperature": false,
@@ -1978,7 +2217,10 @@
    "release_date": "2026-07-16",
    "limit": {
     "context": 16384,
-    "output": 0
+    "output": 0,
+    "pdf": {
+     "max_pages": 1000
+    }
    },
    "capabilities": {
     "temperature": false,

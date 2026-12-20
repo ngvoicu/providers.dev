@@ -50,7 +50,7 @@ function rowOf(rows: string[][], record: DocsRecord, size: { prompt_up_to?: numb
 }
 const tokens = (value: number): string => (value % 1000000 === 0 ? `${value / 1000000}M tokens` : `${value / 1000}K tokens`);
 
-describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages as saved on 2026-12-02", () => {
+describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages", () => {
   const pricing = page("pricing");
   const models = Object.entries(file.models);
 
@@ -59,8 +59,8 @@ describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages a
     for (const [id, record] of models) expect(record.limits?.page).toBe(id.replace(/^claude-/, ""));
   });
 
-  it("names each page by the address the page gives itself; every page was read on 2026-12-02, the effort page on 2026-12-03, the thinking page on 2026-12-18", () => {
-    const read: Record<string, string> = { effort: "2026-12-03", thinking: "2026-12-18" };
+  it("names each page by the address the page gives itself and records its review date", () => {
+    const read: Record<string, string> = { effort: "2026-12-20", thinking: "2026-12-20", "prompt-caching": "2026-12-20" };
     for (const [id, item] of Object.entries(file.pages)) {
       expect(page(id)).toContain(`url: ${item.url}\n`);
       expect(item.read).toBe(read[id] ?? "2026-12-02");
@@ -107,7 +107,7 @@ describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages a
     for (const [, record] of models) {
       expect(said("us_only")).toContain(`${record.price!.us_only}x multiplier on all token pricing categories`);
       expect(said("web_search_per_1000")).toContain(`$${record.price!.web_search_per_1000} USD per 1,000 searches`);
-      expect(said("min_tokens")).toMatch(new RegExp(`^${record.cache!.min_tokens} tokens for .*${record.row}\\b`));
+      expect(said("min_tokens")).toMatch(new RegExp(`^\\| ${record.cache!.min_tokens} tokens \\| .*${record.row}\\b`));
       expect(said("max_breakpoints")).toContain(`up to ${record.cache!.max_breakpoints} cache breakpoints`);
       expect(record.cache!.default).toBe("5m");
       expect(said("default")).toContain("By default, the cache has a 5-minute lifetime.");
@@ -123,7 +123,7 @@ describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages a
       expect(record.effort!.page, id).toBe("effort");
       const own = quotes.filter((text) => text.startsWith(`${record.row} supports all five effort levels`));
       expect(own, id).toHaveLength(1);
-      expect(own[0], id).toMatch(new RegExp(`\`${record.effort!.default}\` is the default|The API default is \`${record.effort!.default}\``));
+      expect(own[0], id).toMatch(new RegExp(`\`${record.effort!.default}\` is the default|Start with \`${record.effort!.default}\`, the default|The API default is \`${record.effort!.default}\``));
     }
   });
 

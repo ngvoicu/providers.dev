@@ -984,7 +984,7 @@
     },
     "audio": {
      "input": {
-      "price": 1.25
+      "price": 3
      }
     }
    },
@@ -1124,7 +1124,7 @@
     },
     "audio": {
      "input": {
-      "price": 2.5
+      "price": 6
      }
     }
    },
@@ -1200,7 +1200,7 @@
     },
     "audio": {
      "input": {
-      "price": 2.5
+      "price": 6
      }
     }
    },
@@ -8592,6 +8592,78 @@
    "last_updated": "2026-11-19",
    "recommended_api": "live"
   },
+  "gpt-live-1.2": {
+   "id": "gpt-live-1.2",
+   "name": "GPT-Live 1.2",
+   "description": "Full-duplex voice model that can also watch live video from the caller's camera or screen while it listens and speaks",
+   "type": "realtime",
+   "family": "gpt-live",
+   "canonical_id": "openai/gpt-live-1.2",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.05
+     }
+    },
+    "video": {
+     "input": {
+      "unit": "minute",
+      "price": 0.02
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/pcm",
+     "audio/pcmu",
+     "audio/pcma",
+     "video"
+    ],
+    "output": [
+     "text",
+     "audio/pcm",
+     "audio/pcmu",
+     "audio/pcma"
+    ]
+   },
+   "api": {
+    "live": {
+     "base_url": "https://api.openai.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-18",
+   "recommended_api": "live"
+  },
   "gpt-live-transcribe": {
    "id": "gpt-live-transcribe",
    "name": "GPT-Live-Transcribe",
@@ -9348,6 +9420,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2024-09-30",
    "last_updated": "2026-05-07",
    "recommended_api": "realtime"
   },

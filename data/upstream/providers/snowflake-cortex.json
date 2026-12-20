@@ -18,7 +18,11 @@
    "release_date": "2026-06-09",
    "limit": {
     "context": 1000000,
-    "output": 128000
+    "output": 128000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -128,7 +132,11 @@
    "release_date": "2025-10-15",
    "limit": {
     "context": 200000,
-    "output": 64000
+    "output": 64000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -239,7 +247,11 @@
    "release_date": "2025-11-24",
    "limit": {
     "context": 200000,
-    "output": 64000
+    "output": 64000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -350,7 +362,11 @@
    "release_date": "2026-02-05",
    "limit": {
     "context": 1000000,
-    "output": 128000
+    "output": 128000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -461,7 +477,11 @@
    "release_date": "2026-04-16",
    "limit": {
     "context": 1000000,
-    "output": 128000
+    "output": 128000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -571,7 +591,11 @@
    "release_date": "2026-05-28",
    "limit": {
     "context": 1000000,
-    "output": 128000
+    "output": 128000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -681,7 +705,11 @@
    "release_date": "2026-07-24",
    "limit": {
     "context": 1000000,
-    "output": 128000
+    "output": 128000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -791,7 +819,11 @@
    "release_date": "2025-09-29",
    "limit": {
     "context": 200000,
-    "output": 64000
+    "output": 64000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -902,7 +934,11 @@
    "release_date": "2026-02-17",
    "limit": {
     "context": 1000000,
-    "output": 128000
+    "output": 128000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -1013,7 +1049,11 @@
    "release_date": "2026-06-30",
    "limit": {
     "context": 1000000,
-    "output": 64000
+    "output": 64000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -1328,7 +1368,11 @@
    "release_date": "2025-04-14",
    "limit": {
     "context": 128000,
-    "output": 32000
+    "output": 32000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -1419,7 +1463,11 @@
    "limit": {
     "context": 272000,
     "input": 272000,
-    "output": 8192
+    "output": 8192,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -1517,7 +1565,11 @@
    "limit": {
     "context": 272000,
     "input": 272000,
-    "output": 8192
+    "output": 8192,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -1615,7 +1667,11 @@
    "limit": {
     "context": 272000,
     "input": 272000,
-    "output": 8192
+    "output": 8192,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -1713,7 +1769,11 @@
    "limit": {
     "context": 272000,
     "input": 272000,
-    "output": 8192
+    "output": 8192,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -1811,7 +1871,11 @@
    "limit": {
     "context": 400000,
     "input": 272000,
-    "output": 128000
+    "output": 128000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -1909,7 +1973,11 @@
    "limit": {
     "context": 1050000,
     "input": 922000,
-    "output": 128000
+    "output": 128000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -2031,7 +2099,11 @@
    "limit": {
     "context": 1050000,
     "input": 922000,
-    "output": 128000
+    "output": 128000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -2152,7 +2224,11 @@
    "limit": {
     "context": 1050000,
     "input": 922000,
-    "output": 128000
+    "output": 128000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -2275,7 +2351,11 @@
    "limit": {
     "context": 1050000,
     "input": 922000,
-    "output": 128000
+    "output": 128000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {
@@ -2398,7 +2478,11 @@
    "limit": {
     "context": 1050000,
     "input": 922000,
-    "output": 128000
+    "output": 128000,
+    "request_bytes": 20971520,
+    "image": {
+     "max_per_request": 20
+    }
    },
    "capabilities": {
     "cache": {

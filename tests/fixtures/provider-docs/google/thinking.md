@@ -694,6 +694,7 @@ control this behavior using the `thinking_level` parameter. To compare models ac
 | gemini-4-carbon | On (medium) | low, medium, high |
 | gemini-4-argon | On (medium) | low, medium, high |
 | gemini-4-neon | On (high) | low, medium, high, xhigh |
+| gemini-helium | On (high) | minimal, low, medium, high, xhigh |
 | gemini-4-hydrogen | On (high) | low, medium, high, xhigh |
 | gemini-3.8-flash | On (medium) | low, medium, high |
 | gemini-3.6-flash | On (medium) | minimal, low, medium, high |

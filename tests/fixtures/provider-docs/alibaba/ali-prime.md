@@ -1,7 +1,7 @@
 # happywan-prime
 <table style={{ display: "table", tableLayout: "fixed", width: "100%" }}><colgroup><col style={{ width: "25%" }} /><col style={{ width: "25%" }} /><col style={{ width: "25%" }} /><col style={{ width: "25%" }} /></colgroup><thead><tr><th><p>Capability</p></th><th><p>Support status</p></th><th><p>Capability</p></th><th><p>Support status</p></th></tr></thead><tbody><tr><td><p>Input Modality</p></td><td><p><strong>Text</strong> <strong>Image</strong> <strong>Video</strong> <strong>Audio</strong></p></td><td><p>Output Modality</p></td><td><p><strong>Video</strong></p></td></tr><tr><td><p>Prompt rewriting</p></td><td><p>Not supported</p></td><td><p>First and last frames to video</p></td><td><p>Supported</p></td></tr><tr><td><p>Omni-modal reference-to-video</p></td><td><p>Supported</p></td><td><p>Video extension</p></td><td><p>Supported</p></td></tr><tr><td><p>Playground</p></td><td><p>Not supported</p></td><td><p>Function Calling</p></td><td><p>Not supported</p></td></tr><tr><td><p>Structured output</p></td><td><p>Not supported</p></td><td><p>Web search</p></td><td><p>Not supported</p></td></tr><tr><td><p>Partial mode</p></td><td><p>Not supported</p></td><td><p>Cache</p></td><td><p>Not supported</p></td></tr><tr><td><p>Batch inference</p></td><td><p>Not supported</p></td><td><p>Model fine-tuning</p></td><td><p>Not supported</p></td></tr></tbody></table>
 ## Model Price <span id="hwp-05" />
-the input and output unit prices are determined by the resolution of the output video.
+the input and output unit prices are determined by the resolution and dynamic range of the output video.
   <Tab title="Singapore">
     Deployment scope: International
 

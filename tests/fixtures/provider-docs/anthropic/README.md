@@ -1,6 +1,6 @@
-# Anthropic's documentation, as served on 2026-12-02, 2026-12-03 and 2026-12-18
+# Anthropic documentation fixtures
 
-The markdown each page serves at its address with `.md` added, read on 2026-12-02 (UTC), byte for byte, the effort page on 2026-12-03 and the thinking page on 2026-12-18:
+The Markdown pages served at the addresses below with `.md` appended were read on 2026-12-02 UTC. The effort, prompt caching and thinking pages were refreshed on 2026-12-20 UTC with whitespace normalized.
 
 | File | Page |
 |---|---|

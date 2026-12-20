@@ -433,9 +433,29 @@ const QWEN_TOOLS = ["Tool", "Singapore", "China North 2 (Beijing)", "Germany (Fr
  */
 const QWEN_TOOLS_INTRO = ["Some built-in tools incur per-call fees in addition to model token costs."];
 
+// The current layout states the unit in the row itself. Reject a second table, a conflicting
+// unit in prose or a different deployment scope. The older layout states one unit in its lead.
+function qwenSearchFee(text: string): string | undefined {
+  const { tables, paragraphs } = pipeTables(text);
+  const table = unique(tables);
+  if (table && headed(table, ["Tool", "Billing unit", "Singapore (International)", "China North 2 (Beijing) or Global scope"])) {
+    // Web extraction can trigger searches, without changing the table's price per thousand.
+    const note = "You still pay for each web search triggered by web extraction.";
+    if (/<table\b/i.test(text) || paragraphs.some(({ sentences }) => sentences.some((s) => s !== note && statesBasis(s)))) return undefined;
+    const search = row(table.rows ?? [], "Web search");
+    return search?.[1] === "1,000 searches" ? dollars(search[2]) : undefined;
+  }
+  const rows = singaporeTable(text, QWEN_TOOLS,
+    /\bprices?\b|\b(?:USD|CNY|RMB|thousand|million)\b|\$|\b1,000\b/i, ["Prices are per 1,000 calls."], QWEN_TOOLS_INTRO);
+  return dollars(row(rows, "Web Search")?.[1]);
+}
+
 function qwenMax(body: string, price: NonNullable<DocsRecord["price"]>, compare: Compare): void {
   // The Beijing Batch table of the section has its own unit line, which never stands for this table's.
-  const rates = singaporeTable(extent(body, "### Qwen4-Max prices"), QWEN_RATES,
+  // Only the specific US-only rates in this separate paragraph can be ignored.
+  const text = extent(body, "### Qwen4-Max prices").replace(
+    /^The Global scope is available in Singapore, Germany \(Frankfurt\), China \(Hong Kong\), Japan \(Tokyo\), and US \(Virginia\)\. In US \(Virginia\), the US scope costs \\\$1\.5 per million input tokens and \\\$4\.5 per million output tokens for real-time inference\.$/m, "");
+  const rates = singaporeTable(text, QWEN_RATES,
     /\bper\b|\b(?:USD|CNY|RMB)\b|\$/, ["USD per million tokens.", "Real-time and cache prices are in USD per million tokens."]);
   const expected = price.rows[0]!;
   const amount = (name: string) => dollars(row(rates, name)?.[1]);
@@ -443,9 +463,7 @@ function qwenMax(body: string, price: NonNullable<DocsRecord["price"]>, compare:
   compare("output", expected.output, amount("Output (thinking + answer)"), true);
   compare("cache_read", expected.cache_read!, amount("Explicit / implicit cache read"), true);
   for (const ttl of ["5m", "1h"]) compare("cache_write." + ttl, expected.cache_write![ttl]!, amount("Cache write (" + ttl + ")"), true);
-  const rows = singaporeTable(extent(body, "## Built-in tools"), QWEN_TOOLS,
-    /\bprices?\b|\b(?:USD|CNY|RMB|thousand|million)\b|\$|\b1,000\b/i, ["Prices are per 1,000 calls."], QWEN_TOOLS_INTRO);
-  compare("web_search_per_1000", price.web_search_per_1000!, dollars(row(rows, "Web Search")?.[1]), true);
+  compare("web_search_per_1000", price.web_search_per_1000!, qwenSearchFee(extent(body, "## Built-in tools")), true);
 }
 
 function studioPrice(body: string, id: string, price: NonNullable<DocsRecord["price"]>, compare: Compare): void {

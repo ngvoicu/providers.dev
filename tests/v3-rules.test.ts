@@ -14,6 +14,20 @@ import { ROOT } from "./helpers.ts";
 const at = "2026-12-05T12:00:00Z";
 
 describe("v3 rule contracts", () => {
+  it("keeps off-peak rates known outside a negated weekday window and withholds the holiday-dependent part", () => {
+    const scopes = scopesOf({ kind: "not", condition: { kind: "all", conditions: [
+      { kind: "predicate", field: "request.utc_days", op: "in", value: ["mon", "tue", "wed", "thu", "fri"] },
+      { kind: "predicate", field: "request.utc_hours", op: "gte", value: "06:00" },
+      { kind: "predicate", field: "request.utc_hours", op: "lt", value: "10:00" },
+      { kind: "not", condition: { kind: "predicate", field: "request.holiday", op: "eq", value: "CN" } },
+    ] } });
+    const fieldsAt = (at: string) => scopes.filter(({ when }) => match(when, { at })).map(({ fields }) => fields);
+    expect(fieldsAt("2026-12-20T06:00:00Z")).toEqual([[]]); // Sunday
+    expect(fieldsAt("2026-12-21T05:59:00Z")).toEqual([[]]);
+    expect(fieldsAt("2026-12-21T06:00:00Z")).toEqual([["holiday"]]);
+    expect(fieldsAt("2026-12-21T10:00:00Z")).toEqual([[]]);
+  });
+
   it.each([
     { raw: true }, { batch: "false" }, { context_tokens_gt: -1 }, { context_tokens_gt: 0.5 },
     { service_tier: "" }, { request_option: "body.foo" },
@@ -232,7 +246,10 @@ describe("compileRates pre-list_from introductory regimes", () => {
     });
     expect(vertexBuilt.data.pricing.rates.other.find((m) => m.meter === "text.cache_storage")?.rates).toEqual([{ when: {}, value: 1 }]);
     const vertexEvidence = evidenceOf(ext(vertexModel), vertexBuilt.raw, pre);
-    expect(vertexEvidence.changes[0]?.upstream).toMatchObject({ text: { input: { cache: { read: 0.075, storage: 1 } } } });
+    expect(vertexEvidence.changes[0]?.upstream).toMatchObject({
+      text: { input: { cache: { read: 0.15, storage: 1 } } },
+      multipliers: expect.arrayContaining([expect.objectContaining({ when: { date: { lt: "2027-01-01" } } })]),
+    });
     expect(vertexEvidence.changes[0]?.value).toMatchObject({ text: { input: { cache: { read: 0.15, storage: 1 } } } });
   });
 

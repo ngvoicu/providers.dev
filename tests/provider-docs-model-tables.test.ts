@@ -18,7 +18,7 @@ import { ROOT } from "./helpers.ts";
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 const docs = (provider: string) => ProviderDocsFile.parse(parseDocsYaml(read("data/authored/provider-docs/" + provider + ".yaml")));
 const override = (provider: string) => OverrideFile.parse(yaml(read("data/authored/overrides/" + provider + ".yaml")));
-const today = "2026-12-17";
+const today = "2026-12-20";
 const sets = ["meta", "alibaba", "zai", "zhipuai"].map(docs);
 const overrides = ["meta", "alibaba", "zai-coding-plan"].map(override);
 const providers = ["meta", "alibaba", "zai", "zhipuai", "zai-coding-plan", "alibaba-token-plan", "alibaba-token-plan-cn"];
@@ -36,6 +36,7 @@ function fixtures(file: ProviderDocsFile, change?: [string, string, string]) {
   for (const [id, page] of Object.entries(file.pages)) {
     const url = page.url + ".md";
     let body = read("tests/fixtures/provider-docs/" + file.providers[0] + "/" + id + ".md");
+    if (id === "qwen-pricing") body = read("tests/fixtures/provider-docs/alibaba/singapore.md");
     if (change && id === change[0]) {
       expect(body).toContain(change[1]);
       body = body.replace(change[1], change[2]);
@@ -85,7 +86,10 @@ describe("primary model cards, regional rates and cross-page evidence", () => {
     ["meta-prices", "Up to 200K", "Up to 250K"],
     ["qwen-pricing", "Singapore (International)", "Singapore (Global)"],
     ["qwen-pricing", "USD per million", "CNY per million"],
-    ["qwen-pricing", "Web Search", "Web Fetch"],
+    ["qwen-pricing", "Web search", "Web fetch"],
+    ["qwen-pricing", "1,000 searches", "100 searches"],
+    ["qwen-pricing", "US scope costs", "International scope costs"],
+    ["qwen-pricing", "Billing unit", "Per request"],
     ["ali-35b", "Deployment scope: International", "Deployment scope: Global"],
     ["ali-35b", "Price (USD)", "Unit"],
     ["ali-search", "International deployment scope", "Global deployment scope"],

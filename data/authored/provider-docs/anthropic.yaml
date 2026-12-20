@@ -16,7 +16,7 @@ pages:
     read: "2026-12-02"
   prompt-caching:
     url: https://platform.claude.com/docs/en/build-with-claude/prompt-caching
-    read: "2026-12-02"
+    read: "2026-12-20"
   fable-5-2:
     url: https://platform.claude.com/docs/en/models/fable-5-2/overview
     read: "2026-12-02"
@@ -31,10 +31,10 @@ pages:
     read: "2026-12-02"
   effort:
     url: https://platform.claude.com/docs/en/build-with-claude/effort
-    read: "2026-12-03"
+    read: "2026-12-20"
   thinking:
     url: https://platform.claude.com/docs/en/build-with-claude/thinking
-    read: "2026-12-18"
+    read: "2026-12-20"
 models:
   claude-fable-5-2:                 # "Claude API | `claude-fable-5-2`"
     row: Claude Fable 5.2
@@ -143,8 +143,8 @@ quotes:
   - page: prompt-caching
     states: min_tokens
     text: >-
-      512 tokens for Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Opus 5.5, Claude
-      Opus 5, Claude Sonnet 5.5, Claude Fable 5, Claude Mythos 5, and Claude Haiku 5.5
+      | 512 tokens | Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5<br />Claude Mythos 5.2, Claude Mythos 5.1,
+      Claude Mythos 5<br />Claude Opus 5.5, Claude Opus 5<br />Claude Sonnet 5.5<br />Claude Haiku 5.5 |
   - page: prompt-caching
     states: max_breakpoints
     text: You can define up to 4 cache breakpoints
@@ -160,7 +160,7 @@ quotes:
     text: Claude Fable 5.2 supports all five effort levels. The API default is `high`.
   - page: effort
     states: default_effort
-    text: Claude Opus 5.5 supports all five effort levels, and `medium` is the default.
+    text: Claude Opus 5.5 supports all five effort levels. Start with `medium`, the default.
   - page: effort
     states: default_effort
     text: Claude Sonnet 5.5 supports all five effort levels, and `high` is the default on the Claude API.
@@ -170,15 +170,11 @@ quotes:
   - page: thinking
     states: temperature
     text: >-
-      On Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5,
-      Claude Mythos Preview, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Sonnet 5.5, Claude
-      Sonnet 5, and Claude Haiku 5.5, non-default `temperature`, `top_p`, or `top_k` values return a 400 error on every
-      request, regardless of whether thinking is used.
+      Claude 4.7 and later models and Claude Mythos Preview: A non-default value returns a 400 error, whether or not thinking is on.
   - page: thinking
     states: temperature
     text: >-
-      On older models in API versions before `2026-10-21`, the restriction applies only while thinking is on:
-      `temperature` and `top_k` are incompatible with thinking, and `top_p` is allowed at values between 0.95 and 1.
+      Claude 4.6 and earlier models: While thinking is on, you can change only `top_p`, and it must be between `0.95` and `1`.
 not_taken:
   - rows: [Claude Fable 5.1, Claude Fable 5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Opus 4.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 4.5]
     reason: Earlier versions of their family, left out of the catalog by data/authored/catalog-rules.yaml; no entry.
@@ -190,7 +186,7 @@ not_taken:
 # the sampling sentences), for API version 2023-06-01, the version providers.dev's clients send. thinking_types: each
 # thinking.type value a cell states outright, "400 error" false, "Adaptive thinking", "Extended thinking (deprecated)"
 # or "Thinking off" true; a cell with a condition ("Thinking off at `high` effort or below") gives no value.
-# temperature: false for the models the first temperature quote names; true for the older models, which on versions
+# temperature: false for Claude 4.7 and later; true for the older models, which on versions
 # before 2026-10-21 refuse it only while thinking is on (the second quote). One line per model id a reading of
 # anthropic, or of a provider data/authored/request-apis.yaml serves as anthropic's Messages API (claude-subscription),
 # carries: the dated and undated ids of one model share its row.

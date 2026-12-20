@@ -56,10 +56,10 @@ const rows: Row[] = readdirSync(join(published, "v3/readings")).filter((file) =>
 
 /**
  * The measured profiles of that file's entries: 133 on the import of 2026-12-11, one fewer for each entry named here
- * (each had one) whose measurements the dataset reports as left out because models.dev has removed the entry.
+ * (each had one) that models.dev has removed. Acknowledged removals no longer appear as orphan warnings.
  */
-const REMOVED_SINCE = ["openrouter/inclusionai/ling-3.0-flash-vl"]; // models.dev be02bba, 2026-12-15
-const measuredProfiles = 133 - siteMeta.issues.filter((issue) => issue.code === "orphan-observation" && REMOVED_SINCE.includes(issue.target ?? "")).length;
+const REMOVED_SINCE = ["openrouter/inclusionai/ling-3.0-flash-vl"]; // models.dev cdb74a4, 2026-12-15
+const measuredProfiles = 133 - REMOVED_SINCE.filter((ref) => !rows.some((row) => row.ref === ref)).length;
 
 const hintId = (hint: string): string => {
   const seconds = durationSeconds(hint);

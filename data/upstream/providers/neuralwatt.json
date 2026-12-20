@@ -9,11 +9,11 @@
   "deepseek-v4.1-flash": {
    "id": "deepseek-v4.1-flash",
    "name": "DeepSeek V4.1 Flash",
-   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
-   "release_date": "2026-10-17",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
    "limit": {
     "context": 1048560,
     "output": 393216
@@ -82,17 +82,17 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-10-17",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "deepseek-v4.1-flash-flex": {
    "id": "deepseek-v4.1-flash-flex",
    "name": "DeepSeek V4.1 Flash Flex",
-   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
-   "release_date": "2026-10-17",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
    "limit": {
     "context": 1048560,
     "output": 393216
@@ -161,17 +161,17 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-10-17",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "deepseek-v4.1-flash-speed": {
    "id": "deepseek-v4.1-flash-speed",
    "name": "DeepSeek V4.1 Flash (Speed)",
-   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
-   "release_date": "2026-10-17",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
    "limit": {
     "context": 1048560,
     "output": 393216
@@ -240,7 +240,7 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-10-17",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "gemma-4-31b": {
@@ -776,11 +776,11 @@
   "mimo-v2.6-pro": {
    "id": "mimo-v2.6-pro",
    "name": "MiMo-V2.6-Pro",
-   "description": "Stronger MiMo Pro tier for multimodal reasoning and coding-agent execution",
+   "description": "MiMo Pro checkpoint distilled from domain teachers to cut repeated tool calls in agent workflows",
    "type": "chat",
    "family": "mimo-pro",
-   "canonical_id": "xiaomi/mimo-v2.6-pro",
-   "release_date": "2026-09-22",
+   "canonical_id": "xiaomi/mimo-v2.6-pro-mopd",
+   "release_date": "2026-09-27",
    "limit": {
     "context": 1048560,
     "output": 393216
@@ -851,17 +851,17 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-09-22",
+   "last_updated": "2026-09-27",
    "recommended_api": "chat-completions"
   },
   "mimo-v2.6-pro-flex": {
    "id": "mimo-v2.6-pro-flex",
    "name": "MiMo-V2.6-Pro Flex",
-   "description": "Stronger MiMo Pro tier for multimodal reasoning and coding-agent execution",
+   "description": "MiMo Pro checkpoint distilled from domain teachers to cut repeated tool calls in agent workflows",
    "type": "chat",
    "family": "mimo-pro",
-   "canonical_id": "xiaomi/mimo-v2.6-pro",
-   "release_date": "2026-09-22",
+   "canonical_id": "xiaomi/mimo-v2.6-pro-mopd",
+   "release_date": "2026-09-27",
    "limit": {
     "context": 1048560,
     "output": 393216
@@ -932,17 +932,17 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-09-22",
+   "last_updated": "2026-09-27",
    "recommended_api": "chat-completions"
   },
   "nw-flash": {
    "id": "nw-flash",
    "name": "Neuralwatt Flash",
-   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
-   "release_date": "2026-10-17",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
    "limit": {
     "context": 1048560,
     "output": 393216
@@ -1011,17 +1011,17 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-10-17",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "nw-flash-flex": {
    "id": "nw-flash-flex",
    "name": "Neuralwatt Flash (flex)",
-   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
-   "release_date": "2026-10-17",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
    "limit": {
     "context": 1048560,
     "output": 393216
@@ -1090,7 +1090,7 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-10-17",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "nw-large": {

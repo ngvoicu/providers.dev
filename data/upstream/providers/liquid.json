@@ -63,6 +63,82 @@
    "last_updated": "2026-10-20",
    "recommended_api": "chat-completions"
   },
+  "deepseek-v4-flash-0731": {
+   "id": "deepseek-v4-flash-0731",
+   "name": "DeepSeek V4 Flash 0731",
+   "description": "Official DeepSeek V4 Flash release with enhanced agentic capabilities and integrated DSpark speculative decoding",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4-flash-0731",
+   "release_date": "2026-07-31",
+   "limit": {
+    "context": 1048576,
+    "output": 384000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.181125,
+      "cache": {
+       "read": 0.0322035
+      }
+     },
+     "output": {
+      "price": 0.2772525
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.inference.ai.exchange/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-07-31",
+   "recommended_api": "chat-completions"
+  },
   "deepseek-v4.1-flash": {
    "id": "deepseek-v4.1-flash",
    "name": "DeepSeek V4.1 Flash",
@@ -101,13 +177,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0868,
+      "price": 0.063,
       "cache": {
-       "read": 0.007
+       "read": 0.00315
       }
      },
      "output": {
-      "price": 0.21
+      "price": 0.252
      }
     }
    },
@@ -181,13 +257,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.059,
+      "price": 0.0504,
       "cache": {
-       "read": 0.0026
+       "read": 0.00315
       }
      },
      "output": {
-      "price": 0.206
+      "price": 0.237699
      }
     }
    },
@@ -221,6 +297,79 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
+  "glm-5.2": {
+   "id": "glm-5.2",
+   "name": "GLM-5.2",
+   "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.2",
+   "release_date": "2026-06-16",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.47,
+      "cache": {
+       "read": 0.39375
+      }
+     },
+     "output": {
+      "price": 4.62
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.inference.ai.exchange/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "glm-5.3": {
@@ -260,13 +409,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.84,
+      "price": 0.7875,
       "cache": {
-       "read": 0.195
+       "read": 0.23625
       }
      },
      "output": {
-      "price": 3.1
+      "price": 3.5175
      }
     }
    },
@@ -334,13 +483,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.112,
+      "price": 0.060375,
       "cache": {
-       "read": 0.0278
+       "read": 0.0228375
       }
      },
      "output": {
-      "price": 0.315
+      "price": 0.17325
      }
     }
    },
@@ -375,6 +524,81 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-26",
+   "recommended_api": "chat-completions"
+  },
+  "gpt-oss-120b": {
+   "id": "gpt-oss-120b",
+   "name": "GPT OSS 120B",
+   "description": "Open GPT reasoning model for self-hosted agents and controllable deployments",
+   "type": "chat",
+   "family": "gpt-oss",
+   "canonical_id": "openai/gpt-oss-120b",
+   "release_date": "2025-08-05",
+   "limit": {
+    "context": 131072,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.03885,
+      "cache": {
+       "read": 0.0407925
+      }
+     },
+     "output": {
+      "price": 0.292425
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.inference.ai.exchange/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-06",
+   "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
   },
   "kimi-k3": {
@@ -414,13 +638,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.26,
+      "price": 2.3625,
       "cache": {
-       "read": 0.315
+       "read": 0.24675
       }
      },
      "output": {
-      "price": 10.2
+      "price": 8.3475
      }
     }
    },
@@ -504,13 +728,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.18,
+      "price": 1.686027,
       "cache": {
-       "read": 1.23
+       "read": 0.189
       }
      },
      "output": {
-      "price": 5.46
+      "price": 2.52903945
      }
     }
    },
@@ -546,6 +770,82 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-23",
+   "recommended_api": "chat-completions"
+  },
+  "mimo-v2.6-flash": {
+   "id": "mimo-v2.6-flash",
+   "name": "MiMo-V2.6-Flash",
+   "description": "MiMo Flash model for multimodal coding agents and long-context automation",
+   "type": "chat",
+   "family": "mimo-flash",
+   "canonical_id": "xiaomi/mimo-v2.6-flash",
+   "release_date": "2026-09-22",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.14388465,
+      "cache": {
+       "read": 0.00294
+      }
+     },
+     "output": {
+      "price": 0.294
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif",
+     "audio/wav",
+     "audio/mpeg",
+     "video/mp4"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.inference.ai.exchange/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-09-22",
    "recommended_api": "chat-completions"
   },
   "qwen3.8-27b": {
@@ -586,13 +886,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.08,
+      "price": 0.133875,
       "cache": {
-       "read": 0.0525
+       "read": 0.0357
       }
      },
      "output": {
-      "price": 0.525
+      "price": 0.39375
      }
     }
    },

@@ -25,6 +25,7 @@
     "temperature": true,
     "top_k": false,
     "top_p": true,
+    "structured_output": false,
     "system_updates": true,
     "effort_updates": false,
     "tools": {
@@ -104,9 +105,14 @@
         }
        }
       },
-      "factor": 2
+      "factor": {
+       "text": 2
+      }
      }
-    ]
+    ],
+    "web_search": {
+     "price": 10
+    }
    },
    "modalities": {
     "input": [
@@ -1993,9 +1999,9 @@
     "cache": {
      "implicit": true
     },
-    "temperature": true,
+    "temperature": false,
     "top_k": false,
-    "top_p": true,
+    "top_p": false,
     "structured_output": false,
     "system_updates": true,
     "effort_updates": false,
@@ -2154,9 +2160,9 @@
     "cache": {
      "implicit": true
     },
-    "temperature": true,
+    "temperature": false,
     "top_k": false,
-    "top_p": true,
+    "top_p": false,
     "structured_output": false,
     "system_updates": true,
     "effort_updates": false,

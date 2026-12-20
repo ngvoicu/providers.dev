@@ -299,7 +299,7 @@
   },
   "muse-image-1.0": {
    "id": "muse-image-1.0",
-   "name": "Muse Image",
+   "name": "Muse Image 1",
    "description": "Agentic image generation and editing model that plans, searches and refines before rendering",
    "type": "image",
    "family": "muse-image",
@@ -335,6 +335,7 @@
      "text",
      "image/png",
      "image/jpeg",
+     "image/gif",
      "image/webp"
     ],
     "output": [
@@ -394,6 +395,7 @@
      "text",
      "image/png",
      "image/jpeg",
+     "image/gif",
      "image/webp"
     ],
     "output": [
