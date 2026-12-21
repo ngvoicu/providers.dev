@@ -283,15 +283,5 @@ export const DEFAULT_PROOF_SCOPE: ProofScope = ProofScopeSchema.parse({
       scheduled_for: null,
       note: "Not measured yet on a paid API key; the documented value is shown.",
     },
-    {
-      refs: [
-        "meta-subscription/muse-spark-1.3",
-        "meta-subscription/muse-ember-1.0",
-        "meta-subscription/muse-wonder-1.0",
-      ],
-      quantities: ["cache_long"],
-      scheduled_for: null,
-      note: "Long-cache client measurement is pending publication.",
-    },
   ],
 });

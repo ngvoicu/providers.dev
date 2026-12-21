@@ -103,6 +103,28 @@ describe("the report behind the page", () => {
     });
     expect(res.status).toBe(503);
   });
+
+  it("retires the stale Muse 24h pending-publication note and reports the published measured long runs directly", () => {
+    for (const note of DEFAULT_PROOF_SCOPE.pending_notes) {
+      expect(note.note).not.toMatch(/pending publication/i);
+      expect(note.refs?.some((ref) => ref.startsWith("meta-subscription/")) ?? false).toBe(false);
+    }
+    const metaRows = report.groups.find((group) => group.id === "meta")!.rows;
+    expect(metaRows.map((row) => row.ref)).toEqual([
+      "meta-subscription/muse-spark-1.3",
+      "meta-subscription/muse-ember-1.0",
+      "meta-subscription/muse-wonder-1.0",
+    ]);
+    for (const row of metaRows) {
+      const cell = row.cells.cache_long;
+      expect(cell.status, row.ref).toBe("explained");
+      expect(cell.source, row.ref).toBe("measured");
+      expect(cell.lifetime_s, row.ref).not.toBeNull();
+      expect(cell.pending_note, row.ref).toBeNull();
+      expect(cell.summary, row.ref).not.toMatch(/pending publication/i);
+      expect(cell.proof?.met, row.ref).toBe(false);
+    }
+  });
 });
 
 describe("a status on the page", () => {
@@ -274,6 +296,8 @@ describe.skipIf(!existsSync(join(dist, "docs/proof/index.html")))("the page buil
     // The warning the owner asked to see: a proved lifetime whose measurement and documentation differ.
     const warned = cells.filter((cell) => cell.status === "proved" && cell.disagreement_note !== null);
     for (const cell of warned) expect(page).toContain(escapeHtml(cell.disagreement_note!.replace(/^Sources disagree:\s*/, "").slice(1)));
+    expect(page).not.toContain("Long-cache client measurement is pending publication.");
+    expect(markdown).not.toContain("Long-cache client measurement is pending publication.");
   });
 
   it("explains the subscription measurements still open above their group's table, on the page and in its twin", () => {

@@ -159,6 +159,73 @@ rules:
           - Explicit caching also needs prompt_cache_options.mode set to explicit and a prompt_cache_breakpoint on a content block. Converse has no explicit caching for these models; GPT-6.1 Terra has it in the Responses API only.
         evidence: *gpt6
 
+  # GPT-6.2 and GPT-6.3 at Bedrock: same upstream models.dev gap as GPT-6/6.1 — the 30-minute explicit TTL is on
+  # openai.gpt-6.2-* / openai.gpt-6.3-astra (bedrock-mantle), not on the global./us. cross-Region inference profiles
+  # (bedrock-runtime) that price the 30-minute cache write.
+  - models:
+      - global.openai.gpt-6.2-astra
+      - global.openai.gpt-6.2-sol
+      - global.openai.gpt-6.3-astra
+      - us.openai.gpt-6.2-astra
+      - us.openai.gpt-6.2-sol
+      - us.openai.gpt-6.3-astra
+    set:
+      capabilities:
+        cache: { explicit: { ttl: ["30m"] } }
+    reason: >-
+      The Bedrock user guide documents a 30-minute minimum TTL for explicit prompt caching on GPT-5.6 and later models
+      with cross-Region inference, and each model card lists these global. and us. inference profiles and prices their
+      30-minute cache write.
+    evidence: &gpt62_63
+      - kind: documented
+        url: https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html
+        date: "2026-12-21"
+        note: >-
+          GPT-5.6 and later models: '30-minute minimum TTL — Cached prefixes remain available for reuse for at least 30
+          minutes [...] The TTL is set via prompt_cache_options.ttl, and 30m is the only supported value.' Prompt
+          Caching with Cross-region Inference: 'Prompt caching can be used in conjunction with cross region inference.'
+      - kind: documented
+        url: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-sol.html
+        date: "2026-12-21"
+        note: >-
+          'Explicit Prompt Caching — Yes (Responses, Chat Completions, and InvokeModel APIs; not supported with
+          Converse)'. 'For explicit caching, set prompt_cache_options.mode to explicit. Set prompt_cache_options.ttl to
+          30m, the only supported TTL and the default.' 'The 30-minute figure is how long a cached prompt prefix is
+          retained, not a quantity of tokens.' Programmatic Access on bedrock-runtime: in-Region not supported; Geo
+          us.openai.gpt-6.2-sol, Global global.openai.gpt-6.2-sol.
+      - kind: documented
+        url: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-astra.html
+        date: "2026-12-21"
+        note: >-
+          'Explicit Prompt Caching — Yes (Responses, Chat Completions, and InvokeModel APIs; not supported with
+          Converse)'. Pricing for Geo CRIS and Global CRIS includes 'Input — 30-minute cache write': 'The 30-minute
+          figure is how long a cached prompt prefix is retained, not a quantity of tokens.' Programmatic Access on
+          bedrock-runtime: in-Region not supported; Geo us.openai.gpt-6.2-astra, Global global.openai.gpt-6.2-astra.
+      - kind: documented
+        url: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-3-astra.html
+        date: "2026-12-21"
+        note: >-
+          'Explicit Prompt Caching — Yes (Responses, Chat Completions, and InvokeModel APIs; not supported with
+          Converse)'. Pricing for Geo CRIS and Global CRIS includes 'Input — 30-minute cache write': 'The 30-minute
+          figure is how long a cached prompt prefix is retained, not a quantity of tokens.' Programmatic Access on
+          bedrock-runtime: in-Region not supported; Geo us.openai.gpt-6.3-astra, Global global.openai.gpt-6.3-astra.
+    request_controls:
+      - id: cache.retention
+        support: supported
+        when: null
+        bindings:
+          - { location: body, path: /prompt_cache_options/ttl, scope: request }
+        options:
+          - value: "30m"
+            attributes: { retention_s: 1800, profile: short }
+            settings: null
+            when: null
+        default: { value: "30m" }
+        conditions:
+          - 30m is the only supported value.
+          - Explicit caching also needs prompt_cache_options.mode set to explicit and a prompt_cache_breakpoint on a content block. Converse has no explicit caching for these models.
+        evidence: *gpt62_63
+
   # GLM 5.3 at Bedrock is served through the two cross-Region inference profiles only. Its model card states the
   # lifetime of explicit caching and names no request field, so none is declared.
   - models:
@@ -179,3 +246,46 @@ rules:
           cache checkpoint | Cache retention (TTL)' / 'Yes | 1,024 | At least 30 minutes'. 'GLM 5.3 is available
           through cross-Region inference only. Requests must use the US geographic inference profile
           (us.zai.glm-5.3) or the global inference profile (global.zai.glm-5.3).'
+
+  # Kimi K3 and Kimi K3.1 Pro - Highspeed at Bedrock: served through cross-Region inference profiles only. Their model
+  # cards state at least 30 minutes for explicit caching and name no request field, so none is declared.
+  - models:
+      - global.moonshotai.kimi-k3
+      - in.moonshotai.kimi-k3
+      - us.moonshotai.kimi-k3
+    set:
+      capabilities:
+        cache: { explicit: { ttl: ["30m"] } }
+    reason: >-
+      The Bedrock model card of Kimi K3 documents a cache retention of at least 30 minutes for explicit prompt caching
+      on bedrock-runtime and lists these three cross-Region inference profiles.
+    evidence:
+      - kind: documented
+        url: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3.html
+        date: "2026-12-21"
+        note: >-
+          Explicit prompt caching using bedrock-runtime endpoint: 'Explicit Prompt Caching supported | Min tokens per
+          cache checkpoint | Cache retention (TTL)' / 'Yes | 256 | At least 30 minutes'. 'Explicit prompt caching is
+          supported on the Responses, Chat Completions, and InvokeModel APIs. Converse doesn't support explicit caching
+          for this model.' Programmatic Access: us.moonshotai.kimi-k3, in.moonshotai.kimi-k3, global.moonshotai.kimi-k3.
+
+  - models:
+      - global.moonshotai.kimi-k3.1
+      - in.moonshotai.kimi-k3.1
+      - us.moonshotai.kimi-k3.1
+    set:
+      capabilities:
+        cache: { explicit: { ttl: ["30m"] } }
+    reason: >-
+      The Bedrock model card of Kimi K3.1 Pro - Highspeed documents a cache retention of at least 30 minutes for
+      explicit prompt caching on bedrock-runtime and lists these three cross-Region inference profiles.
+    evidence:
+      - kind: documented
+        url: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3-1-highspeed.html
+        date: "2026-12-21"
+        note: >-
+          Explicit prompt caching using bedrock-runtime endpoint: 'Explicit Prompt Caching supported | Min tokens per
+          cache checkpoint | Cache retention (TTL)' / 'Yes | 256 | At least 30 minutes'. 'Explicit prompt caching is
+          supported on the Responses, Chat Completions, and InvokeModel APIs. Converse doesn't support explicit caching
+          for this model.' Programmatic Access: us.moonshotai.kimi-k3.1, in.moonshotai.kimi-k3.1,
+          global.moonshotai.kimi-k3.1.
