@@ -113,13 +113,16 @@ describe("the working-day benchmark's pages, on run 1", () => {
     expect((await ask(`${WORKDAY}runs/`)).status).toBe(404);
   });
 
-  it("is linked from no menu and not from the home page", async () => {
+  it("keeps the top navigation bar free of /benchmarks/ and links the benchmark from the home page and footer when listed", async () => {
     for (const path of ["/", "/providers/", "/docs/methodology/", ...PAGES]) {
       const html = await (await ask(path)).text();
       const nav = /<nav>([\s\S]*?)<\/nav>/.exec(html)![1]!;
       expect(nav, path).not.toContain("/benchmarks/");
-      if (!PAGES.includes(path)) expect(html, path).not.toContain("/benchmarks/");
     }
+    const home = await (await ask("/")).text();
+    expect(home.includes(`<a href="${WORKDAY}">Working-day benchmark</a>`)).toBe(WORKDAY_LISTED);
+    const layout = readFileSync(join(ROOT, "src", "layouts", "Base.astro"), "utf8");
+    expect(layout).toContain(`<li><a href="${WORKDAY}">Working-day benchmark</a></li>`);
   });
 
   it("prints on the index each row of the API's index: every arm's total, its difference and verdict, its cold breaks and recall, the margin, and every run", async () => {
@@ -246,6 +249,7 @@ describe("the working-day benchmark's pages, on run 1", () => {
     expect(llms).not.toContain("benchmarks");
     expect(llms).not.toContain("## Benchmarks");
     expect(llms).toContain("## Browse");
+    expect(await (await unlisted.ask("/")).text()).not.toContain("/benchmarks/");
     // The pages themselves say the same, at the same addresses, each with its twin, whatever the switch.
     const listed = await site(true, undefined, true);
     for (const path of PAGES) {

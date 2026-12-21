@@ -207,7 +207,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         if (!parsed.ok) throw new ApiError(400);
         const [result, facets] = await Promise.all([read<Envelope<Summary>>(`${INTERNAL_CATALOG_ENTRIES}?${serializeQuery(parsed.query)}`), one<Facets>("/api/v1/facets")]);
         const about = catalogMeta(meta, result, true);
-        view = { ...about, html: catalogHtml(result, parsed.query, facets, meta, new URL("/", deps.site), today), canonical: "/", ld: homeGraph(meta, about) };
+        view = { ...about, html: catalogHtml(result, parsed.query, facets, meta, new URL("/", deps.site), today, deps.workdayListed ?? WORKDAY_LISTED), canonical: "/", ld: homeGraph(meta, about) };
       } else if (path === "/providers") {
         const providers = await all<ProviderSummary>("/api/v1/providers");
         const about = providersMeta(providers);

@@ -25,14 +25,13 @@ export const FIXED_PAGES: readonly string[] = [
 ];
 
 /**
- * Whether the working-day benchmark's pages are listed: in the sitemaps and in /llms.txt, and open to a search
- * engine. Off until the benchmark's reliability proof is green (the owner: nothing is promoted before the proof): the
- * pages are built and answer at their addresses, nothing of the site names them, and each page and each markdown twin
- * says noindex (the robots meta of the page, and X-Robots-Tag on every file under /benchmarks/). The task that links
- * them from the menu and the home page turns this on; it is the one switch (the build, src/core/pages.ts and
- * src/core/llms.ts read it, a test builds both states).
+ * Whether the working-day benchmark's pages are listed: in the sitemaps and in /llms.txt, linked from the home page,
+ * and open to search engines. On (`true`) once a qualifying benchmark run on released versions is live; when `false`,
+ * the pages still build at their addresses with `noindex` (robots meta and `X-Robots-Tag` on `/benchmarks/*`) and are
+ * omitted from the sitemaps, /llms.txt and the home page. It is the one switch (the build, src/core/pages.ts,
+ * src/core/catalog-view.ts and src/core/llms.ts read it; tests/workday-pages.test.ts builds both states).
  */
-export const WORKDAY_LISTED: boolean = false;
+export const WORKDAY_LISTED: boolean = true;
 
 /** The fixed pages a sitemap names: all of them, less the working-day benchmark's two while it is not listed. */
 export const listedFixedPages = (workdayListed: boolean = WORKDAY_LISTED): string[] =>

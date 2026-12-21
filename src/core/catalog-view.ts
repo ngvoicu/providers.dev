@@ -6,6 +6,8 @@ import { PARAMS, serializeQuery } from "./query.ts";
 import { rowHtml, tableHead } from "./render/row.ts";
 import type { CanonicalModel, Facets, Page } from "./resources.ts";
 import type { Meta } from "./schema.ts";
+import { WORKDAY_LISTED } from "./crawl.ts";
+import { WORKDAY } from "./workday-view.ts";
 import { TEAM_OFFER } from "./owner.ts";
 
 export interface Envelope<T> extends Page<T> { meta: { dataset_version: string; generated_at: string; upstream_fetched_at: string } }
@@ -33,7 +35,7 @@ export function apiLink(path: string): string {
 /** Parameters the form never carries: a new filter starts again at the first page. */
 const NOT_CARRIED: readonly (keyof Query)[] = ["offset"];
 
-export function catalogHtml(result: Envelope<Summary>, query: Query, facets: Facets, meta: Meta, url: URL, today: Today): string {
+export function catalogHtml(result: Envelope<Summary>, query: Query, facets: Facets, meta: Meta, url: URL, today: Today, workdayListed: boolean = WORKDAY_LISTED): string {
   const value = (name: keyof Query): string => e(Array.isArray(query[name]) ? (query[name] as string[]).join(",") : String(query[name] ?? ""));
   // Every control registers its name as it is written; each other declared parameter of the query is carried in a hidden input.
   const controls = new Set<keyof Query>();
@@ -57,7 +59,7 @@ export function catalogHtml(result: Envelope<Summary>, query: Query, facets: Fac
   const providerNames = Object.fromEntries(facets.providers.map((provider) => [provider.id, provider.name]));
   return `<header class="home-head"><h1>AI models as each provider exposes them</h1>
     <p class="lead">Context window, maximum output, price and prompt caching for every model, at every provider and for each way in. Built on <a href="https://models.dev">models.dev</a>${meta.pi.snapshot ? ` and <a href="/docs/methodology/#pi">Pi's model catalog</a>` : ""}, with our own <a href="/?origin=modified,added">corrections and measurements</a> on top. Each quantity has one value; <a href="/docs/methodology/#safe-values">a warning</a> marks where its sources disagree.</p>
-    <p class="facts-line muted"><span>${exact(meta.counts.entries)} entries</span><span><a href="/?origin=modified,added">${exact(facets.evidence_entries)} corrected or evaluated</a></span><span>${exact(meta.counts.providers)} providers, <a href="/?access=subscription">${exact(facets.subscription_providers)} by subscription</a></span><span><a href="/models/">${exact(meta.counts.models)} models</a></span><span><a href="/evidence/#cache">${exact(meta.counts.cache_evaluations)} cache evaluations</a></span><span>Updated ${e(meta.generated_at.slice(0, 10))}</span></p>
+    <p class="facts-line muted"><span>${exact(meta.counts.entries)} entries</span><span><a href="/?origin=modified,added">${exact(facets.evidence_entries)} corrected or evaluated</a></span><span>${exact(meta.counts.providers)} providers, <a href="/?access=subscription">${exact(facets.subscription_providers)} by subscription</a></span><span><a href="/models/">${exact(meta.counts.models)} models</a></span><span><a href="/evidence/#cache">${exact(meta.counts.cache_evaluations)} cache evaluations</a></span>${workdayListed ? `<span><a href="${WORKDAY}">Working-day benchmark</a></span>` : ""}<span>Updated ${e(meta.generated_at.slice(0, 10))}</span></p>
     <p class="offer-line muted">From Gabriel Voicu, who maintains providers.dev: <a href="${TEAM_OFFER.href}">${TEAM_OFFER.label}</a>.</p></header>
     <form id="filters" class="mt-5" role="search" aria-label="Filter entries" method="get">
       <label class="search block"><span class="sr-only">Search</span><input type="search" ${named("q")} value="${value("q")}" placeholder="Search models, providers and families" autocomplete="off" spellcheck="false"><kbd class="hidden sm:block">/</kbd></label>

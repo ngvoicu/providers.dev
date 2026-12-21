@@ -370,6 +370,8 @@ describe("Provimux's pages", () => {
     expect(body.replace(/\s+/g, " ")).toContain("Setup and workshops for teams, with or without Provimux: <a href={TEAM_OFFER.href}>ngvoicu.dev/consulting</a>.");
     expect(body).not.toMatch(/cost audit|llm-cost-audit/i);
     expect(layout).toContain('<li><a href="https://github.com/sponsors/ngvoicu">Sponsor on GitHub</a></li>');
+    expect(layout).toContain('<li><a href="https://providers.dev/benchmarks/working-day/">Working-day benchmark</a></li>');
+    expect(home).toContain('<a href="https://providers.dev/benchmarks/working-day/">the working-day benchmark on providers.dev</a>');
   });
 
   it("promises what the product does: estimates, a cache the provider keeps, a refresh, and a management key before the first sign-in", () => {

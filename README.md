@@ -795,13 +795,10 @@ Provimux", what did not run, the caveats, the setups, the prices and the raw dat
 (`src/pages/reference-content/docs/working-day.astro`, in the API at `/api/v1/docs/working-day`) with the margin in
 force and each scenario set into its two slots (`<div data-workday="margin">`, `"scenarios"`) from the API. With no
 benchmark file the index and the methodology are still built and say that no run is published; a run's page exists
-once its row is in the API's index. Nothing of the site names the pages until the benchmark's reliability proof is
-green (the owner: nothing is promoted before the proof): they are built and answer at their addresses, and are in no
-menu, not on the home page, in no sitemap and not in `llms.txt`, and no search engine is to index them: each page
-has the robots meta `noindex`, and every file under `/benchmarks/` (the pages and their markdown twins) is served
-with `X-Robots-Tag: noindex`. One switch holds the sitemaps, `llms.txt` and the `noindex`, `WORKDAY_LISTED` in
-`src/core/crawl.ts` (now `false`): the build, the pages and `llms.txt` read it, and the task that links the pages
-turns it on, which takes all three away at once. A setup (an arm) keeps one colour in every run: its place among its scenario's own
+once its row is in the API's index. One switch holds the sitemaps, `llms.txt`, the home page link and the `noindex`
+(robots meta and `X-Robots-Tag: noindex` on every file under `/benchmarks/`), `WORKDAY_LISTED` in `src/core/crawl.ts`
+(now `true`, once a qualifying run on released versions is live): the build, the pages, the home view and `llms.txt`
+read it. A setup (an arm) keeps one colour in every run: its place among its scenario's own
 arms (`--wd-2` to `--wd-5` in `src/styles/global.css`, the first a grey); a dashed line is a setup through Provimux
 or a settings variant, and amber is kept for a cold cache and a failed check, always beside the word.
 `tests/workday-pages.test.ts` builds them on run 1 and on a publication with no file, listed and not listed.

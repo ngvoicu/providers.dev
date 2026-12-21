@@ -193,8 +193,10 @@ describe("pi-cache-keeper's page", () => {
     ]) expect(home, words).toContain(words);
     expect(works.match(/https:\/\/provimux\.providers\.dev\//g)).toHaveLength(1);
     for (const words of ["answered by", "105.0.9", "105.0.13", "105.1.2", "8.1.17-pmx", "provimux:bridge:v4", "/provimux-refresh", "Works well with"]) expect([text, works].join(" "), words).not.toContain(words);
-    // The site's footer lists providers.dev's other product, as every product site's footer does.
+    // The site's footer lists providers.dev's other product, as every product site's footer does, plus the working-day benchmark.
     expect(layout).toContain('<li><a href="https://provimux.providers.dev/">Provimux</a></li>');
+    expect(layout).toContain('<li><a href="https://providers.dev/benchmarks/working-day/">Working-day benchmark</a></li>');
+    expect(home).toContain('<a href="https://providers.dev/benchmarks/working-day/">the working-day benchmark on providers.dev</a>');
     // GitHub Sponsors is one line in the footer.
     expect(layout).toContain('<li><a href="https://github.com/sponsors/ngvoicu">Sponsor on GitHub</a></li>');
   });

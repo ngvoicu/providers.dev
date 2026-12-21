@@ -6,6 +6,7 @@ import { sync } from "../scripts/lib/sync.ts";
 import { handleApi } from "../src/core/api.ts";
 import { LIFETIME_KNOWN, lifetimeChoice, lifetimeOptions } from "../src/core/catalog-filters.ts";
 import { catalogHtml, type Envelope } from "../src/core/catalog-view.ts";
+import { WORKDAY_LISTED } from "../src/core/crawl.ts";
 import { CorrectionSchema, DocumentationSchema, FacetsSchema, one, pageOf } from "../src/core/contract.ts";
 import type { Summary } from "../src/core/entries.ts";
 import { escapeHtml, modelHref, providerHref } from "../src/core/format.ts";
@@ -218,7 +219,7 @@ describe("API response boundary", () => {
     expect(lead).toBe('Context window, maximum output, price and prompt caching for every model, at every provider and for each way in. Built on <a href="https://models.dev">models.dev</a>, with our own <a href="/?origin=modified,added">corrections and measurements</a> on top. Each quantity has one value; <a href="/docs/methodology/#safe-values">a warning</a> marks where its sources disagree.');
     const facts = html.match(/<p class="facts-line muted">([\s\S]*?)<\/p>/)![1]!;
     const n = (value: number) => value.toLocaleString("en-US");
-    expect(facts).toBe(`<span>${n(meta.counts.entries)} entries</span><span><a href="/?origin=modified,added">${n(facets.evidence_entries)} corrected or evaluated</a></span><span>${n(meta.counts.providers)} providers, <a href="/?access=subscription">${n(facets.subscription_providers)} by subscription</a></span><span><a href="/models/">${n(meta.counts.models)} models</a></span><span><a href="/evidence/#cache">${n(meta.counts.cache_evaluations)} cache evaluations</a></span><span>Updated ${meta.generated_at.slice(0, 10)}</span>`);
+    expect(facts).toBe(`<span>${n(meta.counts.entries)} entries</span><span><a href="/?origin=modified,added">${n(facets.evidence_entries)} corrected or evaluated</a></span><span>${n(meta.counts.providers)} providers, <a href="/?access=subscription">${n(facets.subscription_providers)} by subscription</a></span><span><a href="/models/">${n(meta.counts.models)} models</a></span><span><a href="/evidence/#cache">${n(meta.counts.cache_evaluations)} cache evaluations</a></span>${WORKDAY_LISTED ? '<span><a href="/benchmarks/working-day/">Working-day benchmark</a></span>' : ""}<span>Updated ${meta.generated_at.slice(0, 10)}</span>`);
     // Under the facts, on the first screen: what the owner offers teams, by the one address and label of
     // src/core/owner.ts. GitHub Sponsors is in the footer, beside Contributing.
     expect(TEAM_OFFER).toEqual({ href: "https://ngvoicu.dev/consulting/", label: "Setup and workshops for teams" });
