@@ -709,8 +709,10 @@ into `dist/` (the steps are at the top of `scripts/og-card.ts`); make it again w
   `commit <sha>`) and the same dataset, and the live `/api/v1/meta` reports no failed import and a `generated_at` of
   the same UTC day (`scripts/lib/deploy-gate.ts`; its log says why). The first scheduled run of a day therefore
   deploys: a built page marks evidence stale by the day it was built. Only
-  one run is active at a time; each checks out `main` as it is when it starts, and a snapshot that meets a newer commit
-  is put on top of it before the push. The snapshot is committed on GitHub, so a clone pulls from GitHub before any
+  one run is active at a time; each checks out `main` as it is when it starts. If another commit reaches `main`
+  before a snapshot push, the run stops without rebasing or deploying an older build, so the newer commit builds and
+  deploys on its own run and the next scheduled or manual run imports cleanly on top of it. The snapshot is committed on
+  GitHub, so a clone pulls from GitHub before any
   work.
 - **The copy on the owner's Forgejo server:** it follows GitHub by itself. `.forgejo/workflows/follow-github.yml`
   ("Follow GitHub") runs there every hour, at minute 03 (UTC), and by hand. It fetches `main` from GitHub and

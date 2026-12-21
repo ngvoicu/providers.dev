@@ -41,6 +41,70 @@ export interface GateDecision {
   reason: string;
 }
 
+const SHA_RE = /^[0-9a-f]{40}$/;
+
+export interface CommitGuardInput {
+  /** Repository HEAD commit (`git rev-parse HEAD`). */
+  head: string;
+  /** Explicit built commit SHA (`BUILT_COMMIT` or `BUILT`), when provided. */
+  built?: string | undefined;
+  /** Whether the snapshot step committed a new commit that must be named in `built`. */
+  committed?: boolean | undefined;
+  /** Checkout commit SHA recorded before sync and build (`steps.checkout.outputs.commit`), when provided. */
+  checkout?: string | undefined;
+  /** First parent of HEAD (`git rev-parse HEAD^`), required when both `committed` and `checkout` are set. */
+  headParent?: string | undefined;
+}
+
+export type CommitGuardResult =
+  | { ok: true; commit: string }
+  | { ok: false; reason: string };
+
+/**
+ * Verify that the built artifact's commit matches repository HEAD and was never rebased after build:
+ * - `head` must be a valid 40-character lowercase hex SHA;
+ * - when `committed` is true, `built` must be present and equal `head`;
+ * - whenever `built` is provided, it must equal `head`;
+ * - when `checkout` is provided, an uncommitted run must still be on `checkout` (`head === checkout`), and a
+ *   committed snapshot must sit directly on top of `checkout` (`headParent === checkout`).
+ */
+export function verifyBuiltCommit(input: CommitGuardInput): CommitGuardResult {
+  const head = input.head.trim();
+  if (!SHA_RE.test(head)) {
+    return { ok: false, reason: `HEAD commit is not a 40-character hex SHA (${JSON.stringify(head)})` };
+  }
+  const built = input.built?.trim() ?? "";
+  if (input.committed && !built) {
+    return { ok: false, reason: "a snapshot was committed, but no built commit SHA was provided" };
+  }
+  if (built) {
+    if (!SHA_RE.test(built)) {
+      return { ok: false, reason: `built commit is not a 40-character hex SHA (${JSON.stringify(built)})` };
+    }
+    if (built !== head) {
+      return { ok: false, reason: `built commit ${built} does not match HEAD ${head}: refusing to deploy a stale build` };
+    }
+  }
+  const checkout = input.checkout?.trim() ?? "";
+  if (checkout) {
+    if (!SHA_RE.test(checkout)) {
+      return { ok: false, reason: `checkout commit is not a 40-character hex SHA (${JSON.stringify(checkout)})` };
+    }
+    if (input.committed) {
+      const parent = input.headParent?.trim() ?? "";
+      if (!SHA_RE.test(parent)) {
+        return { ok: false, reason: `HEAD parent commit is not a 40-character hex SHA (${JSON.stringify(parent)})` };
+      }
+      if (parent !== checkout) {
+        return { ok: false, reason: `committed HEAD ${head} has parent ${parent}, not checkout commit ${checkout}: refusing to deploy a rebased tree without rebuilding` };
+      }
+    } else if (head !== checkout) {
+      return { ok: false, reason: `HEAD ${head} moved away from checkout commit ${checkout} without a snapshot commit: refusing to deploy` };
+    }
+  }
+  return { ok: true, commit: head };
+}
+
 /** The message a deploy gives its Worker version, and the one the gate reads back. */
 export const deployMessage = (commit: string): string => `commit ${commit}`;
 export const commitOfMessage = (message: unknown): string | null => {

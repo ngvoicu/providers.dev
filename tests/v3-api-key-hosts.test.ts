@@ -424,4 +424,86 @@ describe("3. Live published V3 9-pair golden parity, determinism & host-only dat
     expect(together2.meta.dataset_version).toBe(meta2.dataset_version);
     expect(together2.data).toEqual(together1.data);
   }, 120_000);
+
+  it("reports request warnings once on host-validation failure while keeping the earlier request-error branch intact", () => {
+    const makeMinimalData = (opts: { requestError?: boolean }) => {
+      const dir = tempDataDir();
+      mkdirSync(join(dir, "upstream", "providers"), { recursive: true });
+      mkdirSync(join(dir, "authored", "provider-docs"), { recursive: true });
+      copyFileSync(join(DATA, "upstream/meta.json"), join(dir, "upstream/meta.json"));
+      copyFileSync(join(DATA, "upstream/providers/deepseek.json"), join(dir, "upstream/providers/deepseek.json"));
+      for (const file of ["access.yaml", "routes.yaml", "catalog-rules.yaml"]) {
+        copyFileSync(join(DATA, "authored", file), join(dir, "authored", file));
+      }
+      // Unmatched provider-docs request entry triggers a request warning (`provider-docs-orphan`).
+      writeFileSync(
+        join(dir, "authored/provider-docs/deepseek-test.yaml"),
+        stringifyYaml({
+          id: "deepseek-test-docs",
+          name: "DeepSeek test docs",
+          providers: ["deepseek"],
+          pages: {
+            thinking: { url: "https://api-docs.deepseek.com/guides/reasoning_model", read: "2026-12-21" },
+          },
+          models: {},
+          request: {
+            "chat-completions": {
+              page: "thinking",
+              api_version: "v1",
+              models: {
+                "nonexistent-model": { row: "Nonexistent Model", thinking_types: { adaptive: true } },
+              },
+            },
+          },
+        }),
+      );
+      // Host assignment without catalog evidence triggers resolveApiKeyHosts failure.
+      writeFileSync(
+        join(dir, "authored/api-key-hosts.yaml"),
+        stringifyYaml({
+          deepseek: {
+            hosts: [{ host: "missing.deepseek.com", reason: "regression test host validation failure" }],
+          },
+        }),
+      );
+      if (opts.requestError) {
+        writeFileSync(
+          join(dir, "authored/request-apis.yaml"),
+          stringifyYaml({
+            "ghost-provider": {
+              "chat-completions": {
+                api_version: "v1",
+                reason: "regression test request-api-orphan error",
+                evidence: [{ kind: "documented", url: "https://api-docs.deepseek.com/", date: "2026-12-21", note: "test" }],
+              },
+            },
+          }),
+        );
+      }
+      return dir;
+    };
+
+    const at = () => new Date("2026-12-21T16:00:00.000Z");
+
+    // Combined request warning + host validation failure: warning must appear exactly once.
+    const hostFailure = publish({ dataDir: makeMinimalData({}), rootDir: ROOT, now: at, v3: true });
+    expect(hostFailure.ok).toBe(false);
+    expect(hostFailure.errors.some((e) => e.includes("missing.deepseek.com"))).toBe(true);
+    const orphanWarnings = hostFailure.issues.filter(
+      (issue) => issue.code === "provider-docs-orphan" && issue.target === "deepseek-test-docs#request.chat-completions.nonexistent-model",
+    );
+    expect(orphanWarnings).toHaveLength(1);
+
+    // Earlier request-error branch still stops before host validation and returns request issues once.
+    const requestFailure = publish({ dataDir: makeMinimalData({ requestError: true }), rootDir: ROOT, now: at, v3: true });
+    expect(requestFailure.ok).toBe(false);
+    expect(requestFailure.errors.some((e) => e.includes("request-apis.yaml#ghost-provider"))).toBe(true);
+    expect(requestFailure.errors.some((e) => e.includes("missing.deepseek.com"))).toBe(false);
+    expect(
+      requestFailure.issues.filter(
+        (issue) => issue.code === "provider-docs-orphan" && issue.target === "deepseek-test-docs#request.chat-completions.nonexistent-model",
+      ),
+    ).toHaveLength(1);
+    expect(requestFailure.issues.filter((issue) => issue.code === "request-api-orphan")).toHaveLength(1);
+  });
 });

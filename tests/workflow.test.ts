@@ -1,7 +1,7 @@
 // The step of the Publish workflow that commits the imported data, run as GitHub runs it (bash -e) in a scratch
 // repository with a bare remote. git commit and git push are real; nothing leaves the temporary folder.
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
@@ -219,9 +219,11 @@ describe("the warning about Pi providers not matched yet", () => {
 describe("a run that finds nothing new", () => {
   const withOutput = (dir: string) => {
     const output = join(dir, "..", "github-output");
+    const summary = join(dir, "..", "github-summary.md");
     writeFileSync(output, "");
-    const env: Record<string, string | undefined> = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", PI_REVISION7: "", GITHUB_OUTPUT: output };
-    return { output, run: () => spawnSync("bash", ["-e", "-c", keep], { cwd: dir, encoding: "utf8", env }) };
+    writeFileSync(summary, "");
+    const env: Record<string, string | undefined> = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", PI_REVISION7: "", GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: summary };
+    return { output, summary, run: () => spawnSync("bash", ["-e", "-c", keep], { cwd: dir, encoding: "utf8", env }) };
   };
 
   it("commits nothing and says so in its outputs; a run that commits gives the commit it built", () => {
@@ -236,7 +238,7 @@ describe("a run that finds nothing new", () => {
     expect(readFileSync(output, "utf8")).toContain(`built=${git(dir, "rev-parse", "HEAD").trim()}\ncommitted=true\n`);
   });
 
-  it("puts its snapshot on top of a commit that reached main after the checkout, and pushes", () => {
+  it("fails closed without rebasing, pushing, or recording built when a newer commit reached main after checkout", () => {
     const dir = checkout(false);
     // Another clone pushes a commit to main meanwhile.
     const other = join(dir, "..", "other");
@@ -248,11 +250,18 @@ describe("a run that finds nothing new", () => {
     git(other, "add", "-A");
     git(other, "commit", "-q", "-m", "code");
     git(other, "push", "-q", "origin", "main");
+    const remoteBefore = git(other, "rev-parse", "HEAD").trim();
+
     write(dir, "data/upstream/providers/a.json", '{"changed":true}\n');
-    const result = withOutput(dir).run();
-    expect(result.status, result.stderr).toBe(0);
-    expect(git(dir, "log", "-3", "--format=%s").trim().split("\n")).toEqual(["sync: models.dev e06a33e", "code", "start"]);
-    expect(git(dir, "rev-parse", "HEAD")).toBe(git(dir, "rev-parse", "origin/main"));
+    const { output, summary, run } = withOutput(dir);
+    const result = run();
+    expect(result.status).not.toBe(0);
+    expect(result.stdout).toContain("::error title=Snapshot push rejected::");
+    expect(readFileSync(output, "utf8")).toBe("");
+    expect(readFileSync(summary, "utf8")).toContain("`blocked`");
+    // Remote main is untouched (still at the intervening commit) and local HEAD was never rebased onto it.
+    expect(git(other, "ls-remote", "origin", "refs/heads/main").split(/\s+/)[0]).toBe(remoteBefore);
+    expect(git(dir, "log", "-2", "--format=%s").trim().split("\n")).toEqual(["sync: models.dev e06a33e", "start"]);
   });
 });
 
@@ -331,5 +340,109 @@ describe("build-data.ts GitHub Actions warnings and check.yml offline flag", () 
     const buildData = readFileSync(join(ROOT, "scripts/build-data.ts"), "utf8");
     expect(buildData).toContain('issue.level === "warning" && process.env.GITHUB_ACTIONS === "true"');
     expect(buildData).toContain("::warning title=");
+  });
+});
+
+describe("Publish workflow safety invariants and deploy outcomes", () => {
+  const deployStep = steps.find((step) => step.name === "Deploy to Cloudflare")!;
+  const gateStep = steps.find((step) => step.name === "Decide whether to deploy")!;
+
+  const runDeploy = (dir: string, extraEnv: Record<string, string>) => {
+    const bin = join(dir, "..", "bin");
+    mkdirSync(bin, { recursive: true });
+    const marker = join(dir, "..", "wrangler-args.txt");
+    const npx = join(bin, "npx");
+    writeFileSync(npx, `#!/bin/sh\nprintf '%s\\n' "$*" > "${marker}"\n`);
+    chmodSync(npx, 0o755);
+    const output = join(dir, "..", "deploy-output");
+    const summary = join(dir, "..", "deploy-summary.md");
+    writeFileSync(output, "");
+    writeFileSync(summary, "");
+    const result = spawnSync("bash", ["-e", "-c", deployStep.run!], {
+      cwd: dir,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        GIT_CONFIG_GLOBAL: "/dev/null",
+        GIT_CONFIG_NOSYSTEM: "1",
+        PATH: `${bin}:${process.env.PATH ?? ""}`,
+        CLOUDFLARE_API_TOKEN: "",
+        CLOUDFLARE_ACCOUNT_ID: "",
+        SYNC_OUTCOME: "success",
+        GITHUB_OUTPUT: output,
+        GITHUB_STEP_SUMMARY: summary,
+        ...extraEnv,
+      },
+    });
+    return {
+      result,
+      output: readFileSync(output, "utf8"),
+      summary: readFileSync(summary, "utf8"),
+      wranglerArgs: existsSync(marker) ? readFileSync(marker, "utf8").trim() : null,
+    };
+  };
+
+  it("never rebases or force-pushes in publish.yml, wires BUILT_COMMIT and CHECKOUT_COMMIT into deploy-gate, and keeps check.yml PR-safe", () => {
+    const publishText = readFileSync(join(ROOT, ".github/workflows/publish.yml"), "utf8");
+    const executableLines = publishText.split("\n").filter((line) => !line.trim().startsWith("#")).join("\n");
+    expect(executableLines).not.toMatch(/\bgit\s+pull\b/);
+    expect(executableLines).not.toMatch(/\bgit\s+rebase\b/);
+    expect(executableLines).not.toMatch(/\bgit\s+push\b[^\n]*(?:--force|-f\b)/);
+
+    expect(steps[0]!.id).toBe("checkout");
+    expect(gateStep.env?.BUILT_COMMIT).toBe("${{ steps.keep.outputs.built }}");
+    expect(gateStep.env?.CHECKOUT_COMMIT).toBe("${{ steps.checkout.outputs.commit }}");
+
+    const checkDoc = parse(readFileSync(join(ROOT, ".github/workflows/check.yml"), "utf8")) as {
+      permissions?: Record<string, string>;
+      jobs: { check: { steps: Step[] } };
+    };
+    expect(checkDoc.permissions).toEqual({ contents: "read" });
+    expect(checkDoc.jobs.check.steps[0]?.with?.["persist-credentials"]).toBe(false);
+    const checkRaw = readFileSync(join(ROOT, ".github/workflows/check.yml"), "utf8");
+    expect(checkRaw).not.toContain("secrets.");
+    expect(checkRaw).not.toContain("wrangler deploy");
+  });
+
+  it("emits an explicit warning and distinct summary outcome when Cloudflare deploy credentials are absent (fork-safe)", () => {
+    const dir = checkout(false);
+    const head = git(dir, "rev-parse", "HEAD").trim();
+    const { result, output, summary, wranglerArgs } = runDeploy(dir, { BUILT: head });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain("::warning title=Deploy skipped (missing Cloudflare credentials)::");
+    expect(result.stdout).toContain("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID");
+    expect(output).toBe("outcome=skipped-missing-credentials\n");
+    expect(summary).toContain("`skipped-missing-credentials`");
+    expect(summary).toContain(head);
+    expect(wranglerArgs).toBeNull();
+  });
+
+  it("refuses to deploy when BUILT != git rev-parse HEAD, even when credentials are present or absent", () => {
+    const dir = checkout(false);
+    const wrong = "f".repeat(40);
+    const credentialSets: Record<string, string>[] = [{}, { CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ACCOUNT_ID: "acct" }];
+    for (const creds of credentialSets) {
+      const { result, wranglerArgs } = runDeploy(dir, { BUILT: wrong, ...creds });
+      expect(result.status).not.toBe(0);
+      expect(result.stdout).toContain("::error title=Deploy commit mismatch::");
+      expect(wranglerArgs).toBeNull();
+    }
+  });
+
+  it("deploys matching HEAD with commit message and distinguishes deployed vs deployed-last-good outcomes", () => {
+    const dir = checkout(false);
+    const head = git(dir, "rev-parse", "HEAD").trim();
+
+    const normal = runDeploy(dir, { BUILT: head, CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ACCOUNT_ID: "acct", SYNC_OUTCOME: "success" });
+    expect(normal.result.status, normal.result.stderr).toBe(0);
+    expect(normal.wranglerArgs).toBe(`wrangler deploy --message commit ${head}`);
+    expect(normal.output).toBe("outcome=deployed\n");
+    expect(normal.summary).toContain("`deployed`");
+
+    const lastGood = runDeploy(dir, { BUILT: head, CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ACCOUNT_ID: "acct", SYNC_OUTCOME: "failure" });
+    expect(lastGood.result.status, lastGood.result.stderr).toBe(0);
+    expect(lastGood.wranglerArgs).toBe(`wrangler deploy --message commit ${head}`);
+    expect(lastGood.output).toBe("outcome=deployed-last-good\n");
+    expect(lastGood.summary).toContain("`deployed-last-good`");
   });
 });

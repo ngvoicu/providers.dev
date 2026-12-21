@@ -12,8 +12,9 @@ name: Publish
 # push or a run by hand always deploys. The same commit gives another dataset on the day a dated price takes effect
 # (src/core/price-at.ts), and the first run of a day redeploys so that the built pages' stale marks are that day's.
 # One run is active at a time, and each checks out main as it is when the run starts, not as it was when the run was
-# queued, so a run that waited behind another starts from that run's snapshot. A snapshot that meets a newer commit
-# on main is put on top of it before the push.
+# queued, so a run that waited behind another starts from that run's snapshot. If main advances after checkout, the
+# snapshot push fails closed without rebasing or deploying an older build: the push run builds and deploys the newer
+# main commit, and the next scheduled or manual run imports cleanly on top of it.
 # A failed import never unpublishes anything: the build then uses the last good snapshot in the repository,
 # and the site says that the last sync failed.
 # Runs on GitHub only. A mirror that reads .github/workflows/ skips the job, so only one place commits a snapshot
@@ -53,6 +54,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        id: checkout
         with:
           # main as it is now: a run queued behind another starts from that run's snapshot, not from the commit it was
           # queued on.
@@ -158,14 +160,28 @@ jobs:
             # data/pi/ exists once a pi import has succeeded; a repository that never held one has nothing to add.
             if [ -d data/pi ]; then git add data/pi; fi
             git commit -m "$message"
-            # The commit whose tree was built and tested, for the deploy's record.
-            echo "built=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT:-/dev/null}"
-            echo "committed=true" >> "${GITHUB_OUTPUT:-/dev/null}"
+            head="$(git rev-parse HEAD)"
             if ! git push; then
-              # A commit reached main after the checkout. The snapshot touches only data/, so it goes on top of it.
-              git pull --rebase origin main
-              git push
+              echo "::error title=Snapshot push rejected::Could not fast-forward main after building $head. Refusing to rebase or deploy an artifact built from an older tree; the newer main commit builds on its own run and the next scheduled or manual Publish run will re-import on top of it."
+              if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+                {
+                  echo "### Deploy"
+                  echo ""
+                  echo "- **Outcome:** \`blocked\` — \`git push\` for \`$head\` was rejected because \`main\` changed after checkout. Refusing to rebase or deploy without rebuilding."
+                  echo ""
+                } >> "$GITHUB_STEP_SUMMARY"
+              fi
+              exit 1
             fi
+            pushed="$(git rev-parse HEAD)"
+            upstream_head="$(git rev-parse @{u})"
+            if [ "$pushed" != "$head" ] || [ "$upstream_head" != "$pushed" ]; then
+              echo "::error title=Snapshot commit mismatch::HEAD ($pushed) or upstream ($upstream_head) differs from the built commit ($head); refusing to deploy."
+              exit 1
+            fi
+            # Record the commit only after the fast-forward push succeeded and matches the built tree.
+            echo "built=$pushed" >> "${GITHUB_OUTPUT:-/dev/null}"
+            echo "committed=true" >> "${GITHUB_OUTPUT:-/dev/null}"
           else
             echo "Nothing new: no commit."
             echo "committed=false" >> "${GITHUB_OUTPUT:-/dev/null}"
@@ -188,22 +204,59 @@ jobs:
           PART_DOCS: ${{ steps.sync.outputs.docs }}
           PART_LITELLM: ${{ steps.sync.outputs.litellm }}
           COMMITTED: ${{ steps.keep.outputs.committed }}
-          BUILT: ${{ steps.keep.outputs.built }}
+          BUILT_COMMIT: ${{ steps.keep.outputs.built }}
+          CHECKOUT_COMMIT: ${{ steps.checkout.outputs.commit }}
         run: node scripts/deploy-gate.ts
 
       - name: Deploy to Cloudflare
+        id: deploy
         if: steps.gate.outputs.deploy == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           BUILT: ${{ steps.gate.outputs.built }}
+          SYNC_OUTCOME: ${{ steps.sync.outcome }}
         run: |
+          head="$(git rev-parse HEAD)"
+          if [ -z "$BUILT" ] || [ "$BUILT" != "$head" ]; then
+            echo "::error title=Deploy commit mismatch::Refusing to deploy: BUILT ($BUILT) does not match HEAD ($head)."
+            exit 1
+          fi
           missing=""
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then missing="CLOUDFLARE_API_TOKEN"; fi
           if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then missing="${missing:+$missing and }CLOUDFLARE_ACCOUNT_ID"; fi
-          if [ -n "$missing" ]; then echo "Secret not set: $missing. Built and tested, not deployed."; exit 0; fi
+          if [ -n "$missing" ]; then
+            echo "::warning title=Deploy skipped (missing Cloudflare credentials)::Secret not set: $missing. Built and tested commit $BUILT, not deployed."
+            echo "outcome=skipped-missing-credentials" >> "${GITHUB_OUTPUT:-/dev/null}"
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              {
+                echo "### Deploy"
+                echo ""
+                echo "- **Outcome:** \`skipped-missing-credentials\` — Secret not set: $missing. Built and tested, not deployed."
+                echo "- **Commit:** \`$BUILT\`"
+                echo ""
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 0
+          fi
           # The version's message names the commit it was built from: the next scheduled run reads it back.
           npx wrangler deploy --message "commit $BUILT"
+          outcome="deployed"
+          note="Deployed to Cloudflare."
+          if [ "${SYNC_OUTCOME:-}" = "failure" ]; then
+            outcome="deployed-last-good"
+            note="Deployed last-good snapshot to Cloudflare after a failed import; the job reports the import failure next."
+          fi
+          echo "outcome=$outcome" >> "${GITHUB_OUTPUT:-/dev/null}"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            {
+              echo "### Deploy"
+              echo ""
+              echo "- **Outcome:** \`$outcome\` — $note"
+              echo "- **Commit:** \`$BUILT\`"
+              echo ""
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Report a failed import
         if: steps.sync.outcome == 'failure'

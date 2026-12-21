@@ -518,7 +518,7 @@ export function publish(input: PublishOptions): PublishReport {
   });
   if (resolvedApiKeyHosts.errors.length > 0) {
     errors.push(...resolvedApiKeyHosts.errors);
-    return { ok: false, errors, issues: [...issues, ...request.issues], pi: pi.state };
+    return { ok: false, errors, issues, pi: pi.state };
   }
 
   const draft = withPi(buildIndex(catalog, "", generatedAt, upstream.meta.fetched_at));
