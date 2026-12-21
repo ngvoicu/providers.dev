@@ -1,28 +1,13 @@
-// The files of a publication that the Worker does not read as files: the stored exports (an export's text after the
-// head that names the publication, src/core/gzip-export.ts) and the parts of its bundle (src/core/bundle.ts),
+// The files of a publication that the Worker does not read as files: the parts of its bundle (src/core/bundle.ts),
 // written into data/published/bundle/ and placed in worker/generated/, from where the Worker imports them.
-import { constants, crc32, deflateRawSync } from "node:zlib";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ApiData } from "../../src/core/api.ts";
 import { BUNDLE_FILES, fromBundle, fromWorkerBundle, type BundleData, type BundleParts, type BundleRow } from "../../src/core/bundle.ts";
 import { catalogRow } from "../../src/core/catalog-row.ts";
 import type { Summary } from "../../src/core/entries.ts";
-import { exportFrame, type ExportFrame } from "../../src/core/gzip-export.ts";
 import { readingDirectory } from "../../src/core/v3/api.ts";
 import { WORKER_INDEX_FILE, writeWorkerIndex, type V3Index } from "../../src/core/v3/worker-index.ts";
-
-/**
- * An export's stored file and its frame (src/core/gzip-export.ts): the deflate data of the text after `head`, ending
- * with a sync flush, and the prefix and trailer the Worker sends around it, made of the head and of the whole text's
- * CRC-32 and length. The same text gives the same file.
- */
-export function storedExport(text: string, head: string): { stored: Buffer; frame: ExportFrame } {
-  if (!text.startsWith(head)) throw new Error("The export does not begin with the head the Worker writes.");
-  const whole = Buffer.from(text, "utf8");
-  const stored = deflateRawSync(Buffer.from(text.slice(head.length), "utf8"), { level: 9, finishFlush: constants.Z_SYNC_FLUSH });
-  return { stored, frame: exportFrame(head, crc32(whole), whole.length) };
-}
 
 /** The folder of the bundle's parts in a published folder. */
 export const bundleDir = (published: string): string => join(published, "bundle");

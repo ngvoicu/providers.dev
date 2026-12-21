@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { DocumentationSchema, one } from "../src/core/contract.ts";
-import { openapi } from "../src/core/openapi.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import { ROOT } from "./helpers.ts";
 import { initPagesFixture, type PagesFixture } from "./pages-fixtures.ts";
@@ -38,7 +37,7 @@ describe("API response boundary", () => {
     expect(source).not.toContain("limit-value");
   });
 
-  it("serves the five reference documents, and only those, in the API, the OpenAPI document and on the site", async () => {
+  it("serves the five reference documents, and only those, in the API and on the site", async () => {
     expect([...DOCUMENTS]).toEqual(["methodology", "licensing", "contributing", "support", "working-day"]);
     for (const name of DOCUMENTS) expect((await api(`/api/v1/docs/${name}`)).status, name).toBe(200);
     // Two have their page elsewhere: support on provimux.providers.dev, working-day with the benchmark's pages.
@@ -54,9 +53,6 @@ describe("API response boundary", () => {
     }
     for (const name of ["api", "contributors", "CONTRIBUTING"]) expect((await api(`/api/v1/docs/${name}`)).status, name).toBe(404);
     expect((await page("/docs/contributors/")).status).toBe(404);
-    const operation = (openapi() as unknown as { paths: Record<string, { get: { description: string; parameters: { name: string; description: string }[] } }> }).paths["/api/v1/docs/{document}"]!.get;
-    expect(operation.parameters.find((param) => param.name === "document")!.description).toBe("methodology, licensing, contributing, support or working-day.");
-    expect(operation.description).toContain("The methodology, licensing, contributing and support text shown by the website, and working-day, the methodology of the working-day benchmark.");
   });
 
   it("keeps the support document in the API and renders no support page on providers.dev: its page is on provimux.providers.dev", async () => {

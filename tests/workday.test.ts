@@ -11,7 +11,6 @@ import { publish } from "../scripts/lib/publish.ts";
 import { sync, WORKDAY_REASONS } from "../scripts/lib/sync.ts";
 import { handleApi } from "../src/core/api.ts";
 import { one } from "../src/core/contract.ts";
-import { openapi } from "../src/core/openapi.ts";
 import { quotaKeys, WORKDAY_URL, WorkdayBenchmarkSchema, WorkdayFile, workdayProblems, WorkdayRunSchema, WorkdayScenarioSchema, type WorkdayBenchmark, type WorkdayRun } from "../src/core/workday.ts";
 import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
@@ -234,7 +233,7 @@ describe("/api/v1/benchmarks/working-day", () => {
     }
     const run = (await (await ask(full, `/api/v1/benchmarks/working-day/runs/${fixture().runs[0]!.id}`)).json()) as { data: Record<string, unknown> };
     expect(Object.keys(run.data)).not.toContain("meter");
-    expect(Object.keys((openapi() as { components: { schemas: { WorkdayRun: { properties: Record<string, unknown> } } } }).components.schemas.WorkdayRun.properties)).not.toContain("meter");
+    expect(Object.keys(WorkdayRunSchema.shape)).not.toContain("meter");
   });
 
   it("has no plan quota by any name, settings included: a weekly rate_limit_info with a numeric utilization in an arm's settings is refused whole", async () => {

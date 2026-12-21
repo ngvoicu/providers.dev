@@ -17,7 +17,6 @@ import { htmlToMarkdown } from "../src/core/markdown.ts";
 import { applyDocsCheck, docsEntry, mergeDocsCheckFile, parseDocsYaml, ProviderDocsFile, ProviderDocsSetCheck } from "../src/core/provider-docs.ts";
 import { checkTableDocsSet } from "../src/core/provider-docs/model-tables.ts";
 import type { FetchedDocPage } from "../src/core/provider-docs/page-text.ts";
-import { readingsOf } from "../src/core/readings.ts";
 import { entryHtml } from "../src/core/render/entry.ts";
 import { resolve } from "../src/core/resolve.ts";
 import { measuredWindow, safeValues, type EntryReading, type SafeValue } from "../src/core/safe.ts";
@@ -80,7 +79,7 @@ function stored(file: ProviderDocsFile, today: string, edit?: (body: string) => 
   return mergeDocsCheckFile({ schema: 1, sets: { [file.id]: check(file, "2026-12-12") } }, { schema: 1, sets: { [file.id]: check(file, today, edit) } }, today).file.sets[file.id]!;
 }
 
-/** The published dataset as the build makes it: entries, the provider's listing, v2 entries and readings, v1 readings, pages. */
+/** The published dataset as the build makes it: entries, the provider's listing, v3 entries and readings, pages. */
 function publish(file: ProviderDocsFile, setCheck?: ProviderDocsSetCheck, extra: { overrides?: typeof overrides; tamper?: (catalog: Catalog) => void } = {}) {
   const { catalog, issues } = resolve({
     upstream, access, overrides: extra.overrides ?? overrides, providerDocs: [file], additions: [], routes: {}, upstreamDate: "2026-12-11",
@@ -100,13 +99,11 @@ function publish(file: ProviderDocsFile, setCheck?: ProviderDocsSetCheck, extra:
     const reading = projectReading(internal, listing !== undefined);
     return { entry, internal, reading, listing };
   };
-  const v1 = (provider: string) => readingsOf({ generated_at: at, providers: [{ id: provider }], entries: index.entries.filter((s) => s.provider === provider) }, listings, [])
-    .find((item) => item.provider === provider)!.readings.find((item) => item.model === max)!;
   const summary = index.entries.find((s) => s.ref === ref)!;
   const today = { date: new Date(at), stale_after_days: 90 };
   const html = entryHtml({ model: catalog.alibaba!.models[max]!, summary, provider: index.providers.find((p) => p.id === "alibaba")!, today, cache_ages_s: CACHE_AGES_S, usedBy: { reading: v3("alibaba").reading, pi: [] } });
   const providerPage = providerHtml(index.providers.find((p) => p.id === "alibaba")!, index.entries.filter((s) => s.provider === "alibaba"), listings.find((item) => item.provider === "alibaba") ?? null, today);
-  return { catalog, issues, safe: ext(catalog.alibaba!.models[max]!).safe, x: ext(catalog.alibaba!.models[max]!), v3, v1, summary, html, markdown: htmlToMarkdown(html, { base: "https://providers.dev/entries/" + ref }), providerPage };
+  return { catalog, issues, safe: ext(catalog.alibaba!.models[max]!).safe, x: ext(catalog.alibaba!.models[max]!), v3, summary, html, markdown: htmlToMarkdown(html, { base: "https://providers.dev/entries/" + ref }), providerPage };
 }
 
 /** The words of an HTML fragment. */
@@ -194,7 +191,7 @@ describe("Qwen4-Max limits by mode", () => {
 
 describe("Qwen4-Max's input, withheld by providers.dev on Alibaba's page", () => {
   it("publishes no usable input, with Alibaba's page, date and reason, and keeps the context, the output and the dates", () => {
-    const { issues, safe, x, v3, v1 } = publish(docs());
+    const { issues, safe, x, v3 } = publish(docs());
     expect(issues.filter((issue) => issue.level === "error")).toEqual([]);
     expect(issues.filter((issue) => issue.target.startsWith(ref) && /input_window|max_output/.test(issue.target))).toEqual([]);
     expect(safe.input_window).toEqual({
@@ -226,18 +223,16 @@ describe("Qwen4-Max's input, withheld by providers.dev on Alibaba's page", () =>
       input_window: { value: null, source: "providers.dev", date: "2026-12-12" },
       max_output: { value: 262144, source: "provider-docs", date: "2026-12-12" },
     });
-    expect(v1("alibaba")).toMatchObject({ window: { value: null, from: null, at_least: false, unknown_reason: REASON.both }, max_output: { value: 262144, from: "safe" } });
   });
 
   it("leaves the token plans' limits to their own imports and listings", () => {
-    const { catalog, v3, v1 } = publish(docs());
+    const { catalog, v3 } = publish(docs());
     for (const plan of ["alibaba-token-plan", "alibaba-token-plan-cn"]) {
       const safe = ext(catalog[plan]!.models[max]!).safe;
       expect(safe.input_window, plan).toMatchObject({ value: 1000000, source: "models.dev", unknown_reason: null });
       expect(safe.input_window.sources.some((item) => item.withheld), plan).toBe(false);
       expect(v3(plan).entry.limits, plan).toMatchObject({ input_window: 1000000, max_output: 262144 });
       expect(v3(plan).entry.limit_notes.input_window.source, plan).toBe("models.dev");
-      expect(v1(plan).window, plan).toMatchObject({ value: 1000000, from: "safe" });
     }
   });
 
@@ -279,14 +274,13 @@ describe("Qwen4-Max's input, withheld by providers.dev on Alibaba's page", () =>
     expect(words(window)).not.toContain("1M");
   });
 
-  it("still fills an ordinary unknown limit from the listing, in v1, v3 and the provider page", () => {
+  it("still fills an ordinary unknown limit from the listing, in v3 and the provider page", () => {
     // The same entry with its input simply unstated: the listing's window is the figure clients and the row get.
     const blank: SafeValue = { value: null, unit: "tokens", at_least: false, scope: null, window_tokens: null, source: null, date: null, agreement: "none", sources: [], unknown_reason: null };
-    const { v3, v1, providerPage } = publish(docs(), undefined, { tamper: (catalog) => { ext(catalog.alibaba!.models[max]!).safe.input_window = blank; } });
+    const { v3, providerPage } = publish(docs(), undefined, { tamper: (catalog) => { ext(catalog.alibaba!.models[max]!).safe.input_window = blank; } });
     expect(v3("alibaba").entry.limits.input_window).toBe(1000000);
     expect(v3("alibaba").entry.limit_notes.input_window).toEqual({ source: "listing", date: "2026-12-11", at_least: false, reason: null });
     expect(v3("alibaba").reading.limits?.input_window).toEqual({ value: 1000000, source: "listing", date: "2026-12-11" });
-    expect(v1("alibaba").window).toMatchObject({ value: 1000000, from: "listing" });
     expect(providerCell(providerPage)).toContain("listed-fill");
     expect(words(providerCell(providerPage))).toBe("1M models.dev");
   });
@@ -324,7 +318,7 @@ describe("drift of either dimension, and recovery", () => {
     ["both", both(thinkingInput, plainOutput), REASON.none, "both", { input: "2026-12-12", output: ["models.dev", "2026-12-11"], note: false }],
   ])("withdraws %s at once, keeps the withholding, and drops only the withdrawn figures", (_name, edit, reason, quantity, expected) => {
     const file = docs();
-    const { issues, safe, v3, v1, html, markdown, providerPage } = publish(file, stored(file, "2026-12-22", edit));
+    const { issues, safe, v3, html, markdown, providerPage } = publish(file, stored(file, "2026-12-22", edit));
     const withdrawn = issues.filter((issue) => issue.code === "provider-docs-withdrawn" && issue.target.startsWith(ref)).map((issue) => issue.target.split("#")[1]).sort();
     expect(withdrawn).toEqual(quantity === "both" ? ["input_window", "max_output"] : [quantity]);
     // A cap that moved on a page that still states caps by mode never makes the whole window usable input.
@@ -335,7 +329,6 @@ describe("drift of either dimension, and recovery", () => {
     if (quantity !== "input_window") for (const gone of ["131,072", "262,144 output"]) expect(reason).not.toContain(gone);
     expect(v3("alibaba").entry.limits.input_window).toBeNull();
     expect(v3("alibaba").entry.limit_notes.input_window).toMatchObject({ source: "providers.dev", reason });
-    expect(v1("alibaba").window).toMatchObject({ value: null, from: null, unknown_reason: reason });
     expect(words(rowOf(html, "limits", "Context window").value)).toContain(reason);
     expect(words(rowOf(html, "limits", "Maximum output").value).includes(MODE_NOTE)).toBe(expected.note);
     expect(providerCell(providerPage)).not.toContain("listed-fill");

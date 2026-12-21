@@ -1,13 +1,11 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { constants, crc32, gunzipSync, inflateRawSync } from "node:zlib";
 import { stringify } from "yaml";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { loadUpstream, sync } from "../scripts/lib/sync.ts";
-import { brief, EXPORTS, handleApi, handleData, modelsFor, type ApiData } from "../src/core/api.ts";
-import { acceptsGzip, GZIP_HEADER } from "../src/core/gzip-export.ts";
+import { handleApi, modelsFor, type ApiData } from "../src/core/api.ts";
 import { summariesOf } from "../src/core/bundle.ts";
 import {
   CanonicalModelDetailSchema,
@@ -23,9 +21,8 @@ import { emptyCacheLifetime, lifetimeSeconds } from "../src/core/cache.ts";
 import { summarize, type Summary } from "../src/core/entries.ts";
 import { entryHref } from "../src/core/format.ts";
 import { isObject } from "../src/core/merge.ts";
-import { ENDPOINTS, openapi } from "../src/core/openapi.ts";
 import { MARK } from "../src/core/page-shell.ts";
-import { CACHE_EVALUATION_PARAMS, LIMIT_EVALUATION_PARAMS, PARAMS, parseQuery, runQuery } from "../src/core/query.ts";
+import { parseQuery, runQuery } from "../src/core/query.ts";
 import { canonicalModels, inputWindowRange, listEvaluations, withoutEntries } from "../src/core/resources.ts";
 import { listsPrice, splitRef } from "../src/core/resolve.ts";
 import type { Listing, ListingSource } from "../src/core/listings.ts";
@@ -82,93 +79,6 @@ interface Page {
 }
 
 describe("GET /api/v1/entries", () => {
-  it("passes the gzip exports on as stored, the head of the publication written in front, with unchanged JSON and conditional headers", async () => {
-    const catalog = readFileSync(join(published, "site", "api.json"), "utf8");
-    const index = readFileSync(join(published, "site", "data", "index.json"), "utf8");
-    const enveloped = `{"meta":${JSON.stringify(brief(deps.meta))},"data":${catalog}}`;
-    const ask = (url: string, init?: RequestInit) => (url.startsWith("/data/index") ? handleData : handleApi)(new Request(`https://providers.dev${url}`, init), deps);
-    for (const [url, text] of [["/api.json", catalog], ["/api/v1/catalog", enveloped], ["/data/catalog.json", enveloped], ["/data/index.json", index]] as const) {
-      // A client that takes gzip gets the stored bytes, with the head; one that does not, the text.
-      const zipped = await ask(url, { headers: { "Accept-Encoding": "gzip, br" } });
-      expect([url, zipped.status, zipped.headers.get("content-encoding"), zipped.headers.get("vary")]).toEqual([url, 200, "gzip", "Accept-Encoding"]);
-      expect(zipped.headers.get("content-type")).toContain("application/json");
-      expect(gunzipSync(Buffer.from(await zipped.arrayBuffer())).toString("utf8") === text, url).toBe(true);
-      const plain = await ask(url);
-      expect([url, plain.status, plain.headers.get("content-encoding")]).toEqual([url, 200, null]);
-      expect((await plain.text()) === text, url).toBe(true);
-      for (const init of [{}, { headers: { "Accept-Encoding": "gzip" } }]) {
-        const etag = (await ask(url, init)).headers.get("etag")!;
-        expect((await ask(url, { headers: { ...init.headers, "If-None-Match": etag } })).status).toBe(304);
-        expect(await (await ask(url, { ...init, method: "HEAD" })).text()).toBe("");
-      }
-      expect((await ask(url)).headers.get("etag")).not.toBe((await ask(url, { headers: { "Accept-Encoding": "gzip" } })).headers.get("etag"));
-    }
-    // At Cloudflare (and under wrangler dev) the Worker is given Accept-Encoding: br, gzip whatever the client sent;
-    // the client's own is request.cf.clientAcceptEncoding, empty where it sent none, as a plain curl does.
-    const atTheEdge = (url: string, client: string) => Object.assign(new Request(`https://providers.dev${url}`, { headers: { "Accept-Encoding": "br, gzip" } }), { cf: { clientAcceptEncoding: client } });
-    for (const [client, encoding] of [["", null], ["identity", null], ["br", null], ["gzip, deflate, br", "gzip"]] as const) {
-      const answer = await handleApi(atTheEdge("/api/v1/catalog", client), deps);
-      expect([client, answer.headers.get("content-encoding")]).toEqual([client, encoding]);
-      const body = Buffer.from(await answer.arrayBuffer());
-      expect((encoding ? gunzipSync(body) : body).toString("utf8") === enveloped, client).toBe(true);
-    }
-    // Where request.cf has no clientAcceptEncoding, the request's own header is the client's.
-    for (const cf of [{}, { clientAcceptEncoding: null }]) {
-      const answer = await handleApi(Object.assign(new Request("https://providers.dev/api/v1/catalog", { headers: { "Accept-Encoding": "gzip" } }), { cf }), deps);
-      expect(answer.headers.get("content-encoding")).toBe("gzip");
-    }
-    // The stored parts name nothing of the publication, and are not addresses.
-    for (const file of ["data/catalog.json.deflate", "data/index.json.deflate", "api.json.deflate"]) expect(inflateRawSync(readFileSync(join(published, "site", file)), { finishFlush: constants.Z_SYNC_FLUSH }).toString()).not.toContain(deps.meta.generated_at);
-    for (const path of ["/data/index.json.deflate", "/data/catalog.json.deflate", "/data/nothing.json.gz"]) expect([path, (await ask(path)).status]).toEqual([path, 404]);
-  });
-
-  it("serves /data/index.json.gz and /data/catalog.json.gz as gzip files: the bytes a client that takes gzip gets of the export, decoding to its text", async () => {
-    const index = readFileSync(join(published, "site", "data", "index.json"), "utf8");
-    const catalog = `{"meta":${JSON.stringify(brief(deps.meta))},"data":${readFileSync(join(published, "site", "api.json"), "utf8")}}`;
-    for (const [download, of, text] of [["/data/index.json.gz", "/data/index.json", index], ["/data/catalog.json.gz", "/data/catalog.json", catalog]] as const) {
-      const file = await handleData(new Request(`https://providers.dev${download}`), deps);
-      expect([download, file.status, file.headers.get("content-type"), file.headers.get("content-encoding")]).toEqual([download, 200, "application/gzip", null]);
-      const bytes = Buffer.from(await file.arrayBuffer());
-      const zipped = await (of === "/data/index.json" ? handleData : handleApi)(new Request(`https://providers.dev${of}`, { headers: { "Accept-Encoding": "gzip" } }), deps);
-      expect(bytes.equals(Buffer.from(await zipped.arrayBuffer())), download).toBe(true);
-      expect(gunzipSync(bytes).toString("utf8") === text, download).toBe(true);
-      const head = await handleData(new Request(`https://providers.dev${download}`, { method: "HEAD" }), deps);
-      expect([head.status, await head.text()]).toEqual([200, ""]);
-    }
-  });
-
-  it("sends each export the bytes it sent when the Worker worked out the trailer itself: the frame made at build time changes nothing", async () => {
-    const texts: Record<string, string> = {
-      "/api.json": readFileSync(join(published, "site", "api.json"), "utf8"),
-      "/data/catalog.json": `{"meta":${JSON.stringify(brief(deps.meta))},"data":${readFileSync(join(published, "site", "api.json"), "utf8")}}`,
-      "/data/index.json": readFileSync(join(published, "site", "data", "index.json"), "utf8"),
-    };
-    for (const [path, text] of Object.entries(texts)) {
-      const head = EXPORTS[path]!.head(deps.meta);
-      const middle = readFileSync(join(published, "site", EXPORTS[path]!.file));
-      // The stored file as it was: a gzip member of the text after the head, the same deflate data inside.
-      const tail = Buffer.from(text.slice(head.length), "utf8");
-      const trailer = Buffer.alloc(8);
-      trailer.writeUInt32LE(crc32(tail), 0);
-      trailer.writeUInt32LE(tail.length >>> 0, 4);
-      const stored = Buffer.concat([Buffer.from(GZIP_HEADER), middle, Buffer.from([1, 0, 0, 0xff, 0xff]), trailer]);
-      const before = head === "" ? stored : Buffer.from(await new Response(composedAtRequest(head, new Response(stored).body!)).arrayBuffer());
-      const ask = (path === "/data/index.json" ? handleData : handleApi)(new Request(`https://providers.dev${path}`, { headers: { "Accept-Encoding": "gzip" } }), deps);
-      const after = Buffer.from(await (await ask).arrayBuffer());
-      expect([path, after.length]).toEqual([path, before.length]);
-      expect(after.equals(before), path).toBe(true);
-    }
-  });
-
-  it("chooses gzip by Accept-Encoding as RFC 9110 says (section 12.5.3): q=0 refuses, gzip named counts before *", () => {
-    const cases: [string | null, boolean][] = [
-      [null, false], ["", false], ["gzip", true], ["GZIP", true], ["x-gzip", true], ["gzip;q=0.5", true], ["gzip; q=0.001", true],
-      ["gzip;q=0", false], ["gzip;q=0.000", false], ["gzip; q=0, br", false], ["*", true], ["*;q=0", false], ["*;q=0, br", false],
-      ["*;q=0, gzip", true], ["gzip;q=0, *", false], ["br, *;q=0.1", true], ["br", false], ["identity", false], ["deflate, br", false],
-    ];
-    for (const [header, takes] of cases) expect([header, acceptsGzip(header)]).toEqual([header, takes]);
-  });
-
   it("answers a listing that is not there 404 whatever the request holds: If-None-Match: * is a 304 only where there is one (RFC 9110, section 13.1.2)", async () => {
     const star = { headers: { "If-None-Match": "*" } };
     const missing = await get("/api/v1/listings/no-such-provider", star);
@@ -177,19 +87,17 @@ describe("GET /api/v1/entries", () => {
     expect((await get(`/api/v1/listings/${listed}`, star)).status).toBe(304);
     expect((await get("/api/v1/docs/methodology", star)).status).toBe(304);
     expect((await get("/api/v1/docs/nothing", star)).status).toBe(404);
-    const without: ApiData = { ...deps, asset: async (path) => (path.startsWith("/data/") || path.endsWith(".deflate") ? null : deps.asset(path)) };
-    for (const path of ["/api/v1/openapi.json", "/api/v1/facets", "/api/v1/catalog", "/api.json"]) {
-      expect([path, (await handleApi(new Request(`https://providers.dev${path}`, star), without)).status]).toEqual([path, 503]);
-    }
+    const without: ApiData = { ...deps, asset: async (path) => (path.startsWith("/data/") ? null : deps.asset(path)) };
+    expect((await handleApi(new Request("https://providers.dev/api/v1/facets", star), without)).status).toBe(503);
   });
 
-  it("returns the same pricing and controls on entry, provider, model and catalog routes", async () => {
+  it("returns the same pricing and controls on entry, provider, model and catalog snapshot", async () => {
     const detail = one(EntryDetailSchema).parse(await json("/api/v1/entries/provider-02/lab/model-4"));
     const expected = detail.data.entry.providers_dev;
     const collection = pageOf(EntrySummarySchema).parse(await json("/api/v1/entries?provider=provider-02"));
     const provider = one(ProviderDetailSchema).parse(await json("/api/v1/providers/provider-02?view=full"));
     const model = one(CanonicalModelDetailSchema).parse(await json("/api/v1/models/lab/model-4"));
-    const catalog = { providers: (await json<{ data: Catalog }>("/api/v1/catalog")).data };
+    const catalog = { providers: JSON.parse(readFileSync(join(published, "site", "api.json"), "utf8")) as Catalog };
     for (const summary of [detail.data.summary, collection.data.find((entry) => entry.ref === detail.data.summary.ref)!, provider.data.entries.find((entry) => entry.ref === detail.data.summary.ref)!, model.data.entries.find((entry) => entry.ref === detail.data.summary.ref)!]) {
       expect(summary.pricing).toEqual(expected.pricing);
       expect(summary.request_controls).toEqual(expected.request_controls);
@@ -198,7 +106,8 @@ describe("GET /api/v1/entries", () => {
     expect(catalog.providers["provider-02"]!.models["lab/model-4"]!.providers_dev).toMatchObject({ pricing: expected.pricing, request_controls: expected.request_controls });
   });
 
-  it("returns the same cache lifetime record on entry, provider, model and catalog routes", async () => {
+  it("returns the same cache lifetime record on entry, provider, model and catalog snapshot", async () => {
+    const catalog = JSON.parse(readFileSync(join(published, "site", "api.json"), "utf8")) as Catalog;
     for (const ref of ["provider-02/lab/model-4", "provider-02/lab/model-2", "provider-03/model-1"]) {
       const detail = one(EntryDetailSchema).parse(await json(`/api/v1/entries/${ref}`));
       const expected = detail.data.entry.providers_dev.cache.lifetime;
@@ -206,7 +115,6 @@ describe("GET /api/v1/entries", () => {
       const collection = pageOf(EntrySummarySchema).parse(await json(`/api/v1/entries?provider=${provider}&limit=200`));
       const full = one(ProviderDetailSchema).parse(await json(`/api/v1/providers/${provider}?view=full`));
       const canonical = one(CanonicalModelDetailSchema).parse(await json(`/api/v1/models/${detail.data.summary.canonical_id}`));
-      const catalog = (await json<{ data: Catalog }>("/api/v1/catalog")).data;
       for (const summary of [detail.data.summary, collection.data.find((entry) => entry.ref === ref)!, full.data.entries.find((entry) => entry.ref === ref)!, canonical.data.entries.find((entry) => entry.ref === ref)!]) {
         expect(summary.cache_lifetime, ref).toEqual(expected);
       }
@@ -237,7 +145,8 @@ describe("GET /api/v1/entries", () => {
     }
   });
 
-  it("returns the same input window record on entry, provider, model and catalog routes", async () => {
+  it("returns the same input window record on entry, provider, model and catalog snapshot", async () => {
+    const catalog = JSON.parse(readFileSync(join(published, "site", "api.json"), "utf8")) as Catalog;
     for (const ref of ["added-login/lab/model-2", "provider-02/lab/model-4", "provider-03/model-7"]) {
       const detail = one(EntryDetailSchema).parse(await json(`/api/v1/entries/${ref}`));
       const expected = detail.data.entry.providers_dev.limits.input_window;
@@ -245,7 +154,6 @@ describe("GET /api/v1/entries", () => {
       const collection = pageOf(EntrySummarySchema).parse(await json(`/api/v1/entries?provider=${provider}&limit=200`));
       const full = one(ProviderDetailSchema).parse(await json(`/api/v1/providers/${provider}?view=full`));
       const canonical = one(CanonicalModelDetailSchema).parse(await json(`/api/v1/models/${detail.data.summary.canonical_id}`));
-      const catalog = (await json<{ data: Catalog }>("/api/v1/catalog")).data;
       for (const summary of [detail.data.summary, collection.data.find((entry) => entry.ref === ref)!, full.data.entries.find((entry) => entry.ref === ref)!, canonical.data.entries.find((entry) => entry.ref === ref)!]) {
         expect(summary.input_window, ref).toEqual(expected);
       }
@@ -526,16 +434,13 @@ describe("lookups", () => {
     expect(await json<Page>("/api/v1/evaluations/limits")).toMatchObject({ total: 4, limit: 50, offset: 0, next_offset: null });
   });
 
-  it("serves the catalog and the metadata", async () => {
-    // Both answer as every single object does: { meta, data }.
-    const catalog = await json<{ meta: { dataset_version: string }; data: Catalog }>("/api/v1/catalog");
-    expect(Object.keys(catalog)).toEqual(["meta", "data"]);
-    expect(Object.keys(catalog.data)).toHaveLength(31);
+  it("serves the metadata matching the published catalog snapshot", async () => {
+    const catalog = JSON.parse(readFileSync(join(published, "site", "api.json"), "utf8")) as Catalog;
+    expect(Object.keys(catalog)).toHaveLength(31);
     const answer = await json<{ meta: { dataset_version: string }; data: { dataset_version: string; counts: { entries: number; models: number }; cache_ages_s: number[]; stale_after_days: number; upstream: { commit: string } } }>("/api/v1/meta");
     expect(Object.keys(answer)).toEqual(["meta", "data"]);
-    expect(answer.meta).toEqual(catalog.meta);
     const meta = answer.data;
-    expect(meta.dataset_version).toBe(catalog.meta.dataset_version);
+    expect(meta.dataset_version).toBe(answer.meta.dataset_version);
     expect(meta.counts.entries).toBe(601);
     // No schema_version: an integer that was always 1 and that no client could act on, removed before 1.0.0.
     expect(Object.keys(meta).slice(0, 3)).toEqual(["api_version", "upstream_schema", "dataset_version"]);
@@ -555,7 +460,7 @@ describe("HTTP behaviour", () => {
     expect(etag).toMatch(/^"[0-9a-f]{64}"$/);
     expect(first.headers.get("X-Dataset-Version")).toBe(deps.meta.dataset_version);
     expect(first.headers.get("Cache-Control")).toContain("max-age=300");
-    for (const path of ["/api/v1/entries", "/api/v1/catalog", "/api/v1/entries/provider-02/lab/model-4", "/api/v1/providers/provider-01", "/api/v1/models", "/api/v1/evaluations/cache", "/api/v1/evaluations/limits", "/api/v1/meta"]) {
+    for (const path of ["/api/v1/entries", "/api/v1/entries/provider-02/lab/model-4", "/api/v1/providers/provider-01", "/api/v1/models", "/api/v1/evaluations/cache", "/api/v1/evaluations/limits", "/api/v1/meta"]) {
       const tag = (await get(path)).headers.get("ETag");
       const second = await get(path, { headers: { "If-None-Match": `W/${tag}, "other"` } });
       expect(second.status, path).toBe(304);
@@ -574,78 +479,6 @@ describe("HTTP behaviour", () => {
     const head = await get("/api/v1/meta", { method: "HEAD" });
     expect(head.status).toBe(200);
     expect(await head.text()).toBe("");
-  });
-
-  it("describes every endpoint and parameter in the OpenAPI document", async () => {
-    const document = await json<{ paths: Record<string, { get: { parameters?: { name: string; in: string }[] } }>; components: { schemas: Record<string, unknown> } }>("/api/v1/openapi.json");
-    expect(document).toEqual(JSON.parse(JSON.stringify(openapi())));
-    expect(Object.keys(document.paths).sort()).toEqual([...ENDPOINTS.map((endpoint) => endpoint.path), "/api.json"].sort());
-    const query = (path: string): string[] => document.paths[path]!.get.parameters!.filter((parameter) => parameter.in === "query").map((parameter) => parameter.name);
-    expect(query("/api/v1/entries")).toEqual(PARAMS.map((param) => param.name));
-    expect(query("/api/v1/evaluations/cache")).toEqual(CACHE_EVALUATION_PARAMS.map((param) => param.name));
-    expect(query("/api/v1/evaluations/limits")).toEqual(LIMIT_EVALUATION_PARAMS.map((param) => param.name));
-    // No reference in the document points at nothing.
-    const text = JSON.stringify(document);
-    for (const [, path] of text.matchAll(/"\$ref":"#\/([^"]+)"/g)) {
-      const target = path!.split("/").reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key.replaceAll("~1", "/").replaceAll("~0", "~")], document);
-      expect(target, path).toBeDefined();
-    }
-    expect(text).not.toContain("#/$defs/");
-    const example: Record<string, string> = {
-      "/api/v1/docs/{document}": "/api/v1/docs/methodology",
-      "/api/v1/entries/{provider}/{model}": "/api/v1/entries/provider-02/model-1",
-      "/api/v1/providers/{provider}": "/api/v1/providers/provider-02",
-      "/api/v1/models/{lab}/{model}": "/api/v1/models/lab/model-1",
-      "/api/v1/listings/{provider}": "/api/v1/listings/provider-02",
-      "/api/v1/readings/{provider}": "/api/v1/readings/provider-02",
-      "/api/v1/benchmarks/working-day/runs/{run}": "/api/v1/benchmarks/working-day/runs/2026-12-01-openai-api-gpt-6.2-astra",
-      "/api/v1/benchmarks/working-day/scenarios/{version}": "/api/v1/benchmarks/working-day/scenarios/1.0",
-    };
-    for (const path of Object.keys(document.paths).filter((item) => item.startsWith("/api/v1/"))) {
-      const response = await get(example[path] ?? path);
-      expect(response.status, path).toBe(200);
-    }
-  });
-
-  it("describes the cache lifetime record: its components and a guide section", async () => {
-    const document = await json<{ info: { version: string; contact: unknown; license: unknown }; "x-guide": { id: string; title: string; paragraphs: string[] }[]; components: { schemas: Record<string, { properties?: Record<string, unknown> }> } }>("/api/v1/openapi.json");
-    expect(document.info.version).toBe("1.30.0");
-    expect(document.info.contact).toEqual({ name: "providers.dev", email: "office@providers.dev", url: "https://providers.dev/docs/contributing/" });
-    expect(document.info.license).toEqual({ name: "MIT", url: "https://providers.dev/docs/licensing/" });
-    const schemas = document.components.schemas;
-    expect(Object.keys(schemas.CacheLifetime!.properties!)).toEqual(["short", "long", "lifetimes", "proofs"]);
-    expect(Object.keys(schemas.SafeLifetime!.properties!)).toEqual(["safe_s", "basis", "source", "date", "documented_s", "measured_s", "documented_status", "clients", "evaluations", "checks", "hits", "checks_inside", "hits_inside", "tested_from_s", "first_miss_s"]);
-    expect(JSON.stringify(schemas.SafeLifetime!.properties!.source)).toContain("pi.dev");
-    expect(Object.keys(schemas.CacheLifetimeItem!.properties!)).toEqual([
-      "retention_profile", "basis", "source", "date", "lifetime_s", "mode", "documented_as", "client", "client_label", "parameter", "value", "asked_by", "setting_id", "request_settings", "added_by_proxy", "evaluations", "evaluation_ids", "checks", "hits", "tested_from_s", "first_miss_s", "results", "client_kind", "chosen",
-    ]);
-    expect(Object.keys(schemas.EntryCache!.properties!)).toEqual(["documented", "retention", "lifetime", "evaluations", "findings"]);
-    expect(Object.keys(schemas.CacheFinding!.properties!)).toEqual(["kind", "retention_profile", "text", "lifetime_s", "client", "client_label", "runs"]);
-    expect(Object.keys(schemas.CacheFindingRun!.properties!)).toEqual(["id", "date", "client", "client_label", "source"]);
-    // Since 1.12.0 an evaluation carries how it counts, as the results repository decides it, and /meta the rules.
-    expect(Object.keys(schemas.CacheEvaluation!.properties!).slice(-13)).toEqual(["counts", "lifetime_s", "first_miss_s", "tested_from_s", "why_not", "thin_ages_s", "unchecked_documented_age_s", "unchecked_between_s", "setting_id", "stands", "added_by_proxy", "prompt_tokens", "proof"]);
-    // Since 1.29.0 each evaluation of an entry carries its own run's label; the list of evaluations leaves it out.
-    expect(Object.keys(schemas.EvaluationProof!.properties!)).toEqual(["met", "reasons"]);
-    expect(Object.keys(schemas.CacheEvaluationRecord!.properties!)).not.toContain("proof");
-    // Since 1.29.0 the lifetime record carries the proof of each measured value.
-    expect(Object.keys(schemas.LifetimeProof!.properties!)).toEqual(["retention_profile", "route", "route_label", "parameter", "value", "met", "met_by", "clients_present", "clients_missing", "not_applicable", "evaluation_ids"]);
-    expect(Object.keys(schemas.Meta!.properties!)).toContain("counting_rules");
-    expect(Object.keys(schemas.EntrySummary!.properties!)).toContain("cache_lifetime");
-    // The fields folded into the record are gone from the contract (task 6).
-    expect(schemas).not.toHaveProperty("CacheSummaryRow");
-    expect(Object.keys(schemas.CacheModeDocumentation!.properties!)).toEqual(["support", "min_tokens", "max_breakpoints", "targets"]);
-    for (const key of ["cache_ttl_s", "cache_ttl_by_mode_s", "cache_results"]) expect(Object.keys(schemas.EntrySummary!.properties!)).not.toContain(key);
-    expect(JSON.stringify(document)).not.toMatch(/cache_results|cache_ttl_s|cache_ttl_by_mode_s|cache\.results/);
-    const section = document["x-guide"].find((item) => item.id === "cache-lifetimes");
-    expect(section?.title).toBe("Cache lifetimes");
-    const text = section!.paragraphs.join(" ");
-    for (const words of ["lifetimes", "safe_s", "documented_s", "measured_s", "a single missed check is no longer enough", "hits_inside of checks_inside", "lowest over the chosen items", "safe.cache_short", "kind that counts", "client_kind", "chosen", "null", "not a guarantee", "documented_status", "not_contradicted"]) expect(text).toContain(words);
-    expect(text).not.toContain("fewer than half");
-    // documented_status is required and nullable: the two values of the rule, or null.
-    const status = schemas.SafeLifetime as unknown as { required: string[]; properties: { documented_status: unknown } };
-    expect(status.required).toContain("documented_status");
-    expect(JSON.stringify(status.properties.documented_status)).toMatch(/"contradicted","not_contradicted"/);
-    expect(JSON.stringify(status.properties.documented_status)).toMatch(/null/);
   });
 });
 
@@ -682,34 +515,6 @@ describe("pi's catalog in the API (design/pi-source.md, section d)", () => {
     expect(meta.sync.last_error ?? "").not.toMatch(/pi/);
   });
 
-  it("is version 1.30.0, with the six pi components, the keys on the entry, the summary and /meta, and a guide section after Input window", async () => {
-    const document = await json<{ info: { version: string; description: string }; "x-guide": { id: string; title: string; paragraphs: string[] }[]; components: { schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }> } }>("/api/v1/openapi.json");
-    expect(document.info.version).toBe("1.30.0");
-    expect(document.info.description).toContain("A second catalog, Pi's (MIT), is imported beside it: what it states for an entry is under providers_dev.pi.");
-    const schemas = document.components.schemas;
-    for (const name of ["PiBlock", "PiCost", "PiCostTier", "PiDifference", "PiSummary", "PiValue"]) expect(schemas[name], name).toBeDefined();
-    expect(Object.keys(schemas.PiValue!.properties!)).toEqual(["field", "entry_field", "unit", "standing", "pi", "pi_tiers"]);
-    expect(Object.keys(schemas.PiBlock!.properties!)).toEqual(["ref", "provider", "model", "match", "name", "type", "api", "base_url", "reasoning", "input", "context_window", "max_tokens", "cost", "thinking_level_map", "compat", "prompt_cache", "input_limits", "differences", "values"]);
-    expect(schemas.PiBlock!.required).toEqual(Object.keys(schemas.PiBlock!.properties!));
-    expect(Object.keys(schemas.EntrySummary!.properties!)).toContain("pi");
-    expect(schemas.EntrySummary!.required).toContain("pi");
-    expect(Object.keys(schemas.EntryExtension!.properties!)).toContain("pi");
-    expect(schemas.Meta!.required).toContain("pi");
-    expect(Object.keys((schemas.EntrySummary!.properties!.changed as { properties: Record<string, unknown> }).properties)).toEqual(["models.dev", "providers.dev", "pi.dev"]);
-    expect(Object.keys(schemas.EntrySummary!.properties!)).toContain("changed");
-    expect(schemas.EntrySummary!.required).toContain("changed");
-    expect(Object.keys(schemas.EntryExtension!.properties!)).toContain("changed");
-    const ids = document["x-guide"].map((item) => item.id);
-    expect(ids.indexOf("pi")).toBe(ids.indexOf("input-window") + 1);
-    const section = document["x-guide"].find((item) => item.id === "pi")!;
-    expect(section.title).toBe("Pi's catalog");
-    expect(section.paragraphs).toHaveLength(7);
-    const text = section.paragraphs.join(" ");
-    for (const words of ["Since 1.2.0", "models.dev stays the reference", "not an entry", "match", "alias", "not false", "0 stands for no charge and for no price recorded alike", "Prices are compared exactly, with no tolerance", "cost.tiers", "/meta.pi", "unmatched_models", "Since 1.3.0", "subscription", "agrees, differs, only, not_compared or silent", "in no field of the entry", "providers_dev.safe", "Since 1.4.0 Pi is also the last source of the safe values", "Since 1.11.0. /api/v1/pi-providers lists every provider of Pi's catalog"]) expect(text).toContain(words);
-    expect(Object.keys(schemas.PiProvider!.properties!)).toEqual(["pi_provider", "base_urls", "models", "reviewed", "api_key", "login"]);
-    expect(Object.keys(schemas.PiProviderAccess!.properties!)).toEqual(["providers", "match", "reason", "evidence"]);
-  });
-
   it("gives every pi block of /entries/{provider}/{model} values with nine items (1.3.0)", async () => {
     const dataDir = tempDataDir();
     await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
@@ -733,39 +538,6 @@ describe("pi's catalog in the API (design/pi-source.md, section d)", () => {
       const response = await handleApi(new Request(`https://providers.dev${path}`), deps);
       expect(response.status, path).toBe(400);
     }
-    const document = await json<{ paths: Record<string, { get: { parameters: { name: string; schema: { items?: { enum?: string[] }; enum?: string[] } }[] } }> }>("/api/v1/openapi.json");
-    const allowed = (path: string) => {
-      const schema = document.paths[path]!.get.parameters.find((item) => item.name === "origin")!.schema;
-      return JSON.stringify(schema);
-    };
-    expect(allowed("/api/v1/entries")).not.toContain("pi");
-    expect(allowed("/api/v1/providers")).not.toContain("pi");
-  });
-});
-
-describe("the input window in the OpenAPI document", () => {
-  it("has the two components, the key on the entry and the summary, input_read on an evaluation, and a guide section after Unknown values", async () => {
-    const document = await json<{ info: { version: string }; "x-guide": { id: string; title: string; paragraphs: string[] }[]; components: { schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }> } }>("/api/v1/openapi.json");
-    expect(document.info.version).toBe("1.30.0");
-    const schemas = document.components.schemas;
-    expect(Object.keys(schemas.InputWindow!.properties!)).toEqual([
-      "tokens", "basis", "bound", "scope", "source", "date", "documented_tokens", "documented_field", "documented_source", "documented_date", "documented_status",
-      "measured_tokens", "measured_bound", "measured_kind", "measured_refused", "measured_date", "clients", "evaluations", "measurements",
-    ]);
-    expect(schemas.InputWindow!.required).toEqual(Object.keys(schemas.InputWindow!.properties!));
-    expect(Object.keys(schemas.InputWindowMeasurement!.properties!)).toEqual(["client", "client_label", "route", "route_label", "date", "tokens", "bound", "kind", "accepted", "refused", "named", "read", "source", "client_kind", "chosen"]);
-    expect(Object.keys(schemas.EntrySummary!.properties!)).toContain("input_window");
-    expect(Object.keys(schemas.MeasuredLimit!.properties!)).toContain("input_read");
-    expect(JSON.stringify(schemas.EntryExtension)).toContain("input_window");
-    const ids = document["x-guide"].map((item) => item.id);
-    expect(ids.indexOf("safe-values")).toBe(ids.indexOf("unknown") + 1);
-    expect(ids.indexOf("input-window")).toBe(ids.indexOf("safe-values") + 1);
-    const section = document["x-guide"].find((item) => item.id === "input-window")!;
-    expect(section.title).toBe("Input window");
-    const text = section.paragraphs.join(" ");
-    for (const words of ["providers_dev.limits.input_window", "safe.input_window", "most direct measurement", "never 0", "system prompt", "99 %", "101 %", "912,780", "931,220", "lowest", "at_least", "measured_refused", "scope", "limit.input", "limit.context", "from_measurement", "none stated", "window", "bracket", "input_read", "limit-not-counted", "measured_input_accepted", "not contradicted is not confirmed", "probe's count"]) expect(text).toContain(words);
-    expect(text).toContain("912,780 or less) above an accepted one");
-    expect(text).not.toContain("below an accepted one");
   });
 });
 
@@ -804,9 +576,6 @@ describe("the input window of a model", () => {
     const detail = await json<{ data: { entries: Summary[] } & Record<string, unknown> }>("/api/v1/models/lab/model-2");
     expect(detail.data).toMatchObject(inputWindowRange(detail.data.entries));
     expect(detail.data.input_window_min).not.toBeNull();
-    const document = await json<{ components: { schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }> } }>("/api/v1/openapi.json");
-    for (const name of ["CanonicalModel", "CanonicalModelDetail"]) expect(document.components.schemas[name]!.required).toEqual(expect.arrayContaining(["input_window_min", "input_window_max", "input_window_unknown_count", "input_window_reference"]));
-    expect(Object.keys(document.components.schemas.ModelInputWindowEnd!.properties!)).toEqual(["entry_ref", "tokens", "bound", "basis", "scope"]);
   });
 });
 
@@ -882,17 +651,7 @@ describe("listings: the contract and the two paths (1.5.0)", () => {
     expect((await ask(local, "/api/v1/listings/provider-02?view=full")).status).toBe(400);
   });
 
-  it("is in the OpenAPI document: two paths, the Listing components with every key required, meta.listings, and a guide section", async () => {
-    const document = (await (await get("/api/v1/openapi.json")).json()) as { paths: Record<string, unknown>; "x-guide": { id: string; paragraphs: string[] }[]; components: { schemas: Record<string, { properties: Record<string, unknown>; required: string[] }> } };
-    expect(Object.keys(document.paths)).toEqual(expect.arrayContaining(["/api/v1/listings", "/api/v1/listings/{provider}"]));
-    const schemas = document.components.schemas;
-    for (const name of ["Listing", "ListingModel", "ListingReasoning", "ListingSources", "ListingReasoningSources", "ListingList", "ListingLists"]) expect(schemas[name]!.required, name).toEqual(Object.keys(schemas[name]!.properties));
-    expect(Object.keys(schemas.Listing!.properties)).toEqual(["provider", "basis", "listed_at", "lists", "client", "client_label", "evidence", "model_count", "models"]);
-    expect(Object.keys(schemas.ListingModel!.properties).slice(-3)).toEqual(["listed_by", "changed", "sources"]);
-    expect(Object.keys(schemas.ListingLists!.properties)).toEqual(["listed", "providers.dev", "models.dev", "pi.dev"]);
-    expect(Object.keys((schemas.Meta!.properties.listings as { properties: Record<string, unknown> }).properties)).toEqual(["count", "models", "by_basis", "source", "fetched_at", "checked_at", "listed_at", "sync"]);
-    const text = document["x-guide"].find((section) => section.id === "listings")!.paragraphs.join(" ");
-    for (const words of ["Since 1.5.0", "need not be an entry", "Since 1.6.0 the models of a listing are every model any of the four lists", "listed_by", "Until 1.5.1 the models were taken whole from basis", "no prices, allowances or quotas"]) expect(text).toContain(words);
+  it("publishes the listings metadata source in /api/v1/meta", async () => {
     const meta = (await (await get("/api/v1/meta")).json()) as { data: Meta };
     expect(meta.data.listings.source).toBe("https://raw.githubusercontent.com/ngvoicu/groundtruth/main/listed.json");
   });
@@ -1243,69 +1002,3 @@ describe("one dataset for the website and the API", () => {
     check(real);
   });
 });
-
-/**
- * How the Worker composed an export's gzip before its frame was made at build time, kept as the reference the bytes
- * are held to: the head as stored deflate blocks after the gzip header, the stored gzip member's deflate data passed
- * on, and the trailer worked out from the head's CRC-32 and the stored member's (zlib's crc32_combine).
- */
-function composedAtRequest(head: string, stored: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
-  const POLY = 0xedb88320;
-  const crcOf = (bytes: Uint8Array): number => {
-    let c = ~0 >>> 0;
-    for (const byte of bytes) {
-      c ^= byte;
-      for (let k = 0; k < 8; k += 1) c = c & 1 ? (c >>> 1) ^ POLY : c >>> 1;
-    }
-    return ~c >>> 0;
-  };
-  const multmodp = (a: number, b: number): number => {
-    let m = 0x80000000;
-    let p = 0;
-    for (;;) {
-      if (a & m) {
-        p ^= b;
-        if ((a & (m - 1)) === 0) break;
-      }
-      m >>>= 1;
-      b = b & 1 ? (b >>> 1) ^ POLY : b >>> 1;
-    }
-    return p >>> 0;
-  };
-  const x2n: number[] = [0x40000000];
-  for (let n = 1; n < 32; n += 1) x2n.push(multmodp(x2n[n - 1]!, x2n[n - 1]!));
-  const x2nmodp = (n: number, k: number): number => {
-    let p = 0x80000000;
-    while (n) {
-      if (n & 1) p = multmodp(x2n[k & 31]!, p);
-      n = Math.floor(n / 2);
-      k += 1;
-    }
-    return p;
-  };
-  const headBytes = new TextEncoder().encode(head);
-  const chunks: Uint8Array[] = [];
-  return new ReadableStream<Uint8Array>({
-    async start(controller) {
-      const reader = stored.getReader();
-      for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) chunks.push(chunk.value);
-      const all = Buffer.concat(chunks);
-      const blocks: number[] = [];
-      for (let at = 0; at < headBytes.length; at += 0xffff) {
-        const length = Math.min(0xffff, headBytes.length - at);
-        blocks.push(0, length & 0xff, length >>> 8, ~length & 0xff, (~length >>> 8) & 0xff, ...headBytes.subarray(at, at + length));
-      }
-      const held = all.subarray(all.length - 13);
-      const crc = (multmodp(x2nmodp(held.readUInt32LE(9), 3), crcOf(headBytes)) ^ held.readUInt32LE(5)) >>> 0;
-      const end = Buffer.alloc(13);
-      end.set([1, 0, 0, 0xff, 0xff]);
-      end.writeUInt32LE(crc, 5);
-      end.writeUInt32LE((headBytes.length + held.readUInt32LE(9)) >>> 0, 9);
-      controller.enqueue(Uint8Array.from([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff]));
-      controller.enqueue(Uint8Array.from(blocks));
-      controller.enqueue(all.subarray(10, all.length - 13));
-      controller.enqueue(end);
-      controller.close();
-    },
-  });
-}

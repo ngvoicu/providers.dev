@@ -15,8 +15,9 @@ import { publish } from "../scripts/lib/publish.ts";
 import { product } from "../src/core/policies.ts";
 import { parseDocsYaml } from "../src/core/provider-docs.ts";
 import type { Index } from "../src/core/entries.ts";
-import type { ProviderReadings } from "../src/core/readings.ts";
 import type { Meta, ModelExtension } from "../src/core/schema.ts";
+import { One, ProviderReadings } from "../src/core/v3/contract.ts";
+import { evaluateReading } from "../src/core/v3/readings.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
 
 const OPUS = "claude-opus-5-5";
@@ -36,6 +37,8 @@ interface Case {
   docs?: (file: Json) => void;
   /** No documentation file at all. */
   noDocs?: boolean;
+  /** Skip v3 projection for synthetic fixtures that intentionally violate v3 retention invariants. */
+  v3?: boolean;
 }
 
 /** The file as YAML, with each price written plain, as a person writes it: never quoted. */
@@ -60,11 +63,12 @@ function built(change: Case, ref = REF) {
     change.docs?.(docs);
     writeFileSync(join(dataDir, "authored/provider-docs/anthropic.yaml"), docsYaml(docs));
   }
-  const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-02T08:00:00Z") });
+  const withV3 = change.v3 !== false;
+  const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-02T08:00:00Z"), ...(withV3 ? { v3: true } : {}) });
   if (!report.ok) return { report, summary: undefined, reading: undefined, meta: undefined, entry: undefined };
   const site = join(dataDir, "published", "site", "data");
   const index = JSON.parse(readFileSync(join(site, "index.json"), "utf8")) as Index;
-  const readings = JSON.parse(readFileSync(join(site, "readings", "anthropic.json"), "utf8")) as ProviderReadings;
+  const readings = withV3 ? One(ProviderReadings).parse(JSON.parse(readFileSync(join(dataDir, "published", "v3", "readings", "anthropic.json"), "utf8"))).data : undefined;
   const meta = JSON.parse(readFileSync(join(site, "meta.json"), "utf8")) as Meta | { data: Meta };
   const entries = JSON.parse(readFileSync(join(site, "entries", "anthropic", "0.json"), "utf8")) as Record<string, { providers_dev: ModelExtension }>;
   const model = ref.slice(ref.indexOf("/") + 1);
@@ -72,7 +76,7 @@ function built(change: Case, ref = REF) {
     entry: entries[model]!.providers_dev,
     report,
     summary: index.entries.find((entry) => entry.ref === ref)!,
-    reading: readings.readings.find((reading) => reading.ref === ref)!,
+    reading: readings?.readings.find((reading) => reading.model === model),
     meta: "data" in meta ? meta.data : meta,
   };
 }
@@ -101,8 +105,8 @@ describe("1. the documentation speaks only for an entry no one corrected by hand
       rules: [{ set: { cost: null, limit: { output: null } } }],
     });
     expect(report.errors).toEqual([]);
-    expect(reading!.max_output.value).toBeNull();
-    expect(reading!.prices).toEqual([]);
+    expect(reading!.limits?.max_output?.value ?? null).toBeNull();
+    expect(reading!.price?.text ?? []).toEqual([]);
     expect(summary!.safe.max_output).toMatchObject({ value: null });
     expect(summary!.safe.price).toMatchObject({ source: null });
     silent(summary!, entry!);
@@ -124,8 +128,9 @@ describe("1. the documentation speaks only for an entry no one corrected by hand
       rules: [{ set: { cost: { text: { input: { price: 3 } } }, limit: { output: 64000 } } }],
     });
     expect(report.errors).toEqual([]);
-    expect(reading!.max_output.value).toBe(64000);
-    expect(reading!.prices[0]!.rows[0]).toMatchObject({ service_tier: null, input: 3, output: 20 });
+    expect(reading!.limits?.max_output?.value).toBe(64000);
+    const evaluated = evaluateReading(reading!, { at: "2026-12-02T08:00:00Z", service_tier: "standard", batch: false, input_tokens: 1000, region: "global", cache_hint: "none" }, "2026-12-02T08:00:00Z");
+    expect(evaluated.price.slice(0, 2)).toEqual([3, 20]);
     expect(summary!.safe.max_output).toMatchObject({ value: 64000 });
     expect(summary!.safe.price.sources.map((item) => [item.source, item.input])).toEqual([["models.dev", 3]]);
     silent(summary!, entry!);
@@ -196,6 +201,7 @@ describe("1b. an entry with a hand override is published exactly as without its 
     "cache minimum and breakpoints 1,024 and 2": { rules: [{ set: { capabilities: { cache: { explicit: { min_tokens: 1024, max_breakpoints: 2 } } } } }] },
     "cache minimum and breakpoints null": { rules: [{ set: { capabilities: { cache: { explicit: { min_tokens: null, max_breakpoints: null } } } } }] },
     "[5m, 1h] restated beside a 2-minute implicit lifetime": {
+      v3: false,
       imported: (opus) => {
         ((opus.capabilities as Json).cache as Json).implicit = { ttl: ["2m"] };
       },
@@ -235,6 +241,7 @@ describe("2. the second review's inputs give what 0b2bf2a gave", () => {
   it("restating the [5m, 1h] list beside an imported 2-minute implicit lifetime states nothing: models.dev's lifetimes stand alone", () => {
     const { report, summary } = built({
       noDocs: true,
+      v3: false,
       imported: (opus) => {
         ((opus.capabilities as Json).cache as Json).implicit = { ttl: ["2m"] };
       },
@@ -341,18 +348,29 @@ describe("3. a price of the file is exact, or the build stops", () => {
       `anthropic/${HAIKU}`,
     );
     expect(report.errors).toEqual([]);
-    const rows = reading!.prices[0]!.rows.filter((row) => row.service_tier === null);
-    expect(rows.map((row) => [row.input_tokens_up_to, row.input, row.output, row.cache_read])).toEqual([
-      [100000, 0.1, 0.5, 0.01],
-      [200000, 0.5, 2.5, 0.05],
-      [null, 1.234566, 6.172834, 0.123457],
+    const evalBand = (input_tokens: number, cache_hint: string, batch = false) =>
+      evaluateReading(reading!, { at: "2026-12-02T08:00:00Z", api: "messages", service_tier: "standard", batch, input_tokens, region: "global", cache_hint }, "2026-12-02T08:00:00Z").price;
+    const rows = [
+      evalBand(100000, "5m"),
+      evalBand(200000, "5m"),
+      evalBand(200001, "5m"),
+    ];
+    expect(rows.map(([input, output, cache_read]) => [input, output, cache_read])).toEqual([
+      [0.1, 0.5, 0.01],
+      [0.5, 2.5, 0.05],
+      [1.234566, 6.172834, 0.123457],
     ]);
-    expect(rows[2]!.cache_write).toEqual(expect.arrayContaining([{ lifetime: "5m", price: 1.543208 }, { lifetime: "1h", price: 2.469132 }]));
+    expect([rows[2]![3], evalBand(200001, "1h")[3]]).toEqual([1.543208, 2.469132]);
     // The batch price is published as one factor; the amount of each band is that factor on the band's rate, as the
     // site works it out (`product`), and it is the authored amount for every band.
     const batch = entry!.pricing.rules!.filter((rule) => JSON.stringify(rule.when).includes("batch"));
     expect(batch.map((rule) => [rule.operation, rule.amount])).toEqual([["multiply", 0.5]]);
     expect(batch[0]!.resulting_rates!.filter((rate) => rate.meter !== "text.cache_read").map((rate) => [rate.meter, rate.amount])).toEqual([["text.input", 0.05], ["text.output", 0.25]]);
-    expect(rows.map((row) => [product(row.input!, 0.5), product(row.output!, 0.5)])).toEqual([[0.05, 0.25], [0.25, 1.25], [0.617283, 3.086417]]);
+    expect(rows.map(([input, output]) => [product(input!, 0.5), product(output!, 0.5)])).toEqual([[0.05, 0.25], [0.25, 1.25], [0.617283, 3.086417]]);
+    expect([evalBand(100000, "none", true).slice(0, 2), evalBand(200000, "none", true).slice(0, 2), evalBand(200001, "none", true).slice(0, 2)]).toEqual([
+      [0.05, 0.25],
+      [0.25, 1.25],
+      [0.617283, 3.086417],
+    ]);
   });
 });

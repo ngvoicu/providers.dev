@@ -3,7 +3,6 @@ import { CACHE_AGES_S } from "../src/core/cache.ts";
 import { buildIndex } from "../src/core/entries.ts";
 import { emptyInputWindow } from "../src/core/limits.ts";
 import type { Json } from "../src/core/merge.ts";
-import { openapi } from "../src/core/openapi.ts";
 import { conditionOf, controlsOf, pricingOf } from "../src/core/policies.ts";
 import { PricingDeclarationSchema, PricingSchema, RequestControlDeclarationSchema, RequestControlsSchema } from "../src/core/policy-contract.ts";
 import { CONTROL_EXAMPLE, PRICING_DECLARATION_EXAMPLE, PRICING_EXAMPLE } from "../src/core/policy-examples.ts";
@@ -213,25 +212,5 @@ describe("uniform pricing and controls", () => {
     expect(html).toContain("x-example-cache");
     expect(html).not.toContain("the prices above do not change");
     expect(rowHtml(summary, { today: { date: new Date("2026-11-14T00:00:00Z"), stale_after_days: 90 } })).toContain("Conditional rates");
-  });
-
-  it("keeps every recursive OpenAPI reference resolvable and every new entry field required", () => {
-    const spec = openapi() as Record<string, unknown>;
-    let references = 0;
-    const visit = (value: unknown): void => {
-      if (value === null || typeof value !== "object") return;
-      if (Array.isArray(value)) { value.forEach(visit); return; }
-      for (const [key, item] of Object.entries(value)) {
-        if (key === "$ref" && typeof item === "string" && item.startsWith("#/")) {
-          const target = item.slice(2).split("/").reduce<unknown>((node, segment) => (node as Record<string, unknown> | undefined)?.[segment.replaceAll("~1", "/").replaceAll("~0", "~")], spec);
-          expect(target, item).toBeDefined(); references += 1;
-        } else visit(item);
-      }
-    };
-    visit(spec);
-    expect(references).toBeGreaterThan(10);
-    const schemas = (spec.components as { schemas: Record<string, { required?: string[] }> }).schemas;
-    expect(schemas.EntrySummary!.required).toEqual(expect.arrayContaining(["pricing", "request_controls"]));
-    expect(schemas.EntryExtension!.required).toEqual(expect.arrayContaining(["pricing", "request_controls"]));
   });
 });

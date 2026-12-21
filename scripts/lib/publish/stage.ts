@@ -4,22 +4,18 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { EXPORTS } from "../../../src/core/api.ts";
 import { BUNDLE_FILES, bundleParts } from "../../../src/core/bundle.ts";
 import { shardsOf, type Index } from "../../../src/core/entries.ts";
-import type { ExportFrame } from "../../../src/core/gzip-export.ts";
 import type { PromotionNote } from "../../../src/core/introductory.ts";
 import type { Listing } from "../../../src/core/listings.ts";
 import type { LitellmPhase0Plan } from "../../../src/core/litellm.ts";
-import { openapi } from "../../../src/core/openapi.ts";
 import type { PiProvider } from "../../../src/core/pi-providers.ts";
-import { readingsOf } from "../../../src/core/readings.ts";
 import { facets, listCorrections, listEvaluations } from "../../../src/core/resources.ts";
 import type { Catalog, IntroductoryFold, Issue, Meta, ObservedFile, UpstreamCatalog } from "../../../src/core/schema.ts";
 import type { RequestFactsJSON } from "../../../src/core/v3/contract.ts";
 import type { LitellmSourceHealth } from "../../../src/core/v3/meta.ts";
 import { WORKDAY_FILES, type WorkdayPublication } from "../../../src/core/workday.ts";
-import { bundleDir, storedExport } from "../bundle-files.ts";
+import { bundleDir } from "../bundle-files.ts";
 import { fenced } from "../fenced.ts";
 import { swapDir } from "../files.ts";
 import { writeV3Snapshot } from "../publish-v3.ts";
@@ -69,7 +65,7 @@ function writePrivateReports(
  * does not): the Worker writes the envelope `{ meta, data }` around a stored list or listing, the head of an export,
  * /data/meta.json and /data/NOTICE.txt (src/core/api.ts). Two builds of the same data give the same files.
  */
-function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, listings: Listing[], piProviderList: PiProvider[], workday: WorkdayPublication, rootDir: string): void {
+function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, listings: Listing[], workday: WorkdayPublication, rootDir: string): void {
   const site = join(dir, "site");
   const data = join(site, "data");
   mkdirSync(data, { recursive: true });
@@ -78,36 +74,18 @@ function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, 
   writeFileSync(join(site, "api.json"), compact(catalog));
   writeFileSync(join(data, "index.json"), compact(index));
   writeFileSync(join(data, "meta.json"), compact(meta));
-  // The exports, stored as deflate data without the head that names the publication; the Worker sends them as gzip,
-  // with the prefix and the trailer of each from its bundle (src/core/gzip-export.ts).
-  const frames: Record<string, ExportFrame> = {};
-  const stored = (path: string, text: string): void => {
-    const { stored: bytes, frame } = storedExport(text, EXPORTS[path]!.head(meta));
-    writeFileSync(join(site, EXPORTS[path]!.file), bytes);
-    frames[path] = frame;
-  };
-  stored("/api.json", compact(catalog));
-  stored("/data/catalog.json", compact({ meta: { dataset_version: meta.dataset_version, generated_at: meta.generated_at, upstream_fetched_at: meta.upstream.fetched_at }, data: catalog }));
-  stored("/data/index.json", compact(index));
-  // Every evaluation with the entry it was made on: what /api/v1/evaluations/cache and /limits answer from.
+  // Every evaluation with the entry it was made on: what build-time pages and checks answer from.
   writeFileSync(join(data, "evaluations.json"), compact(listEvaluations(catalog, index)));
   writeFileSync(join(data, "corrections.json"), compact(listCorrections(catalog, index)));
-  // What every page reads, and the API's description: passed through by the Worker.
+  // What every page reads during static site build.
   writeFileSync(join(data, "facets.json"), compact(facets(index)));
-  writeFileSync(join(data, "openapi.json"), compact(openapi()));
-  // Which providers.dev provider each of Pi's providers is: what /api/v1/pi-providers answers from.
-  writeFileSync(join(data, "pi-providers.json"), compact(piProviderList));
   // The listings: every one without its models in one file, and each one in full in a file of its own, so that no
   // answer reads more than the listings it gives (all of them in full are some 10 MB).
   writeFileSync(join(data, "listings.json"), compact(listings.map((listing) => ({ ...listing, models: null }))));
   mkdirSync(join(data, "listings"), { recursive: true });
   for (const listing of listings) writeFileSync(join(data, "listings", `${listing.provider}.json`), compact(listing));
-  // The readings: every model of a provider as a client reads it, one file per catalog or listing provider.
-  // What /api/v1/readings/{provider} passes through.
-  mkdirSync(join(data, "readings"), { recursive: true });
-  for (const one of readingsOf(index, listings, piProviderList)) writeFileSync(join(data, "readings", `${one.provider}.json`), compact(one));
   // The working-day benchmark: the benchmark, written also with no run (every list empty), each run and each scenario
-  // in a file of its own, all passed through by the Worker (/api/v1/benchmarks/working-day/...).
+  // in a file of its own, placed under dist/data/benchmarks/ and read by build-time pages.
   mkdirSync(join(site, "data", "benchmarks", "working-day", "runs"), { recursive: true });
   mkdirSync(join(site, "data", "benchmarks", "working-day", "scenarios"), { recursive: true });
   writeFileSync(join(site, WORKDAY_FILES.benchmark), compact(workday.benchmark));
@@ -115,7 +93,7 @@ function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, 
   for (const scenario of workday.scenarios) writeFileSync(join(site, WORKDAY_FILES.scenario(scenario.version)), compact(scenario));
   mkdirSync(join(data, "provider-models"), { recursive: true });
   for (const [id, provider] of Object.entries(catalog)) {
-    // The provider's entries in full, alone: the Worker passes them into /api/v1/providers/{id}?view=full unparsed.
+    // The provider's entries in full, alone: read by drift checks and build-time snapshot tests.
     writeFileSync(join(data, "provider-models", `${id}.json`), compact(provider.models));
     // Its entries in shards of at most SHARD_SIZE entries or SHARD_BYTES, as each summary's `shard` names them.
     const models = Object.entries(provider.models);
@@ -132,8 +110,8 @@ function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, 
   writeFileSync(join(data, "LICENSE-models.dev.txt"), readFileSync(join(rootDir, "LICENSES", "models.dev-MIT.txt"), "utf8"));
   writeFileSync(join(data, "LICENSE-pi.txt"), readFileSync(join(rootDir, "LICENSES", "pi-MIT.txt"), "utf8"));
 
-  // The Worker's bundle: the index, the meta and the exports' frames, in the parts it imports.
-  const parts = bundleParts(index, meta, frames);
+  // The Worker's bundle: the index and the meta, in the parts it imports.
+  const parts = bundleParts(index, meta);
   mkdirSync(bundleDir(dir), { recursive: true });
   for (const [part, name] of Object.entries(BUNDLE_FILES)) writeFileSync(join(bundleDir(dir), name), parts[part as keyof typeof parts]);
 }
@@ -209,7 +187,7 @@ export function stageAndPublishSnapshot(params: {
   try {
     writePrivateReports(next, piReport, litellmPlan, issues);
     meta = buildMeta(issues);
-    writeSnapshot(next, catalog, index, meta, listings, piProviderList, workday, rootDir);
+    writeSnapshot(next, catalog, index, meta, listings, workday, rootDir);
     verifySnapshot(next, index);
     const replacedBy = new Map((observed?.cache ?? []).flatMap((run) => (typeof run.replaced_by === "string" && run.replaced_by.length > 0 ? [[run.id, run.replaced_by] as const] : [])));
     if (v3) {

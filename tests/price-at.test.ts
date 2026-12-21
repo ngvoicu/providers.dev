@@ -18,7 +18,6 @@ import { conditionText, instantText } from "../src/core/conditions.ts";
 import { OverrideFile } from "../src/core/schema.ts";
 import { foldIntroductory } from "../src/core/introductory.ts";
 import type { PriceTier } from "../src/core/safe.ts";
-import { openapi } from "../src/core/openapi.ts";
 import { askApi, builtPage, depsFrom, type Deps, extensionOf, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const at = (instant: string): number => Date.parse(instant);
@@ -193,20 +192,6 @@ describe("every charge at the publication time, which dated rule holds, and the 
     // Where the order of the rules is not established: the base rates, and no change worked out.
     const unordered = priceAtPublication(pricing([set("text.input", 1, null), set("text.input", 2, date("gte", "2026-12-01"))], null), at("2027-01-01T00:00:00Z"));
     expect(unordered).toEqual({ rates: [rate("text.input", 1)], date_rules: [{ id: "text.input:2", holds: true, sets_rate: false }], next_change: null, tiers: [], service_tiers: [] });
-  });
-
-  it("is in the OpenAPI document as components and a key of every summary, since 1.12.0; sets_rate since 1.13.0; tiers and service_tiers since 1.20.0", () => {
-    const document = openapi() as { info: { version: string }; components: { schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }> } };
-    const schemas = document.components.schemas;
-    expect(document.info.version).toBe("1.30.0");
-    expect(Object.keys(schemas.PriceAtPublication!.properties!)).toEqual(["rates", "date_rules", "next_change", "tiers", "service_tiers"]);
-    const dateRule = (schemas.PriceAtPublication!.properties!.date_rules as { items: { properties: Record<string, unknown>; required: string[] } }).items;
-    expect(Object.keys(dateRule.properties)).toEqual(["id", "holds", "sets_rate"]);
-    expect(dateRule.required).toEqual(["id", "holds", "sets_rate"]);
-    expect(Object.keys(schemas.RateInEffect!.properties!)).toEqual(["meter", "lifetime_s", "lifetime_value", "amount", "currency", "unit"]);
-    expect(Object.keys(schemas.PriceChange!.properties!)).toEqual(["at", "rates", "begins", "ends", "tiers"]);
-    expect(Object.keys(schemas.ServiceTierPrice!.properties!)).toEqual(["value", "rates", "tiers", "next_change"]);
-    expect(schemas.EntrySummary!.required).toContain("price_at_publication");
   });
 
   it("is the same object at two instants between the same two changes, so the dataset does not move", () => {

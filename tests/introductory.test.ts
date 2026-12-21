@@ -18,7 +18,7 @@ import { priceAt } from "../src/core/price-at.ts";
 import { resolve, type ResolveInput } from "../src/core/resolve.ts";
 import { ext, IntroductoryPrices, type AccessRules, type Catalog, type UpstreamCatalog } from "../src/core/schema.ts";
 import { openapiHtml, type OpenApiDocument } from "../src/core/docs-view.ts";
-import { openapi } from "../src/core/openapi.ts";
+import { openapi } from "../src/core/v3/openapi.ts";
 import { priceWords } from "../src/core/page-meta.ts";
 import { rowHtml } from "../src/core/render/row.ts";
 import { readingDirectory } from "../src/core/v3/api.ts";
@@ -267,12 +267,12 @@ describe("introductory prices of imported entries", () => {
 });
 
 describe("the API guide's field tables", () => {
-  it("print no internal schema name: a condition is Condition, any JSON is JSON value", () => {
+  it("print no internal schema name for API v3 schemas", () => {
     const html = openapiHtml(openapi() as unknown as OpenApiDocument);
     const types = [...html.matchAll(/data-label="Type"><code>([^<]*)<\/code>/g)].map((match) => match[1]!);
+    expect(types.length).toBeGreaterThan(20);
     expect(types.filter((type) => type.includes("__schema"))).toEqual([]);
-    expect(types).toContain("Condition | null");
-    expect(types).toContain("JSON value");
+    expect(types).toContain("When");
   });
 });
 

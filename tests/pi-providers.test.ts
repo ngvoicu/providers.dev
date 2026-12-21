@@ -1,4 +1,4 @@
-// meta.directory.pi_routes of /api/v3/meta and /api/v1/pi-providers: which providers.dev provider each of Pi's
+// meta.directory.pi_routes of /api/v3/meta: which providers.dev provider each of Pi's
 // providers is, from data/authored/pi-providers.yaml. A Pi provider is published exactly when the file has a line for it,
 // and no route changes with Pi's catalog, which gives the base URLs and model counts and is read for warnings only.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -7,13 +7,13 @@ import { parse as parseYaml, stringify } from "yaml";
 import { describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { handleApi } from "../src/core/api.ts";
 import { PiProviderSchema } from "../src/core/contract.ts";
 import { piProviderFacts } from "../src/core/pi.ts";
-import { piProviders, type PiProvider, type PiProvidersInput } from "../src/core/pi-providers.ts";
+import { piProviders, type PiProvidersInput } from "../src/core/pi-providers.ts";
 import { storedPi } from "../scripts/lib/pi-sync.ts";
 import { AuthoredProvider, PiProvidersFile, type PiProvidersFile as PiProvidersFileType } from "../src/core/schema.ts";
-import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { Meta as V3Meta } from "../src/core/v3/contract.ts";
+import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const DATA = join(ROOT, "data");
 const yaml = (path: string): unknown => parseYaml(readFileSync(path, "utf8"));
@@ -122,30 +122,31 @@ describe("piProviders", () => {
   });
 });
 
-describe("/api/v1/pi-providers", () => {
-  it("is built into the dataset, answered as a page and filtered by Pi's id; the dataset version does not cover it", async () => {
+describe("meta.directory.pi_routes in published v3", () => {
+  it("is built into v3/meta.json without writing retired site/data/pi-providers.json; the dataset version does not cover it", async () => {
     const dir = tempDataDir();
     await sync({ dataDir: dir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
     writeAuthored(dir);
     const now = () => new Date("2026-11-29T00:00:00Z");
-    const before = publish({ dataDir: dir, rootDir: ROOT, now });
+    const before = publish({ dataDir: dir, rootDir: ROOT, now, v3: true });
     expect(before.ok).toBe(true);
-    const file = join(dir, "published", "site", "data", "pi-providers.json");
-    expect(existsSync(file)).toBe(true);
-    const evidence = [{ kind: "documented", url: "https://example.com/pi", date: "2026-11-29" }];
-    writeFileSync(join(dir, "authored", "pi-providers.yaml"), stringify({ providers: { "provider-00": { api_key: "same_id" }, "pi-only": { api_key: { providers: [], reason: "Pi's own.", evidence } } } }));
-    const after = publish({ dataDir: dir, rootDir: ROOT, now });
+    const retiredFile = join(dir, "published", "site", "data", "pi-providers.json");
+    expect(existsSync(retiredFile)).toBe(false);
+    const evidence = [{ kind: "documented" as const, url: "https://example.com/pi", date: "2026-11-29" }];
+    const authored = { providers: { "provider-00": { api_key: "same_id" as const }, "pi-only": { api_key: { providers: [], reason: "Pi's own.", evidence } } } };
+    writeFileSync(join(dir, "authored", "pi-providers.yaml"), stringify(authored));
+    const after = publish({ dataDir: dir, rootDir: ROOT, now, v3: true });
     expect(after.ok).toBe(true);
+    expect(existsSync(retiredFile)).toBe(false);
     // The version covers the catalog, the summaries, the listings and the request facts: a reader of this list asks for it again.
     expect(after.meta!.dataset_version).toBe(before.meta!.dataset_version);
-    const deps = depsFrom(join(dir, "published"));
-    const ask = async (path: string) => handleApi(new Request(`https://providers.dev${path}`), deps);
-    const all = (await (await ask("/api/v1/pi-providers")).json()) as { total: number; data: PiProvider[] };
-    expect(all.total).toBe(2);
-    for (const item of all.data) expect(PiProviderSchema.safeParse(item).success).toBe(true);
-    expect(all.data.map((item) => [item.pi_provider, item.reviewed, item.api_key?.providers])).toEqual([["pi-only", true, []], ["provider-00", true, ["provider-00"]]]);
-    const one = (await (await ask("/api/v1/pi-providers?pi_provider=provider-00,nobody")).json()) as { total: number };
-    expect(one.total).toBe(1);
-    expect((await ask("/api/v1/pi-providers?limit=0")).status).toBe(400);
+    const v3Meta = V3Meta.parse(JSON.parse(readFileSync(join(dir, "published", "v3", "meta.json"), "utf8")));
+    expect(v3Meta.directory.pi_routes).toEqual([
+      { pi_provider: "pi-only", api_key: [], login: null },
+      { pi_provider: "provider-00", api_key: ["provider-00"], login: null },
+    ]);
+    for (const item of piProviders({ facts: null, file: authored, catalog: new Set(["provider-00"]) }).providers) {
+      expect(PiProviderSchema.safeParse(item).success).toBe(true);
+    }
   });
 });

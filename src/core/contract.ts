@@ -18,7 +18,7 @@ import { PiCostTierSchema, PiCostSchema, PiDifferenceSchema, PiValueSchema, PiBl
 import { ApiTwinSchema, ApiTwinUnknownSchema, EffortFromSchema, EffortOfApiSchema, EffortSchema, EntryExtensionSchema, ProviderExtensionSchema, RateInEffectSchema, PriceChangeSchema, ServiceTierPriceSchema, PriceAtPublicationSchema, EntrySummarySchema, ProviderSummarySchema, ModelInputWindowEndSchema, CanonicalModelSchema, CanonicalModelDetailSchema, EntrySchema, ProviderSchema, CacheEvaluationRecordSchema, LimitEvaluationRecordSchema } from "./contract/entry.ts";
 import { ListingReasoningSchema, ListingReasoningSourcesSchema, ListingSourcesSchema, ListingModelSchema, ListingListSchema, ListingListsSchema, ListingSchema } from "./contract/listings.ts";
 import { MetaSchema } from "./contract/meta.ts";
-import { FacetsSchema, ReadingLimitSchema, ReadingLifetimeSchema, PriceRowSchema, PricePeriodSchema, ReadingSchema, ProviderReadingsSchema, CorrectionSchema, DocumentationSchema } from "./contract/readings.ts";
+import { FacetsSchema, CorrectionSchema, DocumentationSchema } from "./contract/readings.ts";
 
 /** The named parts of the contract: the components of the OpenAPI document and the tables of the documentation. */
 export const COMPONENTS = {
@@ -107,12 +107,6 @@ export const COMPONENTS = {
   WorkdayBenchmark: WorkdayBenchmarkSchema,
   WorkdayRun: WorkdayRunSchema,
   WorkdayScenario: WorkdayScenarioSchema,
-  ProviderReadings: ProviderReadingsSchema,
-  Reading: ReadingSchema,
-  ReadingLimit: ReadingLimitSchema,
-  ReadingLifetime: ReadingLifetimeSchema,
-  PricePeriod: PricePeriodSchema,
-  PriceRow: PriceRowSchema,
 } as const;
 
 export { SourceDatesSchema, EvidenceSchema, ProvenanceSchema, BriefMetaSchema, pageOf, one, ErrorSchema } from "./contract/common.ts";
@@ -122,4 +116,4 @@ export { PiCostTierSchema, PiCostSchema, PiDifferenceSchema, PiValueSchema, PiBl
 export { ApiTwinSchema, ApiTwinUnknownSchema, EffortFromSchema, EffortOfApiSchema, EffortSchema, EntryExtensionSchema, ProviderExtensionSchema, RateInEffectSchema, PriceChangeSchema, ServiceTierPriceSchema, PriceAtPublicationSchema, EntrySummarySchema, ProviderSummarySchema, ModelInputWindowEndSchema, CanonicalModelSchema, CanonicalModelDetailSchema, EntrySchema, ProviderSchema, CacheEvaluationRecordSchema, LimitEvaluationRecordSchema, EntryDetailSchema, ProviderDetailSchema } from "./contract/entry.ts";
 export { ListingReasoningSchema, ListingReasoningSourcesSchema, ListingSourcesSchema, ListingModelSchema, ListingListSchema, ListingListsSchema, ListingSchema } from "./contract/listings.ts";
 export { MetaSchema } from "./contract/meta.ts";
-export { FacetsSchema, ReadingLimitSchema, ReadingLifetimeSchema, PriceRowSchema, PricePeriodSchema, ReadingSchema, ProviderReadingsSchema, CorrectionSchema, DocumentationSchema } from "./contract/readings.ts";
+export { FacetsSchema, CorrectionSchema, DocumentationSchema } from "./contract/readings.ts";
