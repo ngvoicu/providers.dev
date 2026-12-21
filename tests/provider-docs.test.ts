@@ -54,16 +54,16 @@ describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages",
   const pricing = page("pricing");
   const models = Object.entries(file.models);
 
-  it("has a record for each of the four Anthropic entries, each with its own page", () => {
-    expect(models.map(([id]) => id).sort()).toEqual(["claude-fable-5-2", "claude-haiku-5-5", "claude-opus-5-5", "claude-sonnet-5-5"]);
+  it("has a record for each of the six Anthropic entries, each with its own page", () => {
+    expect(models.map(([id]) => id).sort()).toEqual(["claude-fable-5-2", "claude-haiku-5-5", "claude-opus-5-5", "claude-opus-5-6", "claude-sonnet-5-5", "claude-sonnet-5-6"]);
     for (const [id, record] of models) expect(record.limits?.page).toBe(id.replace(/^claude-/, ""));
   });
 
   it("names each page by the address the page gives itself and records its review date", () => {
-    const read: Record<string, string> = { effort: "2026-12-20", thinking: "2026-12-20", "prompt-caching": "2026-12-20" };
+    const updated = new Set(["pricing", "effort", "thinking", "prompt-caching", "opus-5-6", "sonnet-5-6"]);
     for (const [id, item] of Object.entries(file.pages)) {
       expect(page(id)).toContain(`url: ${item.url}\n`);
-      expect(item.read).toBe(read[id] ?? "2026-12-02");
+      expect(item.read).toBe(updated.has(id) ? "2026-12-21" : "2026-12-02");
     }
   });
 
@@ -87,7 +87,7 @@ describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages",
     }
   });
 
-  it("states the fast mode and batch prices of their tables, and fast mode only where the page has a row", () => {
+  it("states fast and batch prices only where they apply to the Claude API", () => {
     const fast = table(pricing, "Fast mode pricing");
     expect(fast[0]).toEqual(["Model", "Input", "Output"]);
     const batch = table(pricing, "Batch processing");
@@ -95,7 +95,11 @@ describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages",
     for (const [, record] of models) {
       const price = record.price!;
       const fastRows = fast.filter((row) => row[0] === record.row);
-      if (price.fast) expect(fastRows.map((row) => row.slice(1).map(dollars))).toEqual([[Number(price.fast.input), Number(price.fast.output)]]);
+      if (record.row === "Claude Opus 5.6") {
+        expect(fastRows).toHaveLength(1);
+        expect(pricing).toContain("For Claude Opus 5.6, these prices apply on Claude Models on Google Cloud (Anthropic managed).");
+        expect(price.fast).toBeUndefined();
+      } else if (price.fast) expect(fastRows.map((row) => row.slice(1).map(dollars))).toEqual([[Number(price.fast.input), Number(price.fast.output)]]);
       else expect(fastRows).toEqual([]);
       for (const row of price.batch!) expect(rowOf(batch, record, row).slice(1).map(dollars)).toEqual([Number(row.input), Number(row.output)]);
     }
@@ -118,7 +122,7 @@ describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages",
 
   it("states each model's default effort as the effort page's sentence of that model says it", () => {
     const quotes = file.quotes.filter((quote) => quote.states === "default_effort").map((quote) => quote.text.replace(/\s+/g, " "));
-    expect(models.map(([id, record]) => [id, record.effort?.default])).toEqual([["claude-fable-5-2", "high"], ["claude-opus-5-5", "medium"], ["claude-sonnet-5-5", "high"], ["claude-haiku-5-5", "medium"]]);
+    expect(models.map(([id, record]) => [id, record.effort?.default])).toEqual([["claude-fable-5-2", "high"], ["claude-opus-5-6", "medium"], ["claude-opus-5-5", "medium"], ["claude-sonnet-5-6", "medium"], ["claude-sonnet-5-5", "high"], ["claude-haiku-5-5", "medium"]]);
     for (const [id, record] of models) {
       expect(record.effort!.page, id).toBe("effort");
       const own = quotes.filter((text) => text.startsWith(`${record.row} supports all five effort levels`));
@@ -135,7 +139,7 @@ describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages",
 });
 
 describe("docsCost: a record's price as models.dev's cost", () => {
-  it("gives the cost models.dev records for each of the four entries (the import of 2026-12-01), key for key", () => {
+  it("gives the cost models.dev records for each of the six entries, key for key", () => {
     const factors = (fast: boolean): unknown[] => [
       ...(fast ? [{ when: { service_tier: { equals: "fast" } }, factor: { text: 2 } }] : []),
       { when: { region: { equals: "us" } }, factor: { text: 1.1 } },
@@ -148,6 +152,8 @@ describe("docsCost: a record's price as models.dev's cost", () => {
     });
     const expected: Record<string, unknown> = {
       "claude-fable-5-2": flat(8, 40, 0.2, 10, 16, true),
+      "claude-opus-5-6": flat(4, 20, 0.2, 5, 8, false),
+      "claude-sonnet-5-6": flat(2, 10, 0.1, 2.5, 4, false),
       "claude-opus-5-5": flat(4, 20, 0.2, 5, 8, true),
       "claude-sonnet-5-5": flat(2, 10, 0.1, 2.5, 4, false),
       "claude-haiku-5-5": {

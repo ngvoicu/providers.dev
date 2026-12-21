@@ -10,7 +10,7 @@
 // - Pure: no file IO, no network calls, no clock.
 
 import { authoredPageSha256, millionths, pageText, pureSha256, type CheckQuantity, type DocsDifference, type DocsRecord, type DocsUnreadable, type PageOutcome, type PageStatus, type ProviderDocsFile, type ProviderDocsPageCheck, type ProviderDocsSetCheck, type ProviderDocsValueCheck } from "../provider-docs.ts";
-import { THINKING_TYPES, type ThinkingType } from "./file.ts";
+import type { ThinkingType } from "./file.ts";
 import { type FetchedDocPage, cleanText, canonicalDocUrl, detectBotChallenge, looksLikeHtml, htmlToMarkdown, parseFrontMatter, extractTable, parseDollars, parseTokenSize } from "./page-text.ts";
 
 /** Strict backticked effort level cell: `` `high` ``, `` `medium` ``. */
@@ -52,10 +52,10 @@ const MODEL_IDS_HEADER = ["Platform", "Model ID"] as const;
 const CAPABILITIES_HEADER = ["Feature", "Value"] as const;
 
 /** The cells of the Thinking page's table that state a value outright; any other wording is a condition, or new. */
-const THINKING_ACCEPTED = new Set(["Adaptive", "Extended", "Extended (deprecated)", "Off"]);
+const THINKING_ACCEPTED = new Set(["Adaptive", "Extended", "Extended, deprecated", "Off"]);
 
 /**
- * What one cell of the Thinking page's table ("Configuring thinking") says of a thinking.type value: true accepted,
+ * What one cell of the Thinking page's table ("Thinking types by model") says of a thinking.type value: true accepted,
  * false rejected ("400 error"), undefined where the cell states a condition ("Thinking off at `high` effort or below")
  * or wording this reader does not know. A condition is never read as acceptance.
  */
@@ -67,20 +67,25 @@ export function thinkingCell(cell: string): boolean | undefined {
 
 /** Per row of the Thinking page's table, by its model name: each thinking.type value the row states outright. */
 export function thinkingMatrix(body: string): Map<string, Partial<Record<ThinkingType, boolean>>> | { error: string } {
-  const table = extractTable(body, "Configuring thinking");
+  const table = extractTable(body, "Thinking types by model");
   if ("error" in table) return table;
-  const columns = table.header.map((cell) => THINKING_TYPES.find((type) => words(cell).includes(`"${type}"`)));
-  if (rowLabel(table.header[0]!) !== "Model" || THINKING_TYPES.some((type) => columns.filter((column) => column === type).length !== 1)) {
-    return { error: `unexpected header of the table under "Configuring thinking": ${cleanText(table.header.join(" | "), 160)}` };
+  const columns = ["adaptive", "disabled", "enabled"] as const;
+  if (!sameHeader(table.header, ["Model", "No `thinking` field", ...columns.map((type) => '`"' + type + '"`')])) {
+    return { error: `unexpected header of the table under "Thinking types by model": ${cleanText(table.header.join(" | "), 160)}` };
+  }
+  // The fourth type is documented below the table. Reject wording changes instead of inferring a default.
+  if (!words(body).includes('Only Claude Sonnet 5.5 accepts `"between_tools"`, which turns off up-front thinking at `high` or lower. Every other model returns a 400 error for it.')) {
+    return { error: "missing or changed between_tools condition" };
   }
   const rows = new Map<string, Partial<Record<ThinkingType, boolean>>>();
   for (const cells of table.rows) {
-    const stated: Partial<Record<ThinkingType, boolean>> = {};
-    columns.forEach((type, index) => {
-      const value = type === undefined ? undefined : thinkingCell(cells[index]!);
-      if (type !== undefined && value !== undefined) stated[type] = value;
-    });
     const name = "Claude " + rowLabel(cells[0]!);
+    const stated: Partial<Record<ThinkingType, boolean>> = {};
+    if (name !== "Claude Sonnet 5.5") stated.between_tools = false;
+    columns.forEach((type, index) => {
+      const value = thinkingCell(cells[index + 2]!);
+      if (value !== undefined) stated[type] = value;
+    });
     if (rows.has(name)) return { error: "duplicate thinking row " + name };
     rows.set(name, stated);
   }
@@ -488,7 +493,14 @@ export function checkAnthropicPage(input: {
       }
 
       // Fast mode table
-      if (price.fast) {
+      const googleCloudOnly = pageWords.includes(`For ${record.row}, these prices apply on Claude Models on Google Cloud (Anthropic managed).`);
+      if (price.fast && googleCloudOnly) {
+        totalFacts += 2;
+        parts.push("differs");
+        const message = `${record.row} fast pricing is scoped to Google Cloud`;
+        differences.push({ target: `${modelId}#price`, field: "fast", expected: "Claude API", actual: "Google Cloud", message });
+        diffNotes.push(message);
+      } else if (price.fast) {
         if (!validFastTable) {
           totalFacts += 2;
           parts.push("unreadable");
@@ -510,7 +522,7 @@ export function checkAnthropicPage(input: {
         }
       } else if (validFastTable) {
         const unexpected = validFastTable.rows.filter((row) => baseModelName(row[0]!) === record.row);
-        if (unexpected.length > 0) {
+        if (unexpected.length > 0 && !googleCloudOnly) {
           warnings.push(`new on the page: "${record.row}" (Fast mode pricing)`);
         }
       }
@@ -756,18 +768,20 @@ export function checkAnthropicPage(input: {
     setValue(values, modelId, "default_effort", { page: pageId, status: "confirmed", confirmed: today });
   }
 
-  // 6. What a request accepts (`request`): each row of the Thinking table, and temperature from the sampling sentences.
+  // 6. What a request accepts (`request`): each row of the Thinking table, and temperature from the sampling table.
   for (const [api, section] of Object.entries(file.request ?? {})) {
     if (section.page !== pageId) continue;
     const needsMatrix = Object.values(section.models).some((record) => record.thinking_types !== undefined);
     const matrix = needsMatrix ? thinkingMatrix(body) : new Map<string, Partial<Record<ThinkingType, boolean>>>();
     const temperatureQuotes = quotesForState("temperature");
+    const sampling = extractTable(body, "Sampling parameters");
+    const validSampling = !("error" in sampling) && sameHeader(sampling.header, ["API version", "Models", "`temperature`", "`top_p`", "`top_k`"]);
     for (const [modelId, record] of Object.entries(section.models).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
       if (record.thinking_types !== undefined) {
         totalFacts += 1;
         const row = "error" in matrix ? undefined : matrix.get(record.row);
         if ("error" in matrix || row === undefined) {
-          unreadable.push({ target: `${modelId}#request.${api}.thinking_types`, reason: "error" in matrix ? matrix.error : `no row "${cleanText(record.row, 80)}" in the table under "Configuring thinking"` });
+          unreadable.push({ target: `${modelId}#request.${api}.thinking_types`, reason: "error" in matrix ? matrix.error : `no row "${cleanText(record.row, 80)}" in the table under "Thinking types by model"` });
         } else if (JSON.stringify(sortedKeys(row)) !== JSON.stringify(sortedKeys(record.thinking_types))) {
           differences.push({ target: modelId, field: `request.${api}.thinking_types`, expected: JSON.stringify(sortedKeys(record.thinking_types)), actual: JSON.stringify(sortedKeys(row)), message: `The Thinking table's row ${record.row} states other thinking.type values.` });
         } else {
@@ -777,8 +791,8 @@ export function checkAnthropicPage(input: {
       if (record.temperature !== undefined) {
         totalFacts += 1;
         const accepted = acceptsTemperature(record.row);
-        if (accepted === undefined || section.api_version !== "2023-06-01" || temperatureQuotes.length !== 2 || temperatureQuotes.some((index) => !quoteOk.get(index))) {
-          const detail = temperatureQuotes.map((index) => quoteReasons.get(index)).filter(Boolean).join("; ") || "missing temperature quote";
+        if (accepted === undefined || section.api_version !== "2023-06-01" || !validSampling || temperatureQuotes.length !== 3 || temperatureQuotes.some((index) => !quoteOk.get(index))) {
+          const detail = temperatureQuotes.map((index) => quoteReasons.get(index)).filter(Boolean).join("; ") || "missing or changed sampling table or temperature quote";
           unreadable.push({ target: `${modelId}#request.${api}.temperature`, reason: cleanText(detail, 200) });
           continue;
         }

@@ -121,9 +121,11 @@ describe("Pi's catalog beside the request facts, the routes and the planning", (
     for (const state of states) builds.set(state, built(state));
   }, 600_000);
 
-  it("(a) publishes the same 80 request blocks byte for byte with the repository's snapshot, without data/pi/, with a poisoned one and with a broken one", () => {
+  it("(a) publishes the same request blocks byte for byte with the repository's snapshot, without data/pi/, with a poisoned one and with a broken one", () => {
     const clean = requestBlocks(builds.get("absent")!);
-    expect(clean.size).toBe(80);
+    // The catalog and login discovery can pick up Claude 5.6 on separate days.
+    const claude56 = [...builds.get("absent")!.readings.keys()].filter((ref) => /^(anthropic|claude-subscription)\/claude-(opus|sonnet)-5-6$/.test(ref));
+    expect(clean.size).toBe(79 + claude56.length);
     for (const [, block] of clean) expect(block).not.toMatch(/"pi\.dev"|"listing"/);
     for (const state of states) expect(requestBlocks(builds.get(state)!), state).toEqual(clean);
     // Only Pi lists those models: a provider with request facts gets no block for them.

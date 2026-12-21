@@ -13,16 +13,22 @@ providers: [anthropic]
 pages:
   pricing:
     url: https://platform.claude.com/docs/en/about-claude/pricing
-    read: "2026-12-02"
+    read: "2026-12-21"
   prompt-caching:
     url: https://platform.claude.com/docs/en/build-with-claude/prompt-caching
-    read: "2026-12-20"
+    read: "2026-12-21"
   fable-5-2:
     url: https://platform.claude.com/docs/en/models/fable-5-2/overview
     read: "2026-12-02"
+  opus-5-6:
+    url: https://platform.claude.com/docs/en/models/opus-5-6/overview
+    read: "2026-12-21"
   opus-5-5:
     url: https://platform.claude.com/docs/en/models/opus-5-5/overview
     read: "2026-12-02"
+  sonnet-5-6:
+    url: https://platform.claude.com/docs/en/models/sonnet-5-6/overview
+    read: "2026-12-21"
   sonnet-5-5:
     url: https://platform.claude.com/docs/en/models/sonnet-5-5/overview
     read: "2026-12-02"
@@ -31,10 +37,10 @@ pages:
     read: "2026-12-02"
   effort:
     url: https://platform.claude.com/docs/en/build-with-claude/effort
-    read: "2026-12-20"
+    read: "2026-12-21"
   thinking:
-    url: https://platform.claude.com/docs/en/build-with-claude/thinking
-    read: "2026-12-20"
+    url: https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration
+    read: "2026-12-21"
 models:
   claude-fable-5-2:                 # "Claude API | `claude-fable-5-2`"
     row: Claude Fable 5.2
@@ -59,6 +65,29 @@ models:
     effort:
       page: effort
       default: high                 # "Recommended effort levels", a quote
+  claude-opus-5-6:                  # "Claude API | `claude-opus-5-6`"
+    row: Claude Opus 5.6
+    limits:
+      page: opus-5-6
+      context_window: 1000000
+      max_output: 128000
+    price:
+      page: pricing
+      rows:
+        - { input: 4, output: 20, cache_write_5m: 5, cache_write_1h: 8, cache_read: 0.20 }
+      # Fast mode pricing applies only on Google Cloud.
+      batch: [{ input: 2, output: 10 }]
+      us_only: 1.1
+      web_search_per_1000: 10
+    cache:
+      page: prompt-caching
+      min_tokens: 512
+      max_breakpoints: 4
+      lifetimes: [5m, 1h]
+      default: 5m
+    effort:
+      page: effort
+      default: medium               # "Recommended effort levels", a quote
   claude-opus-5-5:                  # "Claude API | `claude-opus-5-5`"
     row: Claude Opus 5.5
     limits:
@@ -71,6 +100,28 @@ models:
         - { input: 4, output: 20, cache_write_5m: 5, cache_write_1h: 8, cache_read: 0.20 }
       fast: { input: 8, output: 40 }
       batch: [{ input: 2, output: 10 }]
+      us_only: 1.1
+      web_search_per_1000: 10
+    cache:
+      page: prompt-caching
+      min_tokens: 512
+      max_breakpoints: 4
+      lifetimes: [5m, 1h]
+      default: 5m
+    effort:
+      page: effort
+      default: medium               # "Recommended effort levels", a quote
+  claude-sonnet-5-6:                # "Claude API | `claude-sonnet-5-6`"
+    row: Claude Sonnet 5.6
+    limits:
+      page: sonnet-5-6
+      context_window: 1000000
+      max_output: 128000
+    price:
+      page: pricing
+      rows:
+        - { input: 2, output: 10, cache_write_5m: 2.50, cache_write_1h: 4, cache_read: 0.10 }
+      batch: [{ input: 1, output: 5 }]
       us_only: 1.1
       web_search_per_1000: 10
     cache:
@@ -144,7 +195,7 @@ quotes:
     states: min_tokens
     text: >-
       | 512 tokens | Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5<br />Claude Mythos 5.2, Claude Mythos 5.1,
-      Claude Mythos 5<br />Claude Opus 5.5, Claude Opus 5<br />Claude Sonnet 5.5<br />Claude Haiku 5.5 |
+      Claude Mythos 5<br />Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5<br />Claude Sonnet 5.6, Claude Sonnet 5.5<br />Claude Haiku 5.5 |
   - page: prompt-caching
     states: max_breakpoints
     text: You can define up to 4 cache breakpoints
@@ -160,7 +211,13 @@ quotes:
     text: Claude Fable 5.2 supports all five effort levels. The API default is `high`.
   - page: effort
     states: default_effort
+    text: Claude Opus 5.6 supports all five effort levels. Start with `medium`, the default.
+  - page: effort
+    states: default_effort
     text: Claude Opus 5.5 supports all five effort levels. Start with `medium`, the default.
+  - page: effort
+    states: default_effort
+    text: Claude Sonnet 5.6 supports all five effort levels. Start with `medium`, the default.
   - page: effort
     states: default_effort
     text: Claude Sonnet 5.5 supports all five effort levels, and `high` is the default on the Claude API.
@@ -170,11 +227,15 @@ quotes:
   - page: thinking
     states: temperature
     text: >-
-      Claude 4.7 and later models and Claude Mythos Preview: A non-default value returns a 400 error, whether or not thinking is on.
+      | `2023-06-01` | Claude 4.7 and later models, Claude Mythos Preview | Only 1 | Only 0.99 | None |
   - page: thinking
     states: temperature
     text: >-
-      Claude 4.6 and earlier models: While thinking is on, you can change only `top_p`, and it must be between `0.95` and `1`.
+      | `2023-06-01` | Claude Opus 4.6, Claude Sonnet 4.6, Claude Opus 4.5, Claude Haiku 4.5, with thinking | Only 1 | 0.95–1 | None |
+  - page: thinking
+    states: temperature
+    text: >-
+      | `2023-06-01` | The same four models, without thinking | 0–1 | 0–1 | 0 or more |
 not_taken:
   - rows: [Claude Fable 5.1, Claude Fable 5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Opus 4.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 4.5]
     reason: Earlier versions of their family, left out of the catalog by data/authored/catalog-rules.yaml; no entry.
@@ -182,14 +243,10 @@ not_taken:
     reason: Retired on the Claude API, as the pricing page marks them; models.dev has no Anthropic entry of them, and none was added.
   - rows: [Claude Mythos 5.2, Claude Mythos 5.1, Claude Mythos 5]
     reason: Limited availability; models.dev has no entry and none was added.
-# What a Messages API request may carry, per model, from the Thinking page (the table under "Configuring thinking" and
-# the sampling sentences), for API version 2023-06-01, the version providers.dev's clients send. thinking_types: each
-# thinking.type value a cell states outright, "400 error" false, "Adaptive thinking", "Extended thinking (deprecated)"
-# or "Thinking off" true; a cell with a condition ("Thinking off at `high` effort or below") gives no value.
-# temperature: false for Claude 4.7 and later; true for the older models, which on versions
-# before 2026-10-21 refuse it only while thinking is on (the second quote). One line per model id a reading of
-# anthropic, or of a provider data/authored/request-apis.yaml serves as anthropic's Messages API (claude-subscription),
-# carries: the dated and undated ids of one model share its row.
+# Messages API 2023-06-01. The configuration table states the accepted thinking types, and its note rejects
+# between_tools except on Sonnet 5.5. Omit conditional values, including between_tools on that model.
+# The sampling table allows non-default temperature only on the four older models without thinking.
+# Dated and undated IDs share a row. Retired models absent from the table have no request record.
 request:
   messages:
     page: thinking
@@ -198,8 +255,10 @@ request:
       claude-fable-5-2: { row: Claude Fable 5.2, thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: false }, temperature: false }
       claude-fable-5-1: { row: Claude Fable 5.1, thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: false }, temperature: false }
       claude-fable-5: { row: Claude Fable 5, thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: false }, temperature: false }
+      claude-opus-5-6: { row: Claude Opus 5.6, thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: false }, temperature: false }
       claude-opus-5-5: { row: Claude Opus 5.5, thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: false }, temperature: false }
       claude-opus-5: { row: Claude Opus 5, thinking_types: { adaptive: true, enabled: false, between_tools: false }, temperature: false }
+      claude-sonnet-5-6: { row: Claude Sonnet 5.6, thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: false }, temperature: false }
       claude-sonnet-5-5: { row: Claude Sonnet 5.5, thinking_types: { adaptive: true, enabled: false, disabled: false }, temperature: false }
       claude-sonnet-5: { row: Claude Sonnet 5, thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: true }, temperature: false }
       claude-haiku-5-5: { row: Claude Haiku 5.5, thinking_types: { adaptive: true, enabled: false, between_tools: false }, temperature: false }
@@ -209,6 +268,5 @@ request:
       claude-sonnet-4-6: { row: Claude Sonnet 4.6, thinking_types: { adaptive: true, enabled: true, between_tools: false, disabled: true }, temperature: true }
       claude-opus-4-5: { row: Claude Opus 4.5, thinking_types: { adaptive: false, enabled: true, between_tools: false, disabled: true }, temperature: true }
       claude-opus-4-5-20251101: { row: Claude Opus 4.5, thinking_types: { adaptive: false, enabled: true, between_tools: false, disabled: true }, temperature: true }
-      claude-sonnet-4-5-20250929: { row: Claude Sonnet 4.5, thinking_types: { adaptive: false, enabled: true, between_tools: false, disabled: true }, temperature: true }
       claude-haiku-4-5: { row: Claude Haiku 4.5, thinking_types: { adaptive: false, enabled: true, between_tools: false, disabled: true }, temperature: true }
       claude-haiku-4-5-20251001: { row: Claude Haiku 4.5, thinking_types: { adaptive: false, enabled: true, between_tools: false, disabled: true }, temperature: true }

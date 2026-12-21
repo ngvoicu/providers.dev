@@ -29,7 +29,10 @@ import { ROOT, tempDataDir } from "./helpers.ts";
 
 const ANTHROPIC_FIXTURES = join(ROOT, "tests/fixtures/provider-docs/anthropic");
 const CLAUDE_CODE_FIXTURES = join(ROOT, "tests/fixtures/provider-docs/claude-code");
-const anthropicFile = ProviderDocsFile.parse(parseDocsYaml(readFileSync(join(ROOT, "data/authored/provider-docs/anthropic.yaml"), "utf8")));
+// These withdrawal scenarios start on December 5. Keep their pricing review earlier than the first check.
+const rawAnthropic = readFileSync(join(ROOT, "data/authored/provider-docs/anthropic.yaml"), "utf8")
+  .replace(/(pricing:\n\s+url: [^\n]+\n\s+read: )"[^"]+"/, '$1"2026-12-02"');
+const anthropicFile = ProviderDocsFile.parse(parseDocsYaml(rawAnthropic));
 const claudeCodeFile = ProviderDocsFile.parse(parseDocsYaml(readFileSync(join(ROOT, "data/authored/provider-docs/claude-code.yaml"), "utf8")));
 
 const okMd = (url: string, body: string, extra: Partial<Extract<FetchedDocPage, { ok: true }>> = {}): FetchedDocPage => ({
@@ -90,7 +93,6 @@ function smallAnthropicDataDir(options: { withClaudeCode?: boolean; checkFile?: 
   writeFileSync(join(dataDir, "authored/access.yaml"), stringify(accessDoc));
   copyFileSync(join(ROOT, "data/authored/overrides/anthropic.yaml"), join(dataDir, "authored/overrides/anthropic.yaml"));
   copyFileSync(join(ROOT, "data/authored/overrides/claude-subscription.yaml"), join(dataDir, "authored/overrides/claude-subscription.yaml"));
-  const rawAnthropic = readFileSync(join(ROOT, "data/authored/provider-docs/anthropic.yaml"), "utf8");
   writeFileSync(join(dataDir, "authored/provider-docs/anthropic.yaml"), options.mutateAnthropic ? options.mutateAnthropic(rawAnthropic) : rawAnthropic);
   if (options.withClaudeCode) {
     copyFileSync(join(ROOT, "data/authored/provider-docs/claude-code.yaml"), join(dataDir, "authored/provider-docs/claude-code.yaml"));
@@ -215,14 +217,14 @@ describe("pure helpers and strict cell parsers", () => {
 });
 
 describe("saved fixture verification: anthropic-docs (A2) and claude-code-docs (A3)", () => {
-  it("confirms all 8 saved Anthropic pages (97/97 facts) with zero diffs, unreadable items, or warnings", () => {
+  it("confirms all 10 saved Anthropic pages (122/122 facts) with zero diffs, unreadable items, or warnings", () => {
     const result = checkProviderDocsSet({
       file: anthropicFile,
       fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES),
       today: "2026-12-07",
     });
     const pages = Object.values(result.pages);
-    expect(pages).toHaveLength(8);
+    expect(pages).toHaveLength(10);
     for (const p of pages) {
       expect(p.status, p.url).toBe("confirmed");
       expect(p.outcome, p.url).toBe("confirmed");
@@ -232,26 +234,31 @@ describe("saved fixture verification: anthropic-docs (A2) and claude-code-docs (
       expect(p.warnings).toEqual([]);
       expect(p.matched_facts).toBe(p.total_facts);
     }
-    expect(pages.reduce((sum, p) => sum + p.matched_facts, 0)).toBe(97);
-    // The Thinking page: each documented thinking type of 17 models (the matrix), and its two temperature sentences.
-    expect(result.pages.thinking).toMatchObject({ status: "confirmed", matched_facts: 36, total_facts: 36 });
+    expect(pages.reduce((sum, p) => sum + p.matched_facts, 0)).toBe(122);
+    // The Thinking page: thinking types and temperature for 18 IDs, plus three sampling rows.
+    expect(result.pages.thinking).toMatchObject({ status: "confirmed", matched_facts: 39, total_facts: 39 });
     expect(result.values["claude-opus-5-5"]?.price).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-07" });
     expect(result.values["claude-opus-5-5"]?.default_effort).toEqual({ page: "effort", status: "confirmed", confirmed: "2026-12-07" });
   });
 
-  it("reads the Thinking table cell by cell: a changed cell, or a temperature the sentences contradict, is a difference on that model", () => {
-    expect([thinkingCell("400 error"), thinkingCell("Off"), thinkingCell("Extended (deprecated)"), thinkingCell("Off at `high` effort or below")])
+  it("reads the Thinking table cell by cell: a changed cell, or a temperature the sampling table contradicts, is a difference on that model", () => {
+    expect([thinkingCell("400 error"), thinkingCell("Off"), thinkingCell("Extended, deprecated"), thinkingCell("Off at `high` effort or below")])
       .toEqual([false, true, true, undefined]);
     const body = readFileSync(join(ANTHROPIC_FIXTURES, "thinking.md"), "utf8");
     const matrix = thinkingMatrix(body);
     if ("error" in matrix) throw new Error(matrix.error);
     expect(matrix.get("Claude Opus 4.5")).toEqual({ adaptive: false, enabled: true, between_tools: false, disabled: true });
     expect(matrix.get("Claude Opus 4.6")).toEqual({ adaptive: true, enabled: true, between_tools: false, disabled: true });
-    // A cell with a condition states nothing of its type.
+    for (const model of ["Claude Opus 5.6", "Claude Sonnet 5.6"]) {
+      expect(matrix.get(model)).toEqual({ adaptive: true, enabled: false, between_tools: false, disabled: false });
+    }
+    expect(matrix.has("Claude Sonnet 4.5")).toBe(false);
+    expect(thinkingMatrix(body.replace("Only Claude Sonnet 5.5 accepts", "Every model accepts"))).toHaveProperty("error");
+    // The condition on between_tools gives no unconditional value.
     expect(matrix.get("Claude Sonnet 5.5")).toEqual({ adaptive: true, enabled: false, disabled: false });
 
     const thinking = anthropicFile.pages.thinking!;
-    const changedCell = body.replace("| Opus 4.5 | Off | 400 error |", "| Opus 4.5 | Off | Adaptive |");
+    const changedCell = body.replace("opus-4-5/overview) | Off | 400 error |", "opus-4-5/overview) | Off | Adaptive |");
     expect(changedCell).not.toBe(body);
     const cell = checkProviderDocsSet({ file: anthropicFile, fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { thinking: okMd(thinking.url, changedCell) }), today: "2026-12-07" });
     expect(cell.pages.thinking).toMatchObject({ status: "differs" });
@@ -326,13 +333,43 @@ describe("changed values (differs), unreadable formats, and warnings", () => {
     expect(result.pages.pricing!.outcome).toBe("changed");
     expect(result.pages.pricing!.confirmed).toBeNull();
     expect(result.pages.pricing!.differences).toHaveLength(2);
-    expect(result.pages.pricing!.matched_facts).toBe(39);
-    expect(result.pages.pricing!.total_facts).toBe(41);
+    expect(result.pages.pricing!.matched_facts).toBe(53);
+    expect(result.pages.pricing!.total_facts).toBe(55);
     expect(result.values["claude-opus-5-5"]?.price?.status).toBe("differs");
     expect(result.values["claude-opus-5-5"]?.price?.detail).toContain("authored $4, live $3");
     expect(result.values["claude-fable-5-2"]?.price?.status).toBe("confirmed");
     expect(result.values["claude-sonnet-5-5"]?.price?.status).toBe("confirmed");
     expect(result.values["claude-haiku-5-5"]?.price?.status).toBe("confirmed");
+  });
+
+  it("warns if the platform restriction on Opus 5.6 fast mode disappears", () => {
+    const body = readFileSync(join(ANTHROPIC_FIXTURES, "pricing.md"), "utf8").replace("For Claude Opus 5.6, these prices apply on Claude Models on Google Cloud (Anthropic managed).", "");
+    const result = checkProviderDocsSet({
+      file: anthropicFile,
+      fetched: { pricing: okMd(anthropicFile.pages.pricing!.url, body) },
+      today: "2026-12-21",
+    });
+    expect(result.pages.pricing!.warnings).toEqual(['new on the page: "Claude Opus 5.6" (Fast mode pricing)']);
+  });
+
+  it("rejects a Google Cloud fast price attributed to the Claude API", () => {
+    const file = structuredClone(anthropicFile);
+    file.models["claude-opus-5-6"]!.price!.fast = { input: "8", output: "40" };
+    const result = checkProviderDocsSet({ file, fetched: allFixturePages(file, ANTHROPIC_FIXTURES), today: "2026-12-21" });
+    expect(result.values["claude-opus-5-6"]!.price!.status).toBe("differs");
+    expect(result.pages.pricing!.differences).toMatchObject([{ target: "claude-opus-5-6#price", field: "fast" }]);
+  });
+
+  it("does not confirm temperature when sampling columns move or a rule changes", () => {
+    const body = readFileSync(join(ANTHROPIC_FIXTURES, "thinking.md"), "utf8");
+    for (const changed of [body.replace("| `temperature` | `top_p` |", "| `top_p` | `temperature` |"), body.replace("Only 1 | Only 0.99", "0–1 | Only 0.99")]) {
+      const result = checkProviderDocsSet({
+        file: anthropicFile,
+        fetched: { thinking: okMd(anthropicFile.pages.thinking!.url, changed) },
+        today: "2026-12-21",
+      });
+      expect(result.pages.thinking!.status).toBe("unreadable");
+    }
   });
 
   it("flags a contradicted Haiku 5.5 banded price, fast mode price, or batch price", () => {

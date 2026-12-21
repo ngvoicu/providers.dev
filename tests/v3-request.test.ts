@@ -175,6 +175,8 @@ describe("the published request blocks", () => {
     const { data } = JSON.parse(readFileSync(join(dir, file), "utf8")) as { data: { provider: string; readings: { model: string; request?: Record<string, Block> }[] } };
     return data.readings.map((one) => ({ ...one, provider: data.provider }));
   });
+  const claude56 = readings.filter(({ provider, model }) =>
+    (provider === "anthropic" || provider === "claude-subscription") && ["claude-opus-5-6", "claude-sonnet-5-6"].includes(model));
   const withBlocks = readings.filter((one) => one.request);
   const count = (provider: string, api: string) => withBlocks.filter((one) => one.provider === provider && one.request![api]).length;
 
@@ -182,13 +184,24 @@ describe("the published request blocks", () => {
     expect([...new Set(withBlocks.map((one) => `${one.provider} ${Object.keys(one.request!).join(",")}`))].sort())
       .toEqual(["anthropic messages", "claude-subscription messages", "moonshotai chat-completions", "moonshotai-cn chat-completions", "openai responses"]);
     expect([count("anthropic", "messages"), count("claude-subscription", "messages"), count("openai", "responses"), count("moonshotai", "chat-completions"), count("moonshotai-cn", "chat-completions")])
-      .toEqual([16, 15, 37, 6, 6]);
+      .toEqual([16 + claude56.filter((r) => r.provider === "anthropic").length, 14 + claude56.filter((r) => r.provider === "claude-subscription").length, 37, 6, 6]);
     for (const one of withBlocks) {
       for (const block of Object.values(one.request!)) {
         expect([block.source, ...Object.values(block.sources ?? {})], `${one.provider}/${one.model}`).not.toEqual(expect.arrayContaining(["pi.dev"]));
         expect([block.source, ...Object.values(block.sources ?? {})], `${one.provider}/${one.model}`).not.toEqual(expect.arrayContaining(["listing"]));
       }
     }
+  });
+
+  it("uses adaptive-only thinking for listed Claude 5.6 models and drops unsupported claims for retired Sonnet 4.5", () => {
+    for (const reading of claude56) {
+      expect(reading.request?.messages, reading.model).toMatchObject({
+        thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: false },
+        temperature: false,
+      });
+    }
+    const retired = readings.find((r) => r.provider === "claude-subscription" && r.model === "claude-sonnet-4-5-20250929");
+    expect(retired?.request?.messages?.thinking_types).toBeUndefined();
   });
 
   it("tell Opus 4.5 from Opus 4.6 on the Messages API: adaptive thinking and between_tools, as the Thinking table states", () => {
