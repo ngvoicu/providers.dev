@@ -586,14 +586,25 @@ describe("3. m-6028 #3 concrete Google examples & strict non-TTL rule", () => {
     expect(report.totals.conflicts.long_decode_separate).toBe(report.conflicts.long_decode.length);
   });
 
-  it("keeps Helium API and Ultra evidence separate, with no cache lifetime on either access", () => {
+  it("keeps Helium API and Ultra evidence separate, with zero LiteLLM cache fields on either access", () => {
     const api = readShard("google").readings.find((r) => r.model === "gemini-helium")!;
     const ultra = readShard("google-ai-ultra").readings.find((r) => r.model === "gemini-helium")!;
     expect(api).toMatchObject({
       access: "api", price: { source: "provider-docs" }, cache: { support: "yes" },
       limits: { input_window: { source: "provider-docs", value: 1048576 }, max_output: { source: "provider-docs", value: 65536 } },
     });
-    expect(api.cache).toEqual({ support: "yes" });
+    expect(api.cache?.long_profile).toBeUndefined();
+    expect(api.cache?.retention).toBeUndefined();
+    for (const profile of Object.values(api.cache?.profiles ?? {})) {
+      expect(profile.source).not.toBe("litellm");
+    }
+    if (api.cache?.profiles) {
+      expect(api.cache.short_profile).toBe("implicit");
+      expect(Object.keys(api.cache.profiles)).toEqual(["implicit"]);
+      expect(api.cache.profiles.implicit).toMatchObject({ source: "measured", rely_on_s: 0 });
+    } else {
+      expect(api.cache).toEqual({ support: "yes" });
+    }
     expect(ultra).toMatchObject({
       access: "subscription", apis: ["interactions"],
       limits: { input_window: { source: "pi.dev", value: 1048576 }, max_output: { source: "pi.dev", value: 65536 } },

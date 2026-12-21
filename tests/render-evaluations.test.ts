@@ -83,7 +83,7 @@ describe("prompt caching on an entry page", () => {
     expect(wonder[0]).toBe("profile: Short retention A check missed when the prompt was sent again at once. Measured · pooled over 3 evaluations from 3 clients · 2026-11-04 3 clients and settings");
     expect(wonder[4]).toBe("profile: Long retention Every check hit up to 4 h. The first miss came at 12 h. Measured · Requests sent through agent+cliproxyapi · 2026-11-04 1 client and setting");
     // A control that hit and a miss at the youngest tested age; and a run in which no check missed.
-    expect(bodies(page(CASES.flash))[0]).toBe("profile: Short retention A check already missed at 2.5 min. Measured · Requests sent through direct · 2026-11-04 1 client and setting");
+    expect(bodies(page(CASES.flash))[0]).toBe("profile: Short retention Cache warmed immediately, but already missed at 2.5 min (safe lifetime under 2.5 min). Measured · Requests sent through direct · 2026-11-04 1 client and setting");
     const held = cacheOf(undefined, [run("lab-direct/H1", "direct", "short", [[0, 1, 1], [150, 3, 3], [300, 3, 3]])]);
     expect(bodies(page(held))[0]).toBe("profile: Short retention Every check hit up to 5 min. No check missed. Measured · Requests sent through direct · 2026-11-04 1 client and setting");
     // An API-key entry evaluated through the proxy only: its value is the documented one, and the band says that none counts.
@@ -484,6 +484,25 @@ describe("prompt caching on an entry page", () => {
     expect(rows(page(CASES.flash))).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one No safe lifetime");
     expect(bodies(page(CASES.flash))[1]).toMatch(/^item measured counted: No safe lifetime 2026-11-04/);
     expect(section(page(CASES.flash))).not.toContain(">0 s<");
+  });
+
+  it("explains a measured 0 s run with a warm control and miss at 2.5 min as safe lifetime under 2.5 min, keeping the evaluation note verbatim", () => {
+    const under2m30 = run("google-api-2026-12-21/gemini-helium", "direct", "short", [[0, 1, 1], [150, 0, 3], [300, 0, 3]], {
+      date: "2026-12-21",
+      prompt_tokens: 22699,
+      note: "Cache warmed on immediate re-send but missed all checks at 2.5 min (under 2.5 minutes).",
+    });
+    const html = page(cacheOf(undefined, [under2m30], "api"), "api");
+    expect(text(tiles(bare(html)))).toContain("Cache lifetime, short No safe lifetime Cache lifetime, long Unknown");
+    expect(html).not.toContain("No cache");
+    const evalRows = bodies(html);
+    expect(evalRows[0]).toBe("profile: Short retention Cache warmed immediately, but already missed at 2.5 min (safe lifetime under 2.5 min). Measured · Requests sent through direct · 2026-12-21 1 client and setting");
+    expect(evalRows[1]).toContain("First miss 2.5 min · 1 of 7 checks hit");
+    expect(evalRows[1]).toContain("No lifetime asked for · Tested from 2.5 min");
+    expect(evalRows[1]).toContain("Note Cache warmed on immediate re-send but missed all checks at 2.5 min (under 2.5 minutes).");
+    // A run without an immediate control row falls back to the generic miss wording.
+    const noControl = run("lab-direct/NC1", "direct", "short", [[150, 0, 3], [300, 0, 3]]);
+    expect(bodies(page(cacheOf(undefined, [noControl], "api"), "api"))[0]).toBe("profile: Short retention A check already missed at 2.5 min. Measured · Requests sent through direct · 2026-11-04 1 client and setting");
   });
 });
 

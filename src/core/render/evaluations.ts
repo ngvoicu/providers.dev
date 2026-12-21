@@ -39,15 +39,21 @@ const POOLED_LINK = '<a href="/docs/methodology/#pooled-lifetime">How the pooled
  * `safe.cache_short` or `safe.cache_long`), its value, and the counts of the pool it rests on (`bindingPool` of
  * src/core/pooled.ts). Where every pooled check hit up to the value: that, and the pool's first miss. Where some
  * missed: how many of the pooled checks hit up to it, over how many evaluations, and up to which age every one hit
- * (`strict_s`, left out at 0), with a link to the rule. At 0: the pool's first miss. Nothing is compared or worked out
- * here: the counts are the pool's, and a percentage is rounded down, so that it never reads above the rate.
+ * (`strict_s`, left out at 0), with a link to the rule. At 0: the pool's first miss (noting when the immediate control
+ * warmed before missing at the first timed age, so the safe lifetime is under that age). Nothing is compared or worked
+ * out here: the counts are the pool's, and a percentage is rounded down, so that it never reads above the rate.
  */
 function restsOn(measured: SourceValue, pool: Pool | null): string {
   const value = measured.value ?? 0;
   const miss = pool ? pool.first_miss_s : measured.below;
   if (value === 0) {
     if (miss === null) return "No tested age up to which every check hit.";
-    return miss === 0 ? "A check missed when the prompt was sent again at once." : `A check already missed at ${span(miss)}.`;
+    if (miss === 0) return "A check missed when the prompt was sent again at once.";
+    const control = pool?.ages.find((age) => age.age_s === 0);
+    if (control && control.hits > 0 && control.hits === control.checks) {
+      return `Cache warmed immediately, but already missed at ${span(miss)} (safe lifetime under ${span(miss)}).`;
+    }
+    return `A check already missed at ${span(miss)}.`;
   }
   if (pool === null || pool.hits_within === pool.checks_within) return `Every check hit up to ${span(value)}. ${miss === null ? "No check missed." : `The first miss came at ${span(miss)}.`}`;
   const pct = Math.floor((pool.hits_within * 100) / pool.checks_within);
