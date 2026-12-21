@@ -183,13 +183,16 @@ describe("pi-cache-keeper's page", () => {
       "Cheaper, better", "Better summaries", "a tenth", "0.1×", "~99%", "reads every tool result in full", "all the tool output", "all of it, from the cache", "sees all of it",
       "the warm prompt cache", "Make the prompt cache pay off",
     ]) expect([text, source("src", "core", "llms.ts")].join(" "), words).not.toContain(words);
-    // Provimux is one link, in the group of what it serves under "Works with". The page names it only where 0.12 needs a
-    // version of pi-provimux for paid requests through it: the lead's condition and the providers table's row. Nothing else
-    // of a proxy is here: no state or command of one.
-    expect(home.match(/provimux/gi)).toHaveLength(8);
-    for (const words of ["Through Provimux, paid requests need pi-provimux 105.1.2 or later (with Provimux 8.1.17-pmx.1 or later); until then its routes are left to Pi.", '{ name: "Through Provimux", cached: "With pi-provimux 105.1.2 or later (Provimux 8.1.17-pmx.1 or later); until then Pi\'s own"']) expect(home, words).toContain(words);
+    // Provimux is one link, in the group of what it serves under "Works with". On the page itself it is named only where
+    // 0.15.0 pairs with pi-provimux/Provimux for guarded keeper-pin sends and route-split V3 readings. No Provimux
+    // commands or unrelated proxy states leak here.
+    expect(home.match(/provimux/gi)).toHaveLength(20);
+    for (const words of [
+      "Through Provimux, paid requests need pi-provimux 105.1.8 or later (<code>provimux:bridge:v5</code>) with Provimux 8.1.25-pmx.4 or later (8.1.33-pmx.2 latest) for guarded <code>keeper-pin</code> sends on Claude Messages, OpenAI Responses, Codex HTTP SSE, and native Gemini API-key GenerateContent summaries (Provimux 8.1.33-pmx.1 or later); until then its routes are left to Pi.",
+      '{ name: "Through Provimux", cached: "With pi-provimux 105.1.8 or later (<code>provimux:bridge:v5</code>) and Provimux 8.1.25-pmx.4 or later (8.1.33-pmx.2 latest) for guarded <code>keeper-pin</code> on Claude Messages, OpenAI Responses, Codex HTTP SSE, and native Gemini API-key GenerateContent summaries (Provimux 8.1.33-pmx.1+); until then Pi\'s own"',
+    ]) expect(home, words).toContain(words);
     expect(works.match(/https:\/\/provimux\.providers\.dev\//g)).toHaveLength(1);
-    for (const words of ["answered by", "105.0.9", "105.0.13", "/provimux-refresh", "Works well with"]) expect([text, works].join(" "), words).not.toContain(words);
+    for (const words of ["answered by", "105.0.9", "105.0.13", "105.1.2", "8.1.17-pmx", "provimux:bridge:v4", "/provimux-refresh", "Works well with"]) expect([text, works].join(" "), words).not.toContain(words);
     // The site's footer lists providers.dev's other product, as every product site's footer does.
     expect(layout).toContain('<li><a href="https://provimux.providers.dev/">Provimux</a></li>');
     // GitHub Sponsors is one line in the footer.
@@ -210,12 +213,20 @@ describe("pi-cache-keeper's page", () => {
       "On direct, supported APIs, the extension checks that the start of the new request matches the previous one, and checks",
       "every price and limit again at the moment it is sent. Through pi-claude-bridge it can't, so it sends nothing there.",
       // A break: what can happen, and when it does not.
-      "If Pi stays open and idle on an Anthropic-format route through Pi's own adapter, and the model's last answer agrees with how long its cache lasts, automatic compaction can summarize a large chat from the warm cache shortly before it expires. Elsewhere Pi's own compaction runs.",
-      "The default minimum is 140,000 tokens. Your next message then carries the summary and recent messages. A smaller chat, one whose cache lifetime is unknown, or a chat whose Pi was closed while you were away can pay to send everything again.",
+      "If Pi stays open and idle on a supported route, and the last answer confirms the cache, automatic compaction can summarize a large chat from the warm cache 20 s before any positive lifetime providers.dev publishes expires. Elsewhere Pi's own compaction runs.",
+      "The default minimum is 140,000 tokens.",
+      "A smaller chat, one whose cache lifetime is unknown, or a chat whose Pi was closed while you were away can pay to send everything again.",
       "With Pi's automatic compaction on, it checks after a turn and can summarize when the chat reaches 90% of the model's input capacity (the default), or a token cap you set.",
       // Keep-warm: optional, a count set at the start of each idle period; the stop is for new idle refreshes.
-      "Shortly before the cache expires, it sends a small refresh, timed by the cache lifetime that providers.dev supplies where Pi has none.",
-      "It works on the Anthropic Messages, OpenAI Chat Completions and OpenAI Responses connections, through Pi's own adapter, where it can safely re-send your last request. Claude through pi-claude-bridge, <code>openai-codex</code>, Gemini and other APIs are left to Pi's own warmer. At the start of each idle period it counts how many refreshes one cache miss pays for (a miss's cost divided by a refresh's, at providers.dev's prices) and sends at most that many; it also stops once its refreshes have written 10% of the context, or at a miss. A model without every price published gets no refresh.",
+      "Shortly before the cache expires, it sends a small refresh, timed by any positive cache lifetime providers.dev publishes for the request (measured, documented or imported).",
+      "It works on Anthropic Messages, OpenAI Responses, Azure OpenAI Responses, OpenAI Chat Completions, Mistral, and Google's Gemini API, Vertex AI and Interactions through Pi's own adapter; on direct <code>openai-codex</code> strictly when the ordinary turn proved explicit SSE transport; and through Provimux on pinned routes. <code>pi-claude-bridge</code>, <code>pi-messages</code>, Bedrock, and WebSocket or unverified <code>openai-codex</code> turns stay left to Pi's own warmer. Imported lifetimes from <code>models.dev</code>, <code>pi.dev</code> or <code>litellm</code> are marked <code>(imported)</code> and kept warm like checked ones while staying out of <code>models.json</code>. At the start of each idle period it counts how many refreshes one cache miss pays for (a miss's cost divided by a refresh's, at providers.dev's prices) and sends at most that many; it also stops once its refreshes have written 10% of the context, or at a miss. A model without every price published gets no refresh.",
+      // Settings & model data: 0.15.0 defaults (cacheRetention "short", 7 settings, retired opt-in, route-split readings, direct OpenAI 12h write-cost correction).
+      '{ name: "cacheRetention", value: \'"short"\'',
+      "Seven settings in all:",
+      "<code>compactBeforeExpiryMeasured</code> is retired; unknown keys in <code>settings.json</code> are ignored with a warning and kept in the file.",
+      "<strong>Route-split readings.</strong> Provimux models read the gateway's own V3 readings mirror through <code>pi-provimux</code> over <code>provimux:bridge:v5</code>",
+      "&lt;agentDir&gt;/tmp/cache-keeper-readings.json",
+      "<strong>Direct OpenAI write-cost correction.</strong>",
       'link: { href: `${docs}/keep-warm.md`, label: "Keeping the cache warm" }',
       "stops new idle refreshes in Pi windows that share this agent directory and have loaded the extension. Each window resumes after your next message there.",
       "A request already sent can still cost, and warming during a run goes on.",
@@ -234,15 +245,18 @@ describe("pi-cache-keeper's page", () => {
       "Some input limits are the largest size tested. Missing figures stay unknown.",
       "This list is about model data. Where cached compaction works is another list: <a href=\"#providers\">the providers table</a>.",
       '<th scope="col">Provider</th><th scope="col">Cached compaction</th><th scope="col">Countdown, and its clock</th><th scope="col">Compacting before expiry</th>',
-      '{ name: "GPT-5.6, GPT-6 and Daybreak on <code>openai</code>", cached: "Yes, not tested live yet", countdown: "30 minutes, the conversation\'s cache, the one the footer counts. The 12-hour shared prefix is only for eligible requests (the longer cache, on <code>openai</code>) whose first item is the system prompt.", early: "Pi\'s own" }',
-      '{ name: "Anthropic API", cached: "Yes", countdown: "1 hour", early: "Yes, on Pi\'s own adapter, where the answer agrees with the cache\'s lifetime" }',
+      '{ name: "GPT-5.6, GPT-6 and Daybreak on <code>openai</code>", cached: "Yes", countdown: \'Published lifetime of the tier in force (<code>"short"</code>: 30m; <code>"long"</code>: 12h on GPT-6). Direct API-key replies with OpenAI\\\'s 30m/12h split and served tier get corrected write-cost estimates.\', early: "Yes, on the published lifetime when the last answer used the cache" }',
+      '{ name: "Anthropic API", cached: "Yes", countdown: \'5m (1h on <code>"long"</code>)\', early: "Yes, on Pi\'s own adapter, where the cache write matches the lifetime in force" }',
       '{ name: "Claude via pi-claude-bridge", cached: "No, Pi\'s own: the extension can\'t check a request there at the moment it is sent", countdown: "1 hour", early: "Pi\'s own" }',
-      '{ name: "<code>openai-codex</code> (ChatGPT sign-in)", cached: "No, Pi\'s own: its adapter tries a WebSocket first, where the extension can\'t check a request at the moment it is sent"',
-      '{ name: "Through Provimux", cached: "With pi-provimux 105.1.2 or later (Provimux 8.1.17-pmx.1 or later); until then Pi\'s own", countdown: "With the lifetime providers.dev has for the entry that answered; when the gateway reports <code>adds: null</code>, there is no countdown and no paid action", early: "With pi-provimux 105.1.2 or later (Provimux 8.1.17-pmx.1 or later), on an Anthropic-format route" }',
+      '{ name: "Azure OpenAI Responses, Mistral, and other Responses / Chat Completions APIs", cached: "Yes"',
+      '{ name: "Google (Gemini API, Vertex AI, Interactions)", cached: "Yes"',
+      '{ name: "<code>openai-codex</code> (ChatGPT sign-in)", cached: \'Yes, strictly when an ordinary turn proved explicit <code>transport: "sse"</code> on <code>chatgpt.com</code>; WebSocket, <code>auto</code> and omitted transport stay Pi\\\'s own\'',
+      '{ name: "Through Provimux", cached: "With pi-provimux 105.1.8 or later (<code>provimux:bridge:v5</code>) and Provimux 8.1.25-pmx.4 or later (8.1.33-pmx.2 latest) for guarded <code>keeper-pin</code> on Claude Messages, OpenAI Responses, Codex HTTP SSE, and native Gemini API-key GenerateContent summaries (Provimux 8.1.33-pmx.1+); until then Pi\'s own", countdown: "With the lifetime providers.dev has for the entry that answered (from the gateway\'s V3 readings mirror); when the gateway reports <code>adds: null</code>, there is no countdown and no paid action", early: "With pi-provimux 105.1.8 or later and Provimux 8.1.25-pmx.4 or later, on pinned Claude Messages, OpenAI Responses, and Codex HTTP SSE routes" }',
       '{ name: "GPT-5.6 Luna and GPT-6 Luna on opencode-go"',
-      '{ name: "Google and others", cached: "No, Pi\'s usual summarizer runs", countdown: "When lifetime and cache use are known", early: "Pi\'s own" }',
+      '{ name: "Bedrock, <code>pi-messages</code>, and others", cached: "No, Pi\'s usual summarizer runs", countdown: "When lifetime and cache use are known", early: "Pi\'s own" }',
       "Through a gateway, the figures shown for the last answer can differ from the countdown, which follows the configured model.",
     ]) expect(text, words).toContain(words);
+    expect(home).not.toContain('{ name: "cacheRetention", value: \'"long"\'');
     for (const words of [
       "The lookup follows the login where its model has a matching entry. For ChatGPT through Pi's OpenAI API route, the extension checks both possible entries.",
       "Through a gateway, the last answer's displayed figures can differ from the countdown.",

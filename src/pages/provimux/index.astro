@@ -99,7 +99,7 @@ const gains: { label: string; title: string; text: string; href: string; more: s
   {
     label: "Cost",
     title: "Cost estimates by model and client key.",
-    text: "Provimux identifies the answering account and, when it can map the upstream request, the model it sent; your tools read that model's published prices, limits and cache lifetimes from providers.dev v3 readings. The console's Savings page adds up the days: estimated cost by model, provider and client key, and what prompt caching was worth.",
+    text: "Provimux identifies the answering account and, when it can map the upstream request, the model it sent; your tools read that model's published prices, limits and cache lifetimes from the gateway's providers.dev v3 readings mirror (<code>/v1/provimux/readings/v3/*</code>). The console's Savings page adds up the days: estimated cost by model, provider and client key, and what prompt caching was worth.",
     href: "#savings",
     more: "Savings",
   },
@@ -165,6 +165,11 @@ const groups: { id: string; title: string; promise: string; rows: Row[] }[] = [
         cpa: "A client that sends its whole conversation again has it merged with the previous turn: the model sees the conversation twice, and the request is billed at about twice the input.",
         pmx: "The conversation is answered as it was sent, not merged.",
       },
+      {
+        topic: "Pinned cache requests (keeper-pin)",
+        cpa: "A client sending a cache maintenance or summary request cannot pin it to the account and cache entry that answered the conversation, so a fallback or billing change can hit another account.",
+        pmx: "<code>POST /v1/provimux/keeper/messages</code> and <code>POST /v1/provimux/keeper/responses</code> pin requests via <code>X-Provimux-Keeper-Pin</code> to the answering account, providers.dev entry and cache lifetime across Claude Messages, OpenAI Responses, Codex HTTP SSE, and native Gemini API keys (<code>generateContent</code> / <code>streamGenerateContent</code>), returning HTTP <code>412</code> before any upstream call on account, route, cache or billing drift. Supported formats are advertised in <code>keeper_pin</code> on Protocol 3 <code>GET /v1/models</code> (Provimux 8.1.25-pmx.4 and later; 8.1.33-pmx.2 latest).",
+      },
     ],
   },
   {
@@ -180,12 +185,12 @@ const groups: { id: string; title: string; promise: string; rows: Row[] }[] = [
       {
         topic: "Which model answered",
         cpa: "A client sees the name it asked for. A virtual model (CLIProxyAPI's <code>alias</code>), a rule or a fallback to another account can change the model on the way, so the client cannot know the price or the cache lifetime of what answered.",
-        pmx: "When Provimux can map the request it sent, a negotiated <code>X-Provimux-Protocol: 3</code> answer pairs <code>X-Provimux-Request-Id</code> with a terminal <code>provimux.answered_attempt</code> receipt whose <code>entry</code> names the providers.dev entry of the model its account received, for example <code>anthropic/claude-opus-5-5</code>, so your tools can know the price and the cache lifetime of what really answered. Provimux reads it from the request it sent and never guesses from the name you called; where it cannot map the request, the answer names its account and no entry. <code>models.answered-by: false</code> turns it off with the account marker.",
+        pmx: "When Provimux can map the request it sent, a negotiated <code>X-Provimux-Protocol: 3</code> answer pairs <code>X-Provimux-Request-Id</code> with a terminal <code>provimux.answered_attempt</code> receipt whose <code>entry</code> names the providers.dev entry of the model its account received, for example <code>anthropic/claude-opus-5-5</code>, so your tools can know the price and the cache lifetime of what really answered. For generic OpenAI-compatible API keys, host-to-provider attribution is generated offline from pinned providers.dev v3 <code>api_key_hosts</code> metadata (nine exact ASCII hosts across eight providers, including <code>api.together.ai</code> and <code>api.together.xyz</code>, rejecting non-ASCII hostnames). Provimux reads it from the request it sent and never guesses from the name you called; where it cannot map the request, the answer names its account and no entry. <code>models.answered-by: false</code> turns it off with the account marker.",
       },
       {
         topic: "Prices and cache lifetimes",
         cpa: "A cost meter or a cache keeper has to know each provider's prices and cache lifetimes itself.",
-        pmx: "<code>GET /v1/models</code> with header <code>X-Provimux-Protocol: 3</code> returns <code>gateway_protocol: 3</code> and, per model and account under <code>accounts[].forecast</code>, the providers.dev entries your own answers named (<code>answered</code>), the one Provimux expects (<code>expected</code>), what cache default it adds (<code>adds</code>), and <code>billing_mode</code>. Your tool reads published prices, cache lifetimes and limits from providers.dev's v3 readings itself; no price or lifetime is inline in the list, and an unmapped entry gets <code>null</code>, never a guess. A client that does not ask gets the list as before. Provimux keeps its own copy of providers.dev v3 readings on disk (sending nothing about your accounts or requests); <code>models.published-lists: false</code> stops it contacting providers.dev at all.",
+        pmx: "<code>GET /v1/models</code> with header <code>X-Provimux-Protocol: 3</code> returns <code>gateway_protocol: 3</code>, gateway and per-account <code>keeper_pin</code> formats, and, per model and account under <code>accounts[].forecast</code>, the providers.dev entries your own answers named (<code>answered</code>), the one Provimux expects (<code>expected</code>), what cache default it adds (<code>adds</code>), and <code>billing_mode</code>. Provimux holds its own copy of providers.dev v3 readings on disk (sending nothing about your accounts or requests), serves them to your tools over its authenticated read-only mirror (<code>/v1/provimux/readings/v3/meta</code> and <code>/v1/provimux/readings/v3/readings/:provider</code>), and discovers Google AI Ultra models such as <code>gemini-helium</code> from the held <code>google-ai-ultra</code> V3 plan without manual catalog edits. No price or lifetime is inline in the list, and an unmapped entry gets <code>null</code>, never a guess. A client that does not ask gets the list as before; <code>models.published-lists: false</code> stops it contacting providers.dev at all.",
       },
       {
         topic: "Model lists for API keys",
@@ -688,25 +693,28 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
         <h2 id="pi-title">pi-provimux</h2>
         <p>
           Provimux's extension for Pi. It adds Provimux as a provider in Pi, <code>provimux</code>: every model your server serves appears in <code>/model</code>. With
-          Provimux <span class="whitespace-nowrap">8.1.15-pmx.2</span> or newer (such as <span class="whitespace-nowrap">8.1.17-pmx.2</span>), Protocol 3 names the accounts
-          behind each model and pairs them with limits, reasoning levels and prices from <a href="https://providers.dev">providers.dev</a>. On plain CLIProxyAPI (or older
-          Provimux) there is no Protocol 3 negotiation: limits and prices register as 0 (unknown), Provimux-only footers stay quiet, and <code>/provimux-route</code> is
-          unavailable.
+          Provimux <span class="whitespace-nowrap">8.1.15-pmx.2</span> or newer, Protocol 3 names the accounts behind each model;
+          with <span class="whitespace-nowrap">8.1.25-pmx.3</span> or newer, the gateway serves its held <a href="https://providers.dev">providers.dev</a> v3 readings
+          over <code>/v1/provimux/readings/v3/*</code>; with <span class="whitespace-nowrap">8.1.25-pmx.4</span> or newer (<span class="whitespace-nowrap">8.1.33-pmx.2</span> latest),
+          guarded <code>keeper-pin</code> requests cover Messages and Responses and <span class="whitespace-nowrap">8.1.33-pmx.1</span>+ discovers Google AI Ultra models
+          such as <code>gemini-helium</code> from the held V3 plan. On plain CLIProxyAPI (or older Provimux) there is no Protocol 3 negotiation: limits and prices register
+          as 0 (unknown), Provimux-only footers stay quiet, and <code>/provimux-route</code> is unavailable.
         </p>
         <p class="hint pmx-pi-prices">
-          Every limit, service tier, cache lifetime and price Pi counts with comes directly from providers.dev's <code>/api/v3/readings/{"{provider}"}</code> API,
-          matched to the entry Provimux's Protocol 3 forecast or turn receipt names (never guessed from the model name). A model providers.dev has no price for counts as 0.{" "}
+          Every limit, service tier, cache lifetime, native request format and price Pi counts with comes strictly from your gateway's authenticated v3 readings mirror
+          (<code>/v1/provimux/readings/v3/meta</code> and <code>/v1/provimux/readings/v3/readings/{"{provider}"}</code>), matched to the entry Provimux's Protocol 3
+          forecast or turn receipt names (never contacting providers.dev directly and never guessing from the model name). A model providers.dev has no price for counts as 0.{" "}
           <a href="https://github.com/ngvoicu/pi-provimux#how-providersdev-apiv3-readings--pricing-work">Prices in Pi, in full</a>
         </p>
         <ul class="pmx-list">
           <li><strong>Where each model comes from, in its name:</strong> <code>Claude Opus 5.5 · Anthropic api, fallback OpenRouter api</code>. <code>api</code> is an API key. Keys of the same priority are joined by <code>or</code>, and the others follow <code>fallback</code>, highest priority first.</li>
           <li><strong>Which service answered, in the footer,</strong> after each answer: <code>answered: OpenRouter api</code>. This needs Provimux 8.1.1-pmx.1 or newer.</li>
-          <li><strong>The price and cache lifetimes of what really answered, for pi-cache-keeper:</strong> after a fallback, pi-cache-keeper (0.13.0 or newer) shares the same <code>providers.dev</code> v3 readings catalog and post-completion turn outcomes over <code>provimux:bridge:v4</code>, so its footer shows the answering account's published values instead of unknown. pi-provimux takes the <code>providers.dev</code> entry from the Protocol 3 receipt and looks up its published price and cache lifetimes; an answer with no entry has none, never a guess. This needs Provimux <span class="whitespace-nowrap">8.1.15-pmx.2</span> or newer.</li>
+          <li><strong>The price, cache lifetimes and guarded pins of what really answered, for pi-cache-keeper:</strong> after a fallback, pi-cache-keeper (0.15.0 or newer) pairs with pi-provimux (105.1.8 or newer) over <code>provimux:bridge:v5</code> to share the gateway's v3 readings mirror, post-completion turn outcomes, and guarded <code>keeper-pin</code> sends across Claude Messages, OpenAI Responses, Codex HTTP SSE, and native Gemini API keys, so its footer shows the answering account's published values instead of unknown. pi-provimux takes the <code>providers.dev</code> entry from the Protocol 3 receipt and looks up its published price and cache lifetimes; an answer with no entry has none, never a guess. This needs Provimux <span class="whitespace-nowrap">8.1.25-pmx.3</span> or newer for gateway v3 readings and <span class="whitespace-nowrap">8.1.25-pmx.4</span> or newer (<span class="whitespace-nowrap">8.1.33-pmx.2</span> latest) for <code>keeper-pin</code>.</li>
           <li><strong>Back to your first account:</strong> <code>/provimux-route</code> shows which of your accounts this conversation is on, whether that is a fallback, and whether a higher-priority account is free again; the check sends nothing to a model and costs nothing. <code>/provimux-route release</code> moves the conversation back: it first says what the move may cost (the next message may read the whole conversation once without cache) and asks. This needs Provimux <span class="whitespace-nowrap">8.1.7-pmx.4</span> or newer, with session affinity on.</li>
           <li><strong>Claude models in Claude's own format</strong> (<code>/v1/messages</code>) where it is safe: with Pi's long cache retention, that brings Anthropic's 1-hour prompt cache.</li>
           <li><strong>Pi waits while you change the server:</strong> <code>/pause</code> holds each new request Pi sends, in every Pi window with pi-provimux, until <code>/continue</code>, and the footer says <code>paused · /continue</code> meanwhile.</li>
           <li><strong>Quicker answers when you want them:</strong> <code>/fast</code> and <code>/ultrafast</code> turn a faster service tier on or off for Codex-format models whose <code>providers.dev</code> entry offers it across candidate accounts, and say what they turned on or off and which tier they ask for. A faster tier can cost more.</li>
-          <li><strong>Updated models and readings staged for next start:</strong> <code>/provimux-refresh</code> fetches the live model list, Protocol 3 accounts and <code>providers.dev</code> v3 readings, saves them for the next Pi start and reports what changed without mutating the running session's models. <a href="https://github.com/ngvoicu/pi-provimux#slash-commands--ui-footers">Every command, explained</a></li>
+          <li><strong>Updated models and readings staged for next start:</strong> <code>/provimux-refresh</code> fetches the live model list, Protocol 3 accounts and the gateway's <code>providers.dev</code> v3 readings, saves them for the next Pi start and reports what changed without mutating the running session's models. <a href="https://github.com/ngvoicu/pi-provimux#slash-commands--ui-footers">Every command, explained</a></li>
         </ul>
         <div class="pmx-code">
           <pre><code>pi install npm:pi-provimux</code></pre>

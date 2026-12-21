@@ -204,15 +204,19 @@ describe("Provimux's pages", () => {
     expect(home).not.toContain("console-restarts");
   });
 
-  it("describes Protocol 3 entry receipts, accounts[].forecast, providers.dev v3 savings, and automatic return", () => {
+  it("describes Protocol 3 entry receipts, keeper-pin, gateway V3 mirror, Ultra discovery, offline api_key_hosts, and automatic return", () => {
     for (const words of [
-      // Clarity: Protocol 3 receipt on each answer, and forecast entries in GET /v1/models.
+      // Clarity: Protocol 3 receipt on each answer, offline-pinned V3 api_key_hosts, gateway V3 readings mirror, Ultra discovery, keeper-pin.
       "When Provimux can map the request it sent, a negotiated <code>X-Provimux-Protocol: 3</code> answer pairs <code>X-Provimux-Request-Id</code> with a terminal <code>provimux.answered_attempt</code> receipt whose <code>entry</code> names the providers.dev entry of the model its account received, for example <code>anthropic/claude-opus-5-5</code>, so your tools can know the price and the cache lifetime of what really answered.",
+      "host-to-provider attribution is generated offline from pinned providers.dev v3 <code>api_key_hosts</code> metadata (nine exact ASCII hosts across eight providers, including <code>api.together.ai</code> and <code>api.together.xyz</code>, rejecting non-ASCII hostnames).",
       "where it cannot map the request, the answer names its account and no entry.",
       "never guesses from the name you called",
-      "<code>GET /v1/models</code> with header <code>X-Provimux-Protocol: 3</code> returns <code>gateway_protocol: 3</code> and, per model and account under <code>accounts[].forecast</code>",
+      "<code>GET /v1/models</code> with header <code>X-Provimux-Protocol: 3</code> returns <code>gateway_protocol: 3</code>, gateway and per-account <code>keeper_pin</code> formats, and, per model and account under <code>accounts[].forecast</code>",
+      "authenticated read-only mirror (<code>/v1/provimux/readings/v3/meta</code> and <code>/v1/provimux/readings/v3/readings/:provider</code>)",
+      "discovers Google AI Ultra models such as <code>gemini-helium</code> from the held <code>google-ai-ultra</code> V3 plan",
+      "<code>POST /v1/provimux/keeper/messages</code> and <code>POST /v1/provimux/keeper/responses</code> pin requests via <code>X-Provimux-Keeper-Pin</code>",
       "OpenRouter's public model list is no longer downloaded.",
-      "A client that does not ask gets the list as before.",
+      "A client that does not ask gets the list as before;",
       "<code>models.published-lists: false</code> stops it contacting providers.dev at all.",
       // Cache: back by itself, off until set, and the console's card.
       "A conversation that fell back can go back by itself: set <code>routing.session-affinity-return.cold-after</code>",
@@ -236,8 +240,8 @@ describe("Provimux's pages", () => {
       "<code>/provimux-route</code> shows which of your accounts this conversation is on",
       "<code>/provimux-route release</code> moves the conversation back: it first says what the move may cost",
       "with session affinity on.</li>",
-      "<strong>The price and cache lifetimes of what really answered, for pi-cache-keeper:</strong>",
-      "over <code>provimux:bridge:v4</code>",
+      "<strong>The price, cache lifetimes and guarded pins of what really answered, for pi-cache-keeper:</strong>",
+      "pi-cache-keeper (0.15.0 or newer) pairs with pi-provimux (105.1.8 or newer) over <code>provimux:bridge:v5</code>",
       "an answer with no entry has none, never a guess.",
       "saves them for the next Pi start and reports what changed without mutating the running session's models.",
       "which one answered, and the price and cache lifetimes of what answered.",
@@ -250,7 +254,7 @@ describe("Provimux's pages", () => {
     for (const words of [
       "<code>/pause</code> holds each new request Pi sends, in every Pi window with pi-provimux, until <code>/continue</code>, and the footer says <code>paused · /continue</code> meanwhile.",
       "<code>/fast</code> and <code>/ultrafast</code> turn a faster service tier on or off", "and say what they turned on or off and which tier they ask for.",
-      "<code>/provimux-refresh</code> fetches the live model list, Protocol 3 accounts and <code>providers.dev</code> v3 readings", "https://github.com/ngvoicu/pi-provimux#slash-commands--ui-footers",
+      "<code>/provimux-refresh</code> fetches the live model list, Protocol 3 accounts and the gateway's <code>providers.dev</code> v3 readings", "https://github.com/ngvoicu/pi-provimux#slash-commands--ui-footers",
       "such as <code>⚠ answered by anthropic (API key)</code>",
     ]) expect(text, words).toContain(words);
     expect(text).not.toContain("answered by an API key");
@@ -315,13 +319,13 @@ describe("Provimux's pages", () => {
 
   it("states the released behaviour and the measured numbers a website review of 2026-12-01 found wrong", () => {
     const flat = home.replace(/\s+/g, " ");
-    // pi-provimux 105.0.11: every price is providers.dev's, never models.dev's. Only the comment on the page's sources names it.
+    // pi-provimux 105.1.8: every limit/price comes from the gateway's providers.dev v3 readings mirror, never models.dev.
     expect(home.split("\n").filter((line) => !/^\s*\/\//.test(line)).join("\n")).not.toContain("models.dev");
-    expect(flat).toContain('and prices from <a href="https://providers.dev">providers.dev</a>.');
+    expect(flat).toContain('serves its held <a href="https://providers.dev">providers.dev</a> v3 readings over <code>/v1/provimux/readings/v3/*</code>;');
     expect(flat).toContain("On plain CLIProxyAPI (or older Provimux) there is no Protocol 3 negotiation: limits and prices register as 0 (unknown), Provimux-only footers stay quiet, and <code>/provimux-route</code> is unavailable.");
-    expect(flat).toContain('Every limit, service tier, cache lifetime and price Pi counts with comes directly from providers.dev\'s <code>/api/v3/readings/{"{provider}"}</code> API');
+    expect(flat).toContain('Every limit, service tier, cache lifetime, native request format and price Pi counts with comes strictly from your gateway\'s authenticated v3 readings mirror (<code>/v1/provimux/readings/v3/meta</code> and <code>/v1/provimux/readings/v3/readings/{"{provider}"}</code>)');
     expect(flat).toContain("https://github.com/ngvoicu/pi-provimux#how-providersdev-apiv3-readings--pricing-work");
-    for (const stale of ["works the same with plain CLIProxyAPI", "from the figures Provimux gives", "the server's prices and cache lifetimes", "pi-provimux#prices-in-pi-from-providersdev", "pi-provimux#commands", "Pi 1.6.0 or newer", "/api/v2/readings/", "apiv2-readings", "provimux:bridge:v3", "v2 readings"]) {
+    for (const stale of ["works the same with plain CLIProxyAPI", "from the figures Provimux gives", "the server's prices and cache lifetimes", "pi-provimux#prices-in-pi-from-providersdev", "pi-provimux#commands", "Pi 1.6.0 or newer", "/api/v2/readings/", "apiv2-readings", "provimux:bridge:v3", "provimux:bridge:v4", "v2 readings", "0.13.0", "8.1.17-pmx.2"]) {
       expect(flat, stale).not.toContain(stale);
     }
     // v8.1.8-pmx.2: an OpenAI API key carries the client's identity, not Codex's, unless its own entry opts in.
