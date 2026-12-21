@@ -14,6 +14,18 @@ import { ROOT } from "./helpers.ts";
 const at = "2026-12-05T12:00:00Z";
 
 describe("v3 rule contracts", () => {
+  it.each([true, false])("inverts a negated batch equality with value %s", (value) => {
+    expect(scopesOf({ kind: "not", condition: { kind: "predicate", field: "request.batch", op: "eq", value } }))
+      .toEqual([{ when: { batch: !value }, fields: [] }]);
+  });
+
+  it("keeps unsupported negated batch conditions unresolved", () => {
+    expect(scopesOf({ kind: "not", condition: { kind: "predicate", field: "request.batch", op: "eq", value: "false" } }))
+      .toEqual([{ when: {}, fields: ["batch"] }]);
+    expect(scopesOf({ kind: "not", condition: { kind: "predicate", field: "request.batch", op: "in", value: [true] } }))
+      .toEqual([{ when: {}, fields: ["batch"] }]);
+  });
+
   it("keeps off-peak rates known outside a negated weekday window and withholds the holiday-dependent part", () => {
     const scopes = scopesOf({ kind: "not", condition: { kind: "all", conditions: [
       { kind: "predicate", field: "request.utc_days", op: "in", value: ["mon", "tue", "wed", "thu", "fri"] },
@@ -168,7 +180,7 @@ describe("v3 ordered rule selection", () => {
   });
 });
 
-describe("compileRates pre-list_from introductory regimes", () => {
+describe("compileRates dated pricing", () => {
   const published = join(ROOT, "data", "published");
   const catalog = JSON.parse(readFileSync(join(published, "site", "api.json"), "utf8")) as Catalog;
   const m = JSON.parse(readFileSync(join(published, "v3", "meta.json"), "utf8")) as {
@@ -182,6 +194,27 @@ describe("compileRates pre-list_from introductory regimes", () => {
       model: catalog[provider]!.models[model]!,
       listing: null,
     }).data;
+
+  it.each(["2027-01-11T23:59:59Z", "2027-01-12T00:00:00Z"])("compiles Carbon's non-batch write rate with a snapshot at %s", (generatedAt) => {
+    const at = "2027-01-12T00:00:00Z";
+    const rates = buildAt(generatedAt, "google", "gemini-4-carbon").pricing.rates;
+    const ultra = buildAt(generatedAt, "google-ai-ultra", "gemini-4-carbon").pricing.rates;
+    expect(rates.withheld).toEqual([]);
+    expect(ultra.withheld).toEqual([]);
+    const standard = { input: 4, output: 20, cache_read: 0.2, cache_write: { "*": 5 } };
+    for (const { text } of [rates, ultra]) {
+      expect(select(text, { at, service_tier: "standard", batch: false })).toEqual(standard);
+    }
+    expect(select(rates.text, { at, service_tier: "priority", batch: false })).toEqual({
+      input: 7.2, output: 36, cache_read: 0.36, cache_write: { "*": 9 },
+    });
+    expect(select(rates.text, { at, service_tier: "flex", batch: false })).toEqual({
+      input: 2, output: 10, cache_read: 0.1, cache_write: { "*": 2.5 },
+    });
+    expect(select(rates.text, { at, service_tier: "standard", batch: true })).toEqual({
+      input: 2, output: 10, cache_read: 0.1, cache_write: { "*": null },
+    });
+  });
 
   it("compiles pre-2027 audio and text rates (preserving cache_read and tiers) and clean post-2027 list rates", () => {
     const pre = "2026-12-08T12:00:00Z";

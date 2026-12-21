@@ -15,9 +15,9 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { pageApiParity, pageTables, type ParityDifference, type ParityOptions, type ParityReport } from "../scripts/lib/page-api-parity.ts";
 import { isPagePublication, readPagePublication, type PagePublication } from "../scripts/lib/page-publication.ts";
-import { renderedPriceDifferences } from "../scripts/lib/price-parity.ts";
+import { priceValueDifferences, renderedPriceDifferences } from "../scripts/lib/price-parity.ts";
 import { summarize, type Summary } from "../src/core/entries.ts";
-import { derivePricing } from "../src/core/policies.ts";
+import { derivePricing, pricingOf } from "../src/core/policies.ts";
 import type { PricingRuleInput } from "../src/core/policy-contract.ts";
 import { NS, type Catalog, type ModelExtension } from "../src/core/schema.ts";
 import { Reading as ReadingSchema, type ProviderReadingsJSON, type ReadingJSON } from "../src/core/v3/contract.ts";
@@ -122,6 +122,34 @@ describe("the page and the API on a fixture's publication", () => {
       { ref, quantity: "price", field: 'request {"service_tier":"standard","batch":true,"region":"global","input_tokens":0,"cache_hint":"none"} text.output', page: "7.5", api: "15" },
       { ref, quantity: "price", field: 'rendered conditional rate "Batch request" Output at {"service_tier":"standard","batch":true,"region":"global","input_tokens":0,"cache_hint":"none"}', page: "7.5", api: "15" },
     ]));
+  });
+
+  it("checks the list price separately from an active non-batch discount and probes a missing batch row", () => {
+    const at = "2026-12-21T00:00:00Z";
+    const summary = [...data.summaries.values()].find((one) => one.access === "api")!;
+    const model = structuredClone(data.catalog[summary.provider]!.models[summary.model]!);
+    (model[NS] as unknown as ModelExtension).pricing = pricingOf({ cost: {
+      text: { input: { price: 4 } },
+      multipliers: [
+        { when: { date: { lt: "2027-01-01" }, not: { batch: { equals: true } } }, factor: 0.5 },
+        { when: { not: { batch: { equals: false } } }, factor: 0.25 },
+      ],
+    } }, "api", null, []);
+    const page = summarize(summary.provider, model, summary.shard, at);
+    const reading: Reading = { model: summary.model, name: summary.name, price: { text: [
+      { when: { batch: false, date_range: { from: null, until: "2027-01-01" } }, value: { input: 2, output: null, cache_read: null } },
+      { when: { batch: true }, value: { input: 1, output: null, cache_read: null } },
+      { when: {}, value: { input: 4, output: null, cache_read: null } },
+    ] } };
+    const html = data.options.page(page, reading)!;
+    const rendered = () => renderedPriceDifferences(html, page, reading, [], at, () => {});
+    expect(rendered()).toEqual([]);
+    reading.price!.text![2]!.value!.input = 8;
+    expect(rendered()).toContainEqual({ field: "rendered price tile input", page: "4", api: "8" });
+    reading.price!.text!.splice(1, 1);
+    expect(priceValueDifferences(page, reading, [], at, () => {})).toContainEqual({
+      field: expect.stringContaining('"batch":true'), page: "1", api: "8",
+    });
   });
 
   it("finds a hard-coded lifetime the page does not show, a lifetime from pi.dev, a limit with no label and a price of another source", () => {
@@ -620,10 +648,8 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
     });
 
     it("(a) a rule order changed: the same rows, another order", () => {
-      const at = row(neon, batch);
       const { found } = changed(data, neon, (copy) => {
-        const rows = copy.price!.text!;
-        [rows[at - 1], rows[at]] = [rows[at]!, rows[at - 1]!];
+        copy.price!.text!.reverse();
       });
       expect(found.find((item) => item.field === "price.text: rule order"), JSON.stringify(found)).toMatchObject({ quantity: "price" });
     });

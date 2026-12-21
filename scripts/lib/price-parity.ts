@@ -445,6 +445,7 @@ function conditionRequest(base: PriceRequest, condition: Condition, generatedAt:
     else if (item.kind === "not") {
       const inner = item.condition;
       if (inner.kind === "predicate" && inner.field === "request.region" && inner.op === "eq" && inner.value === "global") request.region = "regional";
+      else if (inner.kind === "predicate" && inner.field === "request.batch" && inner.op === "eq" && typeof inner.value === "boolean") request.batch = !inner.value;
     } else if (item.kind === "predicate") {
       const value = item.op === "in" && Array.isArray(item.value) ? item.value[0] : item.value;
       if (item.field === "request.service_tier" && typeof value === "string") request.service_tier = value;
@@ -768,9 +769,10 @@ function receivedPrice({ text, other, withheld }: Rates): string {
 }
 
 /** Text writes are keys on one card. Other writes have their own meter and cache_hint rows. */
-function writeSets(rates: Rates, base: PriceRequest, own: boolean): Map<string, string[]> {
+function writeSets(rates: Rates, base: PriceRequest, own: boolean, conditionalOnly: Set<string>): Map<string, string[]> {
   const sets = new Map<string, string[]>([["text.cache_write", []]]);
   const add = (meter: string, key: string, price: string) => {
+    if (conditionalOnly.has(meter)) return;
     const seconds = durationSeconds(key);
     const words = key === "*" ? price : `${price} · ${seconds === undefined ? key : duration(seconds)} lifetime`;
     const set = sets.get(meter) ?? [];
@@ -837,6 +839,12 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
   const listDay = intro ? `${intro.list_from}T00:00:00.000Z` : generatedAt;
   const options = new Set([...rates.text, ...rates.other.flatMap((meter) => meter.rates)].flatMap((row) => (row.when.request_option ? [row.when.request_option] : [])));
   const base: PriceRequest = { ...baseRequest(page, generatedAt), at: outsideWindows(rates, listDay), ...(options.size ? { request_option: REQUEST_OPTIONS.find((option) => !options.has(option))! } : {}) };
+  // A temporary non-batch rate applies even to the default request. The page lists it separately
+  // under conditional rates, so check the list price at expiry and keep the original day for that row.
+  const active = rates.text.find(({ when }) => match(when, base));
+  if (active?.when.batch === false && active.when.date_range?.until) {
+    base.at = outsideWindows(rates, `${active.when.date_range.until}T00:00:00.000Z`);
+  }
   const meters = new Set([...rates.other.map((meter) => meter.meter), ...(page.pricing.rules ?? []).map((rule) => rule.meter)]);
   const textSlot = (meter: string, key: string | null = null): Slot => ({ meter, currency: "USD", unit: "token", per: 1_000_000, key });
   const held = (meter: string, request: PriceRequest): boolean => rates.withheld.some((item) => covers(item.meter, meter) && match(item.when, request) !== false);
@@ -995,7 +1003,13 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
   const rateRows = table.split('<tr><th scope="row">').slice(1);
   // A lookup for each visible amount cannot detect a missing lifetime or a second copy of the
   // same valid write. Compare the entire selected card as a multiset, preserving row boundaries.
-  const writes = writeSets(rates, base, own);
+  // When the only write price is conditional on batch, it belongs in the conditional rates
+  // checked below. The base table still has an empty text write cell and no audio write row.
+  const conditionalWrites = new Set((authored.rules ?? []).filter((rule) =>
+    rule.operation === "set" && rule.meter.endsWith(".cache_write") && rule.when && fieldsRead(rule.when).has("batch")
+    && holds(rule.when, base, null) === true && !authoredBase.some(({ meter }) => meter === rule.meter)
+  ).map(({ meter }) => meter));
+  const writes = writeSets(rates, base, own, conditionalWrites);
   const writeCell = (cell: string | null | undefined) => cell?.split("<br>").map(plain).sort().join(" | ");
   for (const [meter, expected] of writes) {
     const label = meterLabel(meter);

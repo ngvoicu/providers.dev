@@ -73,6 +73,9 @@ export function scopesOf(condition: Condition | null, apis: readonly string[] = 
   if (condition.kind === "unknown") return [scope({}, unknownFields(condition.raw))];
   if (condition.kind === "not") {
     const inner = condition.condition;
+    if (inner.kind === "predicate" && inner.field === "request.batch" && inner.op === "eq" && typeof inner.value === "boolean") {
+      return [scope({ batch: !inner.value })];
+    }
     // The pinned OpenAI and Vertex catalogs distinguish global and regional billing.
     if (inner.kind === "predicate" && inner.field === "request.region" && inner.op === "eq" && inner.value === "global") {
       return [scope({ region: "regional" })];

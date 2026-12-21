@@ -135,15 +135,17 @@ describe("an entry page's origins, labels and Used by, on a publication", () => 
     expect(effort({ apis: ["messages"], effort_levels: ["high"] })).toContain("<code>high</code>");
   });
 
-  it("specifies the scope of a withheld rate without losing the price for other requests", () => {
-    const when = { utc_window: { days: [1, 2], start: 60, end: 240 } };
+  it.each([
+    { when: { utc_window: { days: [1, 2], start: 60, end: 240 } }, dimension: "time of day", scope: "Mon, Tue 01:00–04:00 UTC" },
+    { when: { date_range: { from: "2027-01-12", until: null } }, dimension: "date", scope: "from 2027-01-12" },
+  ])("specifies the $dimension scope of a withheld rate without losing the price for other requests", ({ when, dimension, scope }) => {
     const price: NonNullable<Reading["price"]> = {
       text: [{ when, value: null }, { when: {}, value: { input: 1, output: 2, cache_read: null } }],
     };
     const withheld = [{ meter: "text.input", when, reason: "unsupported_condition" as const, fields: ["holiday"] as [string, ...string[]] }];
     const used = text(sectionOf(render({ usedBy: { reading: { ...reading, price }, pi: [], withheld } }), "used-by"));
-    expect(used).toContain("2 text rate rules, by time of day");
-    expect(used).toContain("Clients receive null for text.input (holiday) — Mon, Tue 01:00–04:00 UTC");
+    expect(used).toContain(`2 text rate rules, by ${dimension}`);
+    expect(used).toContain(`Clients receive null for text.input (holiday) — ${scope}`);
     expect(used).not.toContain("the rates of Price above");
   });
 
@@ -234,15 +236,15 @@ describe.skipIf(!existsSync(join(published, "bundle")) || !existsSync(built("ent
     }
   });
 
-  it("identifies each withheld meter and condition, including future restrictions on a subscription reference price", () => {
+  it("identifies unsupported image conditions without withholding the subscription's non-batch reference price", () => {
     const mini = text(sectionOf(page("minimax/MiniMax-H3-Image"), "used-by"));
     expect(mini).toContain("Withheld for unsupported conditions. Clients receive null for");
     for (const meter of ["text.input", "image.input", "image.output"]) expect(mini).toContain(`${meter} (megapixels)`);
     expect(mini).not.toContain("the rates of Price above");
     expect(text(sectionOf(page("decisionmodels/s1-vision"), "used-by"))).toContain("Clients receive null for text.input (input_images)");
     const ultra = text(sectionOf(page("google-ai-ultra/gemini-4-neon"), "used-by"));
-    expect(ultra).toContain("text.input (batch)");
-    expect(ultra).toContain("from 2027-01-12");
+    expect(ultra).toContain("text rate rule");
+    expect(ultra).not.toContain("Withheld for unsupported conditions");
   });
 
   it("names the Pi sign-in routes for a model absent from Pi's catalog without promising a write", () => {
