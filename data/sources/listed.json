@@ -301,7 +301,7 @@
    ]
   },
   "devin": {
-   "date": "2026-12-19",
+   "date": "2026-12-21",
    "client": "provimux",
    "models": [
     {
@@ -1541,7 +1541,7 @@
    ]
   },
   "openai-codex": {
-   "date": "2026-12-19",
+   "date": "2026-12-21",
    "client": "provimux",
    "models": [
     {

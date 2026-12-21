@@ -859,6 +859,56 @@
     }
    }
   },
+  "gemini-helium": {
+   "id": "gemini-helium",
+   "name": "Gemini Helium",
+   "reasoning": true,
+   "thinkingLevelMap": {
+    "off": null,
+    "minimal": "minimal",
+    "low": "low",
+    "medium": "medium",
+    "high": "high",
+    "xhigh": "xhigh",
+    "max": null
+   },
+   "input": [
+    "text",
+    "image"
+   ],
+   "contextWindow": 1048576,
+   "maxTokens": 65536,
+   "type": "chat",
+   "lab": "Google",
+   "cost": {
+    "input": 1.5,
+    "output": 7.5,
+    "cacheRead": 0.075,
+    "cacheWrite": 0
+   },
+   "enabled": true,
+   "providers": [
+    {
+     "id": "openrouter",
+     "name": "OpenRouter",
+     "credential": "radius",
+     "source": "radius"
+    }
+   ],
+   "api": "pi-messages",
+   "provider": "radius",
+   "baseUrl": "https://radius.pi.dev/v1",
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   }
+  },
   "glm-5.3": {
    "id": "glm-5.3",
    "name": "GLM-5.3",
@@ -2049,7 +2099,7 @@
   },
   "recursive/flint": {
    "id": "recursive/flint",
-   "name": "Flint (free, trains on data)",
+   "name": "(Free) Flint (trains on data)",
    "reasoning": true,
    "thinkingLevelMap": {
     "off": null,

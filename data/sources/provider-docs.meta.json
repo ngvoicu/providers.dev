@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "checked_at": "2026-12-21T21:32:05.907Z",
+ "checked_at": "2026-12-21T23:15:02.283Z",
  "sets": {
   "anthropic-docs": {
-   "checked_at": "2026-12-21T21:32:05.907Z",
+   "checked_at": "2026-12-21T23:15:02.283Z",
    "pages": {
     "effort": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -148,7 +148,7 @@
    }
   },
   "claude-code-docs": {
-   "checked_at": "2026-12-20T15:59:54.545Z",
+   "checked_at": "2026-12-21T23:15:02.283Z",
    "pages": {
     "llm-gateway-protocol": {
      "url": "https://code.claude.com/docs/en/llm-gateway-protocol",
@@ -158,7 +158,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "d944b6c28915badd75f6b8a5409037944166d99b1a99d2170c9a7d1f941206f8",
+     "content_sha256": "e87e3545f686536caa1379728e3a417b33a061e656529050158321d37c09bd67",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 2,
@@ -172,7 +172,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "b6d6011be9b9d52b5b593ae1d3e1266b927e65bdccf9050909c08f5b2d1d3845",
+     "content_sha256": "714004a59622b5cd9af07f7d655f50db11b48012ba774d679c99df647e87865c",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 1,
@@ -186,7 +186,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "ab7d68a9b9dfa84f075ea4480f627f56d6603b5767d8c1693d2f7adbc52bac34",
+     "content_sha256": "40c7d059ac906ac059751a7606e1447b1d33cd5950db2ac7a59f8e0fa4c539bd",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 11,
@@ -195,7 +195,7 @@
    }
   },
   "openai-docs": {
-   "checked_at": "2026-12-20T15:59:54.545Z",
+   "checked_at": "2026-12-21T23:15:02.283Z",
    "pages": {
     "chat-latest": {
      "url": "https://developers.openai.com/api/docs/models/chat-latest",
@@ -205,7 +205,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "8416eb404528a114823d33c40f2f9fdce48e30ead3511064e56c0735283a2551",
+     "content_sha256": "bbb03aee5f12b69243206420e0ba76b4d658229c221762e2bb4d2d7b5158ace6",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -219,7 +219,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "4d7ead82241856c82969ed60cb8f1b2870e4239c60fac265a9be36d4ea6fa6d0",
+     "content_sha256": "2e2fc3ea4d5f7d5cb89ebf93e5445275d43d97db5aceecf8cf0d0c5cd52342f3",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 5,
@@ -233,7 +233,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "36e0b42dcb1aef6426a443fa5d76c2a44b29e7227db000591ff8c5a3a487759a",
+     "content_sha256": "3eb28c6585b046ab96d4349f2bd828ed0e2caf050417f450bcd8d0c0f1935ad0",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 5,
@@ -247,7 +247,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "1c66f9623ae016d46fe8d9a6ebf64387216f2b562567aa64753cc874bbe53ce7",
+     "content_sha256": "febc8a004499a8566c05cf6251922cc905c66531d5b33b4970e100b9c7a78ace",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -261,7 +261,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "34212ee32ea9f9d907126b311a7211262c1808f5452a9d83b68ba8575944942b",
+     "content_sha256": "ebd7db535c5f8c88a11a0dd4cf87f22ab4fa8527d5ce53b0c7c1d8ae33cc7a11",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -275,7 +275,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "7f2147460d072d67859de3d57abc4c76270830ae17d619b5405645060dc9770f",
+     "content_sha256": "80500627f25b9deb1b49d732b50323a97fa3f43eb8969d459e8037ec4d20c45a",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -289,7 +289,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "c0ceac487680373bbcea091da360bf39948e480705c71dcf8d7f3c3803a20ba3",
+     "content_sha256": "00102d1e23258124cc870f5215d85335c54b5f62ce90f26d9c2d598489f9bac3",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -303,7 +303,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "1122b786e88214e230ef2fa49e2e37484e207909a59d105f339b0e94f8583acd",
+     "content_sha256": "d9ca7ed2544fb392016a6527e404ccf1148c593ef79d91511665164e6c48cde8",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 5,
@@ -317,7 +317,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "16f40a4dd0f096d8db7768394c8a6c2538d4a853bf9a41d76da2f2f27a558eaa",
+     "content_sha256": "ba1dfacd4d5a2725cceb6aa7ef5b353b5fdc6bc54194c793f274e39476a2d21d",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 5,
@@ -331,7 +331,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "989a130e835d578177551c3cad14b97d1294fa60763c2d98fb02d67d06ddac86",
+     "content_sha256": "6afeb283f6b6c552a91a5157be8b1c81dc9090d0f189e1f7ad8988fbf4917030",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 476,
@@ -359,7 +359,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "fe1f320335a672bb7c10eaf0fffa11abd3c0afaa458508ca4a15695aa6041dce",
+     "content_sha256": "210340506cc4ea09308930057ce6f9d3230166d85ced2bcffdd5f7da84ffdd4a",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 1,
@@ -368,7 +368,7 @@
    }
   },
   "google-docs": {
-   "checked_at": "2026-12-20T15:59:54.545Z",
+   "checked_at": "2026-12-21T23:15:02.283Z",
    "pages": {
     "pricing": {
      "url": "https://aistudio.google.com/docs/pricing",
@@ -378,7 +378,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "c0866e9257fed36f8dbc1bfbaaefbd4a81c46d0194304b92fe1843b653d5dde8",
+     "content_sha256": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 75,
@@ -611,7 +611,7 @@
    }
   },
   "alibaba-docs": {
-   "checked_at": "2026-12-20T15:59:54.545Z",
+   "checked_at": "2026-12-21T23:15:02.283Z",
    "pages": {
     "ali-max": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
@@ -719,7 +719,7 @@
      "http_status": 200,
      "content_type": "text/markdown;charset=UTF-8",
      "format": "markdown",
-     "content_sha256": "7c43702b5143c643cc6733d5976c94ba95e2defdfadd5d9b778e06244d71c98d",
+     "content_sha256": "c4eb274542b33fb431fbfc1dee63ca1348d3c438356e9a66cbf6ab5ea5a2741b",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 6,
@@ -756,7 +756,7 @@
    }
   },
   "meta-docs": {
-   "checked_at": "2026-12-20T15:59:54.545Z",
+   "checked_at": "2026-12-21T23:15:02.283Z",
    "pages": {
     "meta-ember": {
      "url": "https://dev.meta.ai/docs/muse-ember",
@@ -803,7 +803,7 @@
    }
   },
   "zai-docs": {
-   "checked_at": "2026-12-20T15:59:54.545Z",
+   "checked_at": "2026-12-21T23:15:02.283Z",
    "pages": {
     "zai-54": {
      "url": "https://docs.z.ai/guides/llm/glm-5.4",
@@ -892,7 +892,7 @@
    }
   },
   "zhipuai-docs": {
-   "checked_at": "2026-12-20T15:59:54.545Z",
+   "checked_at": "2026-12-21T23:15:02.283Z",
    "pages": {
     "zhipu-models": {
      "url": "https://docs.bigmodel.cn/cn/guide/start/model-overview",

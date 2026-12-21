@@ -733,9 +733,9 @@
     "input": 0.06,
     "output": 0.36,
     "cacheRead": 0.003,
-    "cacheWrite": 0.075
+    "cacheWrite": 0
    },
-   "contextWindow": 1000000,
+   "contextWindow": 1048576,
    "maxTokens": 262144,
    "inputLimits": {
     "images": {
@@ -1964,6 +1964,88 @@
    },
    "type": "chat"
   },
+  "anthropic/claude-opus-5.6": {
+   "id": "anthropic/claude-opus-5.6",
+   "name": "Claude Opus 5.6",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true,
+    "forceAdaptiveThinking": true,
+    "supportsTemperature": false
+   },
+   "cost": {
+    "input": 4,
+    "output": 20,
+    "cacheRead": 0.2,
+    "cacheWrite": 5
+   },
+   "contextWindow": 1000000,
+   "maxTokens": 128000,
+   "thinkingLevelMap": {
+    "xhigh": "xhigh",
+    "max": "max",
+    "off": null
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "anthropic/claude-opus-5.6-batch": {
+   "id": "anthropic/claude-opus-5.6-batch",
+   "name": "Claude Opus 5.6 (Batch)",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true,
+    "forceAdaptiveThinking": true,
+    "supportsTemperature": false
+   },
+   "cost": {
+    "input": 2,
+    "output": 10,
+    "cacheRead": 0.1,
+    "cacheWrite": 2.5
+   },
+   "contextWindow": 1000000,
+   "maxTokens": 128000,
+   "thinkingLevelMap": {
+    "xhigh": "xhigh",
+    "max": "max",
+    "off": null
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
   "anthropic/claude-sonnet-4.5": {
    "id": "anthropic/claude-sonnet-4.5",
    "name": "Claude Sonnet 4.5",
@@ -2207,6 +2289,88 @@
   "anthropic/claude-sonnet-5.5-batch": {
    "id": "anthropic/claude-sonnet-5.5-batch",
    "name": "Claude Sonnet 5.5 (Batch)",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true,
+    "forceAdaptiveThinking": true,
+    "supportsTemperature": false
+   },
+   "cost": {
+    "input": 1,
+    "output": 5,
+    "cacheRead": 0.05,
+    "cacheWrite": 1.25
+   },
+   "contextWindow": 1000000,
+   "maxTokens": 128000,
+   "thinkingLevelMap": {
+    "xhigh": "xhigh",
+    "max": "max",
+    "off": null
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "anthropic/claude-sonnet-5.6": {
+   "id": "anthropic/claude-sonnet-5.6",
+   "name": "Claude Sonnet 5.6",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true,
+    "forceAdaptiveThinking": true,
+    "supportsTemperature": false
+   },
+   "cost": {
+    "input": 2,
+    "output": 10,
+    "cacheRead": 0.1,
+    "cacheWrite": 2.5
+   },
+   "contextWindow": 1000000,
+   "maxTokens": 128000,
+   "thinkingLevelMap": {
+    "xhigh": "xhigh",
+    "max": "max",
+    "off": null
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "anthropic/claude-sonnet-5.6-batch": {
+   "id": "anthropic/claude-sonnet-5.6-batch",
+   "name": "Claude Sonnet 5.6 (Batch)",
    "api": "anthropic-messages",
    "baseUrl": "https://ai-gateway.vercel.sh",
    "provider": "vercel-ai-gateway",
@@ -2746,6 +2910,40 @@
    },
    "contextWindow": 1048576,
    "maxTokens": 262144,
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "deepseek/deepseek-v4.1-flash-1214-ultrafast": {
+   "id": "deepseek/deepseek-v4.1-flash-1214-ultrafast",
+   "name": "DeepSeek V4.1 Flash 1214 Ultrafast",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true
+   },
+   "cost": {
+    "input": 0.375,
+    "output": 1.5,
+    "cacheRead": 0.0075,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 1048576,
    "inputLimits": {
     "images": {
      "resize": {
@@ -3600,9 +3798,9 @@
     "allowEmptySignature": true
    },
    "cost": {
-    "input": 5.4,
-    "output": 27,
-    "cacheRead": 0.27,
+    "input": 6,
+    "output": 30,
+    "cacheRead": 0.3,
     "cacheWrite": 0
    },
    "contextWindow": 1000000,
@@ -4212,6 +4410,40 @@
    },
    "type": "chat"
   },
+  "meta/muse-glimmer-1.5": {
+   "id": "meta/muse-glimmer-1.5",
+   "name": "Muse Glimmer 1.5",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true
+   },
+   "cost": {
+    "input": 0.3,
+    "output": 1.2,
+    "cacheRead": 0.04,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 1048576,
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
   "meta/muse-glimmer-30b": {
    "id": "meta/muse-glimmer-30b",
    "name": "Muse Glimmer 30B",
@@ -4460,29 +4692,6 @@
    },
    "contextWindow": 1000000,
    "maxTokens": 8192,
-   "type": "chat"
-  },
-  "minimax/minimax-m2.7": {
-   "id": "minimax/minimax-m2.7",
-   "name": "MiniMax M2.7",
-   "api": "anthropic-messages",
-   "baseUrl": "https://ai-gateway.vercel.sh",
-   "provider": "vercel-ai-gateway",
-   "reasoning": true,
-   "input": [
-    "text"
-   ],
-   "compat": {
-    "allowEmptySignature": true
-   },
-   "cost": {
-    "input": 0.3,
-    "output": 1.2,
-    "cacheRead": 0.06,
-    "cacheWrite": 0
-   },
-   "contextWindow": 204800,
-   "maxTokens": 131072,
    "type": "chat"
   },
   "minimax/minimax-m3": {
@@ -4969,29 +5178,6 @@
    },
    "contextWindow": 131000,
    "maxTokens": 4000,
-   "type": "chat"
-  },
-  "moonshotai/kimi-k2": {
-   "id": "moonshotai/kimi-k2",
-   "name": "Kimi K2 Instruct",
-   "api": "anthropic-messages",
-   "baseUrl": "https://ai-gateway.vercel.sh",
-   "provider": "vercel-ai-gateway",
-   "reasoning": false,
-   "input": [
-    "text"
-   ],
-   "compat": {
-    "allowEmptySignature": true
-   },
-   "cost": {
-    "input": 0.57,
-    "output": 2.3,
-    "cacheRead": 0,
-    "cacheWrite": 0
-   },
-   "contextWindow": 131072,
-   "maxTokens": 131072,
    "type": "chat"
   },
   "moonshotai/kimi-k2.5": {
@@ -8466,40 +8652,6 @@
    "maxTokens": 16000,
    "type": "chat"
   },
-  "openai/o1": {
-   "id": "openai/o1",
-   "name": "o1",
-   "api": "anthropic-messages",
-   "baseUrl": "https://ai-gateway.vercel.sh",
-   "provider": "vercel-ai-gateway",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "compat": {
-    "allowEmptySignature": true
-   },
-   "cost": {
-    "input": 15,
-    "output": 60,
-    "cacheRead": 7.5,
-    "cacheWrite": 0
-   },
-   "contextWindow": 200000,
-   "maxTokens": 100000,
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   },
-   "type": "chat"
-  },
   "openai/o3-mini": {
    "id": "openai/o3-mini",
    "name": "o3-mini",
@@ -8521,40 +8673,6 @@
    },
    "contextWindow": 200000,
    "maxTokens": 100000,
-   "type": "chat"
-  },
-  "openai/o4-mini": {
-   "id": "openai/o4-mini",
-   "name": "o4-mini",
-   "api": "anthropic-messages",
-   "baseUrl": "https://ai-gateway.vercel.sh",
-   "provider": "vercel-ai-gateway",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "compat": {
-    "allowEmptySignature": true
-   },
-   "cost": {
-    "input": 1.1,
-    "output": 4.4,
-    "cacheRead": 0.275,
-    "cacheWrite": 0
-   },
-   "contextWindow": 200000,
-   "maxTokens": 100000,
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   },
    "type": "chat"
   },
   "paperinstruments/ultramarine-1-flash": {
@@ -9772,9 +9890,43 @@
     "allowEmptySignature": true
    },
    "cost": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
+    "input": 0.05,
+    "output": 0.25,
+    "cacheRead": 0.005,
+    "cacheWrite": 0
+   },
+   "contextWindow": 4194304,
+   "maxTokens": 4194304,
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "subquadratic/subq-savant-1.5": {
+   "id": "subquadratic/subq-savant-1.5",
+   "name": "SubQ Savant 1.5",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true
+   },
+   "cost": {
+    "input": 0.05,
+    "output": 0.25,
+    "cacheRead": 0.005,
     "cacheWrite": 0
    },
    "contextWindow": 4194304,
@@ -9903,40 +10055,6 @@
    },
    "contextWindow": 1024000,
    "maxTokens": 64000,
-   "type": "chat"
-  },
-  "thinkingmachines/inkling": {
-   "id": "thinkingmachines/inkling",
-   "name": "Inkling",
-   "api": "anthropic-messages",
-   "baseUrl": "https://ai-gateway.vercel.sh",
-   "provider": "vercel-ai-gateway",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "compat": {
-    "allowEmptySignature": true
-   },
-   "cost": {
-    "input": 1,
-    "output": 4.05,
-    "cacheRead": 0.17,
-    "cacheWrite": 0
-   },
-   "contextWindow": 256000,
-   "maxTokens": 256000,
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   },
    "type": "chat"
   },
   "thinkingmachines/inkling-2-mini": {
