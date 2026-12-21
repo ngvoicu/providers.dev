@@ -20,7 +20,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { splitRef } from "../src/core/reading.ts";
+import { splitRef } from "../src/core/resolve.ts";
 import {
   collectExamplesChecksums,
   datasetFromV3,

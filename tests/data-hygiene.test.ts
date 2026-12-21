@@ -9,10 +9,10 @@ import { EntryDetailSchema, one } from "../src/core/contract.ts";
 import type { Summary } from "../src/core/entries.ts";
 import { isObject } from "../src/core/merge.ts";
 import { priceParts, pricingOf } from "../src/core/policies.ts";
-import { heldOf, readFromReadings, type Route } from "../src/core/reading.ts";
 import type { ProviderReadings } from "../src/core/readings.ts";
 import { splitRef } from "../src/core/resolve.ts";
 import { RetiredObservations, type Catalog, type Issue, type ModelExtension, type PublishedModel, type ProviderExtension } from "../src/core/schema.ts";
+import { evaluateReading, type ReadingJSON } from "../src/core/v3/readings.ts";
 import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const limitFields = ["context", "input", "output"] as const;
@@ -157,22 +157,34 @@ describe("the published catalog's data hygiene", () => {
     expect(meta.issues.filter(({ code, target }) => code === "orphan-observation" && retiredTargets.has(target))).toEqual([]);
   });
 
-  it("publishes Fable 5.2's five-minute write rate without an unconditional one-hour reading on Vercel", async () => {
-    const { meta, data: vercel } = await get<{ meta: { generated_at: string }; data: ProviderReadings }>("/api/v1/readings/vercel");
-    const { data: piProviders } = await get<{ data: unknown[] }>("/api/v1/pi-providers?limit=200");
-    const held = heldOf(meta.generated_at, [vercel], piProviders);
-    const route: Route = { kind: "pi_key", pi_provider: "vercel-ai-gateway", pi_model: "anthropic/claude-fable-5.2" };
-    const ref = "vercel/anthropic/claude-fable-5.2";
-    const row = vercel.readings.find((reading) => reading.ref === ref)!;
-    expect(row.lifetimes.map((lifetime) => lifetime.value)).not.toContain("1h");
-    expect(row.prices.flatMap((period) => period.rows.flatMap((rate) => rate.cache_write.map((write) => write.lifetime)))).not.toContain("1h");
+  it("publishes Fable 5.2's five-minute write rate without an unconditional one-hour reading on Vercel", () => {
+    const { meta, data: vercel } = JSON.parse(readFileSync(join(ROOT, "data", "published", "v3", "readings", "vercel.json"), "utf8")) as {
+      meta: { generated_at: string };
+      data: { readings: ReadingJSON[] };
+    };
+    const row = vercel.readings.find((reading) => reading.model === "anthropic/claude-fable-5.2")!;
+    expect(row.cache?.regimes?.filter((regime) => regime.value === "1h")).toEqual([
+      { when: { api: "responses", cache_hint: "1h", request_option: "caching:auto" }, value: "1h" },
+    ]);
     for (const api of ["responses", "chat-completions", "messages"]) {
-      const request = { api, at: meta.generated_at, input_tokens: 2048, service_tier: null };
-      expect(readFromReadings(held, route, { ...request, lifetime: "1h" }), api).toMatchObject({
-        entries: [ref], lifetime_s: null, long_retention: null, price: { cache_write: null }, default_effort: "high",
+      const request = { api, at: meta.generated_at, batch: false, input_tokens: 2048, service_tier: null };
+      const withHour = evaluateReading(row, { ...request, cache_hint: "1h", request_option: api === "responses" ? "caching:other" : null }, meta.generated_at);
+      expect(withHour, `${api} 1h`).toMatchObject({
+        retention_s: 300,
+        price: [expect.anything(), expect.anything(), expect.anything(), 10],
+        registration: { effort_default: "high" },
       });
-      expect(readFromReadings(held, route, { ...request, lifetime: null }), api).toMatchObject({
-        entries: [ref], lifetime_s: 300, price: { cache_write: 10 },
+      if (api === "responses") {
+        expect(evaluateReading(row, { ...request, cache_hint: "1h", request_option: null }, meta.generated_at), "responses 1h unknown option").toMatchObject({
+          retention_s: null,
+          price: [expect.anything(), expect.anything(), expect.anything(), null],
+          registration: { effort_default: "high" },
+        });
+      }
+      expect(evaluateReading(row, { ...request, cache_hint: "none" }, meta.generated_at), `${api} default`).toMatchObject({
+        retention_s: 300,
+        price: [expect.anything(), expect.anything(), expect.anything(), 10],
+        registration: { effort_default: "high" },
       });
     }
   });

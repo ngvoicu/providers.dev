@@ -1,8 +1,7 @@
 import { z } from "zod";
 import { ErrorSchema } from "../contract.ts";
 import { SITE } from "../crawl.ts";
-import { queryParameters } from "../openapi.ts";
-import { PARAMS } from "../query.ts";
+import { DEFAULT_LIMIT, MAX_AGE_MONTHS, MAX_LIMIT, PARAMS, type ParamDoc } from "../query.ts";
 import {
   AccountForecast,
   AnsweredAttempt,
@@ -140,6 +139,23 @@ const errors = Object.fromEntries(
   Object.entries({ 400: "InvalidParameters", 404: "NotFound", 405: "MethodNotAllowed", 503: "SnapshotUnavailable" })
     .map(([status, name]) => [status, { $ref: `#/components/responses/${name}` }]),
 );
+
+function queryParameters(docs: readonly ParamDoc[]): Schema[] {
+  return docs.map((param) => {
+    const schema: Schema =
+      param.kind === "integer"
+        ? param.name === "max_age_months"
+          ? { type: "integer", minimum: 1, maximum: MAX_AGE_MONTHS }
+          : { type: "integer", minimum: param.name === "limit" ? 1 : 0, ...(param.name === "limit" ? { maximum: MAX_LIMIT, default: DEFAULT_LIMIT } : {}) }
+        : param.kind === "boolean"
+          ? { type: "boolean" }
+          : param.kind === "enum"
+            ? { type: "string", enum: param.values }
+            : { type: "string" };
+    const allowed = param.kind === "list" && param.values ? ` Allowed: ${param.values.join(", ")}.` : "";
+    return { name: param.name, in: "query", required: false, description: param.description + allowed, schema };
+  });
+}
 
 const entryParamDescriptions: Partial<Record<(typeof PARAMS)[number]["name"], string>> = {
   lifetime_basis: "Match the basis of either safe cache lifetime.",

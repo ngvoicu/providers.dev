@@ -978,17 +978,11 @@ Filtering and aggregation belong to the API; the website formats its response. T
 `/api/v1/entries` instead of downloading the entire index. The lists of providers and models, and the evidence page,
 hold every row.
 
-The structure of `/api/v1` is locked: it only grows. `structure/api-v1.json` records it, as read from the OpenAPI
-document the code generates: the paths and methods; each parameter (where it is, whether it is required, its type,
-its allowed values); each response and its schema; each component schema (its properties, their types, which are
-required, which may be null, enum values, array items). Descriptions, examples and the guide are not part of it.
-`tests/api-structure.test.ts` fails when the structure of the API is not exactly the record. After a change of
-structure made on purpose, run `npm run structure:update` and commit the record with the change. The record may only
-grow from `structure/api-v1-1.0.0.json`, the structure of 1.0.0, which is never edited: a new path, optional
-parameter, allowed value, property, component or enum value passes; a path, parameter, property, component or value
-removed or renamed, a changed type, a property that may become absent or null, or a new required parameter fails,
-and belongs in `/api/v2`. Once the record has grown beyond 1.0.0, the version (`info.version` in
-`src/core/openapi.ts`) must be above it: a release that adds something takes a minor step. The version restarted at
+The structure of `/api/v3` is locked to `structure/api-v3.json`, generated from `src/core/v3/openapi.ts` and checked
+by `tests/api-v3-structure.test.ts`. After an intentional change of API structure, run `npm run structure:update` and
+commit the record with the change. The retired `/api/v1` structure files (`structure/api-v1.json`,
+`structure/api-v1-1.0.0.json`) and `tests/api-structure.test.ts` were removed; the notes below record the historical
+`/api/v1` releases. The version restarted at
 1.0.0 with the first public release; the numbers before it were never public. 1.1.0 (2026-11-17) added the input window
 range of a model: `input_window_min`, `input_window_max`, `input_window_unknown_count` and `input_window_reference`,
 and the component `ModelInputWindowEnd`. 1.2.0 added Pi's catalog: `providers_dev.pi` on every entry (the
