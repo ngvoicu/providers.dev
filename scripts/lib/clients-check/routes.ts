@@ -2,9 +2,9 @@
 // section 6), so that an entry is checked on the day it is published.
 import { entriesOf, splitRef, type Dataset, type GatewayAccount, type Route, type Situation } from "../reference-reader.ts";
 
-/** The login providers Provimux's map names (its entry_map.go): a request it sent with a login's token. */
+/** Independent expected inventory of the seven login providers Provimux names (a request sent with a login's token). */
 export const PROVIMUX_LOGIN_PROVIDERS = ["claude-subscription", "openai-codex", "github-copilot", "antigravity", "devin", "meta-subscription", "google-ai-ultra"] as const;
-/** The API-key providers it names: those it asks providers.dev for, then the seven it names and does not ask for yet. */
+/** Independent expected inventory of the 13 API-key providers Provimux names and fetches from providers.dev (five native key routes and eight OpenAI-compatible key routes). */
 export const PROVIMUX_KEY_PROVIDERS = ["anthropic", "openai", "google", "google-vertex", "xai", "openrouter", "deepseek", "moonshotai", "mistral", "groq", "cerebras", "fireworks-ai", "togetherai"] as const;
 /**
  * What Provimux adds to a request on a login, by control id: on a Claude login, a 1-hour ttl on the cache markers that

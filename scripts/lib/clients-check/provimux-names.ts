@@ -4,7 +4,8 @@
 // adds to a request there; then the rows of the made-up accounts no route reads, by what they name.
 import { splitRef, type Dataset, type Route } from "../reference-reader.ts";
 import { differenceOf, NO_EXPECTED, type Cell, type Field, type Kind, type NOT_LISTED } from "./compare.ts";
-import { SCRATCH_ACCOUNTS, type GatewayAnswers, type GatewayList, type GatewayRow } from "./gateway.ts";
+import { SCRATCH_ACCOUNTS } from "./gateway-fixtures.ts";
+import type { GatewayAnswers, GatewayList, GatewayRow } from "./gateway-protocol.ts";
 import type { Group } from "./routes.ts";
 
 /** The entry the column is read for: the one entry the route's single account named; none for any other route. */

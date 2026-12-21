@@ -33,7 +33,10 @@ import {
 } from "./lib/clients-check/answers.ts";
 import { CLIENT_MODULES, type Job, type JobResult } from "./lib/clients-check/client-runner.ts";
 import { COLUMNS, FAILING, NO_EXPECTED, NOT_LISTED, type Column } from "./lib/clients-check/compare.ts";
-import { loadGatewayAnswers, readScratchGateway, savedAnswer, SCRATCH_ACCOUNTS, sourceText, type GatewayAnswers, type GatewayRow } from "./lib/clients-check/gateway.ts";
+import { SCRATCH_ACCOUNTS } from "./lib/clients-check/gateway-fixtures.ts";
+import type { GatewayAnswers, GatewayRow } from "./lib/clients-check/gateway-protocol.ts";
+import { loadGatewayAnswers, savedAnswer, sourceText } from "./lib/clients-check/gateway-saved.ts";
+import { readScratchGateway } from "./lib/clients-check/gateway.ts";
 import {
   appliesTo,
   assertUniqueCases,

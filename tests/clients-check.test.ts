@@ -25,7 +25,10 @@ import {
   REFUSED_PORTS,
   SCRATCH_ACCOUNTS,
   SCRATCH_GOOGLE_ULTRA_CLIENT,
+  TOGETHER_ALIAS_BASE_URL,
+  TOGETHER_PRIMARY_BASE_URL,
   savedAnswer,
+  scratchAccountsWithTogetherAlias,
   scratchConfig,
   scratchKeys,
   scratchLogins,
@@ -37,7 +40,7 @@ import {
 } from "../scripts/lib/clients-check/gateway.ts";
 import { accountMarkerProblems, addsNullRows, gatewayDifferences, gatewayNamesOf, gatewayRows, provimuxColumn, provimuxEntryOf, rowCounts, unroutedRows, UNNAMED_TYPES, type RowOf } from "../scripts/lib/clients-check/provimux-names.ts";
 import { emptyCounts, reportText, type Report } from "../scripts/lib/clients-check/report.ts";
-import { GROUPS, routesOf, UNLISTED_PI_MODEL, unreachedSubscriptions } from "../scripts/lib/clients-check/routes.ts";
+import { GROUPS, PROVIMUX_KEY_PROVIDERS, PROVIMUX_LOGIN_PROVIDERS, routesOf, UNLISTED_PI_MODEL, unreachedSubscriptions } from "../scripts/lib/clients-check/routes.ts";
 import { entriesOf, type Dataset } from "../scripts/lib/reference-reader.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
 
@@ -142,6 +145,53 @@ describe("the scratch gateway", () => {
       { provider: "google-ultra", kind: "oauth" },
       { provider: "openai-compatible-deepseek", kind: "apikey" },
     ]);
+  });
+
+  it("swaps Together's base URL cleanly to api.together.ai in an isolated fixture with the same model set and zero pool ambiguity", () => {
+    const sink = "http://127.0.0.1:18542";
+    const models = {
+      deepseek: ["deepseek-chat"],
+      togetherai: ["deepseek-ai/DeepSeek-V3", "meta-llama/Llama-3.3-70B-Instruct-Turbo"],
+    };
+    const aliasAccounts = scratchAccountsWithTogetherAlias();
+    // Exact same 20 providers in the same order, identical row identity, only togetherai's base URL changed.
+    expect(Object.keys(aliasAccounts)).toEqual(Object.keys(SCRATCH_ACCOUNTS));
+    expect(SCRATCH_ACCOUNTS.togetherai?.key?.base).toBe(TOGETHER_PRIMARY_BASE_URL);
+    expect(aliasAccounts.togetherai?.key?.base).toBe(TOGETHER_ALIAS_BASE_URL);
+    expect(aliasAccounts.togetherai?.row).toEqual(SCRATCH_ACCOUNTS.togetherai?.row);
+    for (const [provider, account] of Object.entries(SCRATCH_ACCOUNTS)) {
+      if (provider === "togetherai") continue;
+      expect(aliasAccounts[provider]).toEqual(account);
+    }
+    // Mutating the isolated copy never leaks back into SCRATCH_ACCOUNTS.
+    aliasAccounts.togetherai!.row.provider = "mutated";
+    expect(SCRATCH_ACCOUNTS.togetherai?.row.provider).toBe("openai-compatible-togetherai");
+
+    const cleanAlias = scratchAccountsWithTogetherAlias();
+    const primaryKeys = scratchKeys(sink, models);
+    const aliasKeys = scratchKeys(sink, models, cleanAlias);
+    expect(primaryKeys).toContain(`base-url: "${TOGETHER_PRIMARY_BASE_URL}"`);
+    expect(primaryKeys).not.toContain(TOGETHER_ALIAS_BASE_URL);
+    expect(aliasKeys).toContain(`base-url: "${TOGETHER_ALIAS_BASE_URL}"`);
+    expect(aliasKeys).not.toContain(TOGETHER_PRIMARY_BASE_URL);
+    // Swapping back the single base-url line reproduces the primary fixture byte-for-byte (same models, single account block).
+    expect(aliasKeys.replace(TOGETHER_ALIAS_BASE_URL, TOGETHER_PRIMARY_BASE_URL)).toBe(primaryKeys);
+    expect(aliasKeys.match(/name: "togetherai"/g)).toHaveLength(1);
+    expect(scratchLogins(sink, cleanAlias)).toEqual(scratchLogins(sink));
+    expect(scratchOffering(models, cleanAlias)).toEqual(scratchOffering(models));
+    expect(() => scratchAccountsWithTogetherAlias({ anthropic: SCRATCH_ACCOUNTS.anthropic! })).toThrow(/no togetherai key account/);
+  });
+
+  it("keeps routes.ts as an independent inventory of seven login and 13 key providers", () => {
+    expect(PROVIMUX_LOGIN_PROVIDERS).toHaveLength(7);
+    expect(PROVIMUX_KEY_PROVIDERS).toHaveLength(13);
+    const overlap = PROVIMUX_LOGIN_PROVIDERS.filter((provider) => (PROVIMUX_KEY_PROVIDERS as readonly string[]).includes(provider));
+    expect(overlap).toEqual([]);
+    expect([...PROVIMUX_LOGIN_PROVIDERS, ...PROVIMUX_KEY_PROVIDERS].sort()).toEqual(Object.keys(SCRATCH_ACCOUNTS).sort());
+    // routes.ts must stay strictly independent of gateway fixtures, subprocess control, and generated actuals.
+    const routesSource = readFileSync(join(ROOT, "scripts", "lib", "clients-check", "routes.ts"), "utf8");
+    expect(routesSource).not.toMatch(/from\s+["']\.\/gateway/);
+    expect(routesSource).not.toContain("does not ask for yet");
   });
 });
 
@@ -778,6 +828,103 @@ describe("a scratch gateway read directly: a loopback stand-in for the binary", 
     expect(provimuxColumn(empty, { routes: 9, rowsRead: 0 })).toEqual({ state: "empty", reason: "the gateway's list has no account row", fails: true });
     const none = await read(standIn("error").file, 3000);
     expect([none.list, none.unavailable]).toEqual([null, "the gateway answered no model list in 3 s (last: HTTP 500)"]);
+  });
+
+  it("writes the isolated Together alias config when passed scratchAccountsWithTogetherAlias", async () => {
+    const dir = tempDataDir();
+    const captured = join(dir, "captured-config.yaml");
+    const file = join(dir, "stand-in-together-alias.mjs");
+    const togetherModel = "meta-llama/Llama-3.3-70B-Instruct-Turbo";
+    const served = protocol3([
+      ...RAW_ULTRA,
+      ...RAW_LOGINS,
+      {
+        id: togetherModel,
+        object: "model",
+        owned_by: "together",
+        accounts: [
+          {
+            provider: "openai-compatible-togetherai",
+            kind: "apikey",
+            priority: 0,
+            host: "api.together.ai",
+            forecast: {
+              gateway_protocol: 3,
+              account: "a.t5g4e3t2h3e4r5a6i7b2",
+              model: togetherModel,
+              answered: [],
+              expected: `togetherai/${togetherModel}`,
+              adds: {},
+              billing_mode: null,
+            },
+          },
+        ],
+      },
+    ]);
+    writeFileSync(file, [
+      "#!/usr/bin/env node",
+      'import { createServer } from "node:http";',
+      'import { readFileSync, writeFileSync } from "node:fs";',
+      `const SERVED = ${JSON.stringify(served)}, CAPTURED = ${JSON.stringify(captured)};`,
+      'const cfg = readFileSync(process.argv[process.argv.indexOf("-config") + 1], "utf8");',
+      "writeFileSync(CAPTURED, cfg);",
+      'const port = Number(/\\n  port: (\\d+)\\n/.exec(cfg)[1]);',
+      'console.log("Provimux Version: check-clients-stand-in, Commit: alias-test, BuiltAt: test");',
+      'createServer((req, res) => { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(SERVED)); }).listen(port, "127.0.0.1");',
+      "",
+    ].join("\n"));
+    chmodSync(file, 0o755);
+    const answers = await readScratchGateway(file, () => {}, {
+      keyModels: { togetherai: [togetherModel] },
+      accounts: scratchAccountsWithTogetherAlias(),
+      timeoutMs: 10_000,
+      pollMs: 25,
+    });
+    expect([answers.protocol, answers.unavailable, answers.source.kind === "direct" && answers.source.settled]).toEqual(["protocol 3", null, true]);
+    const written = readFileSync(captured, "utf8");
+    expect(written).toContain(`base-url: "${TOGETHER_ALIAS_BASE_URL}"`);
+    expect(written).not.toContain(TOGETHER_PRIMARY_BASE_URL);
+    expect(written.match(/name: "togetherai"/g)).toHaveLength(1);
+    expect(written).toContain(`- name: ${JSON.stringify(togetherModel)}`);
+  });
+
+  it("cleans up its temp folder and sink on early exit, missing readings shard, nonexistent binary, and refused port", async () => {
+    const isolatedTmp = tempDataDir();
+    writeFileSync(join(isolatedTmp, "keep.txt"), "untouched\n");
+    const crashDir = tempDataDir();
+    const crashBin = join(crashDir, "crash.mjs");
+    writeFileSync(crashBin, '#!/usr/bin/env node\nconsole.error("boom-on-start");\nprocess.exit(7);\n');
+    chmodSync(crashBin, 0o755);
+    const previousTmp = process.env.TMPDIR;
+    process.env.TMPDIR = isolatedTmp;
+    try {
+      // 1. Refused port (and port whose sink would land on 8317): fails before creating any temp folder.
+      await expect(readScratchGateway("/nonexistent", () => {}, { port: 8317 })).rejects.toThrow(/refused/);
+      await expect(readScratchGateway("/nonexistent", () => {}, { port: 8316 })).rejects.toThrow(/refused/);
+      expect(readdirSync(isolatedTmp)).toEqual(["keep.txt"]);
+
+      // 2. Missing readings shard fails during setup: temp folder and sink are cleaned up.
+      await expect(
+        readScratchGateway("/nonexistent", () => {}, {
+          readings: {
+            meta: { contract_version: 3, dataset_version: "1234567890abcdef", generated_at: "2026-12-20T16:11:16.816Z", directory: { providers: ["anthropic"] } },
+            readings: [],
+          },
+        }),
+      ).rejects.toThrow(/missing readings shard for Provimux provider anthropic/);
+      expect(readdirSync(isolatedTmp)).toEqual(["keep.txt"]);
+
+      // 3. Binary exits non-zero immediately: throws and removes temp folder.
+      await expect(readScratchGateway(crashBin, () => {}, { timeoutMs: 5_000, pollMs: 25 })).rejects.toThrow(/the gateway stopped:.*boom-on-start/);
+      expect(readdirSync(isolatedTmp)).toEqual(["keep.txt"]);
+
+      // 4. Nonexistent binary fails cleanly without hanging or leaking its temp folder.
+      await expect(readScratchGateway(join(crashDir, "missing-binary"), () => {}, { timeoutMs: 5_000, pollMs: 25 })).rejects.toThrow(/the gateway could not start:/);
+      expect(readdirSync(isolatedTmp)).toEqual(["keep.txt"]);
+    } finally {
+      if (previousTmp === undefined) delete process.env.TMPDIR;
+      else process.env.TMPDIR = previousTmp;
+    }
   });
 });
 

@@ -35,6 +35,7 @@ import {
   RouteMap,
   UPSTREAM_SCHEMA,
   type Catalog,
+  type Exclusion,
   type Issue,
   type Meta,
   type PublishedModel,
@@ -55,6 +56,7 @@ import { blockPairs, piProviders, type PiProvider } from "../../src/core/pi-prov
 import { readingsOf } from "../../src/core/readings.ts";
 import { PromotionNotes } from "../../src/core/introductory.ts";
 import { writeV3Snapshot } from "./publish-v3.ts";
+import type { RequestFactsJSON } from "../../src/core/v3/contract.ts";
 import { requestBlocks } from "../../src/core/v3/request.ts";
 import { docsMeta, parseDocsYaml, ProviderDocsFile, type ProviderDocsCheckFile } from "../../src/core/provider-docs.ts";
 import { isDocsReason, loadProviderDocsCheck } from "./provider-docs-check.ts";
@@ -114,6 +116,67 @@ function loadYaml<T>(path: string, schema: ZodType<T>, errors: string[], parse: 
 }
 
 const compact = (value: unknown): string => JSON.stringify(value);
+const compareAscii = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+const sortedRecord = <T>(entries: Iterable<readonly [string, T]>): Record<string, T> =>
+  Object.fromEntries([...entries].sort(([a], [b]) => compareAscii(a, b)));
+const isReadonlyMap = <T>(value: ReadonlyMap<string, T> | Readonly<Record<string, T>>): value is ReadonlyMap<string, T> => value instanceof Map;
+
+export interface DatasetFactsInput {
+  catalog: Catalog;
+  exclusions: readonly Exclusion[];
+  providers: Index["providers"];
+  entries: Index["entries"];
+  listings: readonly Listing[];
+  requestBlocks: ReadonlyMap<string, Record<string, RequestFactsJSON>>;
+  litellmEffort?: ReadonlyMap<string, string>;
+  /** Ordered owner -> API-key hosts mapping; omitted from the facts object when absent or empty. */
+  apiKeyHosts?: ReadonlyMap<string, readonly string[]> | Readonly<Record<string, readonly string[]>>;
+}
+
+export interface DatasetFacts {
+  catalog: Catalog;
+  exclusions: readonly Exclusion[];
+  providers: Index["providers"];
+  entries: Index["entries"];
+  listings: readonly Listing[];
+  request: Record<string, Record<string, RequestFactsJSON>>;
+  litellmEffort?: Record<string, string>;
+  apiKeyHosts?: Record<string, string[]>;
+}
+
+/**
+ * Pure builder of the ordered, versioned dataset facts hashed into `dataset_version`.
+ * Preserves exact baseline key order and omits optional maps when empty so hashes without optional facts remain
+ * byte-identical, while supporting deterministic host-only versioning when owner-to-host mappings are supplied.
+ */
+export function buildDatasetFacts(input: DatasetFactsInput): DatasetFacts {
+  const request = sortedRecord(input.requestBlocks);
+  const litellmEffort = input.litellmEffort ? sortedRecord(input.litellmEffort) : {};
+  const hostEntries: Array<[string, string[]]> = [];
+  if (input.apiKeyHosts) {
+    const rawEntries = isReadonlyMap(input.apiKeyHosts) ? [...input.apiKeyHosts.entries()] : Object.entries(input.apiKeyHosts);
+    for (const [owner, hosts] of rawEntries) {
+      if (hosts.length === 0) continue;
+      hostEntries.push([owner, [...hosts].sort(compareAscii)]);
+    }
+  }
+  const apiKeyHosts = sortedRecord(hostEntries);
+  return {
+    catalog: input.catalog,
+    exclusions: input.exclusions,
+    providers: input.providers,
+    entries: input.entries,
+    listings: input.listings,
+    request,
+    ...(Object.keys(litellmEffort).length > 0 ? { litellmEffort } : {}),
+    ...(Object.keys(apiKeyHosts).length > 0 ? { apiKeyHosts } : {}),
+  };
+}
+
+/** The 16-hex dataset version hash of the ordered dataset facts. */
+export function datasetVersionOf(facts: DatasetFacts): string {
+  return sha256(compact(facts)).slice(0, 16);
+}
 
 /** pi's project, licence and the copyright line of its LICENSE file (LICENSES/pi-MIT.txt). */
 const PI_LICENSE = "Pi (https://github.com/earendil-works/pi), MIT License, Copyright (c) 2025 Mario Zechner";
@@ -437,19 +500,16 @@ export function publish(input: PublishOptions): PublishReport {
   for (const issue of request.issues) if (issue.level === "error") errors.push(`${issue.target}: ${issue.message}`);
   if (errors.length > 0) return { ok: false, errors, issues: [...issues, ...request.issues], pi: pi.state };
   issues.push(...request.issues);
-  const requestFacts = Object.fromEntries([...request.blocks].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-
   const draft = withPi(buildIndex(catalog, "", generatedAt, upstream.meta.fetched_at));
-  const litellmEffortFacts = Object.fromEntries([...litellmEffort].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-  const datasetVersion = sha256(compact({
+  const datasetVersion = datasetVersionOf(buildDatasetFacts({
     catalog,
     exclusions,
     providers: draft.providers,
     entries: draft.entries,
     listings,
-    request: requestFacts,
-    ...(Object.keys(litellmEffortFacts).length > 0 ? { litellmEffort: litellmEffortFacts } : {}),
-  })).slice(0, 16);
+    requestBlocks: request.blocks,
+    litellmEffort,
+  }));
   const index = withPi(buildIndex(catalog, datasetVersion, generatedAt, upstream.meta.fetched_at));
   // A page whose address another page has is not built (scripts/build-pages.ts); /api/v1/meta says which.
   issues.push(...takenIssues(sitePages(index).taken));
