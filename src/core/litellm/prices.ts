@@ -1,8 +1,30 @@
 import { ext, type PublishedModel } from "../schema.ts";
 import type { LitellmMatch } from "./matching.ts";
 import type { Comparison } from "./report.ts";
+import type { LitellmPriceCard } from "./types.ts";
 import { priceParts } from "../policies.ts";
 import { perTokenToPerMillion, pricesClose, isBogusZeroBasePrice, isBogusZeroCacheWrite } from "./matching.ts";
+
+const NON_TEXT_PRICE_KINDS: ReadonlySet<string> = new Set([
+  "embedding",
+  "rerank",
+  "reranking",
+  "audio_speech",
+  "audio_transcription",
+  "speech",
+  "transcription",
+  "audio",
+  "music",
+  "image",
+  "image_generation",
+  "image_edit",
+  "video",
+  "video_generation",
+  "ocr",
+  "decision",
+  "decisions",
+  "moderation",
+]);
 
 function classifyPriceConflict(v3Price: number, llPrice: number, v3Source: string | null): string {
   if (v3Source === "providers.dev" || v3Source === "provider-docs") return `v3_verified_${v3Source}`;
@@ -34,7 +56,12 @@ function extractTierInputRate(model: PublishedModel, predicate: (when: NonNullab
 const isSingleEqPredicate = (when: NonNullable<ReturnType<typeof ext>["pricing"]["rules"]>[number]["when"], field: string, expected: string | boolean): boolean =>
   when !== null && when.kind === "predicate" && when.field === field && when.op === "eq" && when.value === expected;
 
-export function comparePrices(stats: Comparison, match: LitellmMatch, model: PublishedModel): string[] {
+export interface PriceComparisonResult {
+  tiers: string[];
+  wholeCard: LitellmPriceCard | null;
+}
+
+export function comparePrices(stats: Comparison, match: LitellmMatch, model: PublishedModel): PriceComparisonResult {
   const x = ext(model);
   const rec = match.record;
   const modelType = typeof model.type === "string" ? model.type : null;
@@ -47,7 +74,7 @@ export function comparePrices(stats: Comparison, match: LitellmMatch, model: Pub
     return result.value;
   };
 
-  // PRICING (strictly API-only comparison & candidate analysis; NEVER emitted on V3 price in Phase 0!)
+  // PRICING (strictly API-only complete price cards; never overwrite higher sources or explicit withholding)
   const llInPrice = scale(rec.input_cost_per_token);
   const llOutPrice = scale(rec.output_cost_per_token);
   const llCacheRead = scale(rec.cache_read_input_token_cost);
@@ -58,6 +85,8 @@ export function comparePrices(stats: Comparison, match: LitellmMatch, model: Pub
   const llPriorityIn = scale(rec.input_cost_per_token_priority);
   const llFlexIn = scale(rec.input_cost_per_token_flex);
 
+  let wholeCard: LitellmPriceCard | null = null;
+
   if (match.access !== "api") {
     if (llInPrice !== null || llOutPrice !== null) stats.subscriptionPricesExcluded += 1;
   } else {
@@ -66,15 +95,27 @@ export function comparePrices(stats: Comparison, match: LitellmMatch, model: Pub
     const bogusBase = isBogusZeroBasePrice(match.model, modelType, mode, llInPrice, llOutPrice);
     if (bogusBase) stats.zeroBasePriceTraps += 1;
 
-    if (parts === null && llInPrice !== null && llOutPrice !== null && !bogusBase) {
-      stats.candidateFills.push({
-        ref: match.ref,
-        field: "price.whole_card",
-        value: { input: llInPrice, output: llOutPrice, ...(llCacheRead !== null ? { cache_read: llCacheRead } : {}) },
-        litellm_key: match.litellmKey,
-        date: match.date,
-        reason_not_emitted_phase0: "Phase 0 never emits source:'litellm' on V3 price (released-client compatibility).",
-      });
+    const nonTextKind =
+      (mode !== null && NON_TEXT_PRICE_KINDS.has(mode)) ||
+      (modelType !== null && NON_TEXT_PRICE_KINDS.has(modelType));
+
+    if (
+      parts === null &&
+      x.safe.price.source === null &&
+      x.safe.price.sources.length === 0 &&
+      (x.pricing.rules?.length ?? 0) === 0 &&
+      llInPrice !== null &&
+      llOutPrice !== null &&
+      !bogusBase &&
+      !nonTextKind
+    ) {
+      const cacheAllowed = x.cache.documented.support !== "unsupported";
+      wholeCard = {
+        input: llInPrice,
+        output: llOutPrice,
+        cache_read: cacheAllowed && llCacheRead !== null ? llCacheRead : null,
+        cache_write: cacheAllowed && llCacheWrite !== null && !isBogusZeroCacheWrite(llCacheWrite, llInPrice) ? llCacheWrite : null,
+      };
     }
 
     const v3InRate = parts?.input ?? null;
@@ -259,5 +300,5 @@ export function comparePrices(stats: Comparison, match: LitellmMatch, model: Pub
   const llTiers: string[] = [];
   if (llFlexIn !== null) llTiers.push("flex");
   if (llPriorityIn !== null) llTiers.push("priority");
-  return llTiers;
+  return { tiers: llTiers, wholeCard };
 }

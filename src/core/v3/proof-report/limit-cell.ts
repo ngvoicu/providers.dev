@@ -92,7 +92,7 @@ export function buildLimitCell(
   const hasConflict = entry.source_conflicts.includes(quantity);
   const clientDrift = entry.client_drift.includes(quantity);
   const agreement = agreementFor(hasConflict, statements);
-  const nonPi = statements.filter((item) => item.source !== "pi.dev");
+  const nonPi = statements.filter((item) => item.source !== "pi.dev" && item.source !== "litellm");
   const disagreementNote = hasConflict
     ? `Sources disagree: ${nonPi.map((s) => formatNumericStatementBrief(quantity, s)).join("; ")}.`
     : null;
@@ -202,7 +202,7 @@ export function buildLimitCell(
             ? `Cited by providers.dev${scopeSuffix} on ${date}${staleText} (not measured or live-checked via provider-docs).`
             : `Stated by providers.dev${scopeSuffix} without both dated citation and URL.`;
       }
-    } else if (source === "models.dev" || source === "pi.dev" || source === "listing") {
+    } else if (source === "models.dev" || source === "pi.dev" || source === "listing" || source === "litellm") {
       status = "secondary";
       const noticeSuffix = overrideNotice !== null ? ` (${overrideNotice})` : "";
       const baseSummary = `From ${sourceLabel ?? source}${scopeSuffix}${date ? ` (${date})` : ""}, second-hand catalog${noticeSuffix}.`;

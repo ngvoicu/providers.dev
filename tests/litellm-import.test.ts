@@ -6,14 +6,18 @@
 // - Strict non-TTL invariant (write-price tiers, min_tokens, booleans NEVER emit cache TTLs or profiles).
 // - Zero-regression diff vs baseline without LiteLLM + released-client closed-enum compatibility gate across ALL V3 shards.
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import {
+  applyLitellmCatalogFills,
   findBreakingLitellmSources,
+  findUnapprovedLitellmSources,
   isBogusZeroBasePrice,
   isBogusZeroCacheWrite,
   LITELLM_SENTINEL_PROVIDERS,
@@ -23,11 +27,26 @@ import {
   perTokenToPerMillion,
   planLitellmPhase0,
   validateLitellmSnapshot,
+  type LitellmApprovedSource,
   type LitellmReport,
   type LitellmSnapshot,
 } from "../src/core/litellm.ts";
 import { ext, type Catalog } from "../src/core/schema.ts";
-import { Examples, Meta, One, ProviderReadings, type ReadingJSON } from "../src/core/v3/contract.ts";
+import {
+  Examples,
+  Limit,
+  Meta,
+  One,
+  Price,
+  Profile,
+  ProfileSource,
+  ProviderReadingResponse,
+  ProviderReadings,
+  RequestFacts,
+  RequestSource,
+  Source,
+  type ReadingJSON,
+} from "../src/core/v3/contract.ts";
 import { evaluateReading } from "../src/core/v3/readings.ts";
 import { LITELLM_MAX_BYTES, LITELLM_REASONS, storedLitellm, syncLitellm } from "../scripts/lib/litellm-sync.ts";
 import { publish } from "../scripts/lib/publish.ts";
@@ -39,8 +58,15 @@ const DATA = join(ROOT, "data");
 const PUBLISHED = join(DATA, "published");
 const snapshot = JSON.parse(readFileSync(join(DATA, "sources/litellm.meta.json"), "utf8")) as LitellmReport["snapshot"];
 const liveReport = JSON.parse(readFileSync(join(PUBLISHED, "litellm-report.json"), "utf8")) as LitellmReport;
+// Historical Phase 0 allowlists (preserved for pre-upgrade client compatibility checks).
 const RELEASED_LIMIT_PRICE_SOURCES = new Set(["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev", "listing"]);
 const RELEASED_PROFILE_SOURCES = new Set(["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev"]);
+// Upgraded Phase 1 allowlists (Limit/Price/Profile decode "litellm"; RequestSource stays closed).
+const UPGRADED_LIMIT_PRICE_SOURCES = new Set([...RELEASED_LIMIT_PRICE_SOURCES, "litellm"]);
+const UPGRADED_PROFILE_SOURCES = new Set([...RELEASED_PROFILE_SOURCES, "litellm"]);
+
+const siblingRepo = (name: string): string | null =>
+  [join(ROOT, "..", name), join(ROOT, "..", "..", name)].find((candidate) => existsSync(candidate)) ?? null;
 
 /** Start a local 127.0.0.1 HTTP server for strictly offline sync tests. */
 async function withHttpServer(
@@ -850,4 +876,450 @@ describe("4. Released-client compatibility gate & zero-regression A/B build veri
       fetched_at: snapshot.fetched_at,
     });
   }, 120_000);
+});
+
+describe("5. Phase 1 LiteLLM schema allowlists, eligible fills, manifest audit & upgraded-reader decode", () => {
+  it("appends 'litellm' to Source and ProfileSource while keeping RequestSource strictly closed", () => {
+    expect(new Set(Source.options)).toEqual(UPGRADED_LIMIT_PRICE_SOURCES);
+    expect(new Set(ProfileSource.options)).toEqual(UPGRADED_PROFILE_SOURCES);
+    expect(RequestSource.options).not.toContain("litellm");
+    expect(RequestSource.options).not.toContain("pi.dev");
+    expect(RequestSource.options).not.toContain("listing");
+
+    expect(Limit.safeParse({ value: 128_000, source: "litellm", date: "2026-12-20" }).success).toBe(true);
+    expect(
+      Price.safeParse({
+        source: "litellm",
+        date: "2026-12-20",
+        text: [{ when: {}, value: { input: 1.5, output: 6, cache_read: 0.15 } }],
+      }).success,
+    ).toBe(true);
+    // ProfileSource enables decoding only; producer still emits zero LiteLLM cache profiles.
+    expect(Profile.safeParse({ rely_on_s: 300, retention_s: 300, source: "litellm", date: "2026-12-20" }).success).toBe(true);
+    expect(RequestSource.safeParse("litellm").success).toBe(false);
+    expect(RequestFacts.safeParse({ source: "litellm", temperature: true }).success).toBe(false);
+    expect(RequestFacts.safeParse({ source: "provider-docs", sources: { temperature: "litellm" }, temperature: true }).success).toBe(false);
+  });
+
+  it("fills strictly eligible missing limits and complete API price cards while rejecting subscriptions, withholding, non-generative outputs, opt-in long decode, partial cards, and TTLs", () => {
+    const catalog = JSON.parse(readFileSync(join(PUBLISHED, "site/api.json"), "utf8")) as Catalog;
+
+    // 1) Eligible API generative chat model missing input_window, max_output, and price.
+    const eligible = structuredClone(catalog.openai!.models["gpt-6.2-astra"]!);
+    eligible.id = "synth-eligible-api";
+    const ex = ext(eligible);
+    ex.safe.input_window = { value: null, unit: "tokens", at_least: false, scope: null, window_tokens: null, source: null, date: null, agreement: "none", sources: [], unknown_reason: null };
+    ex.safe.max_output = { value: null, unit: "tokens", at_least: false, scope: null, window_tokens: null, source: null, date: null, agreement: "none", sources: [], unknown_reason: null };
+    ex.safe.price = { source: null, date: null, agreement: "none", differs: [], sources: [] };
+    ex.pricing = { ...ex.pricing, rules: [], billing: "unknown", coverage: "unknown", evidence: [] };
+    ex.cache.documented.support = "unknown";
+    ex.cache.lifetime.lifetimes = [];
+    ex.safe.cache_short = { value: null, unit: "seconds", at_least: false, scope: null, window_tokens: null, source: null, date: null, agreement: "none", sources: [], unknown_reason: null };
+    ex.safe.cache_long = { value: null, unit: "seconds", at_least: false, scope: null, window_tokens: null, source: null, date: null, agreement: "none", sources: [], unknown_reason: null };
+
+    // 2) Explicitly withheld limits & price (must NEVER be filled).
+    const withheld = structuredClone(eligible);
+    withheld.id = "synth-withheld";
+    const wx = ext(withheld);
+    wx.safe.input_window = {
+      ...wx.safe.input_window,
+      source: "providers.dev",
+      date: "2026-12-18",
+      agreement: "single",
+      sources: [{ source: "providers.dev", value: null, withheld: true, at_least: false, below: null, scope: null, date: "2026-12-18", evidence_url: null, client: null, client_label: null, client_kind: null, evaluation_id: null }],
+    };
+    wx.safe.max_output = {
+      ...wx.safe.max_output,
+      source: "providers.dev",
+      date: "2026-12-18",
+      agreement: "single",
+      sources: [{ source: "providers.dev", value: null, withheld: true, at_least: false, below: null, scope: null, date: "2026-12-18", evidence_url: null, client: null, client_label: null, client_kind: null, evaluation_id: null }],
+    };
+    wx.safe.price = {
+      source: "providers.dev",
+      date: "2026-12-18",
+      agreement: "single",
+      differs: [],
+      sources: [{ source: "providers.dev", withheld: true, input: null, output: null, cache_read: null, cache_write: null, cache_write_lifetimes: [], tiers: null, date: "2026-12-18", evidence_url: null }],
+    };
+
+    // 3) Subscription model missing price (must NEVER receive LiteLLM price).
+    const subModel = structuredClone(eligible);
+    subModel.id = "synth-sub";
+    ext(subModel).access = "subscription";
+
+    // 4) Non-generative reranker & opt-in long-decode Gemini 4 model & partial-card API model.
+    const reranker = structuredClone(eligible);
+    reranker.id = "synth-rerank";
+    reranker.type = "reranking";
+
+    const longDecode = structuredClone(eligible);
+    longDecode.id = "gemini-4-synth-long";
+
+    const partialCard = structuredClone(eligible);
+    partialCard.id = "synth-partial-price";
+
+    const miniCatalog: Catalog = {
+      openai: {
+        ...catalog.openai!,
+        models: {
+          "synth-eligible-api": eligible,
+          "synth-withheld": withheld,
+          "synth-rerank": reranker,
+          "synth-partial-price": partialCard,
+        },
+      },
+      google: {
+        ...catalog.google!,
+        models: { "gemini-4-synth-long": longDecode },
+      },
+      "openai-codex": {
+        ...catalog["openai-codex"]!,
+        models: { "synth-sub": subModel },
+      },
+    };
+
+    const syntheticSnapshot: LitellmSnapshot = {
+      "openai/synth-eligible-api": {
+        litellm_provider: "openai",
+        mode: "chat",
+        max_input_tokens: 256_000,
+        max_output_tokens: 32_768,
+        input_cost_per_token: 2e-6,
+        output_cost_per_token: 8e-6,
+        cache_read_input_token_cost: 2e-7,
+        cache_creation_input_token_cost: 2.5e-6,
+        cache_creation_input_token_cost_above_1hr: 4e-6,
+        prompt_cache_min_tokens: 2048,
+        supports_prompt_caching: true,
+      },
+      "openai/synth-withheld": {
+        litellm_provider: "openai",
+        mode: "chat",
+        max_input_tokens: 256_000,
+        max_output_tokens: 32_768,
+        input_cost_per_token: 2e-6,
+        output_cost_per_token: 8e-6,
+      },
+      "openai/synth-rerank": {
+        litellm_provider: "openai",
+        mode: "rerank",
+        max_output_tokens: 32_768,
+        input_cost_per_token: 1e-6,
+        output_cost_per_token: 0,
+      },
+      "gemini/gemini-4-synth-long": {
+        litellm_provider: "gemini",
+        mode: "chat",
+        max_output_tokens: 1_048_576,
+        supports_continuation: true,
+      },
+      "openai/synth-partial-price": {
+        litellm_provider: "openai",
+        mode: "chat",
+        input_cost_per_token: 2e-6,
+        // Missing output_cost_per_token -> incomplete price card MUST NOT fill!
+      },
+      "chatgpt/synth-sub": {
+        litellm_provider: "chatgpt",
+        mode: "chat",
+        input_cost_per_token: 2e-6,
+        output_cost_per_token: 8e-6,
+      },
+    };
+
+    const matches = matchLitellmSnapshot(syntheticSnapshot, miniCatalog, undefined, "2026-12-20");
+    const plan = planLitellmPhase0(matches, miniCatalog, snapshot);
+
+    expect([...plan.inputWindow.keys()]).toEqual(["openai/synth-eligible-api"]);
+    expect([...plan.maxOutput.keys()]).toEqual(["openai/synth-eligible-api"]);
+    expect([...plan.price.keys()]).toEqual(["openai/synth-eligible-api"]);
+    expect(plan.price.get("openai/synth-eligible-api")?.value).toEqual({
+      input: 2,
+      output: 8,
+      cache_read: 0.2,
+      cache_write: 2.5,
+    });
+    expect([...plan.approvedSources.keys()].sort()).toEqual([
+      "openai/synth-eligible-api#limits.input_window",
+      "openai/synth-eligible-api#limits.max_output",
+      "openai/synth-eligible-api#price",
+    ]);
+    expect(plan.report.totals.phase1_fills).toEqual({ input_window: 1, max_output: 1, price: 1, total: 3 });
+    expect(plan.report.totals.non_ttl_fields_ignored.emitted_cache_ttls).toBe(0);
+
+    applyLitellmCatalogFills(miniCatalog, plan);
+    const filled = ext(miniCatalog.openai!.models["synth-eligible-api"]!);
+    expect(filled.safe.input_window).toMatchObject({ value: 256_000, source: "litellm", date: "2026-12-20" });
+    expect(filled.safe.max_output).toMatchObject({ value: 32_768, source: "litellm", date: "2026-12-20" });
+    expect(filled.safe.price).toMatchObject({ source: "litellm", date: "2026-12-20" });
+    expect(filled.pricing.billing).toBe("per_use");
+    // ZERO cache lifetimes synthesized from *_above_1hr / min_tokens / supports_prompt_caching!
+    expect(filled.safe.cache_short.value).toBeNull();
+    expect(filled.safe.cache_long.value).toBeNull();
+    expect(filled.cache.lifetime.lifetimes).toEqual([]);
+
+    // Withheld, subscription, reranker, long-decode, and partial-card models stay completely untouched.
+    expect(ext(miniCatalog.openai!.models["synth-withheld"]!).safe.input_window.value).toBeNull();
+    expect(ext(miniCatalog.openai!.models["synth-withheld"]!).safe.max_output.value).toBeNull();
+    expect(ext(miniCatalog.openai!.models["synth-withheld"]!).safe.price.source).toBe("providers.dev");
+    expect(ext(miniCatalog.openai!.models["synth-rerank"]!).safe.max_output.value).toBeNull();
+    expect(ext(miniCatalog.google!.models["gemini-4-synth-long"]!).safe.max_output.value).toBeNull();
+    expect(ext(miniCatalog.openai!.models["synth-partial-price"]!).safe.price.source).toBeNull();
+    expect(ext(miniCatalog["openai-codex"]!.models["synth-sub"]!).safe.price.source).toBeNull();
+  });
+
+  it("audits every emitted 'litellm' source against the approved field-level manifest and rejects any unapproved occurrence", () => {
+    const manifest = new Map<string, LitellmApprovedSource>();
+    for (const item of liveReport.fills.input_window) {
+      manifest.set(`${item.ref}#limits.input_window`, { path: `${item.ref}#limits.input_window`, ref: item.ref, field: "limits.input_window", value: item.value, date: item.date, litellm_key: item.litellm_key });
+    }
+    for (const item of liveReport.fills.max_output) {
+      manifest.set(`${item.ref}#limits.max_output`, { path: `${item.ref}#limits.max_output`, ref: item.ref, field: "limits.max_output", value: item.value, date: item.date, litellm_key: item.litellm_key });
+    }
+    for (const item of liveReport.fills.price) {
+      manifest.set(`${item.ref}#price`, { path: `${item.ref}#price`, ref: item.ref, field: "price", value: item.value, date: item.date, litellm_key: item.litellm_key });
+    }
+
+    const files = readdirSync(join(PUBLISHED, "v3/readings")).filter((file) => file.endsWith(".json")).sort();
+    for (const file of files) {
+      const { data } = One(ProviderReadings).parse(JSON.parse(readFileSync(join(PUBLISHED, "v3/readings", file), "utf8")));
+      expect(findUnapprovedLitellmSources(data.provider, data.readings, manifest), file).toEqual([]);
+    }
+
+    // Positive manifest passes exact match; any drift in value, date, path, access, profile, or request fails loudly.
+    const approved = new Map<string, LitellmApprovedSource>([
+      ["openai/ok#limits.input_window", { path: "openai/ok#limits.input_window", ref: "openai/ok", field: "limits.input_window", value: 128_000, date: "2026-12-20", litellm_key: "openai/ok" }],
+      ["openai/ok#limits.max_output", { path: "openai/ok#limits.max_output", ref: "openai/ok", field: "limits.max_output", value: 16_384, date: "2026-12-20", litellm_key: "openai/ok" }],
+      ["openai/ok#price", { path: "openai/ok#price", ref: "openai/ok", field: "price", value: { input: 1, output: 4, cache_read: 0.1, cache_write: null }, date: "2026-12-20", litellm_key: "openai/ok" }],
+    ]);
+    const validReading = {
+      model: "ok",
+      access: "api",
+      limits: {
+        input_window: { value: 128_000, source: "litellm", date: "2026-12-20" },
+        max_output: { value: 16_384, source: "litellm", date: "2026-12-20" },
+      },
+      price: {
+        source: "litellm",
+        date: "2026-12-20",
+        text: [{ when: {}, value: { input: 1, output: 4, cache_read: 0.1 } }],
+      },
+    };
+    expect(findUnapprovedLitellmSources("openai", [validReading], approved)).toEqual([]);
+
+    // Unapproved occurrences MUST be detected:
+    expect(findUnapprovedLitellmSources("openai", [validReading], new Map())).toEqual([
+      "openai/ok#limits.input_window.source",
+      "openai/ok#limits.max_output.source",
+      "openai/ok#price.source",
+    ]);
+    expect(
+      findUnapprovedLitellmSources(
+        "openai",
+        [
+          {
+            ...validReading,
+            limits: {
+              input_window: { value: 999_999, source: "litellm", date: "2026-12-20" },
+              max_output: { value: 16_384, source: "litellm", date: "2026-12-19" },
+            },
+            cache: { profiles: { short: { source: "litellm" } } },
+            request: { responses: { source: "litellm" } },
+          },
+        ],
+        approved,
+      ),
+    ).toEqual([
+      "openai/ok#limits.input_window.source",
+      "openai/ok#limits.max_output.source",
+      "openai/ok#cache.profiles.short.source",
+      "openai/ok#request.responses",
+    ]);
+  });
+
+  it("A/B end-to-end publish with a positive missing-limit/price API model emits only approved LiteLLM fills and keeps planning clean", () => {
+    const baseDir = repoDataWithoutLitellm();
+    // Replace upstream symlink with a writable copy that adds one minimal API model lacking limits & price.
+    const upstreamCopy = join(baseDir, "upstream-real");
+    mkdirSync(join(upstreamCopy, "providers"), { recursive: true });
+    for (const file of readdirSync(join(DATA, "upstream"))) {
+      if (file === "providers") continue;
+      symlinkSync(join(DATA, "upstream", file), join(upstreamCopy, file));
+    }
+    for (const file of readdirSync(join(DATA, "upstream/providers"))) {
+      if (file === "deepseek.json") continue;
+      symlinkSync(join(DATA, "upstream/providers", file), join(upstreamCopy, "providers", file));
+    }
+    const deepseek = JSON.parse(readFileSync(join(DATA, "upstream/providers/deepseek.json"), "utf8")) as {
+      models: Record<string, Record<string, unknown>>;
+    };
+    deepseek.models["deepseek-phase1-fixture"] = {
+      id: "deepseek-phase1-fixture",
+      name: "DeepSeek Phase 1 Fixture",
+      type: "chat",
+      modalities: { input: ["text"], output: ["text"] },
+      api: { "chat-completions": { base_url: "https://api.deepseek.com" } },
+    };
+    writeFileSync(join(upstreamCopy, "providers/deepseek.json"), JSON.stringify(deepseek));
+
+    // Build A (without LiteLLM)
+    const dirA = tempDataDir();
+    symlinkSync(upstreamCopy, join(dirA, "upstream"));
+    for (const name of ["authored", "pi", "examples"]) symlinkSync(join(DATA, name), join(dirA, name));
+    mkdirSync(join(dirA, "sources"), { recursive: true });
+    for (const file of readdirSync(join(DATA, "sources"))) {
+      if (file.startsWith("litellm")) continue;
+      symlinkSync(join(DATA, "sources", file), join(dirA, "sources", file));
+    }
+    const status = JSON.parse(readFileSync(join(DATA, "sync-status.json"), "utf8")) as Record<string, unknown>;
+    delete status.litellm;
+    writeFileSync(join(dirA, "sync-status.json"), `${JSON.stringify(status, null, 1)}\n`);
+
+    // Build B (with LiteLLM containing the positive missing-limit + missing-price record)
+    const dirB = tempDataDir();
+    symlinkSync(upstreamCopy, join(dirB, "upstream"));
+    for (const name of ["authored", "pi", "examples"]) symlinkSync(join(DATA, name), join(dirB, name));
+    mkdirSync(join(dirB, "sources"), { recursive: true });
+    for (const file of readdirSync(join(DATA, "sources"))) {
+      if (file.startsWith("litellm")) continue;
+      symlinkSync(join(DATA, "sources", file), join(dirB, "sources", file));
+    }
+    const llSnap = JSON.parse(readFileSync(join(DATA, "sources/litellm.json"), "utf8")) as LitellmSnapshot;
+    llSnap["deepseek/deepseek-phase1-fixture"] = {
+      litellm_provider: "deepseek",
+      mode: "chat",
+      max_input_tokens: 131_072,
+      max_output_tokens: 16_384,
+      input_cost_per_token: 5e-7,
+      output_cost_per_token: 2e-6,
+      cache_read_input_token_cost: 5e-8,
+      cache_creation_input_token_cost: 0, // bogus $0 cache write trap MUST be dropped!
+      cache_creation_input_token_cost_above_1hr: 1e-6, // MUST NOT emit cache TTL!
+      supports_prompt_caching: true,
+    };
+    const llSnapText = JSON.stringify(llSnap);
+    writeFileSync(join(dirB, "sources/litellm.json"), llSnapText);
+    const llMeta = JSON.parse(readFileSync(join(DATA, "sources/litellm.meta.json"), "utf8")) as Record<string, unknown>;
+    llMeta.sha256 = createHash("sha256").update(llSnapText).digest("hex");
+    llMeta.models = Number(llMeta.models) + 1;
+    writeFileSync(join(dirB, "sources/litellm.meta.json"), `${JSON.stringify(llMeta, null, 1)}\n`);
+    const llChanged = JSON.parse(readFileSync(join(DATA, "sources/litellm-changed.json"), "utf8")) as {
+      entries: Record<string, { changed: string; sha256: string }>;
+    };
+    llChanged.entries["deepseek/deepseek/deepseek-phase1-fixture"] = { changed: "2026-12-20", sha256: "a".repeat(16) };
+    writeFileSync(join(dirB, "sources/litellm-changed.json"), JSON.stringify(llChanged));
+    copyFileSync(join(DATA, "sync-status.json"), join(dirB, "sync-status.json"));
+
+    const at = "2026-12-20T16:11:16.816Z";
+    const pubA = publish({ dataDir: dirA, rootDir: ROOT, now: () => new Date(at), v3: true });
+    const pubB = publish({ dataDir: dirB, rootDir: ROOT, now: () => new Date(at), v3: true });
+    expect(pubA.ok, pubA.errors.join("; ")).toBe(true);
+    expect(pubB.ok, pubB.errors.join("; ")).toBe(true);
+    expect(pubB.issues.filter((i) => i.code === "litellm-sync-failed")).toEqual([]);
+
+    const shardA = One(ProviderReadings).parse(JSON.parse(readFileSync(join(dirA, "published/v3/readings/deepseek.json"), "utf8"))).data;
+    const shardB = One(ProviderReadings).parse(JSON.parse(readFileSync(join(dirB, "published/v3/readings/deepseek.json"), "utf8"))).data;
+    const before = shardA.readings.find((r) => r.model === "deepseek-phase1-fixture")!;
+    const after = shardB.readings.find((r) => r.model === "deepseek-phase1-fixture")!;
+
+    expect(before.limits).toBeUndefined();
+    expect(before.price?.text).toBeUndefined();
+    expect(before.cache).toBeUndefined();
+
+    expect(after.limits).toEqual({
+      input_window: { value: 131_072, source: "litellm", date: "2026-12-20" },
+      max_output: { value: 16_384, source: "litellm", date: "2026-12-20" },
+    });
+    expect(after.price).toEqual({
+      source: "litellm",
+      date: "2026-12-20",
+      text: [{ when: {}, value: { input: 0.5, output: 2, cache_read: 0.05 } }],
+      billing: [{ when: {}, value: "per_use" }],
+    });
+    // Bare `{ support: "yes" }`, ZERO cache profiles / TTLs, and bogus $0 cache_write omitted!
+    expect(after.cache).toEqual({ support: "yes" });
+    expect(after.cache?.profiles).toBeUndefined();
+
+    // Every other DeepSeek reading is completely unchanged between A and B.
+    const otherA = shardA.readings.filter((r) => r.model !== "deepseek-phase1-fixture");
+    const otherB = shardB.readings.filter((r) => r.model !== "deepseek-phase1-fixture");
+    expect(otherB).toEqual(otherA);
+
+    // Planning keeps LiteLLM limits and prices out of documented comparisons.
+    const planB = JSON.parse(readFileSync(join(dirB, "published/v3/planning.json"), "utf8")) as {
+      data: { providers: Array<{ provider: string; entries: Array<Record<string, unknown>> }> };
+    };
+    const planEntry = planB.data.providers.find((p) => p.provider === "deepseek")!.entries.find((e) => e.model === "deepseek-phase1-fixture")!;
+    expect(planEntry.price_in).toBeUndefined();
+    expect(planEntry.price_out).toBeUndefined();
+    expect(planEntry.max_output).toBeUndefined();
+
+    // Report records the exact approved Phase 1 fills.
+    const repB = JSON.parse(readFileSync(join(dirB, "published/litellm-report.json"), "utf8")) as LitellmReport;
+    expect(repB.totals.phase1_fills).toEqual({ input_window: 1, max_output: 1, price: 1, total: 3 });
+  }, 120_000);
+
+  it("decodes a positive Phase 1 LiteLLM reading fixture on site and all available upgraded live readers", async () => {
+    const v3Meta = Meta.parse(JSON.parse(readFileSync(join(PUBLISHED, "v3/meta.json"), "utf8")));
+    const snapshotStamp = {
+      contract_version: 3 as const,
+      dataset_version: v3Meta.dataset_version,
+      generated_at: v3Meta.generated_at,
+    };
+    const positiveEnvelope = ProviderReadingResponse.parse({
+      meta: snapshotStamp,
+      data: {
+        provider: "deepseek",
+        readings: [
+          {
+            model: "deepseek-litellm-fixture",
+            name: "DeepSeek LiteLLM Fixture",
+            access: "api",
+            limits: {
+              input_window: { value: 131_072, source: "litellm", date: "2026-12-20" },
+              max_output: { value: 16_384, source: "litellm", date: "2026-12-20" },
+            },
+            price: {
+              source: "litellm",
+              date: "2026-12-20",
+              text: [{ when: {}, value: { input: 0.5, output: 2, cache_read: 0.05 } }],
+              billing: [{ when: {}, value: "per_use" }],
+            },
+            cache: {
+              support: "yes",
+              short_profile: "implicit",
+              profiles: {
+                implicit: { rely_on_s: 300, retention_s: 300, source: "litellm", date: "2026-12-20" },
+              },
+            },
+          },
+        ],
+      },
+    });
+    expect(positiveEnvelope.data.readings[0]!.limits?.input_window?.source).toBe("litellm");
+    expect(positiveEnvelope.data.readings[0]!.price?.source).toBe("litellm");
+    expect(positiveEnvelope.data.readings[0]!.cache?.profiles?.implicit?.source).toBe("litellm");
+
+    // Verify live upgraded TypeScript readers (pi-provimux & pi-cache-keeper) decode the positive LiteLLM fixture cleanly.
+    const tsReaders: Array<[string, string | null, string]> = [
+      ["pi-provimux", siblingRepo("pi-provimux"), "extensions/readings/validate.ts"],
+      ["pi-cache-keeper", siblingRepo("pi-cache-keeper"), "readings/validate.ts"],
+    ];
+    for (const [label, repoDir, relPath] of tsReaders) {
+      if (!repoDir) continue;
+      const validatorPath = join(repoDir, relPath);
+      if (!existsSync(validatorPath)) continue;
+      const mod = (await import(pathToFileURL(validatorPath).href)) as {
+        parseMeta: (raw: unknown) => { directory: { providers: string[] } };
+        parseProviderReadingEnvelope: (raw: unknown, provider: string) => { data: { readings: unknown[] } };
+        decodeReading: (provider: string, raw: unknown) => unknown;
+      };
+      const parsedMeta = mod.parseMeta(structuredClone(v3Meta));
+      expect(parsedMeta.directory.providers, label).toContain("deepseek");
+      const env = mod.parseProviderReadingEnvelope(structuredClone(positiveEnvelope), "deepseek");
+      expect(env.data.readings, label).toHaveLength(1);
+      expect(() => mod.decodeReading("deepseek", env.data.readings[0])).not.toThrow();
+    }
+  });
 });

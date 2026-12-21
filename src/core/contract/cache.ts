@@ -98,7 +98,7 @@ export const CacheEvaluationSchema = z
 const lifetimeSource = z.enum(["providers.dev", "models.dev"]);
 
 /** Who a safe value is from, as the records name it: a measured value is providers.dev's. */
-export const safeSource = z.enum(["providers.dev", "provider-docs", "models.dev", "pi.dev"]);
+export const safeSource = z.enum(["providers.dev", "provider-docs", "models.dev", "pi.dev", "litellm"]);
 
 export const CacheLifetimeItemSchema = z
   .strictObject({

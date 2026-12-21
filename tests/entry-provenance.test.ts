@@ -31,9 +31,9 @@ describe("the words of a value's origin", () => {
   const item = (source: SourceValue["source"], value: number | null, more: Partial<SourceValue> = {}): SourceValue => ({ source, value, withheld: false, at_least: false, below: null, scope: null, date: "2026-12-08", evidence_url: null, client: null, client_label: null, client_kind: null, evaluation_id: null, ...more });
   const safe = (unit: SafeValue["unit"], sources: SourceValue[], at = 0): SafeValue => ({ value: sources[at]?.value ?? null, unit, at_least: false, scope: null, window_tokens: null, source: sources[at]?.source ?? null, date: sources[at]?.date ?? null, agreement: "agree", sources, unknown_reason: null });
 
-  it("has three trust words: Measured; Stated with evidence for providers.dev and the provider's documentation; Imported, not checked for models.dev and pi.dev", () => {
+  it("has three trust words: Measured; Stated with evidence for providers.dev and the provider's documentation; Imported, not checked for models.dev, pi.dev and litellm", () => {
     expect(Object.fromEntries(Object.entries(TRUST_OF).map(([source, trust]) => [source, TRUST_WORDS[trust]]))).toEqual({
-      measured: "Measured", "providers.dev": "Stated with evidence", "provider-docs": "Stated with evidence", "models.dev": "Imported, not checked", "pi.dev": "Imported, not checked",
+      measured: "Measured", "providers.dev": "Stated with evidence", "provider-docs": "Stated with evidence", "models.dev": "Imported, not checked", "pi.dev": "Imported, not checked", litellm: "Imported, not checked",
     });
     const docs = [{ name: "Anthropic's documentation", pages: [{ url: "https://docs.anthropic.com/x" }] }] as unknown as NonNullable<Today["docs"]>;
     expect(shortSourceName("provider-docs", "https://docs.anthropic.com/x", { docs })).toBe("Anthropic docs");

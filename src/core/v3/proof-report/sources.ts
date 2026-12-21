@@ -212,7 +212,7 @@ export function agreementFor(
   primaryStatements: readonly { source: string; withheld: boolean }[],
 ): AgreementState {
   if (hasConflict) return "differ";
-  const nonPi = primaryStatements.filter((item) => item.source !== "pi.dev");
+  const nonPi = primaryStatements.filter((item) => item.source !== "pi.dev" && item.source !== "litellm");
   if (nonPi.length === 0) return "none";
   if (nonPi.length === 1) return "single";
   return "agree";

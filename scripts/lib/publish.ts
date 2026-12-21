@@ -372,6 +372,7 @@ export function publish(input: PublishOptions): PublishReport {
       models: litellmStored.meta.models,
     });
     applyLitellmCatalogFills(catalog, litellmPlan);
+    if (litellmPlan.price.size > 0) layCounted(catalog);
     for (const [ref, item] of litellmPlan.effortDefault) litellmEffort.set(ref, item.value);
   }
 
@@ -612,6 +613,7 @@ export function publish(input: PublishOptions): PublishReport {
         promotionalRefs,
         litellmEffort,
         litellmHealth,
+        litellmPlan?.approvedSources,
       );
     }
     const examples = join(dataDir, "examples/examples.json");

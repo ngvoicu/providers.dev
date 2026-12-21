@@ -88,7 +88,7 @@ export function buildPriceCell(
   const hasConflict = entry.source_conflicts.includes("price");
   const clientDrift = entry.client_drift.includes("price");
   const agreement = agreementFor(hasConflict, statements);
-  const nonPi = statements.filter((item) => item.source !== "pi.dev");
+  const nonPi = statements.filter((item) => item.source !== "pi.dev" && item.source !== "litellm");
   const disagreementNote = hasConflict
     ? nonPi.length > 0
       ? `Sources disagree: ${nonPi.map(formatPriceStatementBrief).join("; ")}.`
@@ -236,7 +236,7 @@ export function buildPriceCell(
       status = "explained";
       summary = cap(`${refPrefix}stated by providers.dev without both dated citation and URL.`);
     }
-  } else if (source === "models.dev" || source === "pi.dev" || source === "listing") {
+  } else if (source === "models.dev" || source === "pi.dev" || source === "listing" || source === "litellm") {
     status = "secondary";
     const noticeSuffix = overrideNotice !== null ? ` (${overrideNotice})` : "";
     const baseSummary = cap(`${refPrefix}from ${sourceLabel ?? source}${date ? ` (${date})` : ""}, second-hand catalog${noticeSuffix}.`);

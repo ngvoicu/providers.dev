@@ -28,7 +28,7 @@ function entryReading(entry: InternalEntryJSON, x: ModelExtension, offers: Offer
     evaluation_count: _count, evidence: _evidence, evaluations: _evaluations, ...model } = entry;
   const window = x.limits.input_window;
   const documentedOutput = x.safe.max_output.sources.find(({ source, withheld, value }) =>
-    source !== "measured" && source !== "pi.dev" && !withheld && value !== null);
+    source !== "measured" && source !== "pi.dev" && source !== "litellm" && !withheld && value !== null);
   return {
     ...model, entry: true, offers, pi: [],
     comparison: {

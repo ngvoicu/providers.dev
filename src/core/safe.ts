@@ -6,7 +6,7 @@
 import { byCharacters, type CacheEvaluation, type RetentionProfile } from "./cache.ts";
 import { windowContradicts, type DocumentedField, type InputWindowMeasurement } from "./limits.ts";
 import { bindingPool, pooledLifetime } from "./pooled.ts";
-import { pricingOfPi } from "./policies.ts";
+import { pricingOfLitellm, pricingOfPi } from "./policies.ts";
 import type { PiBlock } from "./pi.ts";
 import type { MeasuredLimit, ModelExtension } from "./schema.ts";
 
@@ -14,7 +14,7 @@ import type { MeasuredLimit, ModelExtension } from "./schema.ts";
  * The sources of a safe value, in their one order. provider-docs (since 1.27.0) is the documentation of the entry's own
  * provider, read by a person into a dated file (data/authored/provider-docs/, docs/design/provider-docs-source.md).
  */
-export const VALUE_SOURCES = ["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev"] as const;
+export const VALUE_SOURCES = ["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev", "litellm"] as const;
 export type ValueSource = (typeof VALUE_SOURCES)[number];
 export const SAFE_QUANTITIES = ["input_window", "max_output", "cache_short", "cache_long", "price"] as const;
 export type SafeQuantity = (typeof SAFE_QUANTITIES)[number];
@@ -850,6 +850,81 @@ export function withoutPi(safe: SafeValues, facts: PiLayFacts): SafeValues {
   return resettle(safe, numbers, safe.price.sources.filter((item) => item.source !== "pi.dev"), facts);
 }
 
+/** Strictly eligible missing limit and complete API price fills from LiteLLM (lowest priority, never cache TTLs). */
+export interface LitellmStatements {
+  date: string | null;
+  input_window?: number | null;
+  max_output?: number | null;
+  price?: { input: number; output: number; cache_read: number | null; cache_write: number | null } | null;
+}
+
+/**
+ * Lay strictly eligible missing LiteLLM statements over `safe`.
+ * Never overrides or appends onto a quantity that any higher source states or explicitly withholds, never fills cache
+ * lifetimes, and never writes a price onto a non-API entry. Pure; returns a new object when any field fills.
+ */
+export function layLitellm(safe: SafeValues, statements: LitellmStatements, access: EntryAccess): SafeValues {
+  let input_window = safe.input_window;
+  if (
+    typeof statements.input_window === "number" &&
+    Number.isSafeInteger(statements.input_window) &&
+    statements.input_window > 0 &&
+    safe.input_window.value === null &&
+    safe.input_window.sources.length === 0 &&
+    !withheldOnPurpose(safe.input_window)
+  ) {
+    input_window = {
+      ...safeNumber("input_window", [statement("litellm", { value: statements.input_window, scope: "input", date: statements.date })], [], safe.input_window.window_tokens),
+      unknown_reason: safe.input_window.unknown_reason,
+    };
+  }
+
+  let max_output = safe.max_output;
+  if (
+    typeof statements.max_output === "number" &&
+    Number.isSafeInteger(statements.max_output) &&
+    statements.max_output > 0 &&
+    safe.max_output.value === null &&
+    safe.max_output.sources.length === 0 &&
+    !withheldOnPurpose(safe.max_output)
+  ) {
+    max_output = {
+      ...safeNumber("max_output", [statement("litellm", { value: statements.max_output, scope: null, date: statements.date })]),
+      unknown_reason: safe.max_output.unknown_reason,
+    };
+  }
+
+  let price = safe.price;
+  if (
+    access === "api" &&
+    statements.price !== undefined &&
+    statements.price !== null &&
+    safe.price.source === null &&
+    safe.price.sources.length === 0
+  ) {
+    price = settlePrice(
+      [
+        {
+          source: "litellm",
+          withheld: false,
+          input: statements.price.input,
+          output: statements.price.output,
+          cache_read: statements.price.cache_read,
+          cache_write: statements.price.cache_write,
+          cache_write_lifetimes: [],
+          tiers: [],
+          date: statements.date,
+          evidence_url: null,
+        },
+      ],
+      false,
+    );
+  }
+
+  const out = { input_window, max_output, cache_short: safe.cache_short, cache_long: safe.cache_long, price };
+  return { ...out, differing: SAFE_QUANTITIES.filter((quantity) => out[quantity].agreement === "differ") };
+}
+
 // ---- the copies (5.2)
 
 const basisOf = (safe: SafeValue): "measured" | "documented" | "none" => (safe.value === null ? "none" : safe.source === "measured" ? "measured" : "documented");
@@ -879,8 +954,11 @@ export function mirror(extension: ModelExtension): ModelExtension {
     record.source = recordSource(value);
     record.date = value.value === null ? null : value.date;
   }
-  const pi = safe.price.source === "pi.dev" ? safe.price.sources[0] : undefined;
-  if (pi) extension.pricing = pricingOfPi(pi, extension.access);
+  if (safe.price.source === "pi.dev" && safe.price.sources[0]) {
+    extension.pricing = pricingOfPi(safe.price.sources[0], extension.access);
+  } else if (safe.price.source === "litellm" && safe.price.sources[0]) {
+    extension.pricing = pricingOfLitellm(safe.price.sources[0], extension.access);
+  }
   return extension;
 }
 

@@ -180,8 +180,8 @@ export const Facts = O({
 });
 export type SelectionFacts = z.infer<typeof Facts>;
 
-export const Source = z.enum(["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev", "listing"]);
-export const ProfileSource = z.enum(["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev"]);
+export const Source = z.enum(["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev", "listing", "litellm"]);
+export const ProfileSource = z.enum(["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev", "litellm"]);
 export const Limit = O({
   value: TokenLimit,
   source: Source,
@@ -270,8 +270,8 @@ export const Cache = O({
   retention: Retention.optional(),
 });
 
-/** Where a request fact may come from. Never Pi's catalog, and never a listing, which may carry it. */
-export const RequestSource = Source.exclude(["pi.dev", "listing"]);
+/** Where a request fact may come from. Never Pi's catalog, a listing, or LiteLLM. */
+export const RequestSource = Source.exclude(["pi.dev", "listing", "litellm"]);
 
 /** The cache rules of one caching mode on one API. */
 export const CacheRules = O({

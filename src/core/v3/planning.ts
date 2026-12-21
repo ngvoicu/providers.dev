@@ -48,7 +48,7 @@ function projectEntry(reading: InternalReadingJSON, generatedAt: string): z.infe
     billing_mode: reading.access === "subscription" ? "included" : undefined,
     ...(reading.provider === "alibaba" || reading.provider === "alibaba-cn" ? { request_option: "cache:implicit" } : {}),
   };
-  const rates = reading.pricing.stamp.source === "pi.dev" ? [] : reading.pricing.rates.text;
+  const rates = reading.pricing.stamp.source === "pi.dev" || reading.pricing.stamp.source === "litellm" ? [] : reading.pricing.rates.text;
   const priceIn = select(rates, facts, (card) => card?.input ?? null);
   const priceOut = select(rates, facts, (card) => card?.output ?? null);
   const priceWrite = select(rates, facts, (card) =>
@@ -64,7 +64,7 @@ function projectEntry(reading: InternalReadingJSON, generatedAt: string): z.infe
   if (priceWrite !== null) out.price_write = priceWrite;
   if (reading.limits.context !== null) out.context = reading.limits.context;
   if (reading.limits.input_cap !== null) out.input_cap = reading.limits.input_cap;
-  if (reading.limits.max_output !== null && reading.limit_notes.max_output.source !== "pi.dev") out.max_output = reading.limits.max_output;
+  if (reading.limits.max_output !== null && reading.limit_notes.max_output.source !== "pi.dev" && reading.limit_notes.max_output.source !== "litellm") out.max_output = reading.limits.max_output;
   const window = projectComparison(reading.comparison.input_window);
   if (window) out.window = window;
   const cache = projectComparison(shortProfile?.documented);

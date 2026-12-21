@@ -3044,6 +3044,7 @@
         "source": {
           "type": "string",
           "enum": [
+            "litellm",
             "models.dev",
             "pi.dev",
             "provider-docs",
@@ -5548,6 +5549,7 @@
         "source": {
           "type": "string",
           "enum": [
+            "litellm",
             "measured",
             "models.dev",
             "pi.dev",
@@ -5678,6 +5680,7 @@
         "source": {
           "type": "string",
           "enum": [
+            "litellm",
             "measured",
             "models.dev",
             "pi.dev",
@@ -5748,6 +5751,7 @@
         "source": {
           "type": "string",
           "enum": [
+            "litellm",
             "models.dev",
             "pi.dev",
             "provider-docs",
@@ -5849,6 +5853,7 @@
         "source": {
           "type": "string",
           "enum": [
+            "litellm",
             "models.dev",
             "pi.dev",
             "provider-docs",
@@ -5991,6 +5996,7 @@
         "source": {
           "type": "string",
           "enum": [
+            "litellm",
             "models.dev",
             "pi.dev",
             "provider-docs",

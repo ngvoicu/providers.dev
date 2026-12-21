@@ -1,11 +1,12 @@
 import { FIRST_PARTY_APIS } from "../effort.ts";
 import { isObject } from "../merge.ts";
+import { layLitellm, mirror } from "../safe.ts";
 import { ext, type Catalog, type PublishedModel } from "../schema.ts";
 import { LITELLM_SOURCE, LITELLM_URL, type LitellmMatch } from "./matching.ts";
 import { compareCacheThreshold, compareLimits } from "./limits-and-thresholds.ts";
 import { comparePrices } from "./prices.ts";
 import { buildReport, countMatch, createComparison } from "./report.ts";
-import type { LitellmFillItem, LitellmPhase0Plan, LitellmReport } from "./types.ts";
+import type { LitellmApprovedSource, LitellmFillItem, LitellmPhase0Plan, LitellmPriceCard, LitellmReport } from "./types.ts";
 
 function effortLevelsOf(model: PublishedModel): string[] | null {
   const read = (caps: unknown): string[] | null => {
@@ -45,6 +46,10 @@ export function planLitellmPhase0(
   const cacheSupportYes = new Map<string, LitellmFillItem<"yes">>();
   const serviceTiers = new Map<string, LitellmFillItem<string[]>>();
   const effortDefault = new Map<string, LitellmFillItem<string>>();
+  const inputWindow = new Map<string, LitellmFillItem<number>>();
+  const maxOutput = new Map<string, LitellmFillItem<number>>();
+  const price = new Map<string, LitellmFillItem<LitellmPriceCard>>();
+  const approvedSources = new Map<string, LitellmApprovedSource>();
   const stats = createComparison();
 
   for (const match of matches.values()) {
@@ -53,8 +58,62 @@ export function planLitellmPhase0(
     const x = ext(model);
     const rec = match.record;
     countMatch(stats, match);
-    compareLimits(stats, match, model);
-    const llTiers = comparePrices(stats, match, model);
+    const limitFills = compareLimits(stats, match, model);
+    if (limitFills.inputWindow !== null) {
+      inputWindow.set(match.ref, {
+        ref: match.ref,
+        litellm_key: match.litellmKey,
+        source: LITELLM_SOURCE,
+        date: match.date,
+        value: limitFills.inputWindow,
+      });
+      const path = `${match.ref}#limits.input_window`;
+      approvedSources.set(path, {
+        path,
+        ref: match.ref,
+        field: "limits.input_window",
+        value: limitFills.inputWindow,
+        date: match.date,
+        litellm_key: match.litellmKey,
+      });
+    }
+    if (limitFills.maxOutput !== null) {
+      maxOutput.set(match.ref, {
+        ref: match.ref,
+        litellm_key: match.litellmKey,
+        source: LITELLM_SOURCE,
+        date: match.date,
+        value: limitFills.maxOutput,
+      });
+      const path = `${match.ref}#limits.max_output`;
+      approvedSources.set(path, {
+        path,
+        ref: match.ref,
+        field: "limits.max_output",
+        value: limitFills.maxOutput,
+        date: match.date,
+        litellm_key: match.litellmKey,
+      });
+    }
+    const { tiers: llTiers, wholeCard } = comparePrices(stats, match, model);
+    if (wholeCard !== null) {
+      price.set(match.ref, {
+        ref: match.ref,
+        litellm_key: match.litellmKey,
+        source: LITELLM_SOURCE,
+        date: match.date,
+        value: wholeCard,
+      });
+      const path = `${match.ref}#price`;
+      approvedSources.set(path, {
+        path,
+        ref: match.ref,
+        field: "price",
+        value: wholeCard,
+        date: match.date,
+        litellm_key: match.litellmKey,
+      });
+    }
     compareCacheThreshold(stats, match, model);
 
     // `cache.support`: fill ONLY `"yes"` when V3 is `"unknown"` and has zero lifetimes/profiles (ZERO TTLs!).
@@ -218,16 +277,23 @@ export function planLitellmPhase0(
     }
   }
 
-  const fills = { cacheSupportYes, serviceTiers, effortDefault };
-  return { ...fills, report: buildReport(stats, matches.size, snapshotMeta, fills) };
+  const fills = { cacheSupportYes, serviceTiers, effortDefault, inputWindow, maxOutput, price };
+  return { ...fills, approvedSources, report: buildReport(stats, matches.size, snapshotMeta, fills) };
 }
 
 /**
- * Apply Phase 0 sourceless fills (`cache.support: "yes"` and API `service_tiers`) directly to the resolved catalog
- * so entry pages, `pageTables`, `/api/v3/entries`, and `/api/v3/readings` stay in 100% parity.
- * NEVER touches `safe.*`, `limits`, `pricing`, `cache.lifetime`, or `cache.retention` (ZERO TTLs, ZERO `"litellm"` sources).
+ * Apply approved LiteLLM fills directly to the resolved catalog so entry pages, `pageTables`, `/api/v3/entries`, and
+ * `/api/v3/readings` stay in 100% parity:
+ * - Sourceless `cache.support: "yes"` and API `service_tiers` fills (ZERO TTLs).
+ * - Strictly eligible missing `limits.input_window`, `limits.max_output`, and complete API-only `price` fills via
+ *   `layLitellm` + `mirror`, preserving source `"litellm"`, date, and route.
+ * NEVER touches `cache.lifetime` or `cache.retention` (ZERO TTLs, ZERO LiteLLM cache profiles).
  */
-export function applyLitellmCatalogFills(catalog: Catalog, plan: Pick<LitellmPhase0Plan, "cacheSupportYes" | "serviceTiers">): void {
+export function applyLitellmCatalogFills(
+  catalog: Catalog,
+  plan: Pick<LitellmPhase0Plan, "cacheSupportYes" | "serviceTiers"> &
+    Partial<Pick<LitellmPhase0Plan, "inputWindow" | "maxOutput" | "price">>,
+): void {
   for (const item of plan.cacheSupportYes.values()) {
     const slash = item.ref.indexOf("/");
     const model = catalog[item.ref.slice(0, slash)]?.models[item.ref.slice(slash + 1)];
@@ -255,12 +321,39 @@ export function applyLitellmCatalogFills(catalog: Catalog, plan: Pick<LitellmPha
     }];
     x.request_controls.coverage = "partial";
   }
+
+  const stampedRefs = new Set<string>([
+    ...(plan.inputWindow?.keys() ?? []),
+    ...(plan.maxOutput?.keys() ?? []),
+    ...(plan.price?.keys() ?? []),
+  ]);
+  for (const ref of stampedRefs) {
+    const slash = ref.indexOf("/");
+    const model = catalog[ref.slice(0, slash)]?.models[ref.slice(slash + 1)];
+    if (!model) continue;
+    const x = ext(model);
+    const iw = plan.inputWindow?.get(ref);
+    const mo = plan.maxOutput?.get(ref);
+    const pr = plan.price?.get(ref);
+    const date = iw?.date ?? mo?.date ?? pr?.date ?? null;
+    x.safe = layLitellm(
+      x.safe,
+      {
+        date,
+        ...(iw ? { input_window: iw.value } : {}),
+        ...(mo ? { max_output: mo.value } : {}),
+        ...(pr ? { price: pr.value } : {}),
+      },
+      x.access,
+    );
+    mirror(x);
+  }
 }
 
 /**
- * Check if any V3 reading shard emits `source: "litellm"` on any released-client breaking field
+ * Audit helper: find every V3 reading field path carrying `source: "litellm"`
  * (`limits.input_window.source`, `limits.max_output.source`, `price.source`, or `cache.profiles[].source`).
- * Returns offending field paths; empty array means 100% compatible with released Go & TS clients.
+ * Retained for historical Phase 0 checks and full-shard source auditing.
  */
 export function findBreakingLitellmSources(
   provider: string,
@@ -279,6 +372,103 @@ export function findBreakingLitellmSources(
     if (reading.price?.source === LITELLM_SOURCE) violations.push(`${ref}#price.source`);
     for (const [profileId, profile] of Object.entries(reading.cache?.profiles ?? {})) {
       if (profile.source === LITELLM_SOURCE) violations.push(`${ref}#cache.profiles.${profileId}.source`);
+    }
+  }
+  return violations;
+}
+
+function priceMatchesApprovedCard(
+  reading: {
+    access?: string;
+    price?: {
+      source?: string;
+      date?: string;
+      text?: ReadonlyArray<{
+        when: Record<string, unknown>;
+        value: { input: number | null; output: number | null; cache_read: number | null; cache_write?: Record<string, number | null> } | null;
+      }>;
+      other?: readonly unknown[];
+    };
+  },
+  expected: LitellmApprovedSource,
+): boolean {
+  if (expected.field !== "price" || typeof expected.value !== "object") return false;
+  if (reading.access !== "api" || reading.price?.date !== expected.date) return false;
+  if (reading.price.other !== undefined && reading.price.other.length > 0) return false;
+  const rows = reading.price.text;
+  if (!rows || rows.length !== 1) return false;
+  const row = rows[0]!;
+  const whenKeys = Object.keys(row.when);
+  const validWhen = whenKeys.length === 0 || (whenKeys.length === 1 && row.when.service_tier === "standard");
+  if (!validWhen || row.value === null) return false;
+  const card = expected.value;
+  if (row.value.input !== card.input || row.value.output !== card.output || row.value.cache_read !== card.cache_read) return false;
+  if (card.cache_write === null) return row.value.cache_write === undefined;
+  const cw = row.value.cache_write;
+  return cw !== undefined && Object.keys(cw).length === 1 && cw["*"] === card.cache_write;
+}
+
+/**
+ * Verify every emitted `source: "litellm"` occurrence in a V3 provider reading shard against the exact approved
+ * field-level manifest (`path`, `value`, `date`). Always rejects any `cache.profiles.*.source === "litellm"` and any
+ * `request.*.source` / `request.*.sources.* === "litellm"`.
+ */
+export function findUnapprovedLitellmSources(
+  provider: string,
+  readings: readonly {
+    model: string;
+    access?: string;
+    limits?: {
+      input_window?: { value: number | null; source?: string; date?: string; at_least?: true };
+      max_output?: { value: number | null; source?: string; date?: string };
+    };
+    price?: {
+      source?: string;
+      date?: string;
+      text?: ReadonlyArray<{
+        when: Record<string, unknown>;
+        value: { input: number | null; output: number | null; cache_read: number | null; cache_write?: Record<string, number | null> } | null;
+      }>;
+      other?: readonly unknown[];
+    };
+    cache?: { profiles?: Record<string, { source?: string }> };
+    request?: Record<string, { source?: string; sources?: Record<string, string> }>;
+  }[],
+  approved: ReadonlyMap<string, LitellmApprovedSource>,
+): string[] {
+  const violations: string[] = [];
+  for (const reading of readings) {
+    const ref = `${provider}/${reading.model}`;
+    const iw = reading.limits?.input_window;
+    if (iw?.source === LITELLM_SOURCE) {
+      const path = `${ref}#limits.input_window`;
+      const want = approved.get(path);
+      if (!want || want.field !== "limits.input_window" || want.value !== iw.value || want.date !== iw.date || iw.at_least === true) {
+        violations.push(`${path}.source`);
+      }
+    }
+    const mo = reading.limits?.max_output;
+    if (mo?.source === LITELLM_SOURCE) {
+      const path = `${ref}#limits.max_output`;
+      const want = approved.get(path);
+      if (!want || want.field !== "limits.max_output" || want.value !== mo.value || want.date !== mo.date) {
+        violations.push(`${path}.source`);
+      }
+    }
+    if (reading.price?.source === LITELLM_SOURCE) {
+      const path = `${ref}#price`;
+      const want = approved.get(path);
+      if (!want || !priceMatchesApprovedCard(reading, want)) {
+        violations.push(`${path}.source`);
+      }
+    }
+    for (const [profileId, profile] of Object.entries(reading.cache?.profiles ?? {})) {
+      if (profile.source === LITELLM_SOURCE) violations.push(`${ref}#cache.profiles.${profileId}.source`);
+    }
+    for (const [apiId, block] of Object.entries(reading.request ?? {})) {
+      if (block.source === LITELLM_SOURCE || Object.values(block.sources ?? {}).includes(LITELLM_SOURCE)) {
+        violations.push(`${ref}#request.${apiId}`);
+      }
     }
   }
   return violations;

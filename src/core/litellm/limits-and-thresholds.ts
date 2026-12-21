@@ -1,3 +1,4 @@
+import { withheldOnPurpose } from "../safe.ts";
 import { ext, type PublishedModel } from "../schema.ts";
 import type { LitellmMatch } from "./matching.ts";
 import type { Comparison } from "./report.ts";
@@ -6,12 +7,37 @@ import type { LitellmRecord } from "./matching.ts";
 const isPositiveInt = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 
-function isGeminiLongDecode(modelId: string, v3MaxOutput: number, llMaxOutput: number, record: LitellmRecord): boolean {
+/** Non-generative model modes/types whose `max_output_tokens` in LiteLLM must never fill V3 `limits.max_output`. */
+const NON_GENERATIVE_OUTPUT_KINDS: ReadonlySet<string> = new Set([
+  "rerank",
+  "reranking",
+  "embedding",
+  "image",
+  "image_generation",
+  "image_edit",
+  "video",
+  "video_generation",
+  "audio",
+  "audio_speech",
+  "speech",
+  "audio_transcription",
+  "transcription",
+  "music",
+  "decision",
+  "decisions",
+  "ocr",
+  "moderation",
+]);
+
+function isOptInLongDecode(modelId: string, llMaxOutput: number, record: LitellmRecord): boolean {
   return (
-    v3MaxOutput === 65_536 &&
     llMaxOutput === 1_048_576 &&
     (modelId.includes("gemini-4") || modelId.includes("gemini-helium") || record.supports_continuation === true)
   );
+}
+
+function isGeminiLongDecode(modelId: string, v3MaxOutput: number, llMaxOutput: number, record: LitellmRecord): boolean {
+  return v3MaxOutput === 65_536 && isOptInLongDecode(modelId, llMaxOutput, record);
 }
 
 function classifyInputWindowConflict(v3In: number, llIn: number, v3Out: number | null, v3Source: string | null): string {
@@ -37,13 +63,17 @@ function classifyMaxOutputConflict(v3Out: number, llOut: number, v3In: number | 
   return llOut > v3Out ? "litellm_higher_than_v3" : "litellm_lower_than_v3";
 }
 
-export function compareLimits(stats: Comparison, match: LitellmMatch, model: PublishedModel): void {
+export interface EligibleLimitFills {
+  inputWindow: number | null;
+  maxOutput: number | null;
+}
+
+export function compareLimits(stats: Comparison, match: LitellmMatch, model: PublishedModel): EligibleLimitFills {
   const x = ext(model);
   const rec = match.record;
   const modelType = typeof model.type === "string" ? model.type : null;
   const mode = typeof rec.mode === "string" ? rec.mode : null;
 
-  // LIMITS (report only in Phase 0; NEVER emit source: "litellm" on V3 limits!)
   const v3In = x.safe.input_window.value;
   const v3InSource = x.safe.input_window.source;
   const v3Out = x.safe.max_output.value;
@@ -51,19 +81,14 @@ export function compareLimits(stats: Comparison, match: LitellmMatch, model: Pub
   const llIn = isPositiveInt(rec.max_input_tokens) ? rec.max_input_tokens : null;
   const llOut = isPositiveInt(rec.max_output_tokens) ? rec.max_output_tokens : null;
 
+  let inputWindow: number | null = null;
+  let maxOutput: number | null = null;
+
   if (v3In === null && llIn !== null) {
-    const withheld = x.safe.input_window.sources.some((s) => s.withheld && s.source === x.safe.input_window.source);
-    if (withheld) {
+    if (withheldOnPurpose(x.safe.input_window)) {
       stats.withheldLimitsPreserved += 1;
-    } else {
-      stats.candidateFills.push({
-        ref: match.ref,
-        field: "limits.input_window",
-        value: llIn,
-        litellm_key: match.litellmKey,
-        date: match.date,
-        reason_not_emitted_phase0: "Phase 0 never emits source:'litellm' on V3 limits (released-client compatibility).",
-      });
+    } else if (x.safe.input_window.sources.length === 0) {
+      inputWindow = llIn;
     }
   } else if (v3In !== null && llIn !== null && v3In !== llIn) {
     stats.limitConflicts.push({
@@ -79,17 +104,23 @@ export function compareLimits(stats: Comparison, match: LitellmMatch, model: Pub
   }
 
   if (v3Out === null && llOut !== null) {
-    if (mode === "rerank" || mode === "embedding" || modelType === "rerank" || modelType === "embedding") {
+    if (withheldOnPurpose(x.safe.max_output)) {
+      stats.withheldLimitsPreserved += 1;
+    } else if ((mode !== null && NON_GENERATIVE_OUTPUT_KINDS.has(mode)) || (modelType !== null && NON_GENERATIVE_OUTPUT_KINDS.has(modelType))) {
       stats.nonGenerativeOutputRejected += 1;
-    } else {
-      stats.candidateFills.push({
+    } else if (isOptInLongDecode(match.model, llOut, rec)) {
+      stats.longDecodeConditions.push({
         ref: match.ref,
-        field: "limits.max_output",
-        value: llOut,
+        standard_max_output: 0,
+        standard_source: null,
+        long_decode_max_output: llOut,
+        supports_continuation: rec.supports_continuation === true,
         litellm_key: match.litellmKey,
         date: match.date,
-        reason_not_emitted_phase0: "Phase 0 never emits source:'litellm' on V3 limits (released-client compatibility).",
+        note: "Opt-in multi-hop long-decode output ceiling excluded from limits.max_output fill.",
       });
+    } else if (x.safe.max_output.sources.length === 0) {
+      maxOutput = llOut;
     }
   } else if (v3Out !== null && llOut !== null && v3Out !== llOut) {
     if (isGeminiLongDecode(match.model, v3Out, llOut, rec)) {
@@ -116,6 +147,8 @@ export function compareLimits(stats: Comparison, match: LitellmMatch, model: Pub
       });
     }
   }
+
+  return { inputWindow, maxOutput };
 }
 
 export function compareCacheThreshold(stats: Comparison, match: LitellmMatch, model: PublishedModel): void {

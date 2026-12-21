@@ -1,5 +1,22 @@
 import type { LITELLM_SOURCE } from "./matching.ts";
 
+export interface LitellmPriceCard {
+  input: number;
+  output: number;
+  cache_read: number | null;
+  cache_write: number | null;
+}
+
+export interface LitellmApprovedSource {
+  /** Exact V3 reading field path: `<provider>/<model>#limits.input_window` | `#limits.max_output` | `#price`. */
+  path: string;
+  ref: string;
+  field: "limits.input_window" | "limits.max_output" | "price";
+  value: number | LitellmPriceCard;
+  date: string;
+  litellm_key: string;
+}
+
 export interface LitellmFillItem<T> {
   ref: string;
   litellm_key: string;
@@ -93,6 +110,12 @@ export interface LitellmReport {
       effort_default: number;
       total: number;
     };
+    phase1_fills: {
+      input_window: number;
+      max_output: number;
+      price: number;
+      total: number;
+    };
     conflicts: {
       input_window: number;
       max_output: number;
@@ -127,6 +150,9 @@ export interface LitellmReport {
     cache_support: LitellmFillItem<"yes">[];
     service_tiers: LitellmFillItem<string[]>[];
     effort_default: LitellmFillItem<string>[];
+    input_window: LitellmFillItem<number>[];
+    max_output: LitellmFillItem<number>[];
+    price: LitellmFillItem<LitellmPriceCard>[];
   };
   conflicts: {
     limits: LitellmLimitConflict[];
@@ -145,6 +171,14 @@ export interface LitellmPhase0Plan {
   serviceTiers: Map<string, LitellmFillItem<string[]>>;
   /** Sourceless `effort_default` fills (within known `effort_levels`, non-empty `apis`, conflict-free). */
   effortDefault: Map<string, LitellmFillItem<string>>;
+  /** Strictly eligible missing `limits.input_window` fills (preserves source `"litellm"`, date, and route). */
+  inputWindow: Map<string, LitellmFillItem<number>>;
+  /** Strictly eligible missing `limits.max_output` fills (generative outputs only, never opt-in long-decode ceilings). */
+  maxOutput: Map<string, LitellmFillItem<number>>;
+  /** Strictly eligible missing complete API-only price cards (`input` + `output`, optional non-bogus cache rates). */
+  price: Map<string, LitellmFillItem<LitellmPriceCard>>;
+  /** Reviewed field-level manifest of every approved `"litellm"` V3 source emission for publication auditing. */
+  approvedSources: Map<string, LitellmApprovedSource>;
   /** Complete structured internal report (never served publicly under /api/v3). */
   report: LitellmReport;
 }

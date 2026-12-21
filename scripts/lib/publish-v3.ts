@@ -8,7 +8,7 @@ import { ext, type Catalog, type IntroductoryFold, type Meta, type UpstreamCatal
 import { One, ProviderReadings, type ProviderReadingsJSON, type RequestFactsJSON } from "../../src/core/v3/contract.ts";
 import type { WithheldJSON } from "../../src/core/v3/internal-contract.ts";
 import { FIRST_PARTY_APIS } from "../../src/core/effort.ts";
-import { findBreakingLitellmSources } from "../../src/core/litellm.ts";
+import { findUnapprovedLitellmSources, type LitellmApprovedSource } from "../../src/core/litellm.ts";
 import { entryBuilder, matchingListing, providerHeader, summarizeEntry } from "../../src/core/v3/entries.ts";
 import { buildMeta, type LitellmSourceHealth } from "../../src/core/v3/meta.ts";
 import { buildPlanning } from "../../src/core/v3/planning.ts";
@@ -37,6 +37,7 @@ export function writeV3Snapshot(
   promotionalRefs?: ReadonlySet<string>,
   litellmEffort?: ReadonlyMap<string, string>,
   litellmHealth?: LitellmSourceHealth,
+  approvedLitellmSources: ReadonlyMap<string, LitellmApprovedSource> = new Map(),
 ): void {
   const snapshot = { contract_version: 3 as const, dataset_version: meta.dataset_version, generated_at: meta.generated_at };
   const publish = entryBuilder(catalog, snapshot, upstream, introductoryFolds, promotionalRefs);
@@ -116,9 +117,9 @@ export function writeV3Snapshot(
 
   const response = One(ProviderReadings);
   for (const data of projected) {
-    const violations = findBreakingLitellmSources(data.provider, data.readings);
+    const violations = findUnapprovedLitellmSources(data.provider, data.readings, approvedLitellmSources);
     if (violations.length > 0) {
-      throw new Error(`v3 released-client compatibility violation: source "litellm" emitted on ${violations.join(", ")}`);
+      throw new Error(`v3 LiteLLM manifest violation: unapproved source "litellm" emitted on ${violations.join(", ")}`);
     }
     write(["readings", `${data.provider}.json`], response.parse({ meta: snapshot, data }));
   }

@@ -11,7 +11,7 @@ const comparable = (item: SourceValue): boolean => !item.withheld && item.value 
 
 function numericConflict(x: ModelExtension, quantity: Exclude<Quantity, "price">, drift: boolean): boolean {
   const sources = x.safe[quantity].sources.filter(comparable);
-  const primary = sources.filter(({ source }) => source !== "pi.dev");
+  const primary = sources.filter(({ source }) => source !== "pi.dev" && source !== "litellm");
   const peers = drift ? sources.filter(({ source }) => source === "pi.dev") : primary;
   const chosen = x.limits.input_window.measurements.filter((item) => item.chosen);
   const clash = (a: SourceValue, b: SourceValue) => safeNumber(quantity, [a, b], chosen).agreement === "differ";
@@ -54,7 +54,7 @@ function priceConflict(x: ModelExtension, drift: boolean, imported: JsonObject |
   const sources = x.safe.price.sources.filter((item) => !item.withheld);
   // A downstream price for a login is neither its API equivalent nor evidence of its actual charge.
   if (drift && x.access !== "api") return false;
-  const primary = sources.filter(({ source }) => source !== "pi.dev");
+  const primary = sources.filter(({ source }) => source !== "pi.dev" && source !== "litellm");
   const peers = drift ? sources.filter(({ source }) => source === "pi.dev") : primary;
   const clashes = (a: PriceStatement, b: PriceStatement): boolean =>
     pricePartsClash(a, b) || (a.tiers ?? []).some((tier) => (b.tiers ?? []).some((other) =>

@@ -60,7 +60,7 @@ export function buildReport(
   stats: Comparison,
   matchedEntries: number,
   snapshotMeta: LitellmReport["snapshot"],
-  { cacheSupportYes, serviceTiers, effortDefault }: Omit<LitellmPhase0Plan, "report">,
+  { cacheSupportYes, serviceTiers, effortDefault, inputWindow, maxOutput, price }: Omit<LitellmPhase0Plan, "report" | "approvedSources">,
 ): LitellmReport {
   return {
     schema: 1,
@@ -76,6 +76,12 @@ export function buildReport(
         service_tiers: serviceTiers.size,
         effort_default: effortDefault.size,
         total: cacheSupportYes.size + serviceTiers.size + effortDefault.size,
+      },
+      phase1_fills: {
+        input_window: inputWindow.size,
+        max_output: maxOutput.size,
+        price: price.size,
+        total: inputWindow.size + maxOutput.size + price.size,
       },
       conflicts: {
         input_window: stats.limitConflicts.filter((item) => item.field === "input_window").length,
@@ -111,6 +117,9 @@ export function buildReport(
       cache_support: [...cacheSupportYes.values()],
       service_tiers: [...serviceTiers.values()],
       effort_default: [...effortDefault.values()],
+      input_window: [...inputWindow.values()],
+      max_output: [...maxOutput.values()],
+      price: [...price.values()],
     },
     conflicts: {
       limits: stats.limitConflicts,

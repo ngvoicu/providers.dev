@@ -77,7 +77,7 @@ export const CELL_STATUSES = [
 ] as const;
 
 export type CellStatus = (typeof CELL_STATUSES)[number];
-export type CellSource = "measured" | "providers.dev" | "provider-docs" | "models.dev" | "pi.dev" | "listing";
+export type CellSource = "measured" | "providers.dev" | "provider-docs" | "models.dev" | "pi.dev" | "listing" | "litellm";
 export type AgreementState = "agree" | "differ" | "single" | "none";
 export type LimitScope = "window" | "accepted_input" | "input_cap";
 export type LongOptionState = "supported" | "unsupported" | "none_documented" | "not_applicable";

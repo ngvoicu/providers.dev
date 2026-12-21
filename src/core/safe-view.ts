@@ -19,7 +19,7 @@ export const WARNING = "Not all sources agree";
  * The five sources, as a page names them. provider-docs is named by its set's name where the page knows it
  * (`sourceName`); this is the name where it does not.
  */
-export const SOURCE_NAME: Readonly<Record<ValueSource, string>> = { measured: "Measured", "providers.dev": "providers.dev", "provider-docs": "The provider's documentation", "models.dev": "models.dev", "pi.dev": "pi.dev" };
+export const SOURCE_NAME: Readonly<Record<ValueSource, string>> = { measured: "Measured", "providers.dev": "providers.dev", "provider-docs": "The provider's documentation", "models.dev": "models.dev", "pi.dev": "pi.dev", litellm: "litellm" };
 
 /**
  * A source as a page names it: provider-docs by the name of the set of pages its statement's page belongs to
@@ -34,7 +34,7 @@ export function sourceName(source: ValueSource, evidenceUrl: string | null, toda
 
 /** How far a source is trusted, in three plain words (the truth standard's three tiers). Display words only. */
 export type Trust = "measured" | "stated" | "imported";
-export const TRUST_OF: Readonly<Record<ValueSource, Trust>> = { measured: "measured", "providers.dev": "stated", "provider-docs": "stated", "models.dev": "imported", "pi.dev": "imported" };
+export const TRUST_OF: Readonly<Record<ValueSource, Trust>> = { measured: "measured", "providers.dev": "stated", "provider-docs": "stated", "models.dev": "imported", "pi.dev": "imported", litellm: "imported" };
 export const TRUST_WORDS: Readonly<Record<Trust, string>> = { measured: "Measured", stated: "Stated with evidence", imported: "Imported, not checked" };
 /** What each trust word means, for a title. */
 export const TRUST_TITLE: Readonly<Record<Trust, string>> = {
@@ -158,13 +158,14 @@ export function otherPriceSummary(price: Pick<SafePrice, "source" | "sources" | 
   if (!own) return [];
   if (price.sources.length === 1) return ["Only source"];
   const otherDiffers = price.differs.includes("other");
-  const pairKnown = own.source !== "pi.dev" && price.sources.filter((item) => item.source !== "pi.dev").length === 2;
+  const isSupplemental = (source: PriceStatement["source"]) => source === "pi.dev" || source === "litellm";
+  const pairKnown = !isSupplemental(own.source) && price.sources.filter((item) => !isSupplemental(item.source)).length === 2;
   const notes = price.sources.filter((item) => item !== own).map((item) => {
     const name = e(shortSourceName(item.source, item.evidence_url, today));
     const parts = priceClash({ ...own, other: null }, { ...item, other: null });
-    if (otherDiffers && pairKnown && item.source !== "pi.dev") parts.push("other");
+    if (otherDiffers && pairKnown && !isSupplemental(item.source)) parts.push("other");
     if (parts.length) return `Differs from ${name} on ${parts.map((part) => PART_LABEL[part]).join(", ")}`;
-    return otherDiffers && !pairKnown && item.source !== "pi.dev" ? `${name} agrees on the comparable rates` : `${name} agrees`;
+    return otherDiffers && !pairKnown && !isSupplemental(item.source) ? `${name} agrees on the comparable rates` : `${name} agrees`;
   });
   if (otherDiffers && !pairKnown) notes.push("Other rates differ across sources");
   return notes;
@@ -329,7 +330,7 @@ function partLine(item: PriceStatement, part: PricePart, shown: boolean, today: 
 function priceLines(price: SafePrice, parts: readonly PricePart[], today: Today): string {
   return parts
     .map((part) => {
-      const items = price.sources.filter((item) => part !== "other" || item.source !== "pi.dev");
+      const items = price.sources.filter((item) => part !== "other" || (item.source !== "pi.dev" && item.source !== "litellm"));
       const head = parts.length > 1 ? `<li class="warn-part">${PART_LABEL[part]}</li>` : "";
       return head + items.map((item) => partLine(item, part, item.source === price.source, today)).join("");
     })
