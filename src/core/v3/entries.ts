@@ -75,10 +75,12 @@ export function piInput(input: readonly string[] | null): string[] {
   return accepted.length > 0 ? accepted : ["text"];
 }
 
-function apiMap(model: PublishedModel, x: ModelExtension): Record<string, z.infer<typeof Api>> {
+function effortLevelsOf(caps: z.infer<typeof CapabilitiesSchema> | undefined): string[] | null {
+  return caps?.reasoning?.supported === false ? [] : caps?.reasoning?.effort ?? null;
+}
+
+function apiMap(model: PublishedModel, x: ModelExtension, rootLevels: string[] | null): Record<string, z.infer<typeof Api>> {
   const endpoints = isObject(model.api) ? model.api : {};
-  const root = CapabilitiesSchema.safeParse(model.capabilities).data;
-  const levels = (reasoning: typeof root) => reasoning?.reasoning?.supported === false ? [] : reasoning?.reasoning?.effort ?? null;
   return Object.fromEntries(Object.entries(endpoints).map(([name, endpoint]) => {
     const caps = CapabilitiesSchema.safeParse(isObject(endpoint) ? endpoint.capabilities : undefined).data;
     const effort = x.effort.apis.find(({ api }) => api === name);
@@ -97,7 +99,7 @@ function apiMap(model: PublishedModel, x: ModelExtension): Record<string, z.infe
     return [name, {
       effort_default: effort?.default ?? x.effort.default,
       effort_updates: effort?.updates ?? x.effort.updates,
-      effort_levels: levels(caps) ?? levels(root),
+      effort_levels: effortLevelsOf(caps) ?? rootLevels,
       cache: { implicit: mode("implicit"), explicit: mode("explicit") },
     }];
   }));
@@ -173,7 +175,8 @@ export function entryBuilder(
     const { provider, model, listing } = source;
     const ref = `${provider}/${model.id}`;
     const x = ext(model);
-    const apis = apiMap(model, x);
+    const effort_levels = effortLevelsOf(CapabilitiesSchema.safeParse(model.capabilities).data);
+    const apis = apiMap(model, x, effort_levels);
     const names = Object.keys(apis);
     const advised = string(model.recommended_api);
     const recommended_api = advised && Object.hasOwn(apis, advised) ? advised : names.length === 1 ? names[0]! : null;
@@ -230,6 +233,7 @@ export function entryBuilder(
       },
       limit_notes: { input_window: note(window, listedInput, stamps?.input_window), max_output: note(output, listedOutput, stamps?.max_output) },
       modalities: { input: modalities(isObject(model.modalities) ? model.modalities.input : null), output: modalities(isObject(model.modalities) ? model.modalities.output : null) },
+      effort_levels,
       recommended_api, apis, controls: { "cache.retention": retention, service_tier: service },
       pricing: {
         rates: active.rates, billing: mode, reference, stamp: { source: x.safe.price.source, date: x.safe.price.date },

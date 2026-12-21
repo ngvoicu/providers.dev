@@ -38,6 +38,7 @@ export function makeEntry(
       max_output: { source: "models.dev", date: "2026-12-08", at_least: false, reason: null },
     },
     modalities: { input: ["text"], output: ["text"] },
+    effort_levels: null,
     recommended_api: "messages",
     apis: {},
     controls: {

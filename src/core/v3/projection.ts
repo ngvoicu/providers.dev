@@ -241,20 +241,37 @@ export function projectReading(reading: Omit<InternalReadingJSON, "comparison" |
   }
 
   const ids = Object.keys(reading.apis);
-  if ((reading.recommended_api === null) !== (ids.length === 0)) halt("APIs without recommended_api", reading);
-  let effortLevels = reg.effort_levels;
+  if ((reading.recommended_api === null) !== (ids.length === 0) || (reading.recommended_api !== null && !Object.hasOwn(reading.apis, reading.recommended_api))) {
+    halt("APIs without recommended_api", reading);
+  }
+  const modelLevels = reading.effort_levels;
+  let effortLevels: string[] | null = modelLevels ?? reg.effort_levels;
   if (ids.length > 0) {
-    const perApi = ids.map((id) => registration(reading, reading.offers, id));
-    const firstLevels = perApi[0]!.effort_levels;
-    if (
-      perApi.some((item) => !isDeepStrictEqual(item.effort_levels, firstLevels)) ||
-      (reg.effort_levels !== null && !isDeepStrictEqual(firstLevels, reg.effort_levels)) ||
-      new Set(perApi.map((item) => item.effort_default)).size > 1
-    ) {
-      halt("per-API effort divergence", reading);
+    const defaults = ids.map((id) => reading.apis[id]!.effort_default);
+    if (new Set(defaults).size > 1) {
+      halt("per-API effort_default divergence", reading);
     }
-    effortLevels = firstLevels;
-    if (perApi[0]!.effort_default !== null) out.effort_default = perApi[0]!.effort_default;
+    const recApiLevels = reading.apis[reading.recommended_api!]!.effort_levels;
+    if (modelLevels !== null) {
+      if (reg.effort_levels !== null && !isDeepStrictEqual(modelLevels, reg.effort_levels)) {
+        halt("listing effort_levels divergence", reading);
+      }
+      if (modelLevels.length === 0) {
+        if (!isDeepStrictEqual(recApiLevels, [])) {
+          halt("recommended_api effort_levels diverges from model", reading);
+        }
+      } else if (recApiLevels === null || !modelLevels.every((level) => recApiLevels.includes(level))) {
+        halt("recommended_api effort_levels narrower than model", reading);
+      }
+      effortLevels = modelLevels;
+    } else {
+      const recLevels = recApiLevels ?? reg.effort_levels;
+      if (reg.effort_levels !== null && !isDeepStrictEqual(recLevels, reg.effort_levels)) {
+        halt("listing effort_levels divergence", reading);
+      }
+      effortLevels = recLevels;
+    }
+    if (defaults[0] !== null) out.effort_default = defaults[0]!;
     const orderedApis = [reading.recommended_api!, ...ids.filter((id) => id !== reading.recommended_api)];
     out.apis = orderedApis;
     const updates: Record<string, true | null> = {};
@@ -264,6 +281,8 @@ export function projectReading(reading: Omit<InternalReadingJSON, "comparison" |
       else if (value === null) updates[id] = null;
     }
     if (some(updates)) out.effort_updates = updates;
+  } else if (modelLevels !== null && reg.effort_levels !== null && !isDeepStrictEqual(modelLevels, reg.effort_levels)) {
+    halt("listing effort_levels divergence", reading);
   }
   if (effortLevels !== null) out.effort_levels = effortLevels;
 

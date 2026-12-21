@@ -4,12 +4,13 @@ import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
 import type { Listing } from "../src/core/listings.ts";
-import { ext, type Catalog } from "../src/core/schema.ts";
+import { resolve } from "../src/core/resolve.ts";
+import { ext, type Catalog, type UpstreamCatalog } from "../src/core/schema.ts";
 import { readingDirectory } from "../src/core/v3/api.ts";
 import { captureBlockTtls, forecastClaudeBlock, observeClaudeAnswer, settleClaudeWrite, type Attempt } from "../src/core/v3/claude.ts";
 import { AnsweredAttempt, Examples, Facts, Meta, One, PlanningResponse, ProviderReadings, Snapshot, type ExampleCase, type ReadingJSON } from "../src/core/v3/contract.ts";
 import type { InternalProviderReadingsJSON, InternalReadingJSON } from "../src/core/v3/internal-contract.ts";
-import { piInput } from "../src/core/v3/entries.ts";
+import { entryBuilder, piInput } from "../src/core/v3/entries.ts";
 import { buildPlanning } from "../src/core/v3/planning.ts";
 import { assertPiParity, derivePiPairs, projectProviderReadings, projectReading } from "../src/core/v3/projection.ts";
 import { evaluateReading, readingRegistration } from "../src/core/v3/readings.ts";
@@ -265,6 +266,7 @@ describe("v3 publisher projection invariant halts", () => {
       max_output: { source: "models.dev", date: "2026-12-01", at_least: false, reason: null },
     },
     modalities: { input: ["text"], output: ["text"] },
+    effort_levels: null,
     recommended_api: null,
     apis: {},
     controls: {
@@ -411,6 +413,192 @@ describe("v3 publisher projection invariant halts", () => {
     expect(() => projectReading(withRequest({ messages: { ...block, thinking_types: {} } }))).toThrow(/empty thinking_types/);
     // A withheld thinking_types is a value: null passes.
     expect(projectReading(withRequest({ messages: { ...block, thinking_types: null } })).request!.messages!.thinking_types).toBeNull();
+  });
+
+  it("projects model-wide effort_levels across per-API narrowing and wire tokens without leakage, and halts on guard violations", () => {
+    const emptyCache = {
+      implicit: { supported: null, min_tokens: null, max_breakpoints: null, targets: null },
+      explicit: { supported: null, min_tokens: null, max_breakpoints: null, targets: null },
+    };
+    const apiSpec = (
+      effort_levels: string[] | null,
+      effort_default: string | null = null,
+    ): InternalReadingJSON["apis"][string] => ({
+      effort_default,
+      effort_updates: null,
+      effort_levels,
+      cache: emptyCache,
+    });
+    const withEffort = (opts: {
+      modelLevels: string[] | null;
+      listingLevels?: string[] | null;
+      listingSupported?: boolean;
+      recommendedApi?: string | null;
+      apis?: Record<string, InternalReadingJSON["apis"][string]>;
+    }): InternalReadingJSON => {
+      const reading = baseInternal();
+      reading.effort_levels = opts.modelLevels;
+      reading.recommended_api = opts.recommendedApi ?? null;
+      reading.apis = opts.apis ?? {};
+      if (opts.listingLevels !== undefined || opts.listingSupported !== undefined) {
+        reading.offers[0]!.reasoning = {
+          supported: opts.listingSupported ?? true,
+          levels: opts.listingLevels ?? null,
+          budget_min: null,
+          budget_max: null,
+          can_disable: null,
+          dynamic: null,
+          disable_with: null,
+        };
+      }
+      return reading;
+    };
+
+    const full = ["low", "medium", "high", "xhigh", "max"];
+    const narrowed = ["low", "medium", "high", "xhigh"];
+    const withWireDisabled = [...full, "disabled"];
+
+    // 1. Secondary API narrower than model (chat-completions omits "max"): projects model-wide list.
+    const multiNarrow = projectReading(withEffort({
+      modelLevels: full,
+      listingLevels: full,
+      recommendedApi: "responses",
+      apis: {
+        responses: apiSpec(full, "medium"),
+        "chat-completions": apiSpec(narrowed, "medium"),
+      },
+    }));
+    expect(multiNarrow.effort_levels).toEqual(full);
+    expect(multiNarrow.effort_default).toBe("medium");
+
+    // 2. API-only wire token ("disabled") on responses does NOT leak into Reading.effort_levels (both multi-API and single-API).
+    const wireCases: InternalReadingJSON["apis"][] = [
+      { responses: apiSpec(withWireDisabled), "chat-completions": apiSpec(narrowed) },
+      { responses: apiSpec(withWireDisabled) },
+    ];
+    for (const apis of wireCases) {
+      const projected = projectReading(withEffort({
+        modelLevels: full,
+        listingLevels: full,
+        recommendedApi: "responses",
+        apis,
+      }));
+      expect(projected.effort_levels).toEqual(full);
+      expect(projected.effort_levels).not.toContain("disabled");
+    }
+
+    // 3. When root effort_levels is null, falls back to recommended_api, then listing.
+    expect(projectReading(withEffort({
+      modelLevels: null,
+      recommendedApi: "responses",
+      apis: { responses: apiSpec(["low", "high"]), "chat-completions": apiSpec(["low"]) },
+    })).effort_levels).toEqual(["low", "high"]);
+    expect(projectReading(withEffort({
+      modelLevels: null,
+      listingLevels: ["low", "high"],
+      recommendedApi: "responses",
+      apis: { responses: apiSpec(null) },
+    })).effort_levels).toEqual(["low", "high"]);
+
+    // 4. Empty model-wide effort_levels (reasoning unsupported) matches empty recommended_api and halts if recommended_api diverges.
+    expect(projectReading(withEffort({
+      modelLevels: [],
+      listingLevels: null,
+      listingSupported: false,
+      recommendedApi: "responses",
+      apis: { responses: apiSpec([]) },
+    })).effort_levels).toEqual([]);
+    expect(() => projectReading(withEffort({
+      modelLevels: [],
+      recommendedApi: "responses",
+      apis: { responses: apiSpec(["low"]) },
+    }))).toThrow(/recommended_api effort_levels diverges from model/);
+
+    // 5. Halt on per-API effort_default divergence.
+    expect(() => projectReading(withEffort({
+      modelLevels: full,
+      listingLevels: full,
+      recommendedApi: "responses",
+      apis: {
+        responses: apiSpec(full, "medium"),
+        "chat-completions": apiSpec(narrowed, "high"),
+      },
+    }))).toThrow(/per-API effort_default divergence/);
+
+    // 6. Halt on recommended_api dropping a model-wide level (or missing effort_levels).
+    expect(() => projectReading(withEffort({
+      modelLevels: full,
+      listingLevels: full,
+      recommendedApi: "responses",
+      apis: {
+        responses: apiSpec(narrowed),
+        "chat-completions": apiSpec(full),
+      },
+    }))).toThrow(/recommended_api effort_levels narrower than model/);
+    expect(() => projectReading(withEffort({
+      modelLevels: full,
+      listingLevels: full,
+      recommendedApi: "responses",
+      apis: { responses: apiSpec(null) },
+    }))).toThrow(/recommended_api effort_levels narrower than model/);
+
+    // 7. Halt on listing-vs-model effort_levels mismatch (with APIs, without APIs, and root-null listing mismatch).
+    expect(() => projectReading(withEffort({
+      modelLevels: full,
+      listingLevels: narrowed,
+      recommendedApi: "responses",
+      apis: { responses: apiSpec(full) },
+    }))).toThrow(/listing effort_levels divergence/);
+    expect(() => projectReading(withEffort({
+      modelLevels: full,
+      listingLevels: narrowed,
+    }))).toThrow(/listing effort_levels divergence/);
+    expect(() => projectReading(withEffort({
+      modelLevels: null,
+      listingLevels: narrowed,
+      recommendedApi: "responses",
+      apis: { responses: apiSpec(full) },
+    }))).toThrow(/listing effort_levels divergence/);
+
+    // 8. End-to-end entryBuilder -> projectReading wiring: root capabilities.reasoning populates model-wide effort_levels
+    // while per-API capabilities stay internal on InternalEntry.apis.
+    const upstream: UpstreamCatalog = {
+      acme: {
+        id: "acme",
+        name: "Acme",
+        models: {
+          astra: {
+            id: "astra",
+            name: "Astra",
+            recommended_api: "responses",
+            capabilities: { reasoning: { supported: true, effort: full } },
+            api: {
+              responses: { capabilities: { reasoning: { supported: true, effort: withWireDisabled } } },
+              "chat-completions": { capabilities: { reasoning: { supported: true, effort: narrowed } } },
+            },
+          },
+        },
+      },
+    };
+    const resolved = resolve({
+      upstream,
+      additions: [],
+      overrides: [],
+      access: { default: "api", default_basis: "test", patterns: [], providers: {} },
+      routes: {},
+      upstreamDate: "2026-12-21",
+    });
+    const built = entryBuilder(resolved.catalog, { contract_version: 3, dataset_version: "test", generated_at: "2026-12-21T00:00:00Z" })({
+      provider: "acme",
+      model: resolved.catalog.acme!.models.astra!,
+      listing: null,
+    }).data;
+    expect(built.effort_levels).toEqual(full);
+    expect(built.apis.responses!.effort_levels).toEqual(withWireDisabled);
+    expect(built.apis["chat-completions"]!.effort_levels).toEqual(narrowed);
+    const projectedEndToEnd = projectReading({ ...built, entry: true, offers: [] }, false);
+    expect(projectedEndToEnd.effort_levels).toEqual(full);
+    expect(projectedEndToEnd.effort_levels).not.toContain("disabled");
   });
 });
 

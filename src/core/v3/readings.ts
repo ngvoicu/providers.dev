@@ -50,6 +50,7 @@ function listedReading(provider: string, model: string, offers: OfferJSON[]): In
     limits: { context: row.context_window, input_cap: row.max_input, input_window, max_output: row.max_output },
     limit_notes: { input_window: note(row.limit_stamps.input_window), max_output: note(row.limit_stamps.max_output) },
     modalities: { input: row.input_modalities, output: row.output_modalities },
+    effort_levels: null,
     recommended_api: null, apis: {}, controls: { "cache.retention": unasserted, service_tier: unasserted },
     pricing: { rates: emptyRates(), billing: [], reference: null, stamp: { source: null, date: null }, conditions: [], promotional: false },
     cache: { support: "unknown", short_profile: null, long_profile: null, profiles: {}, regimes: [] },

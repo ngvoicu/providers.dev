@@ -128,6 +128,7 @@ export const InternalModel = O({
   limits: Limits,
   limit_notes: LimitNotes,
   modalities: O({ input: z.array(S).nullable(), output: z.array(S).nullable() }),
+  effort_levels: z.array(S).nullable(),
   recommended_api: Str,
   apis: z.record(S, Api),
   controls: Controls,
