@@ -11,10 +11,11 @@ name: Publish
 # same commit and the same dataset on the same UTC day and reports no failed import (scripts/lib/deploy-gate.ts); a
 # push or a run by hand always deploys. The same commit gives another dataset on the day a dated price takes effect
 # (src/core/price-at.ts), and the first run of a day redeploys so that the built pages' stale marks are that day's.
-# One run is active at a time, and each checks out main as it is when the run starts, not as it was when the run was
-# queued, so a run that waited behind another starts from that run's snapshot. If main advances after checkout, the
-# snapshot push fails closed without rebasing or deploying an older build: the push run builds and deploys the newer
-# main commit, and the next scheduled or manual run imports cleanly on top of it.
+# One run is active at a time, runs only on refs/heads/main, and checks out main as it is when the run starts, not as
+# it was when the run was queued, so a run that waited behind another starts from that run's snapshot. If a snapshot
+# push fails or origin's refs/heads/main advances before deploy, the run fails closed without rebasing or deploying an
+# older build: the push run builds and deploys the newer main commit, and the next scheduled or manual run imports
+# cleanly on top of it.
 # A failed import never unpublishes anything: the build then uses the last good snapshot in the repository,
 # and the site says that the last sync failed.
 # Runs on GitHub only. A mirror that reads .github/workflows/ skips the job, so only one place commits a snapshot
@@ -53,12 +54,29 @@ jobs:
     # The build writes every page (docs/design/static-at-deploy.md): a day's first deploy with new data uploads them all.
     timeout-minutes: 30
     steps:
+      - name: Require main branch
+        env:
+          TARGET_REF: ${{ github.ref }}
+        run: |
+          if [ "${TARGET_REF:-}" != "refs/heads/main" ]; then
+            printf 'Refusing to run Publish on %s; only refs/heads/main may publish to production.\n' "${TARGET_REF:-<empty>}" >&2
+            echo "::error title=Publish restricted to main::Only refs/heads/main may run Publish; refusing to check out, build, or deploy a non-main branch or tag."
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              {
+                echo "### Deploy"
+                echo ""
+                echo "- **Outcome:** \`blocked\` — Publish is restricted to \`refs/heads/main\`."
+                echo ""
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 1
+          fi
       - uses: actions/checkout@v7
         id: checkout
         with:
           # main as it is now: a run queued behind another starts from that run's snapshot, not from the commit it was
           # queued on.
-          ref: ${{ github.ref }}
+          ref: refs/heads/main
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -161,22 +179,22 @@ jobs:
             if [ -d data/pi ]; then git add data/pi; fi
             git commit -m "$message"
             head="$(git rev-parse HEAD)"
-            if ! git push; then
-              echo "::error title=Snapshot push rejected::Could not fast-forward main after building $head. Refusing to rebase or deploy an artifact built from an older tree; the newer main commit builds on its own run and the next scheduled or manual Publish run will re-import on top of it."
+            if ! git push origin HEAD:refs/heads/main; then
+              echo "::error title=Snapshot push failed::git push origin HEAD:refs/heads/main failed for $head (inspect Git's error output above). Refusing to rebase or deploy; zero deploy occurred."
               if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
                 {
                   echo "### Deploy"
                   echo ""
-                  echo "- **Outcome:** \`blocked\` — \`git push\` for \`$head\` was rejected because \`main\` changed after checkout. Refusing to rebase or deploy without rebuilding."
+                  echo "- **Outcome:** \`blocked\` — \`git push origin HEAD:refs/heads/main\` failed for \`$head\`. Inspect Git's error output in the \`Keep the new snapshot\` step; no rebase or deploy occurred."
                   echo ""
                 } >> "$GITHUB_STEP_SUMMARY"
               fi
               exit 1
             fi
             pushed="$(git rev-parse HEAD)"
-            upstream_head="$(git rev-parse @{u})"
-            if [ "$pushed" != "$head" ] || [ "$upstream_head" != "$pushed" ]; then
-              echo "::error title=Snapshot commit mismatch::HEAD ($pushed) or upstream ($upstream_head) differs from the built commit ($head); refusing to deploy."
+            origin_main="$(git rev-parse 'refs/remotes/origin/main')"
+            if [ "$pushed" != "$head" ] || [ "$origin_main" != "$pushed" ]; then
+              echo "::error title=Snapshot commit mismatch::HEAD ($pushed) or origin/main ($origin_main) differs from the built commit ($head); refusing to deploy."
               exit 1
             fi
             # Record the commit only after the fast-forward push succeeded and matches the built tree.
@@ -220,6 +238,40 @@ jobs:
           head="$(git rev-parse HEAD)"
           if [ -z "$BUILT" ] || [ "$BUILT" != "$head" ]; then
             echo "::error title=Deploy commit mismatch::Refusing to deploy: BUILT ($BUILT) does not match HEAD ($head)."
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              {
+                echo "### Deploy"
+                echo ""
+                echo "- **Outcome:** \`blocked\` — \`BUILT\` (\`${BUILT:-<empty>}\`) does not match \`HEAD\` (\`$head\`)."
+                echo ""
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 1
+          fi
+          if ! remote_out="$(git ls-remote --heads origin refs/heads/main)"; then
+            echo "::error title=Remote main check failed::Could not query origin refs/heads/main before deploy; refusing to deploy."
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              {
+                echo "### Deploy"
+                echo ""
+                echo "- **Outcome:** \`blocked\` — Could not query \`origin\` \`refs/heads/main\` before deploy."
+                echo "- **Commit:** \`$BUILT\`"
+                echo ""
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 1
+          fi
+          remote_main="$(printf '%s\n' "$remote_out" | awk '$2 == "refs/heads/main" { print $1; exit }')"
+          if [ -z "$remote_main" ] || [ "$BUILT" != "$remote_main" ]; then
+            echo "::error title=Remote main mismatch::Refusing to deploy: BUILT ($BUILT) does not match origin refs/heads/main (${remote_main:-missing})."
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              {
+                echo "### Deploy"
+                echo ""
+                echo "- **Outcome:** \`blocked\` — \`BUILT\` (\`$BUILT\`) does not match live \`origin\` \`refs/heads/main\` (\`${remote_main:-missing}\`)."
+                echo ""
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
             exit 1
           fi
           missing=""

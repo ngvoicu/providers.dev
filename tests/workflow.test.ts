@@ -256,12 +256,34 @@ describe("a run that finds nothing new", () => {
     const { output, summary, run } = withOutput(dir);
     const result = run();
     expect(result.status).not.toBe(0);
-    expect(result.stdout).toContain("::error title=Snapshot push rejected::");
+    expect(result.stdout).toContain("::error title=Snapshot push failed::");
+    expect(result.stdout).toContain("zero deploy occurred");
     expect(readFileSync(output, "utf8")).toBe("");
-    expect(readFileSync(summary, "utf8")).toContain("`blocked`");
+    const summaryText = readFileSync(summary, "utf8");
+    expect(summaryText).toContain("`blocked`");
+    expect(summaryText).toContain("Inspect Git's error output");
+    expect(summaryText).not.toContain("because `main` changed");
     // Remote main is untouched (still at the intervening commit) and local HEAD was never rebased onto it.
     expect(git(other, "ls-remote", "origin", "refs/heads/main").split(/\s+/)[0]).toBe(remoteBefore);
     expect(git(dir, "log", "-2", "--format=%s").trim().split("\n")).toEqual(["sync: models.dev e06a33e", "start"]);
+  });
+
+  it("reports a generic push-failure message without claiming main advanced when the remote is unreachable", () => {
+    const dir = checkout(false);
+    git(dir, "remote", "set-url", "origin", join(dir, "..", "missing-remote.git"));
+    write(dir, "data/upstream/providers/a.json", '{"changed":true}\n');
+    const { output, summary, run } = withOutput(dir);
+    const result = run();
+    expect(result.status).not.toBe(0);
+    expect(result.stdout).toContain("::error title=Snapshot push failed::");
+    expect(result.stdout).not.toContain("main changed");
+    expect(result.stdout).not.toContain("main advanced");
+    expect(readFileSync(output, "utf8")).toBe("");
+    const summaryText = readFileSync(summary, "utf8");
+    expect(summaryText).toContain("`blocked`");
+    expect(summaryText).toContain("Inspect Git's error output");
+    expect(summaryText).not.toContain("main changed");
+    expect(summaryText).not.toContain("main advanced");
   });
 });
 
@@ -282,9 +304,10 @@ describe("the schedule", () => {
     for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(5 * 60);
   });
 
-  it("checks out main as it is when the run starts, and deploys only as the gate says, naming the commit it built", () => {
-    expect(steps[0]).toMatchObject({ uses: "actions/checkout@v7", with: { ref: "${{ github.ref }}" } });
-    expect(steps[1]).toMatchObject({ uses: "actions/setup-node@v7" });
+  it("restricts Publish to refs/heads/main before checkout, checks out main, and deploys only as the gate says", () => {
+    expect(steps[0]).toMatchObject({ name: "Require main branch", env: { TARGET_REF: "${{ github.ref }}" } });
+    expect(steps[1]).toMatchObject({ uses: "actions/checkout@v7", id: "checkout", with: { ref: "refs/heads/main" } });
+    expect(steps[2]).toMatchObject({ uses: "actions/setup-node@v7" });
     const deploy = steps.find((step) => step.name === "Deploy to Cloudflare")!;
     expect(deploy.if).toBe("steps.gate.outputs.deploy == 'true'");
     expect(deploy.run).toContain('npx wrangler deploy --message "commit $BUILT"');
@@ -344,8 +367,21 @@ describe("build-data.ts GitHub Actions warnings and check.yml offline flag", () 
 });
 
 describe("Publish workflow safety invariants and deploy outcomes", () => {
+  const requireMainStep = steps.find((step) => step.name === "Require main branch")!;
   const deployStep = steps.find((step) => step.name === "Deploy to Cloudflare")!;
   const gateStep = steps.find((step) => step.name === "Decide whether to deploy")!;
+
+  const runRequireMain = (targetRef: string) => {
+    const root = tempDataDir();
+    const summary = join(root, "require-main-summary.md");
+    writeFileSync(summary, "");
+    const result = spawnSync("bash", ["-e", "-c", requireMainStep.run!], {
+      cwd: root,
+      encoding: "utf8",
+      env: { ...process.env, TARGET_REF: targetRef, GITHUB_STEP_SUMMARY: summary },
+    });
+    return { result, summary: readFileSync(summary, "utf8") };
+  };
 
   const runDeploy = (dir: string, extraEnv: Record<string, string>) => {
     const bin = join(dir, "..", "bin");
@@ -382,14 +418,32 @@ describe("Publish workflow safety invariants and deploy outcomes", () => {
     };
   };
 
-  it("never rebases or force-pushes in publish.yml, wires BUILT_COMMIT and CHECKOUT_COMMIT into deploy-gate, and keeps check.yml PR-safe", () => {
+  it("allows refs/heads/main and fails closed on non-main branches, tags, or empty refs before checkout", () => {
+    const mainRun = runRequireMain("refs/heads/main");
+    expect(mainRun.result.status, mainRun.result.stderr).toBe(0);
+    expect(mainRun.result.stdout).toBe("");
+    expect(mainRun.summary).toBe("");
+
+    for (const badRef of ["refs/heads/old-branch", "refs/heads/feat/test", "refs/tags/v1.0.0", ""]) {
+      const blocked = runRequireMain(badRef);
+      expect(blocked.result.status, badRef).not.toBe(0);
+      expect(blocked.result.stdout, badRef).toContain("::error title=Publish restricted to main::");
+      expect(blocked.result.stderr, badRef).toContain(badRef || "<empty>");
+      expect(blocked.summary, badRef).toContain("`blocked`");
+    }
+  });
+
+  it("never rebases or force-pushes in publish.yml, pushes strictly to refs/heads/main, wires BUILT_COMMIT and CHECKOUT_COMMIT into deploy-gate, and keeps check.yml PR-safe", () => {
     const publishText = readFileSync(join(ROOT, ".github/workflows/publish.yml"), "utf8");
     const executableLines = publishText.split("\n").filter((line) => !line.trim().startsWith("#")).join("\n");
     expect(executableLines).not.toMatch(/\bgit\s+pull\b/);
     expect(executableLines).not.toMatch(/\bgit\s+rebase\b/);
     expect(executableLines).not.toMatch(/\bgit\s+push\b[^\n]*(?:--force|-f\b)/);
+    expect(executableLines).toContain("git push origin HEAD:refs/heads/main");
+    expect(executableLines).not.toMatch(/[^'"]@\{u\}/);
 
-    expect(steps[0]!.id).toBe("checkout");
+    expect(steps[0]!.name).toBe("Require main branch");
+    expect(steps[1]!.id).toBe("checkout");
     expect(gateStep.env?.BUILT_COMMIT).toBe("${{ steps.keep.outputs.built }}");
     expect(gateStep.env?.CHECKOUT_COMMIT).toBe("${{ steps.checkout.outputs.commit }}");
 
@@ -422,14 +476,52 @@ describe("Publish workflow safety invariants and deploy outcomes", () => {
     const wrong = "f".repeat(40);
     const credentialSets: Record<string, string>[] = [{}, { CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ACCOUNT_ID: "acct" }];
     for (const creds of credentialSets) {
-      const { result, wranglerArgs } = runDeploy(dir, { BUILT: wrong, ...creds });
+      const { result, summary, wranglerArgs } = runDeploy(dir, { BUILT: wrong, ...creds });
       expect(result.status).not.toBe(0);
       expect(result.stdout).toContain("::error title=Deploy commit mismatch::");
+      expect(summary).toContain("`blocked`");
       expect(wranglerArgs).toBeNull();
     }
   });
 
-  it("deploys matching HEAD with commit message and distinguishes deployed vs deployed-last-good outcomes", () => {
+  it("refuses to deploy when live origin refs/heads/main advanced past BUILT or cannot be queried", () => {
+    const dir = checkout(false);
+    const builtHead = git(dir, "rev-parse", "HEAD").trim();
+
+    // Another clone advances origin/main during a no-push run (or after push) while local HEAD == BUILT stays behind.
+    const other = join(dir, "..", "other");
+    execFileSync("git", ["clone", "-q", join(dir, "..", "remote.git"), other]);
+    git(other, "config", "user.name", "test");
+    git(other, "config", "user.email", "test");
+    git(other, "config", "commit.gpgsign", "false");
+    write(other, "README.md", "newer main commit\n");
+    git(other, "add", "-A");
+    git(other, "commit", "-q", "-m", "newer");
+    git(other, "push", "-q", "origin", "main");
+    const advancedRemote = git(other, "rev-parse", "HEAD").trim();
+    expect(advancedRemote).not.toBe(builtHead);
+
+    const credentialSets: Record<string, string>[] = [{}, { CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ACCOUNT_ID: "acct" }];
+    for (const creds of credentialSets) {
+      const { result, summary, wranglerArgs } = runDeploy(dir, { BUILT: builtHead, ...creds });
+      expect(result.status).not.toBe(0);
+      expect(result.stdout).toContain("::error title=Remote main mismatch::");
+      expect(result.stdout).toContain(advancedRemote);
+      expect(summary).toContain("`blocked`");
+      expect(summary).toContain(advancedRemote);
+      expect(wranglerArgs).toBeNull();
+    }
+
+    // Unreachable remote also fails closed before deploy.
+    git(dir, "remote", "set-url", "origin", join(dir, "..", "missing-remote.git"));
+    const unreachable = runDeploy(dir, { BUILT: builtHead, CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ACCOUNT_ID: "acct" });
+    expect(unreachable.result.status).not.toBe(0);
+    expect(unreachable.result.stdout).toContain("::error title=Remote main check failed::");
+    expect(unreachable.summary).toContain("`blocked`");
+    expect(unreachable.wranglerArgs).toBeNull();
+  });
+
+  it("deploys matching HEAD and live origin/main with commit message and distinguishes deployed vs deployed-last-good outcomes", () => {
     const dir = checkout(false);
     const head = git(dir, "rev-parse", "HEAD").trim();
 
