@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "checked_at": "2026-12-20T15:59:54.545Z",
+ "checked_at": "2026-12-21T21:32:05.907Z",
  "sets": {
   "anthropic-docs": {
-   "checked_at": "2026-12-20T15:59:54.545Z",
+   "checked_at": "2026-12-21T21:32:05.907Z",
    "pages": {
     "effort": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -13,11 +13,11 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "8d9cb8328975f2be9ea97da29c10a6e5cb3bc9a55789e0f8819cc4a18b6b7751",
+     "content_sha256": "e26fd27126cd8d93f82949d991bc7ff6ae5a84983332cc127affe37e43a9dc09",
      "status": "confirmed",
      "outcome": "confirmed",
-     "matched_facts": 4,
-     "total_facts": 4
+     "matched_facts": 6,
+     "total_facts": 6
     },
     "fable-5-2": {
      "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
@@ -27,7 +27,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "4786688504a7c7ca7b8af108954734b5cabc09d3f4fb10234b82f199068502b8",
+     "content_sha256": "c4c20df09bb4c58d746bfd30c8166f470a373c9a40898deed47a1c1eee6df527",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 3,
@@ -41,7 +41,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "5411233b53e0cb6bec6863a4f4aa1ec579b38614062a0e6522e57f705fd9e416",
+     "content_sha256": "82cf4a08832dd46eff8ef200b38abd5a4e23240486589c6b27328904395f8779",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 3,
@@ -55,7 +55,21 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "a1179a3377015cc93cf7d21234d328b0147fa3cd394f80b3beb8957850f9bb22",
+     "content_sha256": "4ae63c8237965cc89cb6009bf7a7b97529f217d0b081fffc438f1230a146769f",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 3,
+     "total_facts": 3
+    },
+    "opus-5-6": {
+     "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+     "fetch_url": "https://platform.claude.com/docs/en/models/opus-5-6/overview.md",
+     "final_url": "https://platform.claude.com/docs/en/models/opus-5-6/overview.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "76acdbbd91bc87ec704cdba392267d2806073eed8c437a8fade1d7b2d773bfec",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 3,
@@ -69,11 +83,11 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "6a0af8753acf19844612b1de8a4594c15db72301e46071c5ddb196ab93c4e99f",
+     "content_sha256": "40fe57cb9d5c75f2f14887f164ba6ee067ff8d6ec46969dd878cf566f4df42a7",
      "status": "confirmed",
      "outcome": "confirmed",
-     "matched_facts": 41,
-     "total_facts": 41
+     "matched_facts": 55,
+     "total_facts": 55
     },
     "prompt-caching": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
@@ -83,7 +97,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "6f032cf4c3b3b840e897003fe8634106132518e4811c48d5922eb840034f678f",
+     "content_sha256": "3d37402606dc50dc995cde61b4a6c6385dcfae3650ba4f89de20ee4827cc8b1a",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -97,25 +111,39 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "a8aa4c20dec208700ce0a3ab414016e030a69327a8b70e206e02d0152540464f",
+     "content_sha256": "fd2b9c3369f697d031d80f27b9b4734997df90a75cf5c1bf479c608f404f42ef",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 3,
+     "total_facts": 3
+    },
+    "sonnet-5-6": {
+     "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+     "fetch_url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview.md",
+     "final_url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "5a1f37fe6344862cdd1f6f95e363fe399aa0cacedbfcdcad0fd9164c56841995",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 3,
      "total_facts": 3
     },
     "thinking": {
-     "url": "https://platform.claude.com/docs/en/build-with-claude/thinking",
-     "fetch_url": "https://platform.claude.com/docs/en/build-with-claude/thinking.md",
-     "final_url": "https://platform.claude.com/docs/en/build-with-claude/thinking.md",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration",
+     "fetch_url": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration.md",
+     "final_url": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration.md",
      "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "f0e4d0f37afa42dc4bb6380ed9833dfa0795f1ff7847aedd02d270e4094935c9",
+     "content_sha256": "39c98968f76c5b7d92220c03a399f72510c1b53ea960fd352af67ad9760f82b6",
      "status": "confirmed",
      "outcome": "confirmed",
-     "matched_facts": 36,
-     "total_facts": 36
+     "matched_facts": 39,
+     "total_facts": 39
     }
    }
   },
