@@ -325,7 +325,10 @@ export function evaluationsOf(x: ModelExtension, replacedBy?: ReadonlyMap<string
   });
 }
 
-export function providerHeader(provider: Catalog[string]): z.infer<typeof ProviderHeader> {
+export function providerHeader(
+  provider: Catalog[string],
+  apiKeyHosts?: readonly string[],
+): z.infer<typeof ProviderHeader> {
   const x = provider.providers_dev;
   const access = isObject(x) && (x.access === "api" || x.access === "subscription" || x.access === "unknown") ? x.access : "unknown";
   const doc = string(provider.doc);
@@ -335,5 +338,6 @@ export function providerHeader(provider: Catalog[string]): z.infer<typeof Provid
     access,
     entry_count: Object.keys(provider.models).length,
     ...(doc !== null ? { doc } : {}),
+    ...(apiKeyHosts && apiKeyHosts.length > 0 ? { api_key_hosts: [...apiKeyHosts] } : {}),
   });
 }

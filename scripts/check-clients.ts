@@ -14,7 +14,7 @@
 //   npm run check:clients -- [--api <url>] [--published <v3-dir> | --dataset <dir>]
 //                            [--provimux <binary> | --gateway-answers <file>] [--provimux-repo <dir>]
 //                            [--port <port>] [--pi-provimux <dir>] [--pi-cache-keeper <dir>]
-//                            [--header-only] [--out <dir>] [--json <file>] [--only <provider or ref>]
+//                            [--together-alias] [--header-only] [--out <dir>] [--json <file>] [--only <provider or ref>]
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,7 +33,7 @@ import {
 } from "./lib/clients-check/answers.ts";
 import { CLIENT_MODULES, type Job, type JobResult } from "./lib/clients-check/client-runner.ts";
 import { COLUMNS, FAILING, NO_EXPECTED, NOT_LISTED, type Column } from "./lib/clients-check/compare.ts";
-import { SCRATCH_ACCOUNTS } from "./lib/clients-check/gateway-fixtures.ts";
+import { SCRATCH_ACCOUNTS, scratchAccountsWithTogetherAlias, TOGETHER_ALIAS_BASE_URL, TOGETHER_PRIMARY_BASE_URL } from "./lib/clients-check/gateway-fixtures.ts";
 import type { GatewayAnswers, GatewayRow } from "./lib/clients-check/gateway-protocol.ts";
 import { loadGatewayAnswers, savedAnswer, sourceText } from "./lib/clients-check/gateway-saved.ts";
 import { readScratchGateway } from "./lib/clients-check/gateway.ts";
@@ -73,6 +73,7 @@ const { values: args } = parseArgs({
     port: { type: "string" },
     "pi-provimux": { type: "string", default: resolve(ROOT, "..", "pi-provimux") },
     "pi-cache-keeper": { type: "string", default: resolve(ROOT, "..", "pi-cache-keeper") },
+    "together-alias": { type: "boolean", default: false },
     "header-only": { type: "boolean", default: false },
     out: { type: "string" },
     json: { type: "string" },
@@ -170,9 +171,10 @@ async function main(): Promise<number> {
     piCacheKeeper: resolve(args["pi-cache-keeper"]),
   });
 
+  const accounts = args["together-alias"] ? scratchAccountsWithTogetherAlias() : SCRATCH_ACCOUNTS;
   const dataset = datasetFromV3(v3);
   const keyModels: Record<string, string[]> = {};
-  for (const [provider, account] of Object.entries(SCRATCH_ACCOUNTS)) {
+  for (const [provider, account] of Object.entries(accounts)) {
     if (account.key) {
       keyModels[provider] = v3.entries.filter((one) => one.provider === provider).map((one) => one.model).sort();
     }
@@ -184,6 +186,7 @@ async function main(): Promise<number> {
       ? await readScratchGateway(resolve(args.provimux), log, {
           port: args.port ? Number(args.port) : undefined,
           keyModels,
+          accounts,
           readings: { meta: v3.meta, readings: v3.readings },
         })
       : null;
@@ -280,6 +283,9 @@ async function main(): Promise<number> {
       "providers.dev's values are read from /api/v3/readings/{provider} (src/core/v3/readings.ts) with Cache-Control: no-cache and zero unknown query parameters.",
       "Header examples.json SHA-256 checksums compare each client repository's pinned fixture against /api/v3/examples.json.",
       "Gateway account rows with adds: null (unknown rewrite reach) are counted and sampled directly in the header instead of being skipped silently.",
+      ...(args["together-alias"]
+        ? [`Scratch gateway account inventory uses the isolated Together alias (${TOGETHER_ALIAS_BASE_URL}) in place of ${TOGETHER_PRIMARY_BASE_URL}.`]
+        : []),
       ...(headerOnly
         ? ["Ran with --header-only: verified /api/v3/* metadata, client examples.json checksums, route inventory, and any supplied gateway answer. Neither Pi column was run: their cells are unread."]
         : [
@@ -343,7 +349,7 @@ async function main(): Promise<number> {
     if (ref && list) {
       const rows = gatewayRows(dataset, list, ref);
       for (const one of rows) readRows.add(one.row);
-      const account = SCRATCH_ACCOUNTS[splitRef(ref)?.provider ?? ""];
+      const account = accounts[splitRef(ref)?.provider ?? ""];
       if (rows.length === 0) {
         add({ kind: account?.vendorList ? NOT_LISTED : "not held", column: "provimux", group: checked.group, route: checked.id, case: "every case", field: null, expected: null, got: null });
       }

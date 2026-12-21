@@ -38,6 +38,7 @@ export function writeV3Snapshot(
   litellmEffort?: ReadonlyMap<string, string>,
   litellmHealth?: LitellmSourceHealth,
   approvedLitellmSources: ReadonlyMap<string, LitellmApprovedSource> = new Map(),
+  apiKeyHosts?: ReadonlyMap<string, readonly string[]>,
 ): void {
   const snapshot = { contract_version: 3 as const, dataset_version: meta.dataset_version, generated_at: meta.generated_at };
   const publish = entryBuilder(catalog, snapshot, upstream, introductoryFolds, promotionalRefs);
@@ -45,7 +46,7 @@ export function writeV3Snapshot(
   const write = (places: string[], data: unknown) => writeFileSync(join(directory, ...places), JSON.stringify(data));
   mkdirSync(join(directory, "readings"), { recursive: true });
 
-  const providers = Object.values(catalog).map(providerHeader);
+  const providers = Object.values(catalog).map((provider) => providerHeader(provider, apiKeyHosts?.get(provider.id)));
   const entries = [];
   const withheld: Record<string, WithheldJSON[]> = {};
   const providerIds = [...new Set([...Object.keys(catalog), ...listings.map(({ provider }) => provider)])].sort();

@@ -1,0 +1,49 @@
+# data/authored/api-key-hosts.yaml
+# Reviewed exact public HTTPS hostnames for generic API-key providers published on
+# meta.providers[].api_key_hosts (src/core/v3/api-key-hosts.ts).
+#
+# Each non-alias host must have exclusive ownership across raw upstream, pre-exclusion, and final
+# effective base URLs plus live effective key-operation evidence on an `access: api` provider.
+# A reviewed alias absent from the source catalog requires `alias: true` with explicit evidence
+# and still fails on any cross-owner conflict, protected/native name, or invalid host syntax.
+# Unreviewed hosts are omitted; never silently change owners.
+cerebras:
+  hosts:
+    - host: api.cerebras.ai
+      reason: Cerebras Inference API host (chat-completions).
+deepseek:
+  hosts:
+    - host: api.deepseek.com
+      reason: DeepSeek API host (chat-completions, responses, messages).
+fireworks-ai:
+  hosts:
+    - host: api.fireworks.ai
+      reason: Fireworks AI primary API host (chat-completions, responses, messages).
+groq:
+  hosts:
+    - host: api.groq.com
+      reason: Groq OpenAI-compatible API host (chat-completions, responses).
+mistral:
+  hosts:
+    - host: api.mistral.ai
+      reason: Mistral API host (chat-completions).
+moonshotai:
+  hosts:
+    - host: api.moonshot.ai
+      reason: Moonshot AI global API host (chat-completions, responses, messages).
+openrouter:
+  hosts:
+    - host: openrouter.ai
+      reason: OpenRouter API host (chat-completions, responses, messages).
+togetherai:
+  hosts:
+    - host: api.together.ai
+      alias: true
+      reason: Reviewed Together AI alternate API host used by clients alongside api.together.xyz.
+      evidence:
+        - kind: documented
+          url: https://docs.together.ai/docs/openai-compatibility
+          date: "2026-12-21"
+          note: Together AI OpenAI-compatible API host alias (https://api.together.ai/v1) alongside api.together.xyz.
+    - host: api.together.xyz
+      reason: Together AI API host stated in upstream catalog (chat-completions, responses, messages).

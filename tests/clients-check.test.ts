@@ -932,9 +932,13 @@ describe("v3 CLI answers, examples checksums, and report header", () => {
   it("fetches only /api/v3/* endpoints with Cache-Control: no-cache and zero query params on non-paged routes", async () => {
     const v3Dir = join(ROOT, "data", "published", "v3");
     const metaText = readFileSync(join(v3Dir, "meta.json"), "utf8");
-    const metaObj = JSON.parse(metaText) as { dataset_version: string; generated_at: string; contract_version: 3; directory: { providers: string[] } };
+    const metaObj = JSON.parse(metaText) as { dataset_version: string; generated_at: string; contract_version: 3; directory: { providers: string[] }; providers: Array<{ id: string }> };
     const tinyProvider = metaObj.directory.providers[0]!;
-    const tinyMeta = { ...metaObj, directory: { ...metaObj.directory, providers: [tinyProvider] } };
+    const tinyMeta = {
+      ...metaObj,
+      directory: { ...metaObj.directory, providers: [tinyProvider] },
+      providers: metaObj.providers.filter((provider) => provider.id === tinyProvider),
+    };
     const openapiText = readFileSync(join(v3Dir, "openapi.json"), "utf8");
     const examplesText = readFileSync(join(v3Dir, "examples.json"), "utf8");
     const readingText = readFileSync(join(v3Dir, "readings", `${tinyProvider}.json`), "utf8");

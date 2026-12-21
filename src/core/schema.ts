@@ -7,6 +7,7 @@ export { UPSTREAM_SCHEMA, NS, PROVIDER_ID, UpstreamModel, UpstreamProvider, Upst
 export { Evidence, Access, AuthoredModel, AuthoredProvider, RuleSelect, UNKNOWN_KINDS, UnknownStatement, OverrideRule, OverrideFile } from "./schema/authored.ts";
 export { IntroductoryFold, IntroductoryPrices, FamilyExclusion, ReleaseExclusion, CatalogRules, NoReferenceStatement, NoReference, AccessRules, RouteMap, RetiredObservation, RetiredObservations } from "./schema/rules.ts";
 export { type PiWayIn, PiProvidersFile } from "./schema/pi-files.ts";
+export { type ApiKeyHostAssignment, ApiKeyHostsFile } from "./schema/api-key-hosts.ts";
 export { type RequestApi, RequestApisFile } from "./schema/request-apis.ts";
 export { OTHER_CLIENT, ClientKindText, MeasurementLabels, CountingRules, ObservedProof, ObservedRun, ObservedLimit, ObservedKnown, ObservedExcluded, ObservedServed, ObservedClient, ObservedFile } from "./schema/observed.ts";
 export { EMAIL_SHAPED, TOKEN_SHAPED, ListingModelId, ListingFields, AuthoredListing, LISTED_MODEL_ID, ListedModel, ListedFile, ListedSyncRecord } from "./schema/listed.ts";

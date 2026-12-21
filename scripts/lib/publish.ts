@@ -17,6 +17,7 @@ import { layPi, mirror } from "../../src/core/safe.ts";
 import { layCounted } from "../../src/core/reference.ts";
 import {
   AccessRules,
+  ApiKeyHostsFile,
   AuthoredListing,
   NoReference,
   AuthoredProvider,
@@ -56,6 +57,7 @@ import { blockPairs, piProviders, type PiProvider } from "../../src/core/pi-prov
 import { readingsOf } from "../../src/core/readings.ts";
 import { PromotionNotes } from "../../src/core/introductory.ts";
 import { writeV3Snapshot } from "./publish-v3.ts";
+import { resolveApiKeyHosts } from "../../src/core/v3/api-key-hosts.ts";
 import type { RequestFactsJSON } from "../../src/core/v3/contract.ts";
 import { requestBlocks } from "../../src/core/v3/request.ts";
 import { docsMeta, parseDocsYaml, ProviderDocsFile, type ProviderDocsCheckFile } from "../../src/core/provider-docs.ts";
@@ -216,6 +218,9 @@ export function publish(input: PublishOptions): PublishReport {
   // The provider APIs whose request facts the readings publish (src/core/v3/request.ts). May be absent: then none.
   const requestApisPath = join(authored, "request-apis.yaml");
   const requestApis = existsSync(requestApisPath) ? loadYaml(requestApisPath, RequestApisFile, errors) : undefined;
+  // Reviewed exact public HTTPS hostnames for generic API-key providers (src/core/v3/api-key-hosts.ts). May be absent.
+  const apiKeyHostsPath = join(authored, "api-key-hosts.yaml");
+  const apiKeyHostsFile = existsSync(apiKeyHostsPath) ? loadYaml(apiKeyHostsPath, ApiKeyHostsFile, errors) : undefined;
   // Why a subscription entry has no reference price, where the catalog cannot say it (src/core/reference.ts). May be absent.
   const noReferencePath = join(authored, "no-reference.yaml");
   const noReference = existsSync(noReferencePath) ? loadYaml(noReferencePath, NoReference, errors) : undefined;
@@ -501,6 +506,21 @@ export function publish(input: PublishOptions): PublishReport {
   for (const issue of request.issues) if (issue.level === "error") errors.push(`${issue.target}: ${issue.message}`);
   if (errors.length > 0) return { ok: false, errors, issues: [...issues, ...request.issues], pi: pi.state };
   issues.push(...request.issues);
+  // Reviewed generic API-key host assignments (`meta.providers[].api_key_hosts`), validated once across raw upstream,
+  // pre-exclusion, and final effective catalogs before deriving `dataset_version`.
+  const directoryProviders = new Set([...Object.keys(catalog), ...listings.map(({ provider }) => provider)]);
+  const resolvedApiKeyHosts = resolveApiKeyHosts({
+    assignments: apiKeyHostsFile,
+    upstream: upstream.catalog,
+    before,
+    catalog,
+    directoryProviders,
+  });
+  if (resolvedApiKeyHosts.errors.length > 0) {
+    errors.push(...resolvedApiKeyHosts.errors);
+    return { ok: false, errors, issues: [...issues, ...request.issues], pi: pi.state };
+  }
+
   const draft = withPi(buildIndex(catalog, "", generatedAt, upstream.meta.fetched_at));
   const datasetVersion = datasetVersionOf(buildDatasetFacts({
     catalog,
@@ -510,6 +530,7 @@ export function publish(input: PublishOptions): PublishReport {
     listings,
     requestBlocks: request.blocks,
     litellmEffort,
+    apiKeyHosts: resolvedApiKeyHosts.hosts,
   }));
   const index = withPi(buildIndex(catalog, datasetVersion, generatedAt, upstream.meta.fetched_at));
   // A page whose address another page has is not built (scripts/build-pages.ts); /api/v1/meta says which.
@@ -614,6 +635,7 @@ export function publish(input: PublishOptions): PublishReport {
         litellmEffort,
         litellmHealth,
         litellmPlan?.approvedSources,
+        resolvedApiKeyHosts.hosts,
       );
     }
     const examples = join(dataDir, "examples/examples.json");

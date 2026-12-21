@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { API_KEY_HOST_PATTERN, isPublicApiKeyHost } from "./api-key-hosts.ts";
 
 export const O = z.strictObject;
 export const S = z.string().min(1);
@@ -80,12 +81,34 @@ export const SourceHealth = O({
   imported_at: S.optional(),
   commit: Str.optional(),
 });
+export const ApiKeyHost = z
+  .string()
+  .max(253)
+  .regex(API_KEY_HOST_PATTERN)
+  .refine(isPublicApiKeyHost, "Host must be a valid public lowercase API-key hostname (not private, reserved, placeholder, IDN, or native)");
+
+export const ApiKeyHosts = z
+  .array(ApiKeyHost)
+  .min(1)
+  .refine((hosts) => new Set(hosts).size === hosts.length, "Duplicate host in api_key_hosts")
+  .refine((hosts) => hosts.every((host, index) => index === 0 || hosts[index - 1]! < host), "api_key_hosts must be in ascending ASCII byte order")
+  .meta({ uniqueItems: true });
+
 export const ProviderHeader = O({
   id: Provider,
   name: S,
   access: ProviderAccess,
   entry_count: N,
   doc: S.optional(),
+  api_key_hosts: ApiKeyHosts.optional(),
+}).superRefine((header, ctx) => {
+  if (header.api_key_hosts !== undefined && header.access !== "api") {
+    ctx.addIssue({
+      code: "custom",
+      path: ["api_key_hosts"],
+      message: "api_key_hosts requires provider access === 'api'",
+    });
+  }
 });
 export const PiWay = O({
   pi_provider: S,
@@ -121,6 +144,40 @@ export const Meta = O({
   sources: MetaSources,
   directory: Directory,
   providers: z.array(ProviderHeader),
+}).superRefine((meta, ctx) => {
+  const directorySet = new Set(meta.directory.providers);
+  const seenProviders = new Set<string>();
+  const hostOwners = new Map<string, string>();
+  for (const [index, provider] of meta.providers.entries()) {
+    if (seenProviders.has(provider.id)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["providers", index, "id"],
+        message: `Duplicate provider header id: ${provider.id}`,
+      });
+    }
+    seenProviders.add(provider.id);
+    if (!provider.api_key_hosts) continue;
+    if (!directorySet.has(provider.id)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["providers", index, "api_key_hosts"],
+        message: `Provider ${provider.id} with api_key_hosts must be present in directory.providers`,
+      });
+    }
+    for (const [hostIndex, host] of provider.api_key_hosts.entries()) {
+      const prior = hostOwners.get(host);
+      if (prior !== undefined) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["providers", index, "api_key_hosts", hostIndex],
+          message: `Duplicate api_key_host ${host} owned by both ${prior} and ${provider.id}`,
+        });
+      } else {
+        hostOwners.set(host, provider.id);
+      }
+    }
+  }
 });
 export type MetaJSON = z.infer<typeof Meta>;
 
