@@ -146,6 +146,136 @@
    "last_updated": "2026-08-14",
    "recommended_api": "chat-completions"
   },
+  "Qwen/Qwen4-35B-A3B-FP8": {
+   "id": "Qwen/Qwen4-35B-A3B-FP8",
+   "name": "Qwen4 35B-A3B",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "status": "beta",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.trustedtokens.eu/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
+  "auto": {
+   "id": "auto",
+   "name": "auto",
+   "description": "auto is not a single model but a router: each request goes to whichever available model fits the task and the current load best, drawing on vision, tools, and long context where the chosen model supports them.",
+   "type": "chat",
+   "family": "auto",
+   "status": "beta",
+   "release_date": "2026-12-17",
+   "limit": {
+    "context": 1000000,
+    "output": 1000000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.trustedtokens.eu/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-17",
+   "recommended_api": "chat-completions"
+  },
   "deepseek-ai/DeepSeek-V4.1-Flash-1017": {
    "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "name": "DeepSeek V4.1 Flash 1017",
@@ -153,6 +283,7 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "status": "deprecated",
    "release_date": "2026-10-17",
    "limit": {
     "context": 1000000,
@@ -216,26 +347,26 @@
    "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
   },
-  "google/diffusiongemma-26B-A4B-it": {
-   "id": "google/diffusiongemma-26B-A4B-it",
-   "name": "DiffusionGemma 26B A4B IT",
-   "description": "Gemma 4 based discrete text diffusion model for fast chat, reasoning, and tool use",
+  "deepseek-ai/DeepSeek-V4.1-Flash-1214": {
+   "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
    "type": "chat",
-   "family": "gemma-diffusion",
-   "canonical_id": "google/diffusiongemma-26b-a4b-it",
-   "release_date": "2026-06-09",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
    "limit": {
-    "context": 262144,
-    "output": 32768
+    "context": 1000000,
+    "output": 384000
    },
    "capabilities": {
     "cache": {
      "implicit": true
     },
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -245,7 +376,9 @@
      "supported": true,
      "effort": [
       "none",
-      "medium"
+      "low",
+      "high",
+      "max"
      ]
     }
    },
@@ -253,7 +386,9 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/gif",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -278,8 +413,8 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-01",
-   "last_updated": "2026-07-15",
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "google/gemma-4-26B-A4B-it": {
@@ -347,6 +482,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -480,17 +616,83 @@
    "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
   },
-  "zai-org/GLM-5.2": {
-   "id": "zai-org/GLM-5.2",
-   "name": "GLM-5.2",
-   "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
+  "tencent/Hy4-flash-FP8": {
+   "id": "tencent/Hy4-flash-FP8",
+   "name": "Hy4 flash",
+   "description": "Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.",
    "type": "chat",
-   "family": "glm",
-   "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-16",
+   "family": "hy-flash",
+   "canonical_id": "tencent/hy4-flash",
+   "status": "beta",
+   "release_date": "2026-11-16",
    "limit": {
-    "context": 1000000,
-    "output": 131072
+    "context": 1048576,
+    "input": 983040,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.trustedtokens.eu/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-16",
+   "recommended_api": "chat-completions"
+  },
+  "thinkingmachines/Inkling-2-Mini": {
+   "id": "thinkingmachines/Inkling-2-Mini",
+   "name": "Inkling 2 Mini",
+   "description": "Looped MoE reasoning model (26.4B total, 5.4B active with looping) for agentic coding, vision, and knowledge work",
+   "type": "chat",
+   "family": "inkling-mini",
+   "canonical_id": "thinkingmachines/inkling-2-mini",
+   "status": "beta",
+   "release_date": "2026-11-20",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
    },
    "capabilities": {
     "cache": {
@@ -508,10 +710,74 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "none",
+      "minimal",
+      "low",
+      "medium",
       "high",
+      "xhigh",
       "max"
      ]
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.trustedtokens.eu/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-09",
+   "last_updated": "2026-11-20",
+   "recommended_api": "chat-completions"
+  },
+  "tngtech/DeepSeek-TNG-R1T2-Chimera": {
+   "id": "tngtech/DeepSeek-TNG-R1T2-Chimera",
+   "name": "DeepSeek R1T2 Chimera",
+   "description": "Open TNG merge of DeepSeek R1-0528, R1 and V3-0324 that reasons with fewer output tokens",
+   "type": "chat",
+   "family": "chimera",
+   "canonical_id": "tngtech/deepseek-tng-r1t2-chimera",
+   "release_date": "2025-07-02",
+   "limit": {
+    "context": 65536,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
     }
    },
    "modalities": {
@@ -541,7 +807,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-16",
+   "last_updated": "2025-07-02",
    "recommended_api": "chat-completions"
   },
   "zai-org/GLM-5.3": {

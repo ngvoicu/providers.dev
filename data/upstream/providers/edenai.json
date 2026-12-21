@@ -5201,6 +5201,82 @@
    "last_updated": "2026-10-06",
    "recommended_api": "images"
   },
+  "gemini-nano-banana-3": {
+   "id": "gemini-nano-banana-3",
+   "name": "Nano Banana 3",
+   "description": "Image model for generation and editing with native transparency, layer decomposition, object segmentation, and up to 8K output",
+   "type": "image",
+   "family": "nano-banana",
+   "canonical_id": "google/gemini-nano-banana-3",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5
+     },
+     "output": {
+      "price": 7.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "text"
+    ],
+    "output": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/svg+xml"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.edenai.run/v3",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
+   "recommended_api": "chat-completions"
+  },
   "gemini-robotics-er-2-preview": {
    "id": "gemini-robotics-er-2-preview",
    "name": "Gemini Robotics-ER 2 Preview",
@@ -5307,6 +5383,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-07-30",
    "recommended_api": "chat-completions"
   },
@@ -11747,6 +11824,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-01",
    "last_updated": "2026-07-08",
    "recommended_api": "chat-completions"
   },
@@ -12812,10 +12890,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.64224
+      "price": 0.64242
      },
      "output": {
-      "price": 3.211201
+      "price": 3.212101
      }
     }
    },
@@ -14502,7 +14580,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": true,
@@ -14542,6 +14620,12 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
      }
     }
    },
@@ -17842,10 +17926,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.16056
+      "price": 0.160605
      },
      "output": {
-      "price": 0.85632
+      "price": 0.85656
      }
     }
    },
@@ -20274,12 +20358,12 @@
   },
   "~deepseek-v4-flash-latest": {
    "id": "~deepseek-v4-flash-latest",
-   "name": "DeepSeek V4 Flash Latest (DeepSeek V4 Flash 0731)",
-   "description": "Official DeepSeek V4 Flash release with enhanced agentic capabilities and integrated DSpark speculative decoding",
+   "name": "DeepSeek V4 Flash Latest (DeepSeek V4.1 Flash)",
+   "description": "DeepSeek V4.1 Flash model for reasoning and agentic coding",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4-flash-0731",
-   "release_date": "2026-07-31",
+   "canonical_id": "deepseek/deepseek-v4.1-flash",
+   "release_date": "2026-09-10",
    "limit": {
     "context": 1048576,
     "output": 384000
@@ -20307,19 +20391,23 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.14,
       "cache": {
-       "read": 0.015
+       "read": 0.0042
       }
      },
      "output": {
-      "price": 0.18
+      "price": 0.42
      }
     }
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -20342,7 +20430,7 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-07-31",
+   "last_updated": "2026-09-10",
    "recommended_api": "chat-completions"
   },
   "~gemini-carbon-latest": {
@@ -21695,8 +21783,8 @@
    "canonical_id": "moonshotai/kimi-k3",
    "release_date": "2026-07-16",
    "limit": {
-    "context": 1048576,
-    "output": 1048576
+    "context": 868928,
+    "output": 868928
    },
    "capabilities": {
     "temperature": false,
@@ -21720,35 +21808,21 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.85,
+      "price": 4.4,
       "cache": {
-       "read": 0.285
+       "read": 0.22,
+       "write": 5.5
       }
      },
      "output": {
-      "price": 14.25
+      "price": 22
      }
     }
    },
    "modalities": {
     "input": [
      "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "image/bmp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp"
+     "image"
     ],
     "output": [
      "text"

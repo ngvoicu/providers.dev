@@ -204,6 +204,88 @@
    "last_updated": "2025-05-28",
    "recommended_api": "embeddings"
   },
+  "codestral-embed-2505": {
+   "id": "codestral-embed-2505",
+   "name": "Codestral Embed",
+   "description": "Embedding model for code search, retrieval, and code-aware RAG pipelines",
+   "type": "embedding",
+   "family": "codestral-embed",
+   "canonical_id": "mistral/codestral-embed-2505",
+   "release_date": "2025-05-28",
+   "limit": {
+    "context": 8192,
+    "output": 3072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.015
+      }
+     },
+     "output": {
+      "price": 0
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.mistral.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/mistral",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-05-28",
+   "recommended_api": "embeddings"
+  },
   "codestral-latest": {
    "id": "codestral-latest",
    "name": "Codestral (latest)",
@@ -2651,6 +2733,79 @@
    "last_updated": "2026-10-20",
    "recommended_api": "transcriptions"
   },
+  "voxtral-mini-transcribe-3-1": {
+   "id": "voxtral-mini-transcribe-3-1",
+   "name": "Voxtral Mini Transcribe 3.1",
+   "description": "Fast, cost-effective speech-to-text model with diarization, speaker references, and timestamps across 54 languages",
+   "type": "transcription",
+   "family": "voxtral-transcribe",
+   "canonical_id": "mistral/voxtral-mini-transcribe-3-1",
+   "status": "beta",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "us"
+        ]
+       }
+      },
+      "factor": {
+       "audio": 1.1
+      }
+     }
+    ],
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.0035
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/ogg",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.mistral.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/mistral"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-21",
+   "recommended_api": "transcriptions"
+  },
   "voxtral-mini-transcribe-realtime-2602": {
    "id": "voxtral-mini-transcribe-realtime-2602",
    "name": "Voxtral Mini Transcribe Realtime",
@@ -2789,6 +2944,75 @@
    "last_updated": "2026-10-20",
    "recommended_api": "realtime"
   },
+  "voxtral-mini-transcribe-realtime-3-1": {
+   "id": "voxtral-mini-transcribe-realtime-3-1",
+   "name": "Voxtral Mini Transcribe Realtime 3.1",
+   "description": "Low-latency streaming speech-to-text model with turn detection, on-demand flush, and diarization for voice agents",
+   "type": "transcription",
+   "family": "voxtral-transcribe",
+   "canonical_id": "mistral/voxtral-mini-transcribe-realtime-3-1",
+   "status": "beta",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "us"
+        ]
+       }
+      },
+      "factor": {
+       "audio": 1.1
+      }
+     }
+    ],
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.008
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/pcm",
+     "audio/pcmu",
+     "audio/pcma"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "realtime": {
+     "base_url": "https://api.mistral.ai/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-21",
+   "recommended_api": "realtime"
+  },
   "voxtral-mini-tts-3-0": {
    "id": "voxtral-mini-tts-3-0",
    "name": "Voxtral TTS 3",
@@ -2860,6 +3084,79 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-20",
+   "recommended_api": "speech"
+  },
+  "voxtral-mini-tts-3-1": {
+   "id": "voxtral-mini-tts-3-1",
+   "name": "Voxtral Mini TTS 3.1",
+   "description": "Expressive multilingual text-to-speech model with voice cloning, voice localization, and realtime streaming",
+   "type": "speech",
+   "family": "voxtral-tts",
+   "canonical_id": "mistral/voxtral-mini-tts-3-1",
+   "status": "beta",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 13,
+      "unit": "character"
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "us"
+        ]
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/pcm",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/opus"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://api.mistral.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/mistral"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-21",
    "recommended_api": "speech"
   },
   "voxtral-mini-tts-latest": {
@@ -3235,6 +3532,79 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-20",
+   "recommended_api": "transcriptions"
+  },
+  "voxtral-small-transcribe-3-1": {
+   "id": "voxtral-small-transcribe-3-1",
+   "name": "Voxtral Small Transcribe 3.1",
+   "description": "Mistral's flagship speech-to-text model for multilingual transcription, diarization, speaker references, and timestamps",
+   "type": "transcription",
+   "family": "voxtral-transcribe",
+   "canonical_id": "mistral/voxtral-small-transcribe-3-1",
+   "status": "beta",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "us"
+        ]
+       }
+      },
+      "factor": {
+       "audio": 1.1
+      }
+     }
+    ],
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.004
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/ogg",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.mistral.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/mistral"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-21",
    "recommended_api": "transcriptions"
   },
   "zai-glm-5-3": {

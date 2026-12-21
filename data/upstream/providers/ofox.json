@@ -6,6 +6,170 @@
   "OFOX_API_KEY"
  ],
  "models": {
+  "alibaba/happywan": {
+   "id": "alibaba/happywan",
+   "name": "HappyWan",
+   "description": "All-in-one video model for generating, editing and extending videos up to 45 seconds",
+   "type": "video",
+   "family": "happywan",
+   "canonical_id": "alibaba/happywan",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.2,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         }
+        },
+        "price": 0.05
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         }
+        },
+        "price": 0.1
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "image/tiff",
+     "image/gif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "video/quicktime"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://api.ofox.ai/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
+   "recommended_api": "videos"
+  },
+  "alibaba/happywan-prime": {
+   "id": "alibaba/happywan-prime",
+   "name": "HappyWan Prime",
+   "description": "Faster HappyWan for generating, editing and extending videos up to 45 seconds",
+   "type": "video",
+   "family": "happywan",
+   "canonical_id": "alibaba/happywan-prime",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.28,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         }
+        },
+        "price": 0.068
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         }
+        },
+        "price": 0.14
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "image/tiff",
+     "image/gif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "video/quicktime"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://api.ofox.ai/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
+   "recommended_api": "videos"
+  },
   "anthropic/claude-fable-5": {
    "id": "anthropic/claude-fable-5",
    "name": "Claude Fable 5",
@@ -1946,6 +2110,117 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-12",
+   "recommended_api": "videos"
+  },
+  "bytedance/seedance-2.6": {
+   "id": "bytedance/seedance-2.6",
+   "name": "Seedance 2.6",
+   "description": "ByteDance multimodal audio-video model with up to 30-second generation, stronger high-motion quality and instruction following, reference inputs, video editing and extension.",
+   "type": "video",
+   "family": "seedance",
+   "canonical_id": "bytedance-seed/seedance-2.6",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "price": 11.865,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 13.02
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4k"
+         }
+        },
+        "price": 5.25
+       },
+       {
+        "when": {
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 7.14
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 7.77
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4k"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 3.255
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "image/gif",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "audio"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://api.ofox.ai/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
    "recommended_api": "videos"
   },
   "deepseek/deepseek-v4-flash-0423": {
@@ -3911,6 +4186,166 @@
    "knowledge": "2026-03",
    "last_updated": "2026-11-12",
    "recommended_api": "generate-content"
+  },
+  "google/gemini-nano-banana-3": {
+   "id": "google/gemini-nano-banana-3",
+   "name": "Nano Banana 3",
+   "description": "Image model for generation and editing with native transparency, layer decomposition, object segmentation, and up to 8K output",
+   "type": "image",
+   "family": "nano-banana",
+   "canonical_id": "google/gemini-nano-banana-3",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 131072,
+    "output": 32768
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "medium",
+      "high"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5
+     },
+     "output": {
+      "price": 7.5
+     }
+    },
+    "image": {
+     "output": {
+      "price": 30
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/svg+xml"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://api.ofox.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
+     }
+    },
+    "generate-content": {
+     "base_url": "https://api.ofox.ai/gemini/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google"
+     }
+    },
+    "chat-completions": {
+     "base_url": "https://api.ofox.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
+   "recommended_api": "images"
+  },
+  "kwaivgi/kling-4.5-preview": {
+   "id": "kwaivgi/kling-4.5-preview",
+   "name": "Kling 4.5 Preview",
+   "description": "Preview of Kling 4.5 that generates 3 to 45 seconds of video with native dialogue, music and sound in one pass, with a 480p draft mode",
+   "type": "video",
+   "family": "kling",
+   "canonical_id": "kuaishou/kling-v4.5-preview",
+   "status": "beta",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.246,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         }
+        },
+        "price": 0.066
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://api.ofox.ai/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-14",
+   "recommended_api": "videos"
   },
   "minimax/minimax-m2.5": {
    "id": "minimax/minimax-m2.5",
@@ -6926,21 +7361,21 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5,
+      "price": 5.25,
       "cache": {
-       "read": 1.25
+       "read": 1.3125
       }
      }
     },
     "image": {
      "input": {
-      "price": 8,
+      "price": 8.4,
       "cache": {
-       "read": 2
+       "read": 2.1
       }
      },
      "output": {
-      "price": 30
+      "price": 31.5
      }
     }
    },
@@ -7003,21 +7438,21 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5,
+      "price": 5.25,
       "cache": {
-       "read": 1.25
+       "read": 1.3125
       }
      }
     },
     "image": {
      "input": {
-      "price": 8,
+      "price": 8.4,
       "cache": {
-       "read": 2
+       "read": 2.1
       }
      },
      "output": {
-      "price": 30
+      "price": 31.5
      }
     }
    },
@@ -8223,6 +8658,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
@@ -8305,6 +8743,9 @@
     "output": 262144
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": false,
     "top_p": true,
@@ -8387,6 +8828,9 @@
     "output": 262144
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": false,
     "top_p": true,
@@ -8470,6 +8914,9 @@
     "output": 32768
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": false,
     "top_p": true,
@@ -8552,6 +8999,9 @@
     "output": 262144
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": false,
     "top_p": true,
@@ -8931,6 +9381,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-01",
    "last_updated": "2026-07-08",
    "recommended_api": "chat-completions"
   },

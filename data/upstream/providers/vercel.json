@@ -4343,7 +4343,7 @@
    },
    "open_weights": false,
    "knowledge": "2025-10",
-   "last_updated": "2025-12-01",
+   "last_updated": "2025-12-02",
    "recommended_api": "chat-completions"
   },
   "amazon/nova-lite": {
@@ -6860,6 +6860,145 @@
    "last_updated": "2026-09-22",
    "recommended_api": "chat-completions"
   },
+  "anthropic/claude-opus-5.6": {
+   "id": "anthropic/claude-opus-5.6",
+   "name": "Claude Opus 5.6",
+   "description": "Claude model for long-running agentic coding and knowledge work",
+   "type": "chat",
+   "family": "claude-opus",
+   "canonical_id": "anthropic/claude-opus-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4,
+      "cache": {
+       "read": 0.2,
+       "write": 5
+      }
+     },
+     "output": {
+      "price": 20
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "search": true,
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
+   "recommended_api": "chat-completions"
+  },
   "anthropic/claude-sonnet-4.5": {
    "id": "anthropic/claude-sonnet-4.5",
    "name": "Claude Sonnet 4.5",
@@ -7452,6 +7591,145 @@
    "last_updated": "2026-09-28",
    "recommended_api": "chat-completions"
   },
+  "anthropic/claude-sonnet-5.6": {
+   "id": "anthropic/claude-sonnet-5.6",
+   "name": "Claude Sonnet 5.6",
+   "description": "Fast Claude model for well-scoped coding, agent, and enterprise workloads",
+   "type": "chat",
+   "family": "claude-sonnet",
+   "canonical_id": "anthropic/claude-sonnet-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2,
+      "cache": {
+       "read": 0.1,
+       "write": 2.5
+      }
+     },
+     "output": {
+      "price": 10
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "search": true,
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
+   "recommended_api": "chat-completions"
+  },
   "assemblyai/stt-3.7": {
    "id": "assemblyai/stt-3.7",
    "name": "STT-3.7",
@@ -7961,6 +8239,14 @@
      "supported": false
     }
    },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "megapixel",
+      "price": 0.06
+     }
+    }
+   },
    "modalities": {
     "input": [
      "text",
@@ -8007,6 +8293,14 @@
     },
     "reasoning": {
      "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "megapixel",
+      "price": 0.014
+     }
     }
    },
    "modalities": {
@@ -8057,6 +8351,14 @@
      "supported": false
     }
    },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "megapixel",
+      "price": 0.015
+     }
+    }
+   },
    "modalities": {
     "input": [
      "text",
@@ -8105,6 +8407,14 @@
      "supported": false
     }
    },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "megapixel",
+      "price": 0.07
+     }
+    }
+   },
    "modalities": {
     "input": [
      "text",
@@ -8151,6 +8461,14 @@
     },
     "reasoning": {
      "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "megapixel",
+      "price": 0.03
+     }
     }
    },
    "modalities": {
@@ -8376,6 +8694,65 @@
     },
     "reasoning": {
      "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.15,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 0.21
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 0.24
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 0.27
+       },
+       {
+        "when": {
+         "quality": {
+          "equals": "draft"
+         }
+        },
+        "price": 0.06
+       },
+       {
+        "when": {
+         "quality": {
+          "equals": "draft"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 0.12
+       }
+      ]
+     }
     }
    },
    "modalities": {
@@ -11070,7 +11447,13 @@
      "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high"
+     ]
     }
    },
    "cost": {
@@ -12614,6 +12997,125 @@
    "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
+  "deepseek/deepseek-v4.1-flash-1214-ultrafast": {
+   "id": "deepseek/deepseek-v4.1-flash-1214-ultrafast",
+   "name": "DeepSeek V4.1 Flash 1214 Ultrafast",
+   "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "max"
+     ],
+     "budget": {
+      "min": 1024
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.375,
+      "cache": {
+       "read": 0.0075
+      }
+     },
+     "output": {
+      "price": 1.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-21",
+   "recommended_api": "chat-completions"
+  },
   "deepseek/deepseek-v4.1-flash-fast": {
    "id": "deepseek/deepseek-v4.1-flash-fast",
    "name": "DeepSeek V4.1 Flash Fast",
@@ -13426,6 +13928,14 @@
      "supported": false
     }
    },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.0065
+     }
+    }
+   },
    "modalities": {
     "input": [
      "audio"
@@ -14220,6 +14730,11 @@
       }
      }
     ],
+    "audio": {
+     "input": {
+      "price": 1
+     }
+    },
     "web_search": {
      "price": 35
     }
@@ -14498,10 +15013,16 @@
          }
         },
         "output": 0.5
-       }
+       },
+       "audio": 0.5
       }
      }
     ],
+    "audio": {
+     "input": {
+      "price": 0.3
+     }
+    },
     "web_search": {
      "price": 35
     }
@@ -14866,10 +15387,16 @@
          }
         },
         "output": 0.5
-       }
+       },
+       "audio": 0.5
       }
      }
     ],
+    "audio": {
+     "input": {
+      "price": 1
+     }
+    },
     "web_search": {
      "price": 14
     }
@@ -14980,7 +15507,12 @@
      "supported": false
     },
     "reasoning": {
-     "supported": false
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
     }
    },
    "cost": {
@@ -15274,10 +15806,16 @@
        }
       },
       "factor": {
-       "text": 0.5
+       "text": 0.5,
+       "audio": 0.5
       }
      }
     ],
+    "audio": {
+     "input": {
+      "price": 0.5
+     }
+    },
     "web_search": {
      "price": 14
     }
@@ -17473,13 +18011,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5.4,
+      "price": 6,
       "cache": {
-       "read": 0.27
+       "read": 0.3
       }
      },
      "output": {
-      "price": 27
+      "price": 30
      }
     },
     "web_search": {
@@ -18460,6 +18998,11 @@
      "output": {
       "price": 9
      }
+    },
+    "audio": {
+     "input": {
+      "price": 1.5
+     }
     }
    },
    "modalities": {
@@ -18730,6 +19273,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -19656,7 +20200,12 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
     }
    },
    "cost": {
@@ -24713,6 +25262,14 @@
      "supported": false
     }
    },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.009
+     }
+    }
+   },
    "modalities": {
     "input": [
      "audio/pcm"
@@ -26482,10 +27039,9 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "none",
       "low",
-      "medium",
-      "high"
+      "high",
+      "max"
      ]
     }
    },
@@ -26598,10 +27154,9 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "none",
       "low",
-      "medium",
-      "high"
+      "high",
+      "max"
      ]
     }
    },
@@ -27931,6 +28486,9 @@
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
+    "service_tier": [
+     "fast"
+    ],
     "tools": {
      "supported": true
     },
@@ -27955,7 +28513,19 @@
      "output": {
       "price": 4
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "fast"
+       }
+      },
+      "factor": {
+       "text": 2
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -32848,7 +33418,7 @@
   },
   "openai/gpt-5.2-pro": {
    "id": "openai/gpt-5.2-pro",
-   "name": "GPT 5.2 ",
+   "name": "GPT-5.2 Pro",
    "description": "Higher-accuracy GPT-5.2 variant for tougher reasoning and review workflows",
    "type": "chat",
    "family": "gpt-pro",
@@ -40656,6 +41226,7 @@
    },
    "modalities": {
     "input": [
+     "text",
      "audio/pcm",
      "audio/pcmu",
      "audio/pcma"
@@ -41824,7 +42395,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
      "supported": true,
@@ -41874,11 +42445,7 @@
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
      },
      "capabilities": {
-      "system_updates": true,
-      "tools": {
-       "updates": [],
-       "async": false
-      }
+      "system_updates": true
      }
     },
     "responses": {
@@ -41886,12 +42453,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/open-responses",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
      }
     },
     "messages": {
@@ -41899,12 +42460,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
      }
     }
    },
@@ -45507,6 +46062,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-01",
    "last_updated": "2026-07-08",
    "recommended_api": "chat-completions"
   },
@@ -46263,8 +46819,8 @@
    "canonical_id": "xai/grok-tts",
    "release_date": "2026-03-16",
    "limit": {
-    "context": 15000,
-    "output": 15000
+    "context": 60000,
+    "output": 0
    },
    "capabilities": {
     "temperature": false,
@@ -46897,10 +47453,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0
+      "price": 0.05,
+      "cache": {
+       "read": 0.005
+      }
      },
      "output": {
-      "price": 0
+      "price": 0.25
      }
     }
    },
@@ -46979,6 +47538,120 @@
    "last_updated": "2026-12-02",
    "recommended_api": "chat-completions"
   },
+  "subquadratic/subq-savant-1.5": {
+   "id": "subquadratic/subq-savant-1.5",
+   "name": "SubQ Savant 1.5",
+   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
+   "type": "chat",
+   "family": "subq-savant",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 4194304,
+    "output": 4194304
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05,
+      "cache": {
+       "read": 0.005
+      }
+     },
+     "output": {
+      "price": 0.25
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-21",
+   "recommended_api": "chat-completions"
+  },
   "subquadratic/subq-snap-1.3": {
    "id": "subquadratic/subq-snap-1.3",
    "name": "SubQ Snap 1.3",
@@ -47006,7 +47679,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0
+      "price": 0.02
      },
      "output": {
       "price": 0
@@ -48175,6 +48848,24 @@
      "supported": false
     }
    },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.092,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "4k"
+         }
+        },
+        "price": 0.201
+       }
+      ]
+     }
+    }
+   },
    "modalities": {
     "input": [
      "text",
@@ -48221,6 +48912,72 @@
     },
     "reasoning": {
      "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.08,
+      "overrides": [
+       {
+        "when": {
+         "megapixels": {
+          "gt": 8
+         }
+        },
+        "price": 0.16
+       },
+       {
+        "when": {
+         "megapixels": {
+          "gt": 16
+         }
+        },
+        "price": 0.24
+       },
+       {
+        "when": {
+         "megapixels": {
+          "gt": 24
+         }
+        },
+        "price": 0.32
+       },
+       {
+        "when": {
+         "megapixels": {
+          "gt": 32
+         }
+        },
+        "price": 0.4
+       },
+       {
+        "when": {
+         "megapixels": {
+          "gt": 40
+         }
+        },
+        "price": 0.56
+       },
+       {
+        "when": {
+         "megapixels": {
+          "gt": 50
+         }
+        },
+        "price": 0.64
+       },
+       {
+        "when": {
+         "megapixels": {
+          "gt": 64
+         }
+        },
+        "price": 1.04
+       }
+      ]
+     }
     }
    },
    "modalities": {

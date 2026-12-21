@@ -7794,6 +7794,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -14019,6 +14020,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-01",
    "last_updated": "2026-07-08",
    "recommended_api": "chat-completions"
   },
@@ -17237,71 +17239,6 @@
    "open_weights": true,
    "knowledge": "2025-06",
    "last_updated": "2026-03-11",
-   "recommended_api": "chat-completions"
-  },
-  "nvidia-nemotron-3-ultra": {
-   "id": "nvidia-nemotron-3-ultra",
-   "name": "Nemotron 3 Ultra 550B A55B",
-   "description": "Largest Nemotron 3 model for maximum open-weight reasoning and agent accuracy",
-   "type": "chat",
-   "family": "nemotron-ultra",
-   "canonical_id": "nvidia/nemotron-3-ultra-550b-a55b",
-   "release_date": "2026-06-04",
-   "limit": {
-    "context": 262144,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": true,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.5
-     },
-     "output": {
-      "price": 2.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://router.requesty.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-09",
-   "last_updated": "2026-06-04",
    "recommended_api": "chat-completions"
   },
   "qwen3.5-27b": {

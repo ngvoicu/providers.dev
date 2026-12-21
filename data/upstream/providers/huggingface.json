@@ -1008,6 +1008,7 @@
     "temperature": true,
     "top_k": false,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -1411,6 +1412,100 @@
    "open_weights": true,
    "knowledge": "2024-08-31",
    "last_updated": "2025-08-26",
+   "recommended_api": "chat-completions"
+  },
+  "PrimeIntellect/INTELLECT-4": {
+   "id": "PrimeIntellect/INTELLECT-4",
+   "name": "INTELLECT-4",
+   "description": "Open-weight 284B-A13B MoE recursive language model from Prime Intellect for long-horizon agentic work, coding, and tool use",
+   "type": "chat",
+   "family": "intellect",
+   "canonical_id": "prime-intellect/intellect-4",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1,
+      "cache": {
+       "read": 0.01
+      }
+     },
+     "output": {
+      "price": 0.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-18",
    "recommended_api": "chat-completions"
   },
   "Qwen/Qwen2.5-72B-Instruct": {
@@ -2221,6 +2316,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -2370,7 +2466,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.01
+      "price": 0.02
      },
      "output": {
       "price": 0
@@ -2472,6 +2568,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -2996,6 +3093,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -3106,13 +3204,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.073,
       "cache": {
-       "read": 0.0765
+       "read": 0.066
       }
      },
      "output": {
-      "price": 0.125
+      "price": 0.108
      }
     }
    },
@@ -3884,6 +3982,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -3995,13 +4094,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.35,
+      "price": 0.25,
       "cache": {
-       "read": 0.06
+       "read": 0.05
       }
      },
      "output": {
-      "price": 0.28
+      "price": 0.8
      }
     }
    },
@@ -4163,6 +4262,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -4315,6 +4415,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -4472,6 +4573,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -4854,13 +4956,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.881228,
+      "price": 0.82655,
       "cache": {
        "read": 0.2
       }
      },
      "output": {
-      "price": 1.5082
+      "price": 1.544
      }
     }
    },
@@ -5704,13 +5806,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05625,
+      "price": 0.08,
       "cache": {
-       "read": 0.028125
+       "read": 0.045
       }
      },
      "output": {
-      "price": 0.16875
+      "price": 0.22
      }
     }
    },
@@ -5759,6 +5861,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -7339,6 +7442,7 @@
     "temperature": true,
     "top_k": false,
     "top_p": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -7370,16 +7474,7 @@
      "image/webp",
      "image/bmp",
      "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp"
+     "image/heif"
     ],
     "output": [
      "text"
@@ -7441,6 +7536,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -9189,6 +9285,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -9346,6 +9443,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -9429,6 +9527,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {

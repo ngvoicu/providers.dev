@@ -472,7 +472,13 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high"
+     ]
     }
    },
    "cost": {
@@ -541,6 +547,86 @@
    "last_updated": "2026-02-14",
    "recommended_api": "chat-completions"
   },
+  "ByteDance/Seedream-5.5": {
+   "id": "ByteDance/Seedream-5.5",
+   "name": "Seedream 5.5",
+   "description": "Image generation and multi-turn editing model with native RGBA output and layer decomposition",
+   "type": "image",
+   "family": "seedream",
+   "canonical_id": "bytedance-seed/seedream-5.5",
+   "release_date": "2026-11-09",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "input": {
+      "unit": "image",
+      "price": 0.0092
+     },
+     "output": {
+      "unit": "image",
+      "price": 0.04025,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "in": [
+           "1K",
+           "1.5K"
+          ]
+         }
+        },
+        "price": 0.023
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "image/gif",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "image/png",
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepinfra",
+      "opencodeai": "@opencode/ai/providers/deepinfra/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-09",
+   "recommended_api": "images"
+  },
   "Cloudflare/clef": {
    "id": "Cloudflare/clef",
    "name": "Clef",
@@ -603,6 +689,95 @@
    "last_updated": "2026-10-01",
    "recommended_api": "systemone"
   },
+  "Lightricks/LTX-2.3-Pro": {
+   "id": "Lightricks/LTX-2.3-Pro",
+   "name": "LTX-2.3 Pro",
+   "description": "Lightricks video model with synchronized audio, up to 4K, for text, image and audio to video and video retakes",
+   "type": "video",
+   "family": "ltx",
+   "canonical_id": "lightricks/ltx-2.3-pro",
+   "release_date": "2026-03-05",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.08,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "in": [
+           "1280x720",
+           "720x1280"
+          ]
+         }
+        },
+        "price": 0.04
+       },
+       {
+        "when": {
+         "resolution": {
+          "in": [
+           "2560x1440",
+           "1440x2560"
+          ]
+         }
+        },
+        "price": 0.16
+       },
+       {
+        "when": {
+         "resolution": {
+          "in": [
+           "3840x2160",
+           "2160x3840"
+          ]
+         }
+        },
+        "price": 0.32
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-03-05",
+   "recommended_api": "videos"
+  },
   "MiniMaxAI/MiniMax-M3": {
    "id": "MiniMaxAI/MiniMax-M3",
    "name": "MiniMax-M3",
@@ -613,7 +788,7 @@
    "release_date": "2026-06-01",
    "limit": {
     "context": 524288,
-    "output": 524288
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -1180,7 +1355,7 @@
    "release_date": "2025-07-22",
    "limit": {
     "context": 262144,
-    "output": 66536
+    "output": 65536
    },
    "capabilities": {
     "cache": {
@@ -2208,7 +2383,7 @@
    "release_date": "2026-04-17",
    "limit": {
     "context": 262144,
-    "output": 81920
+    "output": 65536
    },
    "capabilities": {
     "cache": {
@@ -2943,6 +3118,111 @@
    "last_updated": "2026-11-18",
    "recommended_api": "chat-completions"
   },
+  "Wan-AI/HappyWan": {
+   "id": "Wan-AI/HappyWan",
+   "name": "HappyWan",
+   "description": "All-in-one video model for generating, editing and extending videos up to 45 seconds",
+   "type": "video",
+   "family": "happywan",
+   "canonical_id": "alibaba/happywan",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "input": {
+      "unit": "second",
+      "price": 0.168,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.0408
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "720P"
+         }
+        },
+        "price": 0.084
+       }
+      ]
+     },
+     "output": {
+      "unit": "second",
+      "price": 0.28,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.068
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "720P"
+         }
+        },
+        "price": 0.14
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "image/tiff",
+     "image/gif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "video/quicktime"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://api.deepinfra.com/v1/inference",
+     "path": "/Wan-AI/HappyWan",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
+   "recommended_api": "videos"
+  },
   "XiaomiMiMo/MiMo-V2.6-Flash": {
    "id": "XiaomiMiMo/MiMo-V2.6-Flash",
    "name": "MiMo-V2.6-Flash",
@@ -3199,7 +3479,7 @@
    "release_date": "2025-05-28",
    "limit": {
     "context": 163840,
-    "output": 64000
+    "output": 32768
    },
    "capabilities": {
     "cache": {
@@ -3534,7 +3814,7 @@
    "release_date": "2026-04-24",
    "limit": {
     "context": 1048576,
-    "output": 16384
+    "output": 384000
    },
    "capabilities": {
     "cache": {
@@ -3748,7 +4028,7 @@
    "release_date": "2026-08-21",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 262144
    },
    "capabilities": {
     "cache": {
@@ -3850,7 +4130,7 @@
    "release_date": "2026-04-24",
    "limit": {
     "context": 1048576,
-    "output": 16384
+    "output": 384000
    },
    "capabilities": {
     "cache": {
@@ -4736,6 +5016,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -6632,7 +6913,7 @@
    "release_date": "2026-06-04",
    "limit": {
     "context": 262144,
-    "output": 128000
+    "output": 16384
    },
    "capabilities": {
     "cache": {
@@ -6800,7 +7081,7 @@
    "release_date": "2026-08-11",
    "limit": {
     "context": 262144,
-    "output": 262144
+    "output": 32768
    },
    "capabilities": {
     "cache": {
@@ -7295,6 +7576,59 @@
    "last_updated": "2026-10-19",
    "recommended_api": "embeddings"
   },
+  "nvidia/Nemotron-3.5-Rerank-8B-BF16": {
+   "id": "nvidia/Nemotron-3.5-Rerank-8B-BF16",
+   "name": "Nemotron 3.5 Rerank 8B",
+   "description": "Multimodal reranking model that scores text or document-image passages against a query",
+   "type": "reranking",
+   "family": "nemotron-rerank",
+   "canonical_id": "nvidia/nemotron-3.5-rerank-8b",
+   "release_date": "2026-10-20",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg"
+    ],
+    "output": [
+     "reranking"
+    ]
+   },
+   "api": {
+    "rerank": {
+     "base_url": "https://api.deepinfra.com/v1/inference",
+     "path": "/nvidia/Nemotron-3.5-Rerank-8B-BF16",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-20",
+   "recommended_api": "rerank"
+  },
   "nvidia/llama-nemotron-embed-vl-1b-v2": {
    "id": "nvidia/llama-nemotron-embed-vl-1b-v2",
    "name": "Llama Nemotron Embed VL 1B v2",
@@ -7505,7 +7839,7 @@
    "release_date": "2025-08-05",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -8660,7 +8994,7 @@
    "release_date": "2025-12-22",
    "limit": {
     "context": 202752,
-    "output": 16384
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -8748,7 +9082,7 @@
    "release_date": "2026-06-16",
    "limit": {
     "context": 1048576,
-    "output": 32768
+    "output": 131072
    },
    "capabilities": {
     "cache": {

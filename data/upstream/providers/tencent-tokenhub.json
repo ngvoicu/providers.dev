@@ -52,6 +52,9 @@
      "output": {
       "price": 3.48
      }
+    },
+    "web_search": {
+     "price": 1.68
     }
    },
    "modalities": {
@@ -175,9 +178,14 @@
         }
        ]
       },
-      "factor": 2
+      "factor": {
+       "text": 2
+      }
      }
-    ]
+    ],
+    "web_search": {
+     "price": 1.68
+    }
    },
    "modalities": {
     "input": [
@@ -299,9 +307,14 @@
         }
        ]
       },
-      "factor": 2
+      "factor": {
+       "text": 2
+      }
      }
-    ]
+    ],
+    "web_search": {
+     "price": 1.68
+    }
    },
    "modalities": {
     "input": [
@@ -428,9 +441,14 @@
         }
        ]
       },
-      "factor": 2
+      "factor": {
+       "text": 2
+      }
      }
-    ]
+    ],
+    "web_search": {
+     "price": 1.68
+    }
    },
    "modalities": {
     "input": [
@@ -557,9 +575,14 @@
         }
        ]
       },
-      "factor": 2
+      "factor": {
+       "text": 2
+      }
      }
-    ]
+    ],
+    "web_search": {
+     "price": 1.68
+    }
    },
    "modalities": {
     "input": [
@@ -1100,6 +1123,9 @@
      "output": {
       "price": 4.4
      }
+    },
+    "web_search": {
+     "price": 1.68
     }
    },
    "modalities": {
@@ -1177,6 +1203,9 @@
      "output": {
       "price": 0.5
      }
+    },
+    "web_search": {
+     "price": 1.68
     }
    },
    "modalities": {
@@ -1341,6 +1370,9 @@
      "output": {
       "price": 4.4
      }
+    },
+    "web_search": {
+     "price": 1.68
     }
    },
    "modalities": {
@@ -1595,6 +1627,9 @@
      "output": {
       "price": 0.528
      }
+    },
+    "web_search": {
+     "price": 1.68
     }
    },
    "modalities": {
@@ -1696,9 +1731,14 @@
         }
        }
       },
-      "factor": 0.5
+      "factor": {
+       "text": 0.5
+      }
      }
-    ]
+    ],
+    "web_search": {
+     "price": 1.68
+    }
    },
    "modalities": {
     "input": [
@@ -1779,6 +1819,9 @@
      "output": {
       "price": 0.281
      }
+    },
+    "web_search": {
+     "price": 1.68
     }
    },
    "modalities": {
@@ -2324,6 +2367,9 @@
      "output": {
       "price": 10
      }
+    },
+    "web_search": {
+     "price": 1.68
     }
    },
    "modalities": {

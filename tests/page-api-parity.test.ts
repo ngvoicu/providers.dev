@@ -152,6 +152,68 @@ describe("the page and the API on a fixture's publication", () => {
     });
   });
 
+  it("checks a wrapped weekly off-peak window across all seven days and detects a changed context rate inside and outside it", () => {
+    const summary = [...data.summaries.values()].find((one) => one.access === "api")!;
+    const ref = summary.ref;
+    const model = structuredClone(data.catalog[summary.provider]!.models[summary.model]!);
+    (model[NS] as unknown as ModelExtension).pricing = pricingOf({
+      cost: {
+        text: {
+          input: {
+            price: 0.33,
+            cache: { read: 0.009 },
+            overrides: [{ when: { context: { gt: 262144 } }, cache: { read: 0.036 } }],
+          },
+          output: { price: 1.32 },
+        },
+        multipliers: [{
+          when: {
+            any: [
+              { utc_days: { in: ["fri", "sat"] } },
+              { all: [{ utc_days: { in: ["thu"] } }, { utc_hours: { gte: "23:00" } }] },
+              { all: [{ utc_days: { in: ["sun"] } }, { utc_hours: { lt: "23:00" } }] },
+            ],
+          },
+          factor: 0.5,
+        }],
+      },
+    }, "api", null, []);
+    const fresh = summarize(summary.provider, model, summary.shard, data.options.generatedAt);
+    const page = { ...summary, pricing: fresh.pricing, price_in: fresh.price_in, price_out: fresh.price_out, price_at_publication: fresh.price_at_publication };
+    const tables = pageTables({ [summary.provider]: { models: { [summary.model]: model } } } as unknown as Catalog, data.options.generatedAt, "fixture");
+    const served = data.readings.find((one) => one.provider === summary.provider)!;
+    const reading: Reading = { ...served.readings.find((one) => !one.listing_only && one.model === summary.model)!, price: tables.pricing.get(ref)!.price };
+    const html = data.options.page(page, reading)!;
+
+    // Context rate checked inside and outside the Thu 23:00–Sun 23:00 UTC off-peak window.
+    const mutatedContext = html.replace("$0.036", "$0.037");
+    expect(mutatedContext).not.toBe(html);
+    let expectedFigures: number | null = null;
+    for (const at of ["2026-12-10T22:59:00Z", "2026-12-10T23:00:00Z", "2026-12-13T22:59:00Z", "2026-12-13T23:00:00Z"]) {
+      let count = 0;
+      expect(renderedPriceDifferences(html, page, reading, [], at, () => void (count += 1)), at).toEqual([]);
+      const found = renderedPriceDifferences(mutatedContext, page, reading, [], at, () => {});
+      expect(found, at).toEqual([{ field: expect.stringContaining('rendered conditional rate "Context above 262,144 tokens" Cache read'), page: "0.037", api: "0.036" }]);
+      expectedFigures ??= count;
+      expect(count, at).toBe(expectedFigures);
+    }
+
+    // Wrapped weekly off-peak rate checked at every UTC boundary across all seven days.
+    const mutatedPage = structuredClone(page);
+    const offPeak = mutatedPage.pricing.rules!.find(({ period }) => period === "off_peak")!;
+    const input = offPeak.resulting_rates!.find(({ meter }) => meter === "text.input")!;
+    expect(input.amount).toBe(0.165);
+    input.amount = 88;
+    const mutatedHtml = data.options.page(mutatedPage, reading)!;
+    for (let day = 0; day < 7; day += 1) {
+      for (const minute of [0, 1, 1379, 1380, 1381, 1439]) {
+        const at = new Date(Date.UTC(2026, 11, 12 + day, 0, minute)).toISOString();
+        const found = renderedPriceDifferences(mutatedHtml, mutatedPage, reading, [], at, () => {});
+        expect(found, at).toEqual([{ field: expect.stringContaining('conditional rate "Thu 23:00–Sun 23:00 UTC" Input'), page: "88", api: "0.165" }]);
+      }
+    }
+  });
+
   it("finds a hard-coded lifetime the page does not show, a lifetime from pi.dev, a limit with no label and a price of another source", () => {
     const [provider] = data.readings.filter((one) => one.readings.some((reading) => !reading.listing_only && expandCache(reading.cache).short_profile !== null));
     const reading = provider!.readings.find((one) => !one.listing_only && expandCache(one.cache).short_profile !== null)!;
@@ -372,7 +434,6 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
 
     it.each([
       ["huawei-maas/glm-5.1", 0.629685, "From 13:00 UTC"],
-      ["nodecode/nodecode-cyber-v1", 0.165, "Thu 23:00–Sun 23:00 UTC"],
     ] as const)("checks the wrapped off-peak input price for %s at every published UTC edge on all seven days", (ref, rate, label) => {
       const summary = structuredClone(data.summaries.get(ref)!);
       const rule = summary.pricing.rules!.find(({ period }) => period === "off_peak")!;
@@ -610,11 +671,6 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
         ref: "huawei-maas/glm-5.1", rate: "1.1994", changed: "1.2994", figures: 19,
         field: 'rendered conditional rate "Context of 32,000 tokens or more" Input',
         times: ["2026-12-12T12:59:00Z", "2026-12-12T13:00:00Z", "2026-12-12T23:59:00Z", "2026-12-13T00:00:00Z"],
-      },
-      {
-        ref: "nodecode/nodecode-cyber-v1", rate: "0.036", changed: "0.037", figures: 17,
-        field: 'rendered conditional rate "Context above 262,144 tokens" Cache read',
-        times: ["2026-12-10T22:59:00Z", "2026-12-10T23:00:00Z", "2026-12-13T22:59:00Z", "2026-12-13T23:00:00Z"],
       },
     ])("detects a changed context rate for $ref inside and outside off-peak hours", ({ ref, rate, changed, figures, field, times }) => {
       const summary = data.summaries.get(ref)!;

@@ -21,7 +21,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -93,7 +93,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -164,7 +164,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -248,7 +248,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -332,7 +332,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -400,6 +400,79 @@
    "knowledge": "2025-05",
    "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
+  },
+  "doubao-embedding-vision": {
+   "id": "doubao-embedding-vision",
+   "name": "Doubao Embedding Vision",
+   "description": "ByteDance Seed1.6-Embedding multimodal embedding model for mixed text, image, and video input, with 2,048 or 1,024 dimensions and multi-vector output",
+   "type": "embedding",
+   "family": "seed-embedding",
+   "canonical_id": "bytedance-seed/doubao-embedding-vision",
+   "release_date": "2024-12-15",
+   "limit": {
+    "context": 131072,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     }
+    },
+    "image": {
+     "input": {
+      "price": 0
+     }
+    },
+    "video": {
+     "input": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "image/x-icon",
+     "image/x-icns",
+     "image/sgi",
+     "image/jp2",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/quicktime"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://ark.cn-beijing.volces.com/api/coding/v3",
+     "path": "/embeddings/multimodal",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-12-15",
+   "recommended_api": "embeddings"
   },
   "doubao-seed-2.0-mini": {
    "id": "doubao-seed-2.0-mini",
@@ -777,7 +850,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -852,7 +925,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -932,7 +1005,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,

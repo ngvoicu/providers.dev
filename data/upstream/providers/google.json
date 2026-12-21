@@ -903,6 +903,9 @@
      "input": {
       "price": 3
      }
+    },
+    "web_search": {
+     "price": 35
     }
    },
    "modalities": {
@@ -3561,6 +3564,7 @@
        ],
        "strict": true,
        "updates": [],
+       "search": true,
        "async": false
       }
      }
@@ -4083,6 +4087,7 @@
        ],
        "strict": true,
        "updates": [],
+       "search": true,
        "async": false
       }
      }
@@ -4127,7 +4132,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5
+      "price": 1
      }
     },
     "multipliers": [
@@ -4150,10 +4155,10 @@
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
-      "factor": 2
+      "factor": 0.5
      },
      {
       "when": {
@@ -4169,7 +4174,7 @@
     ],
     "audio": {
      "output": {
-      "price": 6
+      "price": 12
      }
     }
    },
@@ -4238,7 +4243,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5
+      "price": 1
      }
     },
     "multipliers": [
@@ -4261,10 +4266,10 @@
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
-      "factor": 2
+      "factor": 0.5
      },
      {
       "when": {
@@ -4280,7 +4285,7 @@
     ],
     "audio": {
      "output": {
-      "price": 9
+      "price": 18
      }
     }
    },
@@ -4988,6 +4993,7 @@
         "remove",
         "replace"
        ],
+       "search": true,
        "async": false
       }
      }
@@ -5239,6 +5245,7 @@
         "remove",
         "replace"
        ],
+       "search": true,
        "async": false
       }
      }
@@ -5647,6 +5654,7 @@
         "remove",
         "replace"
        ],
+       "search": true,
        "async": false
       }
      }
@@ -5881,7 +5889,7 @@
      "text"
     ],
     "output": [
-     "text"
+     "embedding"
     ]
    },
    "api": {
@@ -6262,6 +6270,7 @@
        ],
        "strict": true,
        "updates": [],
+       "search": true,
        "async": false
       }
      }
@@ -6766,6 +6775,7 @@
         "remove",
         "replace"
        ],
+       "search": true,
        "async": false
       }
      }
@@ -7678,26 +7688,26 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 2,
       "cache": {
-       "read": 0.1,
-       "storage": 0.5
+       "read": 0.2,
+       "storage": 1
       }
      },
      "output": {
-      "price": 5
+      "price": 10
      }
     },
     "multipliers": [
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
       "factor": {
-       "text": 2,
-       "audio": 2
+       "text": 0.5,
+       "audio": 0.5
       }
      },
      {
@@ -7729,10 +7739,10 @@
     ],
     "audio": {
      "input": {
-      "price": 1,
+      "price": 2,
       "cache": {
-       "read": 0.1,
-       "storage": 0.5
+       "read": 0.2,
+       "storage": 1
       }
      }
     },
@@ -7838,6 +7848,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-07-30",
    "recommended_api": "interactions"
   },
@@ -7872,28 +7883,28 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1
+      "price": 2
      },
      "output": {
-      "price": 5
+      "price": 10
      }
     },
     "multipliers": [
      {
       "when": {
        "date": {
-        "gte": "2027-01-01"
+        "lt": "2027-01-01"
        }
       },
       "factor": {
-       "text": 2,
-       "audio": 2
+       "text": 0.5,
+       "audio": 0.5
       }
      }
     ],
     "audio": {
      "input": {
-      "price": 1
+      "price": 2
      }
     },
     "web_search": {
@@ -7926,6 +7937,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-07-30",
    "recommended_api": "bidi-generate-content"
   },
@@ -8182,6 +8194,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "interactions"
   },
@@ -8314,9 +8327,11 @@
     "output": 65536
    },
    "capabilities": {
+    "cache": false,
     "temperature": false,
     "top_k": false,
     "top_p": false,
+    "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {

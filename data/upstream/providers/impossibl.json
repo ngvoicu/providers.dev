@@ -5256,6 +5256,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-01",
    "last_updated": "2026-07-08",
    "recommended_api": "chat-completions"
   },

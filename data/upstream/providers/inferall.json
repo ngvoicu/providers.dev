@@ -59,7 +59,8 @@
     "chat-completions": {
      "base_url": "https://api.inferall.ai/v1",
      "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible"
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
      },
      "capabilities": {
       "tools": {
@@ -126,7 +127,8 @@
     "chat-completions": {
      "base_url": "https://api.inferall.ai/v1",
      "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible"
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
      },
      "capabilities": {
       "tools": {
@@ -196,7 +198,8 @@
     "chat-completions": {
      "base_url": "https://api.inferall.ai/v1",
      "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible"
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
      },
      "capabilities": {
       "tools": {

@@ -139,7 +139,7 @@
    },
    "open_weights": false,
    "knowledge": "2025-10",
-   "last_updated": "2025-12-01",
+   "last_updated": "2025-12-02",
    "recommended_api": "chat-completions"
   },
   "amazon/nova-lite": {
@@ -5872,6 +5872,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -15561,6 +15562,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-01",
    "last_updated": "2026-07-08",
    "recommended_api": "chat-completions"
   },

@@ -1177,6 +1177,7 @@
     "temperature": true,
     "top_k": false,
     "top_p": true,
+    "structured_output": true,
     "stream_usage": true,
     "system_updates": true,
     "effort_updates": false,
@@ -1491,6 +1492,7 @@
     "temperature": true,
     "top_k": false,
     "top_p": true,
+    "structured_output": true,
     "stream_usage": true,
     "system_updates": true,
     "effort_updates": false,
@@ -2802,6 +2804,9 @@
      "output": {
       "price": 3.851
      }
+    },
+    "web_search": {
+     "price": 0.573411
     }
    },
    "modalities": {
@@ -4156,6 +4161,7 @@
     "temperature": false,
     "top_k": false,
     "top_p": false,
+    "structured_output": true,
     "stream_usage": true,
     "system_updates": true,
     "effort_updates": false,
@@ -6121,11 +6127,23 @@
     "cache": {
      "implicit": {
       "min_tokens": 1024
+     },
+     "explicit": {
+      "ttl": [
+       "5m"
+      ],
+      "min_tokens": 1024,
+      "max_breakpoints": 4,
+      "targets": [
+       "system",
+       "messages"
+      ]
      }
     },
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "stream_usage": true,
     "system_updates": true,
     "effort_updates": false,
@@ -6139,11 +6157,21 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.115
+      "price": 0.115,
+      "cache": {
+       "read": 0.023,
+       "explicit": {
+        "read": 0.0115,
+        "write": 0.144
+       }
+      }
      },
      "output": {
       "price": 0.287
      }
+    },
+    "web_search": {
+     "price": 0.573411
     }
    },
    "modalities": {
@@ -10403,8 +10431,7 @@
       "type": "effort",
       "value": "high"
      }
-    },
-    "batch": true
+    }
    },
    "cost": {
     "text": {
@@ -10425,18 +10452,6 @@
       "price": 0.359633
      }
     },
-    "multipliers": [
-     {
-      "when": {
-       "batch": {
-        "equals": true
-       }
-      },
-      "factor": {
-       "text": 0.5
-      }
-     }
-    ],
     "web_search": {
      "price": 0.573411
     }

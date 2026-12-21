@@ -54,7 +54,19 @@
      "output": {
       "price": 0.6
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.25
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -84,6 +96,9 @@
        "updates": [],
        "async": false
       }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
      }
     }
    },
@@ -207,7 +222,19 @@
      "output": {
       "price": 1.2
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.25
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -291,7 +318,19 @@
      "output": {
       "price": 1.2
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.25
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -597,7 +636,19 @@
      "output": {
       "price": 0.96
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.25
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -1108,7 +1159,19 @@
      "output": {
       "price": 15
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.25
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -1194,7 +1257,19 @@
      "output": {
       "price": 10
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.25
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -1783,7 +1858,19 @@
      "output": {
       "price": 3.96
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.25
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -1888,7 +1975,19 @@
      "output": {
       "price": 0.5
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.25
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [

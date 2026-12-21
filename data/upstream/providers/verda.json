@@ -271,52 +271,7 @@
      "output": {
       "price": 4.4
      }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "all": [
-        {
-         "any": [
-          {
-           "date": {
-            "gt": "2026-12-02"
-           }
-          },
-          {
-           "date": {
-            "equals": "2026-12-02"
-           },
-           "utc_hours": {
-            "gte": "04:00"
-           }
-          }
-         ]
-        },
-        {
-         "any": [
-          {
-           "date": {
-            "lt": "2026-12-15"
-           }
-          },
-          {
-           "date": {
-            "equals": "2026-12-15"
-           },
-           "utc_hours": {
-            "lt": "21:59"
-           }
-          }
-         ]
-        }
-       ]
-      },
-      "factor": {
-       "text": 0.7
-      }
-     }
-    ]
+    }
    },
    "modalities": {
     "input": [

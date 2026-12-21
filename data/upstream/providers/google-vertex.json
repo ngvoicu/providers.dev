@@ -1406,6 +1406,156 @@
    "last_updated": "2026-09-22",
    "recommended_api": "messages"
   },
+  "claude-opus-5-6@default": {
+   "id": "claude-opus-5-6@default",
+   "name": "Claude Opus 5.6",
+   "description": "Claude model for long-running agentic coding and knowledge work",
+   "type": "chat",
+   "family": "claude-opus",
+   "canonical_id": "anthropic/claude-opus-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": true,
+    "service_tier": [
+     "fast"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4,
+      "cache": {
+       "read": 0.2,
+       "write": {
+        "5m": 5,
+        "1h": 8
+       }
+      }
+     },
+     "output": {
+      "price": 20
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "not": {
+        "region": {
+         "equals": "global"
+        }
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "fast"
+       }
+      },
+      "factor": {
+       "text": 2
+      }
+     }
+    ],
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/anthropic/models",
+     "sdk": {
+      "aisdk": "@ai-sdk/google-vertex/anthropic",
+      "opencodeai": "@opencode/ai/providers/google-vertex/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "strict": true,
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
+       "async": true
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
+   "recommended_api": "messages",
+   "experimental": {
+    "modes": {
+     "fast": {
+      "body": {
+       "speed": "fast"
+      }
+     }
+    }
+   }
+  },
   "claude-opus-5@default": {
    "id": "claude-opus-5@default",
    "name": "Claude Opus 5",
@@ -1811,6 +1961,145 @@
    "open_weights": false,
    "knowledge": "2026-06",
    "last_updated": "2026-09-28",
+   "recommended_api": "messages"
+  },
+  "claude-sonnet-5-6@default": {
+   "id": "claude-sonnet-5-6@default",
+   "name": "Claude Sonnet 5.6",
+   "description": "Fast Claude model for well-scoped coding, agent, and enterprise workloads",
+   "type": "chat",
+   "family": "claude-sonnet",
+   "canonical_id": "anthropic/claude-sonnet-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": true,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2,
+      "cache": {
+       "read": 0.1,
+       "write": {
+        "5m": 2.5,
+        "1h": 4
+       }
+      }
+     },
+     "output": {
+      "price": 10
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "not": {
+        "region": {
+         "equals": "global"
+        }
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/anthropic/models",
+     "sdk": {
+      "aisdk": "@ai-sdk/google-vertex/anthropic",
+      "opencodeai": "@opencode/ai/providers/google-vertex/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "strict": true,
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
+       "async": true
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
    "recommended_api": "messages"
   },
   "claude-sonnet-5@default": {
@@ -4650,6 +4939,7 @@
        ],
        "strict": true,
        "updates": [],
+       "search": true,
        "async": false
       }
      }
@@ -4939,6 +5229,7 @@
        ],
        "strict": true,
        "updates": [],
+       "search": true,
        "async": false
       }
      }
@@ -5228,6 +5519,7 @@
        ],
        "strict": true,
        "updates": [],
+       "search": true,
        "async": false
       }
      }
@@ -5655,6 +5947,7 @@
         "remove",
         "replace"
        ],
+       "search": true,
        "async": false
       }
      }
@@ -5846,6 +6139,7 @@
         "remove",
         "replace"
        ],
+       "search": true,
        "async": false
       }
      }
@@ -6066,6 +6360,7 @@
         "remove",
         "replace"
        ],
+       "search": true,
        "async": false
       }
      }
@@ -6345,6 +6640,7 @@
         "remove",
         "replace"
        ],
+       "search": true,
        "async": false
       }
      }
@@ -6884,6 +7180,12 @@
       "aisdk": "@ai-sdk/google-vertex",
       "opencodeai": "@opencode/ai/providers/google-vertex/gemini"
      }
+    },
+    "interactions": {
+     "base_url": "https://aiplatform.googleapis.com/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/global",
+     "sdk": {
+      "aisdk": "@ai-sdk/google-vertex"
+     }
     }
    },
    "open_weights": false,
@@ -6979,8 +7281,7 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": true,
-     "explicit": true
+     "implicit": true
     },
     "temperature": true,
     "top_k": true,
@@ -7025,10 +7326,19 @@
        }
       },
       "factor": {
-       "text": 0.5
+       "text": 0.5,
+       "audio": 0.5
       }
      }
     ],
+    "audio": {
+     "input": {
+      "price": 2,
+      "cache": {
+       "read": 0.2
+      }
+     }
+    },
     "web_search": {
      "price": 14
     }
@@ -7091,6 +7401,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-07-30",
    "recommended_api": "generate-content"
   },
@@ -7180,6 +7491,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-07-30",
    "recommended_api": "bidi-generate-content"
   },
@@ -7251,6 +7563,12 @@
      "sdk": {
       "aisdk": "@ai-sdk/google-vertex",
       "opencodeai": "@opencode/ai/providers/google-vertex/transcriptions"
+     }
+    },
+    "interactions": {
+     "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}",
+     "sdk": {
+      "aisdk": "@ai-sdk/google-vertex"
      }
     }
    },
@@ -7398,6 +7716,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },

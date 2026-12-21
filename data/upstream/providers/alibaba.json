@@ -582,6 +582,7 @@
     "temperature": true,
     "top_k": false,
     "top_p": true,
+    "structured_output": true,
     "stream_usage": true,
     "system_updates": true,
     "effort_updates": false,
@@ -767,6 +768,7 @@
     "temperature": true,
     "top_k": false,
     "top_p": true,
+    "structured_output": true,
     "stream_usage": true,
     "system_updates": true,
     "effort_updates": false,
@@ -1695,6 +1697,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "stream_usage": true,
     "system_updates": true,
     "effort_updates": false,
@@ -1725,6 +1728,9 @@
      "output": {
       "price": 4.4
      }
+    },
+    "web_search": {
+     "price": 10
     }
    },
    "modalities": {
@@ -1816,6 +1822,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "stream_usage": true,
     "system_updates": true,
     "effort_updates": false,
@@ -2804,6 +2811,7 @@
     "temperature": false,
     "top_k": false,
     "top_p": false,
+    "structured_output": true,
     "stream_usage": true,
     "system_updates": true,
     "effort_updates": false,

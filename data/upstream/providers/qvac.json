@@ -1,11 +1,139 @@
 {
  "id": "qvac",
  "name": "QVAC",
- "doc": "https://www.npmjs.com/package/@qvac/ai-sdk-provider",
+ "doc": "https://docs.qvac.tether.io/cli/http-server/connection",
  "env": [
   "QVAC_API_KEY"
  ],
  "models": {
+  "deepseek-v4-flash": {
+   "id": "deepseek-v4-flash",
+   "name": "DeepSeek V4 Flash 0731",
+   "description": "Official DeepSeek V4 Flash release with enhanced agentic capabilities and integrated DSpark speculative decoding",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4-flash-0731",
+   "release_date": "2026-07-31",
+   "limit": {
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "http://127.0.0.1:11434/v1",
+     "sdk": {
+      "aisdk": "@qvac/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-07-31",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek-v4.1-flash": {
+   "id": "deepseek-v4.1-flash",
+   "name": "DeepSeek V4.1 Flash 1017",
+   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "release_date": "2026-10-17",
+   "limit": {
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "http://127.0.0.1:11434/v1",
+     "sdk": {
+      "aisdk": "@qvac/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
   "gemma4-31b": {
    "id": "gemma4-31b",
    "name": "Gemma 4 31B IT",
@@ -15,7 +143,71 @@
    "canonical_id": "google/gemma-4-31b-it",
    "release_date": "2026-04-02",
    "limit": {
-    "context": 262144,
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "http://127.0.0.1:11434/v1",
+     "sdk": {
+      "aisdk": "@qvac/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-01",
+   "last_updated": "2026-04-02",
+   "recommended_api": "chat-completions"
+  },
+  "glm-5.3-flash": {
+   "id": "glm-5.3-flash",
+   "name": "GLM-5.3-Flash",
+   "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
+   "type": "chat",
+   "family": "glm-flash",
+   "canonical_id": "zhipuai/glm-5.3-flash",
+   "release_date": "2026-08-26",
+   "limit": {
+    "context": 32768,
     "output": 32768
    },
    "capabilities": {
@@ -44,12 +236,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif"
+     "text"
     ],
     "output": [
      "text"
@@ -70,21 +257,20 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-01",
-   "last_updated": "2026-04-02",
+   "last_updated": "2026-08-26",
    "recommended_api": "chat-completions"
   },
-  "gpt-oss-20b": {
-   "id": "gpt-oss-20b",
-   "name": "GPT OSS 20B",
+  "gpt-oss-120b": {
+   "id": "gpt-oss-120b",
+   "name": "GPT OSS 120B",
    "description": "Open GPT reasoning model for self-hosted agents and controllable deployments",
    "type": "chat",
    "family": "gpt-oss",
-   "canonical_id": "openai/gpt-oss-20b",
+   "canonical_id": "openai/gpt-oss-120b",
    "release_date": "2025-08-05",
    "limit": {
-    "context": 131072,
-    "output": 131072
+    "context": 32768,
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -137,6 +323,194 @@
    "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
   },
+  "gpt-oss-20b": {
+   "id": "gpt-oss-20b",
+   "name": "GPT OSS 20B",
+   "description": "Open GPT reasoning model for self-hosted agents and controllable deployments",
+   "type": "chat",
+   "family": "gpt-oss",
+   "canonical_id": "openai/gpt-oss-20b",
+   "release_date": "2025-08-05",
+   "limit": {
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "http://127.0.0.1:11434/v1",
+     "sdk": {
+      "aisdk": "@qvac/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-06",
+   "last_updated": "2025-08-05",
+   "recommended_api": "chat-completions"
+  },
+  "inkling-2-mini": {
+   "id": "inkling-2-mini",
+   "name": "Inkling 2 Mini",
+   "description": "Looped MoE reasoning model (26.4B total, 5.4B active with looping) for agentic coding, vision, and knowledge work",
+   "type": "chat",
+   "family": "inkling-mini",
+   "canonical_id": "thinkingmachines/inkling-2-mini",
+   "release_date": "2026-11-20",
+   "limit": {
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "http://127.0.0.1:11434/v1",
+     "sdk": {
+      "aisdk": "@qvac/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-09",
+   "last_updated": "2026-11-20",
+   "recommended_api": "chat-completions"
+  },
+  "kat-coder-v2.5-dev": {
+   "id": "kat-coder-v2.5-dev",
+   "name": "KAT-Coder V2.5 Dev",
+   "description": "Open-weight coding fine-tune of Qwen3.6 35B-A3B for agentic software engineering on local hardware",
+   "type": "chat",
+   "canonical_id": "kwaipilot/kat-coder-v2.5-dev",
+   "release_date": "2026-07-23",
+   "limit": {
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "http://127.0.0.1:11434/v1",
+     "sdk": {
+      "aisdk": "@qvac/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-07-23",
+   "recommended_api": "chat-completions"
+  },
   "qwen3.5-0.8b": {
    "id": "qwen3.5-0.8b",
    "name": "Qwen3.5 0.8B",
@@ -147,7 +521,7 @@
    "release_date": "2026-03-02",
    "limit": {
     "context": 32768,
-    "output": 8192
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -159,7 +533,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -208,7 +583,7 @@
    "release_date": "2026-03-02",
    "limit": {
     "context": 32768,
-    "output": 8192
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -220,7 +595,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -269,7 +645,7 @@
    "release_date": "2026-03-02",
    "limit": {
     "context": 32768,
-    "output": 8192
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -281,7 +657,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -330,7 +707,7 @@
    "release_date": "2026-02-23",
    "limit": {
     "context": 32768,
-    "output": 8192
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -344,10 +721,7 @@
     },
     "reasoning": {
      "supported": true,
-     "effort": [
-      "none",
-      "max"
-     ]
+     "toggle": true
     }
    },
    "cost": {
@@ -362,19 +736,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/bmp",
-     "image/jpeg",
-     "image/png",
-     "image/tiff",
-     "image/webp",
-     "image/heic",
-     "video/mp4",
-     "video/x-msvideo",
-     "video/x-matroska",
-     "video/quicktime",
-     "video/x-flv",
-     "video/x-ms-wmv"
+     "text"
     ],
     "output": [
      "text"
@@ -407,8 +769,8 @@
    "canonical_id": "alibaba/qwen3.6-27b",
    "release_date": "2026-04-22",
    "limit": {
-    "context": 262144,
-    "output": 65536
+    "context": 32768,
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -421,7 +783,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -436,19 +799,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/bmp",
-     "image/jpeg",
-     "image/png",
-     "image/tiff",
-     "image/webp",
-     "image/heic",
-     "video/mp4",
-     "video/x-msvideo",
-     "video/x-matroska",
-     "video/quicktime",
-     "video/x-flv",
-     "video/x-ms-wmv"
+     "text"
     ],
     "output": [
      "text"
@@ -481,8 +832,134 @@
    "canonical_id": "alibaba/qwen3.6-35b-a3b",
    "release_date": "2026-04-17",
    "limit": {
-    "context": 262144,
-    "output": 65536
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "http://127.0.0.1:11434/v1",
+     "sdk": {
+      "aisdk": "@qvac/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-04-17",
+   "recommended_api": "chat-completions"
+  },
+  "qwen3.8-27b": {
+   "id": "qwen3.8-27b",
+   "name": "Qwen3.8 27B",
+   "description": "Dense 27B vision-language model for coding, agent tasks, and image and video understanding",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3.8-27b",
+   "release_date": "2026-08-14",
+   "limit": {
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "http://127.0.0.1:11434/v1",
+     "sdk": {
+      "aisdk": "@qvac/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-14",
+   "recommended_api": "chat-completions"
+  },
+  "qwen3.8-flash-next": {
+   "id": "qwen3.8-flash-next",
+   "name": "Qwen3.8 Flash Next",
+   "description": "Open-weight experimental preview of the Qwen4 architecture: hybrid-attention MoE (125B total, 6B active) with vision encoder for coding, agent tasks, and image and video understanding",
+   "type": "chat",
+   "family": "qwen-flash",
+   "canonical_id": "alibaba/qwen3.8-flash-next",
+   "release_date": "2026-08-27",
+   "limit": {
+    "context": 32768,
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -510,19 +987,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/bmp",
-     "image/jpeg",
-     "image/png",
-     "image/tiff",
-     "image/webp",
-     "image/heic",
-     "video/mp4",
-     "video/x-msvideo",
-     "video/x-matroska",
-     "video/quicktime",
-     "video/x-flv",
-     "video/x-ms-wmv"
+     "text"
     ],
     "output": [
      "text"
@@ -543,7 +1008,132 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-04-17",
+   "last_updated": "2026-08-27",
+   "recommended_api": "chat-completions"
+  },
+  "qwen4-35b-a3b": {
+   "id": "qwen4-35b-a3b",
+   "name": "Qwen4 35B-A3B",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "http://127.0.0.1:11434/v1",
+     "sdk": {
+      "aisdk": "@qvac/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
+  "ternary-bonsai-2.5-27b": {
+   "id": "ternary-bonsai-2.5-27b",
+   "name": "Ternary Bonsai 2.5 27B",
+   "description": "Ternary-weight build of Qwen3.8 27B tuned for agentic tool use and coding on local hardware",
+   "type": "chat",
+   "canonical_id": "prism-ml/ternary-bonsai-2.5-27b",
+   "release_date": "2026-11-24",
+   "limit": {
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "http://127.0.0.1:11434/v1",
+     "sdk": {
+      "aisdk": "@qvac/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-24",
    "recommended_api": "chat-completions"
   }
  }

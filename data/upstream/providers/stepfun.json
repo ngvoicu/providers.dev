@@ -379,6 +379,10 @@
      },
      "capabilities": {
       "tools": {
+       "choice": [
+        "auto"
+       ],
+       "strict": true,
        "updates": [],
        "async": false
       }
@@ -497,6 +501,10 @@
      },
      "capabilities": {
       "tools": {
+       "choice": [
+        "auto"
+       ],
+       "strict": true,
        "updates": [],
        "async": false
       }
@@ -612,6 +620,10 @@
      },
      "capabilities": {
       "tools": {
+       "choice": [
+        "auto"
+       ],
+       "strict": true,
        "updates": [],
        "async": false
       }
@@ -911,6 +923,59 @@
    "last_updated": "2026-07-02",
    "recommended_api": "speech"
   },
+  "stepaudio-3-asr": {
+   "id": "stepaudio-3-asr",
+   "name": "StepAudio 3 ASR",
+   "description": "High-accuracy, low-latency speech recognition model for incremental streaming and offline audio transcription",
+   "type": "transcription",
+   "family": "step-asr",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.00086956
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/ogg",
+     "audio/mpeg",
+     "audio/wav",
+     "audio/pcm",
+     "audio/mp4"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.stepfun.com/v1",
+     "path": "/audio/asr/sse",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-18",
+   "recommended_api": "transcriptions"
+  },
   "stepaudio-3-asr-max": {
    "id": "stepaudio-3-asr-max",
    "name": "StepAudio 3 ASR Max",
@@ -1091,7 +1156,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-09-15",
+   "last_updated": "2026-12-18",
    "recommended_api": "speech"
   }
  }

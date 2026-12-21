@@ -1090,6 +1090,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -1584,13 +1585,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.94,
+      "price": 1.25,
       "cache": {
-       "read": 0.17014
+       "read": 0.2
       }
      },
      "output": {
-      "price": 2.95
+      "price": 4
      }
     }
    },

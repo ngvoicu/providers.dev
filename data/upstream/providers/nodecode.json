@@ -9,10 +9,10 @@
   "nodecode-cyber-v1": {
    "id": "nodecode-cyber-v1",
    "name": "Cyber v1",
-   "description": "Abliterated DeepSeek V4.1 Flash 1017 for authorized security testing and pentest agents",
+   "description": "Abliterated DeepSeek V4.1 Flash 1214 for authorized security testing and pentest agents",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
    "release_date": "2026-10-19",
    "limit": {
     "context": 1048576,
@@ -68,56 +68,7 @@
      "output": {
       "price": 1.32
      }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "any": [
-        {
-         "utc_days": {
-          "in": [
-           "fri",
-           "sat"
-          ]
-         }
-        },
-        {
-         "all": [
-          {
-           "utc_days": {
-            "in": [
-             "thu"
-            ]
-           }
-          },
-          {
-           "utc_hours": {
-            "gte": "23:00"
-           }
-          }
-         ]
-        },
-        {
-         "all": [
-          {
-           "utc_days": {
-            "in": [
-             "sun"
-            ]
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "23:00"
-           }
-          }
-         ]
-        }
-       ]
-      },
-      "factor": 0.5
-     }
-    ]
+    }
    },
    "modalities": {
     "input": [
@@ -174,7 +125,7 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-10-19",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   }
  }

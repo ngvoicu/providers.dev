@@ -9,12 +9,15 @@ import { describe, expect, it } from "vitest";
 import { readBundle } from "../scripts/lib/bundle-files.ts";
 import { fromBundle, summariesOf } from "../src/core/bundle.ts";
 import { LIFETIME_KNOWN } from "../src/core/catalog-filters.ts";
+import { summarize } from "../src/core/entries.ts";
 import type { Today } from "../src/core/format.ts";
 import { cacheWords } from "../src/core/page-meta.ts";
 import { MAX_LIMIT, parseQuery, runQuery } from "../src/core/query.ts";
 import { rowHtml } from "../src/core/render/row.ts";
+import { resolve } from "../src/core/resolve.ts";
 import type { SafeValue, SourceValue, ValueSource } from "../src/core/safe.ts";
 import { lifetimeWords, safeCompact, safeText, safeTitle, zeroLifetimeWords } from "../src/core/safe-view.ts";
+import type { UpstreamCatalog } from "../src/core/schema.ts";
 import { formatNumericStatementBrief } from "../src/core/v3/proof-report/sources.ts";
 import { ROOT } from "./helpers.ts";
 
@@ -48,6 +51,34 @@ describe("a lifetime of 0 in words", () => {
     expect(formatNumericStatementBrief("cache_long", statement("measured", 0))).toBe("measured: No safe lifetime (0 s)");
     expect(formatNumericStatementBrief("cache_short", statement("provider-docs", 300))).toBe("provider-docs: 5 min (300 s)");
   });
+
+  it("renders No cache with API value 0 when providers.dev overrides capabilities.cache to false", () => {
+    const upstream: UpstreamCatalog = {
+      acme: { id: "acme", name: "Acme", models: { nocache: { id: "nocache", name: "NoCache" } } },
+    };
+    const resolved = resolve({
+      upstream,
+      additions: [],
+      overrides: [{
+        provider: "acme",
+        rules: [{
+          models: ["nocache"],
+          set: { capabilities: { cache: false } },
+          reason: "Docs state caching is not supported.",
+          evidence: [{ kind: "documented", url: "https://example.com/docs/nocache", date: "2026-12-21" }],
+        }],
+      }],
+      access: { default: "api", default_basis: "test", patterns: [], providers: {} },
+      routes: {},
+      upstreamDate: "2026-12-21",
+    });
+    const summary = summarize("acme", resolved.catalog.acme!.models.nocache!, 0, "2026-12-21T00:00:00Z");
+    expect(summary.safe.cache_short.value).toBe(0);
+    expect(summary.safe.cache_long.value).toBe(0);
+    expect(summary.safe.cache_short.source).toBe("providers.dev");
+    expect(rowText(rowHtml(summary, { today: { date: new Date("2026-12-21T00:00:00Z"), generated_at: "2026-12-21T00:00:00Z", stale_after_days: 90 } }))).toBe("Short No cache Long No cache");
+    expect(cacheWords(summary.safe.cache_short, summary.safe.cache_long)).toBe("no prompt cache");
+  });
 });
 
 const published = join(ROOT, "data", "published");
@@ -66,7 +97,7 @@ describe.skipIf(!existsSync(join(published, "bundle")))("the published dataset's
     return safe.value === 0 ? (safe.source === "measured" ? "No safe lifetime" : "No cache") : "";
   };
 
-  it("google/gemini-4-live-translate (models.dev's cache = false) and google/genie-4 (providers.dev) are No cache; their API value stays 0", () => {
+  it("google/gemini-4-live-translate and google/genie-4 (models.dev's cache = false) are No cache; their API value stays 0", () => {
     for (const ref of ["google/gemini-4-live-translate", "google/genie-4"]) {
       const summary = summaries.get(ref)!;
       expect(summary.safe.cache_short.value, ref).toBe(0);
@@ -76,7 +107,7 @@ describe.skipIf(!existsSync(join(published, "bundle")))("the published dataset's
       expect(cacheWords(summary.safe.cache_short, summary.safe.cache_long), ref).toBe("no prompt cache");
     }
     expect(summaries.get("google/gemini-4-live-translate")!.safe.cache_short.source).toBe("models.dev");
-    expect(summaries.get("google/genie-4")!.safe.cache_short.source).toBe("providers.dev");
+    expect(summaries.get("google/genie-4")!.safe.cache_short.source).toBe("models.dev");
   });
 
   it("devin/deepseek-v4-1-flash-1017 (measured 0) is still No safe lifetime, and google/gemini-4-neon (null) still Unknown", () => {

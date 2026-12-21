@@ -96,15 +96,10 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp"
+     "text"
     ],
     "output": [
-     "image/jpeg",
-     "image/png",
-     "image/webp"
+     "image/jpeg"
     ]
    },
    "api": {
@@ -669,6 +664,10 @@
      "budget": {
       "min": -1,
       "max": 32768
+     },
+     "default": {
+      "type": "effort",
+      "value": "high"
      }
     }
    },
@@ -702,6 +701,9 @@
        "updates": [],
        "async": false
       }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
      }
     }
    },
@@ -1441,14 +1443,19 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true,
+     "default": {
+      "type": "toggle",
+      "value": false
+     }
     }
    },
    "cost": {
@@ -1481,6 +1488,9 @@
        "updates": [],
        "async": false
       }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
      }
     }
    },

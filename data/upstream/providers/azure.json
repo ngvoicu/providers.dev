@@ -1518,6 +1518,121 @@
    "last_updated": "2026-09-22",
    "recommended_api": "messages"
   },
+  "claude-opus-5-6": {
+   "id": "claude-opus-5-6",
+   "name": "Claude Opus 5.6",
+   "description": "Claude model for long-running agentic coding and knowledge work",
+   "type": "chat",
+   "family": "claude-opus",
+   "canonical_id": "anthropic/claude-opus-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": true,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4,
+      "cache": {
+       "read": 0.2,
+       "write": {
+        "5m": 5,
+        "1h": 8
+       }
+      }
+     },
+     "output": {
+      "price": 20
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://${AZURE_RESOURCE_NAME}.services.ai.azure.com/anthropic/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "strict": true,
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
+       "search": true,
+       "async": true
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
+   "recommended_api": "messages"
+  },
   "claude-sonnet-4-6": {
    "id": "claude-sonnet-4-6",
    "name": "Claude Sonnet 4.6",
@@ -1873,6 +1988,133 @@
    "open_weights": false,
    "knowledge": "2026-06",
    "last_updated": "2026-09-28",
+   "recommended_api": "messages"
+  },
+  "claude-sonnet-5-6": {
+   "id": "claude-sonnet-5-6",
+   "name": "Claude Sonnet 5.6",
+   "description": "Fast Claude model for well-scoped coding, agent, and enterprise workloads",
+   "type": "chat",
+   "family": "claude-sonnet",
+   "canonical_id": "anthropic/claude-sonnet-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": true,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2,
+      "cache": {
+       "read": 0.1,
+       "write": {
+        "5m": 2.5,
+        "1h": 4
+       }
+      }
+     },
+     "output": {
+      "price": 10
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     }
+    ],
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://${AZURE_RESOURCE_NAME}.services.ai.azure.com/anthropic/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "strict": true,
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
+       "search": true,
+       "async": true
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
    "recommended_api": "messages"
   },
   "codestral-2501": {
@@ -3878,7 +4120,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -3888,7 +4131,19 @@
      "output": {
       "price": 30
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -5860,7 +6115,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -5906,6 +6162,16 @@
       },
       "factor": {
        "text": 1.2
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -6642,7 +6908,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -6678,6 +6945,16 @@
       },
       "factor": {
        "text": 1.2
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -6926,7 +7203,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -6995,6 +7273,16 @@
       },
       "factor": {
        "text": 1.2
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -9350,6 +9638,17 @@
        ],
        "search": true,
        "async": true
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "disabled"
+       ]
       }
      }
     },
@@ -9374,6 +9673,15 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
       }
      }
     }
@@ -9544,6 +9852,19 @@
       }
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "us",
+         "eu"
+        ]
+       }
+      },
+      "factor": 1.1
+     }
+    ],
     "image": {
      "input": {
       "price": 2.5,
@@ -9619,6 +9940,19 @@
       "price": 10
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "us",
+         "eu"
+        ]
+       }
+      },
+      "factor": 1.1
+     }
+    ],
     "image": {
      "input": {
       "price": 8,
@@ -9692,6 +10026,19 @@
       }
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "us",
+         "eu"
+        ]
+       }
+      },
+      "factor": 1.1
+     }
+    ],
     "image": {
      "input": {
       "price": 8,
@@ -10021,6 +10368,176 @@
    "open_weights": false,
    "last_updated": "2026-10-28",
    "recommended_api": "images"
+  },
+  "gpt-live-1": {
+   "id": "gpt-live-1",
+   "name": "GPT-Live 1",
+   "description": "Full-duplex voice model for natural conversations that delegates reasoning and tools to a backend agent",
+   "type": "realtime",
+   "family": "gpt-live",
+   "canonical_id": "openai/gpt-live-1",
+   "release_date": "2026-09-10",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": 1.1
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": 1.2
+     }
+    ],
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.05
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/pcm",
+     "audio/pcmu",
+     "audio/pcma"
+    ],
+    "output": [
+     "text",
+     "audio/pcm",
+     "audio/pcmu",
+     "audio/pcma"
+    ]
+   },
+   "api": {
+    "live": {
+     "base_url": "https://${AZURE_RESOURCE_NAME}.openai.azure.com/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/azure"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-07-31",
+   "last_updated": "2026-09-10",
+   "recommended_api": "live"
+  },
+  "gpt-live-1.1": {
+   "id": "gpt-live-1.1",
+   "name": "GPT-Live 1.1",
+   "description": "Full-duplex voice model for multilingual conversations, with more accurate transcription and steadier accents than GPT-Live 1",
+   "type": "realtime",
+   "family": "gpt-live",
+   "canonical_id": "openai/gpt-live-1.1",
+   "release_date": "2026-11-19",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": 1.1
+     },
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "apac"
+        ]
+       }
+      },
+      "factor": 1.2
+     }
+    ],
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.05
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/pcm",
+     "audio/pcmu",
+     "audio/pcma"
+    ],
+    "output": [
+     "text",
+     "audio/pcm",
+     "audio/pcmu",
+     "audio/pcma"
+    ]
+   },
+   "api": {
+    "live": {
+     "base_url": "https://${AZURE_RESOURCE_NAME}.openai.azure.com/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/azure"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-19",
+   "recommended_api": "live"
   },
   "gpt-live-1.2": {
    "id": "gpt-live-1.2",
@@ -10972,7 +11489,22 @@
      "output": {
       "price": 3
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "us",
+         "eu"
+        ]
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -11860,13 +12392,21 @@
        {
         "when": {
          "region": {
-          "in": [
-           "us",
-           "eu"
-          ]
+          "equals": "us"
          }
         },
         "price": 0.046
+       },
+       {
+        "when": {
+         "region": {
+          "in": [
+           "eu",
+           "apac"
+          ]
+         }
+        },
+        "price": 0.05
        }
       ]
      },

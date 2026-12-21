@@ -23,7 +23,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -104,7 +104,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": false,
     "system_updates": false,
@@ -179,7 +179,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -260,7 +260,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -341,7 +341,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -402,6 +402,157 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-22",
+   "recommended_api": "chat-completions"
+  },
+  "ernie-5-5-flash-preview": {
+   "id": "ernie-5-5-flash-preview",
+   "name": "ERNIE 5.5 Flash Preview",
+   "description": "Baidu's open ERNIE 5.5 Flash checkpoint uses 14B active parameters for coding, reasoning and tool use.",
+   "type": "chat",
+   "family": "ernie",
+   "canonical_id": "baidu/ernie-5.5-flash-preview",
+   "status": "beta",
+   "release_date": "2026-11-11",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.21,
+      "cache": {
+       "read": 0.021
+      }
+     },
+     "output": {
+      "price": 0.8475
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.empiriolabs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-11",
+   "recommended_api": "chat-completions"
+  },
+  "ernie-light-dt-1-0": {
+   "id": "ernie-light-dt-1-0",
+   "name": "ERNIE Light DT 1.0",
+   "description": "Baidu's lightweight reasoning model for long documents, structured text generation and function calls.",
+   "type": "chat",
+   "family": "ernie-light-dt",
+   "canonical_id": "baidu/ernie-light-dt-1.0",
+   "release_date": "2026-11-12",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.8475,
+      "cache": {
+       "read": 0.08475
+      }
+     },
+     "output": {
+      "price": 2.955
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.empiriolabs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-12",
    "recommended_api": "chat-completions"
   },
   "fugu-max": {
@@ -932,6 +1083,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -1020,7 +1172,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -1076,6 +1228,82 @@
    "last_updated": "2025-12-08",
    "recommended_api": "chat-completions"
   },
+  "glm-4-6v-flashx": {
+   "id": "glm-4-6v-flashx",
+   "name": "GLM 4.6V FlashX",
+   "description": "Lightweight GLM vision model for visual reasoning, documents, and multimodal agents",
+   "type": "chat",
+   "family": "glmv-flash",
+   "canonical_id": "zhipuai/glm-4.6v-flash",
+   "release_date": "2025-12-08",
+   "limit": {
+    "context": 131072,
+    "output": 32768
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.04,
+      "cache": {
+       "read": 0.036
+      }
+     },
+     "output": {
+      "price": 0.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "video/mp4",
+     "video/x-matroska",
+     "video/quicktime",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.empiriolabs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-12-08",
+   "recommended_api": "chat-completions"
+  },
   "glm-4-7-flash": {
    "id": "glm-4-7-flash",
    "name": "GLM 4.7 Flash",
@@ -1093,7 +1321,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -1161,7 +1389,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -1332,7 +1560,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -1356,10 +1584,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.4,
-      "cache": {
-       "read": 1.4
-      }
+      "price": 1.4
      },
      "output": {
       "price": 4.4
@@ -1410,7 +1635,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -1481,7 +1706,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -1501,10 +1726,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
-      "cache": {
-       "read": 0.075
-      }
+      "price": 0.075
      },
      "output": {
       "price": 0.25
@@ -1561,7 +1783,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -1594,7 +1816,8 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png"
     ],
     "output": [
      "text"
@@ -1636,7 +1859,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -1938,7 +2161,13 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif"
     ],
     "output": [
      "text"
@@ -2015,7 +2244,13 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif"
     ],
     "output": [
      "text"
@@ -2057,7 +2292,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -2141,7 +2376,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -2225,7 +2460,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -2308,9 +2543,9 @@
     "cache": {
      "implicit": true
     },
-    "temperature": true,
+    "temperature": false,
     "top_k": false,
-    "top_p": true,
+    "top_p": false,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -2409,9 +2644,9 @@
     "cache": {
      "implicit": true
     },
-    "temperature": true,
+    "temperature": false,
     "top_k": false,
-    "top_p": true,
+    "top_p": false,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -2613,7 +2848,10 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -2652,8 +2890,8 @@
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
-    "top_p": true,
+    "top_k": false,
+    "top_p": false,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -2662,20 +2900,30 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.188,
-      "cache": {
-       "read": 0.188
-      }
+      "price": 0.188
      },
      "output": {
       "price": 0.75
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.65
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -2762,9 +3010,14 @@
    "modalities": {
     "input": [
      "text",
-     "image",
-     "video",
-     "audio"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "application/pdf",
+     "audio/mpeg",
+     "audio/wav"
     ],
     "output": [
      "text"
@@ -2787,6 +3040,84 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-08",
+   "recommended_api": "chat-completions"
+  },
+  "muse-glimmer-1-5-30b": {
+   "id": "muse-glimmer-1-5-30b",
+   "name": "Muse Glimmer 1.5 30B",
+   "description": "Muse Glimmer 1.5 is a 30-billion-parameter dense open-weight multimodal model from Meta Superintelligence Labs, distilled from Muse Wonder for local agentic and coding workflows with a 1M-token context window.",
+   "type": "chat",
+   "family": "muse-glimmer",
+   "canonical_id": "meta/muse-glimmer-1.5",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 1048576,
+    "output": 32768
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.012
+      }
+     },
+     "output": {
+      "price": 0.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.empiriolabs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-02-28",
+   "last_updated": "2026-12-18",
    "recommended_api": "chat-completions"
   },
   "muse-glimmer-30b": {
@@ -2922,6 +3253,7 @@
      "image/png",
      "image/gif",
      "image/webp",
+     "application/pdf",
      "video/mp4",
      "audio/mpeg",
      "audio/wav"
@@ -3006,6 +3338,7 @@
      "image/gif",
      "image/webp",
      "video/mp4",
+     "application/pdf",
      "audio/mpeg",
      "audio/wav"
     ],
@@ -3088,7 +3421,8 @@
      "image/png",
      "image/gif",
      "image/webp",
-     "video/mp4"
+     "video/mp4",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -3111,6 +3445,430 @@
    },
    "open_weights": false,
    "last_updated": "2026-09-02",
+   "recommended_api": "chat-completions"
+  },
+  "nova-lite-1-0": {
+   "id": "nova-lite-1-0",
+   "name": "Nova Lite 1.0",
+   "description": "Efficient model for low-latency assistance, extraction, and routine automation",
+   "type": "chat",
+   "family": "nova-lite",
+   "canonical_id": "amazon/nova-lite-v1",
+   "release_date": "2024-12-05",
+   "limit": {
+    "context": 317379,
+    "output": 10000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.069,
+      "cache": {
+       "read": 0.018
+      }
+     },
+     "output": {
+      "price": 0.28
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.65
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/gif",
+     "image/webp",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.empiriolabs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2024-10-31",
+   "last_updated": "2024-12-05",
+   "recommended_api": "chat-completions"
+  },
+  "nova-lite-2": {
+   "id": "nova-lite-2",
+   "name": "Nova Lite 2",
+   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
+   "type": "chat",
+   "family": "nova-lite",
+   "canonical_id": "amazon/nova-2-lite-v1",
+   "release_date": "2025-12-02",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.36,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 3
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.65
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "video/quicktime",
+     "video/x-matroska",
+     "video/webm",
+     "video/x-flv",
+     "video/mpeg",
+     "video/x-ms-wmv",
+     "video/3gpp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.empiriolabs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-10",
+   "last_updated": "2025-12-02",
+   "recommended_api": "chat-completions"
+  },
+  "nova-micro-1-0": {
+   "id": "nova-micro-1-0",
+   "name": "Nova Micro 1.0",
+   "description": "Efficient model for low-latency assistance, extraction, and routine automation",
+   "type": "chat",
+   "family": "nova-micro",
+   "canonical_id": "amazon/nova-micro-v1",
+   "release_date": "2024-12-05",
+   "limit": {
+    "context": 133003,
+    "output": 10000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.04,
+      "cache": {
+       "read": 0.011
+      }
+     },
+     "output": {
+      "price": 0.16
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.65
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.empiriolabs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2024-10-31",
+   "last_updated": "2024-12-05",
+   "recommended_api": "chat-completions"
+  },
+  "nova-pro-1-0": {
+   "id": "nova-pro-1-0",
+   "name": "Nova Pro 1.0",
+   "description": "Flagship model for demanding analysis, coding, and production agent workflows",
+   "type": "chat",
+   "family": "nova-pro",
+   "canonical_id": "amazon/nova-pro-v1",
+   "release_date": "2024-12-05",
+   "limit": {
+    "context": 317319,
+    "output": 10000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.9,
+      "cache": {
+       "read": 0.25
+      }
+     },
+     "output": {
+      "price": 3.6
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.65
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/gif",
+     "image/webp",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.empiriolabs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2024-10-31",
+   "last_updated": "2024-12-05",
+   "recommended_api": "chat-completions"
+  },
+  "qwen-audio-3-1-understanding": {
+   "id": "qwen-audio-3-1-understanding",
+   "name": "Qwen Audio 3.1 Understanding",
+   "description": "Qwen Audio 3.1 Understanding transcribes speech by speaker and answers questions about speech, music and other sounds.",
+   "type": "chat",
+   "family": "qwen-audio",
+   "canonical_id": "alibaba/qwen-audio-3.1-understanding",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 65536,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.06
+     },
+     "output": {
+      "price": 0.48
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/aac",
+     "audio/mp4",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.empiriolabs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
    "recommended_api": "chat-completions"
   },
   "qwen3-5-122b-a10b": {
@@ -3155,9 +3913,6 @@
     "text": {
      "input": {
       "price": 0.17,
-      "cache": {
-       "read": 0.17
-      },
       "overrides": [
        {
         "when": {
@@ -3165,10 +3920,7 @@
           "gt": 128000
          }
         },
-        "price": 0.38,
-        "cache": {
-         "read": 0.38
-        }
+        "price": 0.38
        }
       ]
      },
@@ -3268,9 +4020,6 @@
     "text": {
      "input": {
       "price": 0.13,
-      "cache": {
-       "read": 0.13
-      },
       "overrides": [
        {
         "when": {
@@ -3278,10 +4027,7 @@
           "gt": 128000
          }
         },
-        "price": 0.29,
-        "cache": {
-         "read": 0.29
-        }
+        "price": 0.29
        }
       ]
      },
@@ -3381,9 +4127,6 @@
     "text": {
      "input": {
       "price": 0.057,
-      "cache": {
-       "read": 0.057
-      },
       "overrides": [
        {
         "when": {
@@ -3391,10 +4134,7 @@
           "gt": 128000
          }
         },
-        "price": 0.229,
-        "cache": {
-         "read": 0.229
-        }
+        "price": 0.229
        }
       ]
      },
@@ -3494,9 +4234,6 @@
     "text": {
      "input": {
       "price": 0.25,
-      "cache": {
-       "read": 0.25
-      },
       "overrides": [
        {
         "when": {
@@ -3504,10 +4241,7 @@
           "gt": 128000
          }
         },
-        "price": 0.55,
-        "cache": {
-         "read": 0.55
-        }
+        "price": 0.55
        }
       ]
      },
@@ -3784,10 +4518,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09,
-      "cache": {
-       "read": 0.09
-      }
+      "price": 0.09
      },
      "output": {
       "price": 0.368
@@ -3847,7 +4578,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": false,
     "system_updates": false,
@@ -3862,10 +4593,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.4,
-      "cache": {
-       "read": 0.4
-      }
+      "price": 0.4
      },
      "output": {
       "price": 2.2
@@ -3931,7 +4659,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -3946,10 +4674,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.4,
-      "cache": {
-       "read": 1.4
-      }
+      "price": 1.4
      },
      "output": {
       "price": 8.3
@@ -4037,9 +4762,6 @@
     "text": {
      "input": {
       "price": 0.36,
-      "cache": {
-       "read": 0.36
-      },
       "overrides": [
        {
         "when": {
@@ -4047,10 +4769,7 @@
           "gt": 256000
          }
         },
-        "price": 0.45,
-        "cache": {
-         "read": 0.45
-        }
+        "price": 0.45
        }
       ]
      },
@@ -4148,10 +4867,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5,
-      "cache": {
-       "read": 0.5
-      }
+      "price": 0.5
      },
      "output": {
       "price": 3
@@ -4314,9 +5030,6 @@
     "text": {
      "input": {
       "price": 0.25,
-      "cache": {
-       "read": 0.25
-      },
       "overrides": [
        {
         "when": {
@@ -4324,10 +5037,7 @@
           "gt": 256000
          }
         },
-        "price": 1,
-        "cache": {
-         "read": 1
-        }
+        "price": 1
        }
       ]
      },
@@ -4426,9 +5136,6 @@
     "text": {
      "input": {
       "price": 0.5,
-      "cache": {
-       "read": 0.5
-      },
       "overrides": [
        {
         "when": {
@@ -4436,10 +5143,7 @@
           "gt": 256000
          }
         },
-        "price": 2,
-        "cache": {
-         "read": 2
-        }
+        "price": 2
        }
       ]
      },
@@ -5433,8 +6137,18 @@
    "modalities": {
     "input": [
      "text",
-     "image",
-     "video"
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
     ],
     "output": [
      "text"
@@ -5475,9 +6189,9 @@
     "cache": {
      "implicit": true
     },
-    "temperature": true,
+    "temperature": false,
     "top_k": false,
-    "top_p": true,
+    "top_p": false,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -5546,7 +6260,8 @@
      "image/heic",
      "video/mp4",
      "video/x-msvideo",
-     "video/quicktime"
+     "video/quicktime",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -5587,9 +6302,9 @@
     "cache": {
      "implicit": true
     },
-    "temperature": true,
+    "temperature": false,
     "top_k": false,
-    "top_p": true,
+    "top_p": false,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -5604,7 +6319,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -5662,7 +6378,8 @@
      "audio/x-m4a",
      "video/mp4",
      "video/x-msvideo",
-     "video/quicktime"
+     "video/quicktime",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -5720,7 +6437,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -5778,7 +6496,8 @@
      "audio/x-m4a",
      "video/mp4",
      "video/x-msvideo",
-     "video/quicktime"
+     "video/quicktime",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -5836,7 +6555,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -5890,7 +6610,8 @@
      "image/heic",
      "video/mp4",
      "video/x-msvideo",
-     "video/quicktime"
+     "video/quicktime",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -5931,9 +6652,9 @@
     "cache": {
      "implicit": true
     },
-    "temperature": true,
+    "temperature": false,
     "top_k": false,
-    "top_p": true,
+    "top_p": false,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -6022,7 +6743,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": false,
     "system_updates": false,
@@ -6093,7 +6814,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": false,
     "system_updates": false,
@@ -6168,7 +6889,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -6250,7 +6971,7 @@
      "implicit": true
     },
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": true,
     "system_updates": false,
@@ -6316,6 +7037,71 @@
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
+  "stepaudio-2-5-chat": {
+   "id": "stepaudio-2-5-chat",
+   "name": "StepAudio 2.5 Chat",
+   "description": "Speech-understanding chat model that reads tone, hesitation and laughter in audio input and replies in text",
+   "type": "chat",
+   "family": "step-audio",
+   "canonical_id": "stepfun/stepaudio-2.5-chat",
+   "release_date": "2026-05-09",
+   "limit": {
+    "context": 262144,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.3
+      }
+     },
+     "output": {
+      "price": 3.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/mpeg",
+     "audio/wav"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.empiriolabs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-05-09",
+   "recommended_api": "chat-completions"
+  },
   "stepaudio-3-chat": {
    "id": "stepaudio-3-chat",
    "name": "StepAudio 3 Chat",
@@ -6329,6 +7115,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": false,
     "top_p": true,
@@ -6382,6 +7171,65 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-18",
+   "recommended_api": "chat-completions"
+  },
+  "unlimited-svg": {
+   "id": "unlimited-svg",
+   "name": "Unlimited SVG",
+   "description": "Baidu's image-to-SVG model traces raster images into editable vector paths and returns SVG markup.",
+   "type": "chat",
+   "family": "unlimited-svg",
+   "canonical_id": "baidu/unlimited-svg",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "image/jpeg",
+     "image/png",
+     "image/bmp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.empiriolabs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   }
  }

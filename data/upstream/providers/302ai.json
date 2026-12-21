@@ -4941,7 +4941,7 @@
    "canonical_id": "zhipuai/glm-4.5v",
    "release_date": "2025-08-11",
    "limit": {
-    "context": 64000,
+    "context": 65536,
     "output": 16384
    },
    "capabilities": {
@@ -8759,6 +8759,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-01",
    "last_updated": "2026-07-08",
    "recommended_api": "chat-completions"
   },

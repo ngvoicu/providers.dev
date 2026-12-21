@@ -61,7 +61,8 @@
     "chat-completions": {
      "base_url": "https://router.sokkan.ch/v1",
      "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible"
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
      },
      "capabilities": {
       "tools": {
@@ -139,7 +140,8 @@
     "chat-completions": {
      "base_url": "https://router.sokkan.ch/v1",
      "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible"
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
      },
      "capabilities": {
       "tools": {
@@ -217,7 +219,8 @@
     "chat-completions": {
      "base_url": "https://router.sokkan.ch/v1",
      "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible"
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
      },
      "capabilities": {
       "tools": {
@@ -300,7 +303,8 @@
     "chat-completions": {
      "base_url": "https://router.sokkan.ch/v1",
      "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible"
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
      },
      "capabilities": {
       "tools": {

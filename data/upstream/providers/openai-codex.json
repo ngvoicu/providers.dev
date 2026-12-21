@@ -939,6 +939,17 @@
        ],
        "updates": [],
        "async": true
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "disabled"
+       ]
       }
      }
     }

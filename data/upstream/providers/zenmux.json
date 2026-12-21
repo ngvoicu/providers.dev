@@ -7433,6 +7433,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-01",
    "last_updated": "2026-07-08",
    "recommended_api": "chat-completions"
   },
@@ -7659,8 +7660,8 @@
    "canonical_id": "xai/grok-tts",
    "release_date": "2026-03-16",
    "limit": {
-    "context": 15000,
-    "output": 15000
+    "context": 60000,
+    "output": 0
    },
    "capabilities": {
     "temperature": false,

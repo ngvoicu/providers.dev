@@ -3206,6 +3206,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-01",
    "last_updated": "2026-07-08",
    "recommended_api": "chat-completions"
   },
@@ -4671,6 +4672,85 @@
    "last_updated": "2026-12-03",
    "recommended_api": "chat-completions"
   },
+  "mistral-5-nano": {
+   "id": "mistral-5-nano",
+   "name": "Mistral 5 Nano",
+   "description": "Mistral's compact 95B-parameter (7B active) multimodal MoE reasoning model that runs on a single GPU",
+   "type": "chat",
+   "family": "mistral-nano",
+   "canonical_id": "mistral/mistral-5-nano",
+   "status": "beta",
+   "release_date": "2026-12-17",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1111,
+      "cache": {
+       "read": 0.0111
+      }
+     },
+     "output": {
+      "price": 0.3333
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://kenari.id/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-17",
+   "recommended_api": "chat-completions"
+  },
   "muse-ember-1-0": {
    "id": "muse-ember-1-0",
    "name": "Muse Ember",
@@ -4821,14 +4901,14 @@
    "last_updated": "2026-12-08",
    "recommended_api": "chat-completions"
   },
-  "muse-image": {
-   "id": "muse-image",
-   "name": "Muse Image 1",
-   "description": "Agentic image generation and editing model that plans, searches and refines before rendering",
+  "muse-image-2": {
+   "id": "muse-image-2",
+   "name": "Muse Image 2",
+   "description": "Image generation and editing model with clean lettering that combines up to 10 input images",
    "type": "image",
    "family": "muse-image",
-   "canonical_id": "meta/muse-image-1.0",
-   "release_date": "2026-07-07",
+   "canonical_id": "meta/muse-image-2.0",
+   "release_date": "2026-12-16",
    "limit": {
     "context": 0,
     "output": 0
@@ -4878,7 +4958,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-07-07",
+   "last_updated": "2026-12-16",
    "recommended_api": "images"
   },
   "muse-spark-1-2": {
@@ -5177,14 +5257,14 @@
    "last_updated": "2026-09-02",
    "recommended_api": "chat-completions"
   },
-  "muse-video": {
-   "id": "muse-video",
-   "name": "Muse Video",
-   "description": "Video generation model from Meta Superintelligence Labs with native audio, previewed alongside Muse Image",
+  "muse-video-2": {
+   "id": "muse-video-2",
+   "name": "Muse Video 2",
+   "description": "Video model with synchronized audio from text, reference images, video and audio, with edits and continuations",
    "type": "video",
    "family": "muse-video",
-   "canonical_id": "meta/muse-video",
-   "release_date": "2026-07-07",
+   "canonical_id": "meta/muse-video-2.0",
+   "release_date": "2026-12-16",
    "limit": {
     "context": 0,
     "output": 0
@@ -5213,10 +5293,20 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "video/quicktime",
+     "audio/mpeg",
+     "audio/wav",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mp4"
     ],
     "output": [
-     "video"
+     "video/mp4"
     ]
    },
    "api": {
@@ -5227,7 +5317,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-07-07",
+   "last_updated": "2026-12-16",
    "recommended_api": "videos"
   },
   "muse-wonder-1-0": {
@@ -5304,82 +5394,6 @@
    "open_weights": false,
    "last_updated": "2026-10-12",
    "recommended_api": "chat-completions"
-  },
-  "nano-banana-2": {
-   "id": "nano-banana-2",
-   "name": "Nano Banana 2",
-   "description": "Image model for prompt-driven generation, editing, and visual design workflows",
-   "type": "image",
-   "family": "nano-banana",
-   "canonical_id": "google/gemini-3.1-flash-image",
-   "release_date": "2026-05-28",
-   "limit": {
-    "context": 131072,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "image": {
-     "output": {
-      "unit": "image",
-      "price": 0.01388889
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp",
-     "application/pdf"
-    ],
-    "output": [
-     "text",
-     "image/png",
-     "image/jpeg"
-    ]
-   },
-   "api": {
-    "images": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01",
-   "last_updated": "2026-05-28",
-   "recommended_api": "images"
   },
   "nano-banana-2-lite": {
    "id": "nano-banana-2-lite",
@@ -5532,72 +5546,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-08",
-   "recommended_api": "images"
-  },
-  "nano-banana-pro": {
-   "id": "nano-banana-pro",
-   "name": "Nano Banana Pro",
-   "description": "Nano Banana Pro for higher-fidelity image generation and design-heavy edits",
-   "type": "image",
-   "family": "nano-banana-pro",
-   "canonical_id": "google/gemini-3-pro-image",
-   "release_date": "2026-05-28",
-   "limit": {
-    "context": 65536,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "image": {
-     "output": {
-      "unit": "image",
-      "price": 0.01944444
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif"
-    ],
-    "output": [
-     "text",
-     "image/png",
-     "image/jpeg"
-    ]
-   },
-   "api": {
-    "images": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01",
-   "last_updated": "2026-05-28",
    "recommended_api": "images"
   },
   "nemotron-3-5-lightning:free": {

@@ -510,7 +510,10 @@
        "text": 0.6
       }
      }
-    ]
+    ],
+    "web_search": {
+     "price": 4.4819
+    }
    },
    "modalities": {
     "input": [
@@ -677,7 +680,10 @@
        "text": 0.6
       }
      }
-    ]
+    ],
+    "web_search": {
+     "price": 4.4855
+    }
    },
    "modalities": {
     "input": [
@@ -831,6 +837,9 @@
      "output": {
       "price": 20.3342
      }
+    },
+    "web_search": {
+     "price": 4.4855
     }
    },
    "modalities": {

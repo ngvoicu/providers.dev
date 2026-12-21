@@ -48,13 +48,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.14,
+      "price": 0.12,
       "cache": {
-       "read": 0.028
+       "read": 0.024
       }
      },
      "output": {
-      "price": 0.28
+      "price": 0.17
      }
     }
    },
@@ -381,9 +381,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.13,
+      "price": 0.066,
       "cache": {
-       "read": 0.008
+       "read": 0.0065
       }
      },
      "output": {
@@ -547,13 +547,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2,
+      "price": 0.179,
       "cache": {
-       "read": 0.18
+       "read": 0.178
       }
      },
      "output": {
-      "price": 1.8
+      "price": 1.4
      }
     }
    },
@@ -680,7 +680,7 @@
    "release_date": "2026-07-16",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -711,9 +711,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.6,
+      "price": 0.192,
       "cache": {
-       "read": 0.2
+       "read": 0.182
       }
      },
      "output": {
@@ -756,14 +756,14 @@
   "Kimi-K3.1-Pro": {
    "id": "Kimi-K3.1-Pro",
    "name": "Kimi K3.1 Pro",
-   "description": "Multimodal Kimi model with 1M context and per-request reasoning (off by default on Wafer) for coding, 3D creation, financial research, and agentic work",
+   "description": "Multimodal Kimi model with 770K context and per-request reasoning (off by default on Wafer) for coding, 3D creation, financial research, and agentic work",
    "type": "chat",
    "family": "kimi-pro",
    "canonical_id": "moonshotai/kimi-k3.1-pro",
    "release_date": "2026-10-23",
    "limit": {
-    "context": 1048576,
-    "output": 1048576
+    "context": 770000,
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -794,13 +794,96 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 1.8,
       "cache": {
-       "read": 0.2
+       "read": 0.18
       }
      },
      "output": {
-      "price": 10
+      "price": 9
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://pass.wafer.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-23",
+   "recommended_api": "chat-completions"
+  },
+  "Kimi-K3.1-Pro-US": {
+   "id": "Kimi-K3.1-Pro-US",
+   "name": "Kimi K3.1 Pro (US)",
+   "description": "Multimodal Kimi model with 770K context and per-request reasoning (off by default on Wafer) for coding, 3D creation, financial research, and agentic work",
+   "type": "chat",
+   "family": "kimi-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "release_date": "2026-10-23",
+   "limit": {
+    "context": 770000,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "none"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.8,
+      "cache": {
+       "read": 0.18
+      }
+     },
+     "output": {
+      "price": 8.1
      }
     }
    },
@@ -846,7 +929,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 262144,
-    "output": 131072
+    "output": 120000
    },
    "capabilities": {
     "cache": {
@@ -884,7 +967,7 @@
       }
      },
      "output": {
-      "price": 2.3
+      "price": 1.96
      }
     }
    },

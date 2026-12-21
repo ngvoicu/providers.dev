@@ -1473,263 +1473,6 @@
    "last_updated": "2026-10-07",
    "recommended_api": "chat-completions"
   },
-  "anthropic/claude-mythos-5": {
-   "id": "anthropic/claude-mythos-5",
-   "name": "Anthropic: Claude Mythos 5",
-   "description": "Claude Mythos 5 is the same model as Claude Fable 5, offered by Anthropic to organizations verified through its verification programs (such as the Cyber Verification Program) for defensive cybersecurity...",
-   "type": "chat",
-   "family": "claude-mythos",
-   "canonical_id": "anthropic/claude-mythos-5",
-   "release_date": "2026-06-09",
-   "limit": {
-    "context": 1000000,
-    "output": 128000
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 10,
-      "cache": {
-       "read": 1,
-       "write": 12.5
-      }
-     },
-     "output": {
-      "price": 50
-     }
-    },
-    "web_search": {
-     "price": 10
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2026-01-31",
-   "last_updated": "2026-06-09",
-   "recommended_api": "chat-completions"
-  },
-  "anthropic/claude-mythos-5.1": {
-   "id": "anthropic/claude-mythos-5.1",
-   "name": "Anthropic: Claude Mythos 5.1",
-   "description": "Claude Mythos 5.1 is the same model as Claude Fable 5.1, offered by Anthropic to organizations verified through its verification programs (such as the Cyber Verification Program) for defensive cybersecurity...",
-   "type": "chat",
-   "family": "claude-mythos",
-   "canonical_id": "anthropic/claude-mythos-5-1",
-   "release_date": "2026-09-01",
-   "limit": {
-    "context": 1000000,
-    "output": 128000
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 10,
-      "cache": {
-       "read": 0.25,
-       "write": 12.5
-      }
-     },
-     "output": {
-      "price": 50
-     }
-    },
-    "web_search": {
-     "price": 10
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2026-06",
-   "last_updated": "2026-09-01",
-   "recommended_api": "chat-completions"
-  },
-  "anthropic/claude-mythos-5.2": {
-   "id": "anthropic/claude-mythos-5.2",
-   "name": "Anthropic: Claude Mythos 5.2",
-   "description": "Claude Mythos 5.2 is the same model as Claude Fable 5.2, offered by Anthropic to organizations verified through its verification programs (such as the Cyber Verification Program) for defensive cybersecurity...",
-   "type": "chat",
-   "family": "claude-mythos",
-   "canonical_id": "anthropic/claude-mythos-5-2",
-   "release_date": "2026-11-09",
-   "limit": {
-    "context": 1000000,
-    "output": 128000
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 8,
-      "cache": {
-       "read": 0.2,
-       "write": 10
-      }
-     },
-     "output": {
-      "price": 40
-     }
-    },
-    "web_search": {
-     "price": 10
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2026-06",
-   "last_updated": "2026-11-09",
-   "recommended_api": "chat-completions"
-  },
   "anthropic/claude-opus-4.1": {
    "id": "anthropic/claude-opus-4.1",
    "name": "Claude Opus 4.1 (latest)",
@@ -2677,6 +2420,96 @@
    "open_weights": false,
    "knowledge": "2026-06",
    "last_updated": "2026-09-28",
+   "recommended_api": "chat-completions"
+  },
+  "anthropic/claude-sonnet-5.6": {
+   "id": "anthropic/claude-sonnet-5.6",
+   "name": "Anthropic: Claude Sonnet 5.6",
+   "description": "Claude Sonnet 5.6 is Anthropic's Sonnet model for everyday coding and knowledge work, with a 1M-token context window, adaptive thinking with adjustable effort, tool use, structured outputs, and image and PDF input.",
+   "type": "chat",
+   "family": "claude-sonnet",
+   "canonical_id": "anthropic/claude-sonnet-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2,
+      "cache": {
+       "read": 0.1,
+       "write": 2.5
+      }
+     },
+     "output": {
+      "price": 10
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
    "recommended_api": "chat-completions"
   },
   "baidu/ernie-5.5-flash-preview": {
@@ -4924,7 +4757,7 @@
   },
   "deepseek/deepseek-v4.1-flash-1214": {
    "id": "deepseek/deepseek-v4.1-flash-1214",
-   "name": "DeepSeek: DeepSeek V4.1 Flash 1214 (new)",
+   "name": "DeepSeek: DeepSeek V4.1 Flash 1214",
    "description": "DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in parallel, so an agent can gather results from independent tasks...",
    "type": "chat",
    "family": "deepseek-flash",
@@ -5074,6 +4907,77 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek/deepseek-v4.1-flash-1214-ultrafast": {
+   "id": "deepseek/deepseek-v4.1-flash-1214-ultrafast",
+   "name": "DeepSeek: DeepSeek V4.1 Flash 1214 Ultrafast",
+   "description": "DeepSeek V4.1 Flash 1214 Ultrafast serves the December 14, 2026 update of DeepSeek V4.1 Flash on an accelerated serverless endpoint. It supports text and image input, configurable reasoning, tool calling, structured outputs, and automatic prefix caching. Available in public preview.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.375,
+      "cache": {
+       "read": 0.0075
+      }
+     },
+     "output": {
+      "price": 1.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-21",
    "recommended_api": "chat-completions"
   },
   "deepseek/deepseek-v4.1-flash-1214:tee": {
@@ -5718,100 +5622,6 @@
    "last_updated": "2025-06-17",
    "recommended_api": "chat-completions"
   },
-  "google/gemini-2.5-pro-preview": {
-   "id": "google/gemini-2.5-pro-preview",
-   "name": "Gemini 2.5 Pro Preview 06-05",
-   "description": "Advanced Gemini model for complex reasoning, coding, and multimodal analysis",
-   "type": "chat",
-   "family": "gemini-pro",
-   "canonical_id": "google/gemini-2.5-pro-preview",
-   "release_date": "2025-06-05",
-   "limit": {
-    "context": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.25,
-      "cache": {
-       "read": 0.125,
-       "write": 0.375
-      }
-     },
-     "output": {
-      "price": 10,
-      "reasoning": 10
-     }
-    },
-    "web_search": {
-     "price": 14
-    }
-   },
-   "modalities": {
-    "input": [
-     "application/pdf",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif",
-     "text",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01-31",
-   "last_updated": "2025-06-05",
-   "recommended_api": "chat-completions"
-  },
   "google/gemini-3-flash": {
    "id": "google/gemini-3-flash",
    "name": "Google: Gemini 3 Flash",
@@ -6160,7 +5970,7 @@
    "canonical_id": "google/gemini-3.1-flash-image",
    "release_date": "2026-05-28",
    "limit": {
-    "context": 131072,
+    "context": 65536,
     "output": 32768
    },
    "capabilities": {
@@ -7783,13 +7593,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5.4,
+      "price": 6,
       "cache": {
-       "read": 0.27
+       "read": 0.3
       }
      },
      "output": {
-      "price": 27
+      "price": 30
      }
     }
    },
@@ -8428,7 +8238,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 131072
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -8447,13 +8257,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.08,
-      "cache": {
-       "read": 0.04
-      }
+      "price": 0.08
      },
      "output": {
-      "price": 0.45
+      "price": 0.16
      }
     }
    },
@@ -8626,6 +8433,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -8698,6 +8506,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -10051,6 +9860,68 @@
    },
    "open_weights": false,
    "last_updated": "2025-10-07",
+   "recommended_api": "chat-completions"
+  },
+  "juice/juice-1": {
+   "id": "juice/juice-1",
+   "name": "MagicPath: Juice 1",
+   "description": "MagicPath design model that turns a page brief and optional reference images into one complete HTML page",
+   "type": "chat",
+   "family": "juice",
+   "canonical_id": "magicpath/juice-1",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 32000,
+    "output": 32000
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4
+     },
+     "output": {
+      "price": 22
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif",
+     "image/avif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   },
   "kilo-auto/balanced": {
@@ -12326,8 +12197,8 @@
    "canonical_id": "minimax/MiniMax-M4",
    "release_date": "2026-12-03",
    "limit": {
-    "context": 1000000,
-    "output": 524288
+    "context": 1048576,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -12396,136 +12267,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-03",
-   "recommended_api": "chat-completions"
-  },
-  "mistralai/codestral": {
-   "id": "mistralai/codestral",
-   "name": "Mistral: Mistral Codestral",
-   "description": "Mistral's cutting-edge language model for coding released end of July 2025, Codestral specializes in low-latency, high-frequency tasks such as fill-in-the-middle (FIM), code correction and test generation.",
-   "type": "chat",
-   "family": "codestral",
-   "release_date": "2024-05-29",
-   "limit": {
-    "context": 128000,
-    "output": 4000
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3,
-      "cache": {
-       "read": 0.03
-      }
-     },
-     "output": {
-      "price": 0.9
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2024-05-29",
-   "recommended_api": "chat-completions"
-  },
-  "mistralai/codestral-2508": {
-   "id": "mistralai/codestral-2508",
-   "name": "Codestral 25.08",
-   "description": "Mistral coding model for code completion, generation, and developer workflows",
-   "type": "chat",
-   "family": "codestral",
-   "canonical_id": "mistral/codestral-2508",
-   "release_date": "2025-07-30",
-   "limit": {
-    "context": 256000,
-    "output": 204800
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3,
-      "cache": {
-       "read": 0.03
-      }
-     },
-     "output": {
-      "price": 0.9
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-07-30",
    "recommended_api": "chat-completions"
   },
   "mistralai/ministral-14b": {
@@ -13934,7 +13675,7 @@
      "input": {
       "price": 0.6,
       "cache": {
-       "read": 0.15
+       "read": 0.1
       }
      },
      "output": {
@@ -14381,8 +14122,8 @@
    "canonical_id": "moonshotai/kimi-k3.1-pro",
    "release_date": "2026-10-23",
    "limit": {
-    "context": 770000,
-    "output": 770000
+    "context": 1048576,
+    "output": 1048576
    },
    "capabilities": {
     "temperature": true,
@@ -14510,6 +14251,94 @@
     "input": [
      "text",
      "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-23",
+   "recommended_api": "chat-completions"
+  },
+  "moonshotai/kimi-k3.1-pro:tee": {
+   "id": "moonshotai/kimi-k3.1-pro:tee",
+   "name": "MoonshotAI: Kimi K3.1 Pro (TEE)",
+   "description": "Kimi K3.1 Pro is Moonshot AI's flagship open-weight multimodal reasoning model and a post-trained successor to Kimi K3, with a 1M-token context window. It is built for long-horizon coding, 3D...",
+   "type": "chat",
+   "family": "kimi-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "release_date": "2026-10-23",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4,
+      "cache": {
+       "read": 0.4
+      }
+     },
+     "output": {
+      "price": 20
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
     ],
     "output": [
      "text"
@@ -15299,7 +15128,7 @@
    "release_date": "2026-08-11",
    "limit": {
     "context": 262144,
-    "output": 65536
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -23800,10 +23629,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09
+      "price": 0.14,
+      "cache": {
+       "read": 0.05
+      }
      },
      "output": {
-      "price": 0.55
+      "price": 0.8
      }
     }
    },
@@ -24825,7 +24657,7 @@
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
-    "output": 65536
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -24848,13 +24680,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.065,
       "cache": {
-       "read": 0.05
+       "read": 0.0325
       }
      },
      "output": {
-      "price": 1
+      "price": 0.75
      }
     }
    },
@@ -25013,13 +24845,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.081,
       "cache": {
-       "read": 0.0765
+       "read": 0.073
       }
      },
      "output": {
-      "price": 0.125
+      "price": 0.119
      }
     }
    },
@@ -26288,13 +26120,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.04,
       "cache": {
-       "read": 0.0204
+       "read": 0.01632
       }
      },
      "output": {
-      "price": 1.56
+      "price": 1.25
      }
     }
    },
@@ -27281,6 +27113,73 @@
    "open_weights": true,
    "knowledge": "2026-06-30",
    "last_updated": "2026-10-16",
+   "recommended_api": "chat-completions"
+  },
+  "reflection/beam-contributor": {
+   "id": "reflection/beam-contributor",
+   "name": "Reflection: Beam 1.0 Contributor",
+   "description": "Beam 1.0 Contributor is Reflection's Beam reasoning model for coding and agentic workflows, offered free under contributor terms: Reflection may use prompts and outputs to improve its models.",
+   "type": "chat",
+   "family": "beam",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
   "rekaai/reka-edge": {
@@ -28679,10 +28578,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0
+      "price": 0.05,
+      "cache": {
+       "read": 0.005
+      }
      },
      "output": {
-      "price": 0
+      "price": 0.25
      }
     }
    },
@@ -28715,6 +28617,79 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-02",
+   "recommended_api": "chat-completions"
+  },
+  "subquadratic/subq-savant-1.5": {
+   "id": "subquadratic/subq-savant-1.5",
+   "name": "Subquadratic: SubQ Savant 1.5",
+   "description": "SubQ Savant 1.5 is Subquadratic's long-context reasoning model. It reads up to 4,194,304 tokens in one request, always reasons before it answers, and supports tool calling, JSON schema structured outputs, and image input.",
+   "type": "chat",
+   "family": "subq-savant",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 4194304,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05,
+      "cache": {
+       "read": 0.005
+      }
+     },
+     "output": {
+      "price": 0.25
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-21",
    "recommended_api": "chat-completions"
   },
   "tencent/hy-mt2-1.8b": {
@@ -29612,6 +29587,84 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-09",
+   "last_updated": "2026-11-12",
+   "recommended_api": "chat-completions"
+  },
+  "thinkingmachines/inkling-2-small:tee": {
+   "id": "thinkingmachines/inkling-2-small:tee",
+   "name": "Thinking Machines: Inkling 2 Small (TEE)",
+   "description": "Inkling 2 Small is an open-weight multimodal mixture-of-experts reasoning model from Thinking Machines Lab, with 17B active parameters out of 594B total. It is the first model in the second...",
+   "type": "chat",
+   "family": "inkling-small",
+   "canonical_id": "thinkingmachines/inkling-2-small",
+   "release_date": "2026-11-05",
+   "limit": {
+    "context": 524288,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": false,
     "top_k": true,
     "top_p": true,
     "structured_output": true,
@@ -30815,6 +30868,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-01",
    "last_updated": "2026-07-08",
    "recommended_api": "chat-completions"
   },
@@ -32037,8 +32091,8 @@
    "canonical_id": "zhipuai/glm-5.1",
    "release_date": "2026-04-07",
    "limit": {
-    "context": 202752,
-    "output": 65535
+    "context": 200000,
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -32131,13 +32185,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.94,
+      "price": 1.25,
       "cache": {
-       "read": 0.17014
+       "read": 0.2
       }
      },
      "output": {
-      "price": 2.95
+      "price": 4
      }
     }
    },
@@ -32818,6 +32872,77 @@
    },
    "open_weights": false,
    "last_updated": "2026-09-23",
+   "recommended_api": "chat-completions"
+  },
+  "z-ai/glm-5.3:tee": {
+   "id": "z-ai/glm-5.3:tee",
+   "name": "Z.ai: GLM 5.3 (TEE)",
+   "description": "GLM-5.3 is a large-scale reasoning model from Z.ai, built for complex software engineering and long-horizon agent tasks. It supports text input and output with a 1M-token context window, and improves...",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.3",
+   "release_date": "2026-08-14",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.8,
+      "cache": {
+       "read": 0.45
+      }
+     },
+     "output": {
+      "price": 5.75
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-14",
    "recommended_api": "chat-completions"
   },
   "z-ai/glm-5.4": {
@@ -34177,8 +34302,8 @@
    "family": "kimi-pro",
    "release_date": "2026-11-30",
    "limit": {
-    "context": 770000,
-    "output": 693000
+    "context": 1048576,
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -34208,6 +34333,77 @@
      },
      "output": {
       "price": 10
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-30",
+   "recommended_api": "chat-completions"
+  },
+  "~moonshotai/kimi-pro-latest:tee": {
+   "id": "~moonshotai/kimi-pro-latest:tee",
+   "name": "MoonshotAI: Kimi Pro Latest (TEE)",
+   "description": "This model always redirects to the latest model in the Kimi Pro family. This alias currently points to MoonshotAI: Kimi K3.1 Pro (TEE) (`moonshotai/kimi-k3.1-pro:tee`).",
+   "type": "chat",
+   "family": "kimi-pro",
+   "release_date": "2026-11-30",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4,
+      "cache": {
+       "read": 0.4
+      }
+     },
+     "output": {
+      "price": 20
      }
     }
    },
@@ -34964,6 +35160,74 @@
      "text",
      "image",
      "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-08-19",
+   "recommended_api": "chat-completions"
+  },
+  "~z-ai/glm-latest:tee": {
+   "id": "~z-ai/glm-latest:tee",
+   "name": "Z.ai: GLM Latest (TEE)",
+   "description": "This model always redirects to the latest GLM model from Z.ai. This alias currently points to Z.ai: GLM 5.3 (TEE) (`z-ai/glm-5.3:tee`).",
+   "type": "chat",
+   "family": "glm",
+   "release_date": "2026-08-19",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.8,
+      "cache": {
+       "read": 0.45
+      }
+     },
+     "output": {
+      "price": 5.75
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
     ],
     "output": [
      "text"

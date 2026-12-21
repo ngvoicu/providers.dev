@@ -13,6 +13,7 @@
    "type": "chat",
    "family": "kolibri",
    "canonical_id": "aleph-alpha/kolibri-1",
+   "status": "deprecated",
    "release_date": "2026-10-03",
    "limit": {
     "context": 1048576,
@@ -85,6 +86,118 @@
    "last_updated": "2026-10-03",
    "recommended_api": "chat-completions"
   },
+  "allenai/molmo3-4b": {
+   "id": "allenai/molmo3-4b",
+   "name": "Molmo 3 4B",
+   "description": "Open vision-language model from Ai2 for spatial understanding: pointing at, counting and locating objects in images",
+   "type": "chat",
+   "family": "molmo",
+   "canonical_id": "allenai/molmo3-4b",
+   "status": "beta",
+   "release_date": "2026-11-24",
+   "limit": {
+    "context": 12800,
+    "output": 11520
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.28,
+      "cache": {
+       "read": 0.28
+      }
+     },
+     "output": {
+      "price": 0.83
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.506024
+       }
+      }
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 1.75,
+         "cache": {
+          "read": 1.75
+         }
+        },
+        "output": 1.807229
+       }
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif",
+     "image/bmp",
+     "image/tiff",
+     "image/avif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-24",
+   "recommended_api": "chat-completions"
+  },
   "deepseek-ai/deepseek-v4-flash": {
    "id": "deepseek-ai/deepseek-v4-flash",
    "name": "DeepSeek V4 Flash 0731",
@@ -92,6 +205,7 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4-flash-0731",
+   "status": "deprecated",
    "release_date": "2026-07-31",
    "limit": {
     "context": 1048576,
@@ -107,6 +221,10 @@
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
     "tools": {
      "supported": true
     },
@@ -131,7 +249,35 @@
      "output": {
       "price": 0.28
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": 0.5
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 1.727273,
+         "cache": {
+          "read": 1.772727
+         }
+        },
+        "output": 1.75
+       }
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -164,6 +310,767 @@
    "last_updated": "2026-07-31",
    "recommended_api": "chat-completions"
   },
+  "deepseek-ai/deepseek-v4.1-flash-1017": {
+   "id": "deepseek-ai/deepseek-v4.1-flash-1017",
+   "name": "DeepSeek V4.1 Flash 1017",
+   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "release_date": "2026-10-17",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.006
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": 0.5
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 1.766667,
+         "cache": {
+          "read": 1.833333
+         }
+        },
+        "output": 1.75
+       }
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif",
+     "image/bmp",
+     "image/tiff",
+     "image/avif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek-ai/deepseek-v4.1-flash-1214": {
+   "id": "deepseek-ai/deepseek-v4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "status": "beta",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.25,
+      "cache": {
+       "read": 0.005
+      }
+     },
+     "output": {
+      "price": 1
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.52,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.5
+       }
+      }
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 1.76,
+         "cache": {
+          "read": 1.76
+         }
+        },
+        "output": 1.8
+       }
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif",
+     "image/bmp",
+     "image/tiff",
+     "image/avif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
+  "google/gemma-4-12b": {
+   "id": "google/gemma-4-12b",
+   "name": "Gemma 4 12B IT",
+   "description": "Compact Gemma 4 instruction model for open, self-hosted chat and reasoning",
+   "type": "chat",
+   "family": "gemma",
+   "canonical_id": "google/gemma-4-12b-it",
+   "release_date": "2026-06-09",
+   "limit": {
+    "context": 32768,
+    "output": 29491
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.11,
+      "cache": {
+       "read": 0.11
+      }
+     },
+     "output": {
+      "price": 0.33
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.515152
+       }
+      }
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 1.727273,
+         "cache": {
+          "read": 1.727273
+         }
+        },
+        "output": 1.757576
+       }
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-01",
+   "last_updated": "2026-06-09",
+   "recommended_api": "chat-completions"
+  },
+  "lightonai/lightonocr-3-4b": {
+   "id": "lightonai/lightonocr-3-4b",
+   "name": "LightOnOCR 3 4B",
+   "description": "OCR model that reads PDFs and images into Markdown with headings, paragraphs and tables",
+   "type": "chat",
+   "family": "lightonocr",
+   "canonical_id": "lightonai/lightonocr-3-4b",
+   "release_date": "2026-10-06",
+   "limit": {
+    "context": 18000,
+    "output": 18000,
+    "pdf": {
+     "max_bytes": 52428800,
+     "max_pages": 1000
+    }
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "modalities": {
+    "input": [
+     "application/pdf",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/tiff",
+     "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "ocr": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-06",
+   "recommended_api": "ocr"
+  },
+  "microsoft/harrier-oss-v1-0.6b": {
+   "id": "microsoft/harrier-oss-v1-0.6b",
+   "name": "Harrier OSS v1 0.6B",
+   "description": "Multilingual text embedding model with last-token pooling and L2 normalization for retrieval, clustering and classification",
+   "type": "embedding",
+   "family": "harrier-oss",
+   "canonical_id": "microsoft/harrier-oss-v1-0.6b",
+   "release_date": "2026-03-30",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.01
+     },
+     "output": {
+      "price": 0
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": 0.5
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": 1.8
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-03-30",
+   "recommended_api": "embeddings"
+  },
+  "munito/ocr-auto": {
+   "id": "munito/ocr-auto",
+   "name": "Munito OCR Auto",
+   "description": "Document OCR route that reads the text layer when a page has one and an OCR model for scans and handwriting",
+   "type": "chat",
+   "family": "munito-ocr",
+   "release_date": "2026-10-24",
+   "limit": {
+    "context": 18000,
+    "output": 18000,
+    "pdf": {
+     "max_bytes": 52428800,
+     "max_pages": 1000
+    }
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "modalities": {
+    "input": [
+     "application/pdf",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/tiff",
+     "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "ocr": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-24",
+   "recommended_api": "ocr"
+  },
+  "munito/ocr-fast": {
+   "id": "munito/ocr-fast",
+   "name": "Munito OCR Fast",
+   "description": "Document OCR route that reads only the text layer of a PDF page; pages without one return empty text",
+   "type": "chat",
+   "family": "munito-ocr",
+   "release_date": "2026-10-24",
+   "limit": {
+    "context": 18000,
+    "output": 18000,
+    "pdf": {
+     "max_bytes": 52428800,
+     "max_pages": 1000
+    }
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "modalities": {
+    "input": [
+     "application/pdf",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/tiff",
+     "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "ocr": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-24",
+   "recommended_api": "ocr"
+  },
+  "perplexity-ai/pplx-decider-v1.3": {
+   "id": "perplexity-ai/pplx-decider-v1.3",
+   "name": "pplx-decider-v1.3",
+   "description": "Perplexity's open-weight decision model on Qwen3.8-27B that returns probabilities for typed yes/no, choice, score and locate questions about text or images",
+   "type": "decision",
+   "family": "pplx-decider",
+   "canonical_id": "perplexity/pplx-decider-v1.3",
+   "release_date": "2026-11-12",
+   "limit": {
+    "context": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.02,
+      "cache": {
+       "read": 0.02
+      }
+     },
+     "output": {
+      "price": 0
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": 0.5
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": 1.75
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.eu.munito.ai/inference",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     },
+     "compatibility": {
+      "media_input": "root"
+     }
+    },
+    "decisions": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-12",
+   "recommended_api": "systemone"
+  },
   "qwen/qwen3.8-27b": {
    "id": "qwen/qwen3.8-27b",
    "name": "Qwen3.8 27B",
@@ -171,6 +1078,7 @@
    "type": "chat",
    "family": "qwen",
    "canonical_id": "alibaba/qwen3.8-27b",
+   "status": "deprecated",
    "release_date": "2026-08-14",
    "limit": {
     "context": 262144,
@@ -254,6 +1162,389 @@
    "last_updated": "2026-08-14",
    "recommended_api": "chat-completions"
   },
+  "qwen/qwen4-35b-a3b": {
+   "id": "qwen/qwen4-35b-a3b",
+   "name": "Qwen4 35B-A3B",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with tool calling and reasoning; text-only on this host",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "status": "beta",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.066,
+      "cache": {
+       "read": 0.0033
+      }
+     },
+     "output": {
+      "price": 0.4
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.515152
+         }
+        },
+        "output": 0.5
+       }
+      }
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 1.818182,
+         "cache": {
+          "read": 1.757576
+         }
+        },
+        "output": 1.75
+       }
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
+  "thinkingmachines/inkling-2-mini": {
+   "id": "thinkingmachines/inkling-2-mini",
+   "name": "Inkling 2 Mini",
+   "description": "Looped MoE reasoning model (26.4B total, 5.4B active with looping) for agentic coding, vision, and knowledge work",
+   "type": "chat",
+   "family": "inkling-mini",
+   "canonical_id": "thinkingmachines/inkling-2-mini",
+   "release_date": "2026-11-20",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.11,
+      "cache": {
+       "read": 0.022
+      }
+     },
+     "output": {
+      "price": 0.44
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": 0.5
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 1.727273,
+         "cache": {
+          "read": 1.772727
+         }
+        },
+        "output": 1.75
+       }
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-09",
+   "last_updated": "2026-11-20",
+   "recommended_api": "chat-completions"
+  },
+  "xiaofengalg/mechvl-4b-rl": {
+   "id": "xiaofengalg/mechvl-4b-rl",
+   "name": "MechVL 4B RL",
+   "description": "Vision-language model specialized for mechanical engineering drawing understanding, trained with reinforcement learning on MechVQA",
+   "type": "chat",
+   "family": "mechvl",
+   "canonical_id": "xiaofengalg/mechvl-4b-rl",
+   "status": "beta",
+   "release_date": "2026-06-25",
+   "limit": {
+    "context": 16384,
+    "output": 14745
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.28,
+      "cache": {
+       "read": 0.28
+      }
+     },
+     "output": {
+      "price": 0.83
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.506024
+       }
+      }
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 1.75,
+         "cache": {
+          "read": 1.75
+         }
+        },
+        "output": 1.807229
+       }
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     }
+    },
+    "messages": {
+     "base_url": "https://api.eu.munito.ai/inference/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-06-25",
+   "recommended_api": "chat-completions"
+  },
   "zai-org/glm-5.3-flash": {
    "id": "zai-org/glm-5.3-flash",
    "name": "GLM-5.3-Flash",
@@ -261,6 +1552,7 @@
    "type": "chat",
    "family": "glm-flash",
    "canonical_id": "zhipuai/glm-5.3-flash",
+   "status": "deprecated",
    "release_date": "2026-08-26",
    "limit": {
     "context": 1048576,
@@ -276,6 +1568,10 @@
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
     "tools": {
      "supported": true
     },
@@ -299,7 +1595,35 @@
      "output": {
       "price": 0.5
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": 0.5
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 1.733333,
+         "cache": {
+          "read": 1.766667
+         }
+        },
+        "output": 1.76
+       }
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [

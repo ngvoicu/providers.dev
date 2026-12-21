@@ -6,12 +6,179 @@
   "UNRESTRICTED_API_KEY"
  ],
  "models": {
-  "deepseek-v4.1-flash-uncensored": {
-   "id": "deepseek-v4.1-flash-uncensored",
-   "name": "DeepSeek V4.1 Flash 1017 Uncensored",
-   "description": "Uncensored DeepSeek V4.1 Flash 1017 for coding and security research",
+  "deepseek-v4.1-flash-1017": {
+   "id": "deepseek-v4.1-flash-1017",
+   "name": "DeepSeek V4.1 Flash 1017",
+   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
    "type": "chat",
    "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "release_date": "2026-10-17",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "none"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.09
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.unrestricted.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek-v4.1-flash-1214-uncensored": {
+   "id": "deepseek-v4.1-flash-1214-uncensored",
+   "name": "DeepSeek V4.1 Flash 1214 Abliterated",
+   "description": "Abliterated DeepSeek V4.1 Flash 1214 for coding and chat",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.43,
+      "cache": {
+       "read": 0.072
+      }
+     },
+     "output": {
+      "price": 1.485
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.unrestricted.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek-v4.1-flash-uncensored": {
+   "id": "deepseek-v4.1-flash-uncensored",
+   "name": "DeepSeek V4.1 Flash 1017 Abliterated",
+   "description": "Abliterated DeepSeek V4.1 Flash 1017 for coding and security research",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "status": "deprecated",
    "release_date": "2026-10-29",
    "limit": {
     "context": 1048576,
@@ -41,13 +208,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.43,
       "cache": {
-       "read": 0.05
+       "read": 0.072
       }
      },
      "output": {
-      "price": 0.6
+      "price": 1.485
      }
     }
    },
@@ -83,8 +250,8 @@
   },
   "glm-5.3-flash-uncensored": {
    "id": "glm-5.3-flash-uncensored",
-   "name": "GLM-5.3 Flash Uncensored",
-   "description": "Uncensored GLM-5.3 Flash for coding and security research",
+   "name": "GLM-5.3 Flash Abliterated",
+   "description": "Abliterated GLM-5.3 Flash for coding and security research",
    "type": "chat",
    "family": "glm-flash",
    "release_date": "2026-10-23",
@@ -115,19 +282,23 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2,
+      "price": 0.25,
       "cache": {
-       "read": 0.19
+       "read": 0.15
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.65
      }
     }
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -157,10 +328,11 @@
   },
   "qwen3.8-27b-uncensored": {
    "id": "qwen3.8-27b-uncensored",
-   "name": "Qwen3.8 27B Uncensored",
-   "description": "Uncensored model for coding and security research",
+   "name": "Qwen3.8 27B Abliterated",
+   "description": "Abliterated model for coding and security research",
    "type": "chat",
    "family": "qwen",
+   "status": "deprecated",
    "release_date": "2026-09-15",
    "limit": {
     "context": 262144,
@@ -190,13 +362,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5,
+      "price": 0.05,
       "cache": {
-       "read": 0.05
+       "read": 0.01
       }
      },
      "output": {
-      "price": 1
+      "price": 0.16
      }
     }
    },
@@ -227,7 +399,89 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-11-05",
+   "last_updated": "2026-12-20",
+   "recommended_api": "chat-completions"
+  },
+  "qwen4-35b-a3b-uncensored": {
+   "id": "qwen4-35b-a3b-uncensored",
+   "name": "Qwen4 35B-A3B Abliterated",
+   "description": "Abliterated Qwen4 35B-A3B for coding and chat",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05,
+      "cache": {
+       "read": 0.01
+      }
+     },
+     "output": {
+      "price": 0.16
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.unrestricted.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   }
  }

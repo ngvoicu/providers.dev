@@ -104,20 +104,14 @@ describe("Google 2027-01-12 UTC pricing and cache transition", () => {
 
   it("keeps measured lifetimes separate from write charges and from subscription pricing", () => {
     const liveHelium = readingOf("google", "gemini-helium");
-    const measured: ReadingJSON = {
-      ...readingOf("google", "gemini-4-hydrogen"),
-      cache: {
-        support: "yes", short_profile: "implicit",
-        profiles: { implicit: { rely_on_s: 3600, source: "measured", date: "2026-12-20", hits: 33, checks: 33 } },
-      },
-    };
+    const liveHydrogen = readingOf("google", "gemini-4-hydrogen");
     for (const at of [before, transition]) {
       const facts = { api: "generate-content", service_tier: "standard", batch: false, at };
       expect(evaluateReading(liveHelium, facts, before).rely_on_s).toBe(0);
-      expect(evaluateReading(measured, facts, before).rely_on_s).toBe(3600);
+      expect(evaluateReading(liveHydrogen, facts, before).rely_on_s).toBe(3600);
       for (const { model } of scheduled) {
         expect(evaluateReading(readingOf("google-ai-ultra", model), { ...facts, api: "interactions" }, before), model)
-          .toMatchObject({ rely_on_s: null, retention_s: null });
+          .toMatchObject({ rely_on_s: model === "gemini-4-carbon" ? 150 : null, retention_s: null });
       }
     }
   });

@@ -962,8 +962,8 @@
    "canonical_id": "xai/grok-tts",
    "release_date": "2026-03-16",
    "limit": {
-    "context": 15000,
-    "output": 15000
+    "context": 60000,
+    "output": 0
    },
    "capabilities": {
     "temperature": false,

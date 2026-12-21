@@ -4916,9 +4916,10 @@
   "alibaba/qwen-audio-3.1-understanding": {
    "id": "alibaba/qwen-audio-3.1-understanding",
    "name": "Qwen Audio 3.1 Understanding",
-   "description": "Qwen Audio 3.1 Understanding is Alibaba Cloud's audio-language model integrating multilingual ASR, speaker-diarized transcription, music and environmental sound understanding, and audio question answering. Accepts one audio clip (WAV, MP3, FLAC, OPUS, M4A, AAC, WEBM, AIFF, MP4, or WMA; up to 20 minutes / 25 MB inline) paired with a text prompt.",
+   "description": "Qwen Audio 3.1 Understanding transcribes speech by speaker and answers questions about speech, music and other sounds.",
    "type": "chat",
-   "family": "qwen",
+   "family": "qwen-audio",
+   "canonical_id": "alibaba/qwen-audio-3.1-understanding",
    "release_date": "2026-12-08",
    "limit": {
     "context": 64000,
@@ -4926,6 +4927,9 @@
     "output": 64000
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -4949,7 +4953,12 @@
    "modalities": {
     "input": [
      "text",
-     "audio"
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/aac",
+     "audio/mp4",
+     "audio/webm"
     ],
     "output": [
      "text"
@@ -8723,9 +8732,10 @@
   "baidu/ernie-5.5-flash-preview": {
    "id": "baidu/ernie-5.5-flash-preview",
    "name": "ERNIE 5.5 Flash Preview",
-   "description": "ERNIE 5.5 Flash Preview is Baidu's text model for coding, tool-based tasks, and knowledge work. It supports tool calling, structured output, and a 1,024,000-token context window. Choose high, medium, or low reasoning effort, or none to disable reasoning.",
+   "description": "Baidu's open ERNIE 5.5 Flash checkpoint uses 14B active parameters for coding, reasoning and tool use.",
    "type": "chat",
    "family": "ernie",
+   "canonical_id": "baidu/ernie-5.5-flash-preview",
    "release_date": "2026-11-11",
    "limit": {
     "context": 1024000,
@@ -8733,6 +8743,9 @@
     "output": 1024000
    },
    "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -8785,7 +8798,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-11",
    "recommended_api": "chat-completions"
   },
@@ -9806,132 +9819,6 @@
    },
    "open_weights": true,
    "last_updated": "2025-08-21",
-   "recommended_api": "chat-completions"
-  },
-  "deepseek-ai/DeepSeek-V3.1-Terminus": {
-   "id": "deepseek-ai/DeepSeek-V3.1-Terminus",
-   "name": "DeepSeek V3.1 Terminus",
-   "description": "DeepSeek chat model for instruction following, coding, and analysis",
-   "type": "chat",
-   "family": "deepseek",
-   "release_date": "2025-08-02",
-   "limit": {
-    "context": 128000,
-    "input": 128000,
-    "output": 65536
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.34,
-      "cache": {
-       "read": 0.32
-      }
-     },
-     "output": {
-      "price": 1.24
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-08-02",
-   "recommended_api": "chat-completions"
-  },
-  "deepseek-ai/DeepSeek-V3.1-Terminus:thinking": {
-   "id": "deepseek-ai/DeepSeek-V3.1-Terminus:thinking",
-   "name": "DeepSeek V3.1 Terminus (Thinking)",
-   "description": "DeepSeek chat model for instruction following, coding, and analysis",
-   "type": "chat",
-   "family": "deepseek",
-   "release_date": "2024-01-01",
-   "limit": {
-    "context": 128000,
-    "input": 128000,
-    "output": 65536
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.34,
-      "cache": {
-       "read": 0.32
-      }
-     },
-     "output": {
-      "price": 1.24
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-09-22",
    "recommended_api": "chat-completions"
   },
   "deepseek-ai/DeepSeek-V3.1:thinking": {
@@ -13462,6 +13349,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-06-09",
    "recommended_api": "chat-completions"
   },
@@ -16726,6 +16614,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -16825,13 +16714,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05625,
+      "price": 0.075,
       "cache": {
-       "read": 0.028125
+       "read": 0.0375
       }
      },
      "output": {
-      "price": 0.16875
+      "price": 0.225
      }
     }
    },
@@ -16863,6 +16752,7 @@
     }
    },
    "open_weights": true,
+   "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -19011,75 +18901,6 @@
    },
    "open_weights": true,
    "last_updated": "2024-07-01",
-   "recommended_api": "chat-completions"
-  },
-  "jcartu/deepseek-v4.1-flash-1017-abliterated-lossless-csf": {
-   "id": "jcartu/deepseek-v4.1-flash-1017-abliterated-lossless-csf",
-   "name": "DeepSeek V4.1 Flash 1017 Abliterated CSF (jcartu)",
-   "description": "This model is based on DeepSeek-V4.1-Flash-1017-lossless-CSF by Local Inference Lab, Inc., a non-profit organization, available at https://huggingface.co/local-inference-lab/DeepSeek-V4.1-Flash-1017-lossless-CSF. DeepSeek-V4.1-Flash-1017-lossless-CSF is licensed under the Local Inference Lab License, Version 1.0.\n\njcartu’s CSF derivative of DeepSeek V4.1 Flash 1017 applies norm-preserving abliteration to 132 dense tensors. It accepts text, supports tool calling and structured JSON output, and offers none, low, high and max reasoning effort. Input and output share a 1,048,576-token context window, with up to 943,718 output tokens. This offering uses jcartu/DeepSeek-V4.1-Flash-1017-abliterated-lossless-CSF.",
-   "type": "chat",
-   "family": "deepseek",
-   "release_date": "2026-11-18",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 943718
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.315,
-      "cache": {
-       "read": 0.021
-      }
-     },
-     "output": {
-      "price": 1.05
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-11-18",
    "recommended_api": "chat-completions"
   },
   "lightonai/LightOnOCR-2-1B": {
@@ -23717,11 +23538,11 @@
      "input": {
       "price": 0.45,
       "cache": {
-       "read": 0.13
+       "read": 0.1443
       }
      },
      "output": {
-      "price": 9.6
+      "price": 10.656
      }
     }
    },
@@ -30037,9 +29858,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 2.5,
       "cache": {
-       "read": 0.35
+       "read": 0.5
       }
      },
      "output": {
@@ -31250,9 +31071,10 @@
   "prime-intellect/intellect-4": {
    "id": "prime-intellect/intellect-4",
    "name": "Prime Intellect: INTELLECT-4",
-   "description": "Prime Intellect post-trained INTELLECT-4 from DeepSeek-V4-Flash-Base as a recursive language model for long-running agentic work. This MIT-licensed mixture of experts activates 13B of 284B parameters. It accepts text, calls tools in parallel and produces structured output. Reasoning is always on, with low, high and max effort.",
+   "description": "Open-weight 284B-A13B MoE recursive language model from Prime Intellect for long-horizon agentic work, coding, and tool use",
    "type": "chat",
    "family": "intellect",
+   "canonical_id": "prime-intellect/intellect-4",
    "release_date": "2026-12-18",
    "limit": {
     "context": 1048576,
@@ -31260,6 +31082,9 @@
     "output": 131072
    },
    "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -38382,13 +38207,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.3,
       "cache": {
-       "read": 0.03
+       "read": 0.0001
       }
      },
      "output": {
-      "price": 0.5
+      "price": 1
      }
     }
    },
@@ -39497,6 +39322,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-01",
    "last_updated": "2026-07-08",
    "recommended_api": "chat-completions"
   },
