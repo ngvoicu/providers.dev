@@ -15,14 +15,16 @@ function effortLevelsOf(model: PublishedModel): string[] | null {
     const effort = caps.reasoning.effort;
     return Array.isArray(effort) && effort.every((item): item is string => typeof item === "string" && item.length > 0) ? effort : null;
   };
+  const rootLevels = read(model.capabilities);
+  if (rootLevels !== null) return rootLevels;
   if (isObject(model.api)) {
-    for (const endpoint of Object.values(model.api)) {
-      if (!isObject(endpoint)) continue;
-      const levels = read(endpoint.capabilities);
-      if (levels !== null) return levels;
-    }
+    const names = Object.keys(model.api);
+    const advised = typeof model.recommended_api === "string" && model.recommended_api.length > 0 ? model.recommended_api : null;
+    const recApi = advised && Object.hasOwn(model.api, advised) ? advised : names.length === 1 ? names[0]! : null;
+    const endpoint = recApi !== null ? model.api[recApi] : undefined;
+    if (isObject(endpoint)) return read(endpoint.capabilities);
   }
-  return read(model.capabilities);
+  return null;
 }
 
 function hasAnyEffortDefault(model: PublishedModel): boolean {
@@ -186,7 +188,7 @@ export function planLitellmPhase0(
     }
 
     // `effort_default`: sourceless, conflict-free fill ONLY on first-party lab APIs (`FIRST_PARTY_APIS` +
-    // `access === "api"`), matching `src/core/effort.ts` and `src/core/openapi.ts`. Non-first-party clouds, resellers,
+    // `access === "api"`), matching `src/core/effort.ts`. Non-first-party clouds, resellers,
     // gateways, and subscriptions stay reported as candidates in `litellm-report.json` only (never emitted to V3).
     const llEffortDefault = typeof rec.default_reasoning_effort === "string" && rec.default_reasoning_effort.length > 0
       ? rec.default_reasoning_effort

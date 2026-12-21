@@ -515,6 +515,77 @@ describe("2. Exact decimal unit normalization, schema validation & strict route 
       "opencode-go/claude-haiku-5-5",
     ]);
   });
+
+  it("reads root model.capabilities effort levels before per-API endpoints, falling back to recommended_api when root is null", () => {
+    const report = liveReport;
+    const catalog = JSON.parse(readFileSync(join(PUBLISHED, "site/api.json"), "utf8")) as Catalog;
+    const base = structuredClone(catalog.openai!.models["gpt-6.2-astra"]!);
+    ext(base).effort.default = null;
+    ext(base).effort.apis = [];
+
+    // Case 1: root declares ["low", "medium", "high"], while a non-recommended endpoint listed first has reasoning disabled.
+    const rootFirst = structuredClone(base);
+    rootFirst.id = "synth-root-effort";
+    rootFirst.capabilities = { reasoning: { supported: true, effort: ["low", "medium", "high"] } };
+    rootFirst.recommended_api = "responses";
+    rootFirst.api = {
+      "chat-completions": { capabilities: { reasoning: { supported: false } } },
+      responses: { capabilities: { reasoning: { supported: true, effort: ["low", "medium", "high"] } } },
+    };
+
+    // Case 2: root capabilities absent; must read recommended_api ("responses"), not the first endpoint ("chat-completions").
+    const recFallback = structuredClone(base);
+    recFallback.id = "synth-rec-effort";
+    delete recFallback.capabilities;
+    recFallback.recommended_api = "responses";
+    recFallback.api = {
+      "chat-completions": { capabilities: { reasoning: { supported: false } } },
+      responses: { capabilities: { reasoning: { supported: true, effort: ["low", "medium", "high"] } } },
+    };
+
+    const miniCatalog: Catalog = {
+      openai: {
+        ...catalog.openai!,
+        models: { "synth-root-effort": rootFirst, "synth-rec-effort": recFallback },
+      },
+    };
+    const matches = new Map([
+      [
+        "openai/synth-root-effort",
+        {
+          ref: "openai/synth-root-effort",
+          provider: "openai",
+          model: "synth-root-effort",
+          access: "api" as const,
+          litellmProvider: "openai",
+          litellmKey: "openai/synth-root-effort",
+          source: LITELLM_SOURCE,
+          date: "2026-12-21",
+          record: { litellm_provider: "openai", default_reasoning_effort: "high", reasoning_effort_levels: ["low", "medium", "high"] },
+        },
+      ],
+      [
+        "openai/synth-rec-effort",
+        {
+          ref: "openai/synth-rec-effort",
+          provider: "openai",
+          model: "synth-rec-effort",
+          access: "api" as const,
+          litellmProvider: "openai",
+          litellmKey: "openai/synth-rec-effort",
+          source: LITELLM_SOURCE,
+          date: "2026-12-21",
+          record: { litellm_provider: "openai", default_reasoning_effort: "high", reasoning_effort_levels: ["low", "medium", "high"] },
+        },
+      ],
+    ]);
+    const plan = planLitellmPhase0(matches, miniCatalog, report.snapshot);
+    expect([...plan.effortDefault.entries()].map(([ref, item]) => [ref, item.value]).sort()).toEqual([
+      ["openai/synth-rec-effort", "high"],
+      ["openai/synth-root-effort", "high"],
+    ]);
+    expect(plan.report.conflicts.capabilities.filter((c) => c.field === "effort_levels")).toEqual([]);
+  });
 });
 
 describe("3. m-6028 #3 concrete Google examples & strict non-TTL rule", () => {
