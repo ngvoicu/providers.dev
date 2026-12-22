@@ -219,9 +219,13 @@ describe("the published catalog's data hygiene", () => {
     const openRouter = One(ProviderReadings).parse(JSON.parse(readFileSync(join(publishedDir, "v3", "readings", "openrouter.json"), "utf8"))).data;
     const kenari = One(ProviderReadings).parse(JSON.parse(readFileSync(join(publishedDir, "v3", "readings", "kenari.json"), "utf8"))).data;
     for (const model of ["gemini-3.1-flash-tts-preview", "gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"]) {
-      expect(openRouter.readings.find((row) => row.model === `google/${model}`)?.limits, model).toMatchObject({
-        input_window: { value: 8192 }, max_output: { value: 16384 },
+      const limits = openRouter.readings.find((row) => row.model === `google/${model}`)?.limits;
+      expect(limits, model).toMatchObject({
+        input_window: { value: 8192, source: "providers.dev" },
+        max_output: { value: 16384, source: "models.dev" },
       });
+      expect(limits?.input_window?.source, model).not.toBe("listing");
+      expect(limits?.max_output?.source, model).not.toBe("listing");
     }
     expect(kenari.readings.find((row) => row.model === "gemini-3-8-flash-lite-tts")?.limits).toMatchObject({
       input_window: { value: null, source: "providers.dev" }, max_output: { value: null, source: "providers.dev" },

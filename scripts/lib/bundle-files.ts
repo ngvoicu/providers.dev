@@ -2,7 +2,7 @@
 // written into data/published/bundle/ and placed in worker/generated/, from where the Worker imports them.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ApiData } from "../../src/core/api.ts";
+import type { ApiData } from "../../src/core/http.ts";
 import { BUNDLE_FILES, fromBundle, fromWorkerBundle, type BundleData, type BundleParts, type BundleRow } from "../../src/core/bundle.ts";
 import { catalogRow } from "../../src/core/catalog-row.ts";
 import type { Summary } from "../../src/core/entries.ts";

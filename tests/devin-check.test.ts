@@ -400,7 +400,7 @@ describe("in the build", () => {
   function dataDir(known: DevinCheckFile = KNOWN): string {
     const dir = tempDataDir();
     mkdirSync(join(dir, DEVIN_BUILT, ".."), { recursive: true });
-    writeFileSync(join(dir, DEVIN_BUILT), JSON.stringify(PUBLISHED));
+    writeFileSync(join(dir, DEVIN_BUILT), JSON.stringify({ devin: { models: PUBLISHED } }));
     mkdirSync(join(dir, "authored"), { recursive: true });
     writeFileSync(join(dir, DEVIN_CHECK_FILE), JSON.stringify(known));
     return dir;
@@ -445,8 +445,12 @@ describe("in the build", () => {
       expect(result.unreadable, what).toEqual([expect.stringMatching(reason)]);
       expect(log[1], what).toMatch(/^warning: \[devin-page\] Devin's models page is unreadable: /);
     }
-    // Nothing built yet, or a check file that does not read: unreadable too, never a throw.
+    // Nothing built yet, or a catalog without devin.models, or a check file that does not read: unreadable too, never a throw.
     expect((await runDevinCheck({ dataDir: tempDataDir(), fetch: answering(() => new Response(HTML)), log: () => {} })).unreadable).toEqual([expect.stringMatching(/not built/)]);
+    const emptyCatalogDir = tempDataDir();
+    mkdirSync(join(emptyCatalogDir, DEVIN_BUILT, ".."), { recursive: true });
+    writeFileSync(join(emptyCatalogDir, DEVIN_BUILT), JSON.stringify({}));
+    expect((await runDevinCheck({ dataDir: emptyCatalogDir, fetch: answering(() => new Response(HTML)), log: () => {} })).unreadable).toEqual([expect.stringMatching(/do not read/)]);
   });
 
   it("persists a validated snapshot on matches, refreshes after 7 days, preserves prior snapshot on unreadable, and overwrites immediately on differs", async () => {

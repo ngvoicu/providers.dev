@@ -30,7 +30,7 @@ export const DevinCheckFile = z.strictObject({
 });
 export type DevinCheckFile = z.infer<typeof DevinCheckFile>;
 
-/** A Devin entry as built (data/published/site/data/provider-models/devin.json): the parts the check reads. */
+/** A Devin entry as built (`devin.models` in data/published/site/api.json): the parts the check reads. */
 export const PublishedDevinEntry = z.looseObject({
   id: z.string(),
   name: z.string(),

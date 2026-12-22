@@ -91,10 +91,7 @@ function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, 
   writeFileSync(join(site, WORKDAY_FILES.benchmark), compact(workday.benchmark));
   for (const run of workday.runs) writeFileSync(join(site, WORKDAY_FILES.run(run.id)), compact(run));
   for (const scenario of workday.scenarios) writeFileSync(join(site, WORKDAY_FILES.scenario(scenario.version)), compact(scenario));
-  mkdirSync(join(data, "provider-models"), { recursive: true });
   for (const [id, provider] of Object.entries(catalog)) {
-    // The provider's entries in full, alone: read by drift checks and build-time snapshot tests.
-    writeFileSync(join(data, "provider-models", `${id}.json`), compact(provider.models));
     // Its entries in shards of at most SHARD_SIZE entries or SHARD_BYTES, as each summary's `shard` names them.
     const models = Object.entries(provider.models);
     const shards = shardsOf(models);

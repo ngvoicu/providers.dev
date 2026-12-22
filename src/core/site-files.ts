@@ -1,10 +1,10 @@
 // The pages of providers.dev as files (docs/design/static-at-deploy.md, section 1, "The files"): every page and its
 // markdown twin, the address each answers at and the file under dist/ that holds it. Worked out from the index alone,
 // once, by the data build (which lists an address taken twice in /api/v1/meta) and by the build that writes the files.
-import { modelsFor } from "./api.ts";
 import { FIXED_PAGES } from "./crawl.ts";
 import type { Index } from "./entries.ts";
 import { entryHref, modelHref, providerHref } from "./format.ts";
+import { modelsFor } from "./resources.ts";
 import type { Issue } from "./schema.ts";
 
 /** A file of the site: the address it answers at (as the site's links write it) and its path under dist/, unencoded. */

@@ -12,7 +12,7 @@
 // `meta`) is written here, so that a stored file changes only when its own content does. tests/work.test.ts holds every
 // route to it.
 import type { BundleData, BundleModel } from "./bundle.ts";
-import type { Index } from "./entries.ts";
+import { refFromPath } from "./format.ts";
 import { apiHeaders, etagMatches, representationTag, type ApiData } from "./http.ts";
 import {
   DEFAULT_LIMIT,
@@ -26,19 +26,17 @@ import {
   filterProviders,
   parseQuery,
   PROVIDER_PARAMS,
-  PROVIDER_VIEW_PARAMS,
   runQuery,
   utcToday,
   type ParamDoc,
   type QueryRow,
 } from "./query.ts";
-import { canonicalModels, DOCUMENTS, page, type CanonicalModelDetail, type Correction, type EvaluationRecord } from "./resources.ts";
+import { DOCUMENTS, page, type Correction, type EvaluationRecord } from "./resources.ts";
 import type { Listing } from "./listings.ts";
 import type { Meta } from "./schema.ts";
 import { isRunId, isScenarioVersion, WORKDAY_FILES } from "./workday.ts";
 
 export type { BundleModel } from "./bundle.ts";
-export { apiHeaders, etagMatches, representationTag, type ApiData, type AssetBinding } from "./http.ts";
 
 export const BASE = "/api/v1";
 const API_VERSION = "1.30.0";
@@ -109,16 +107,6 @@ function* summaryArray(data: BundleData, rows: readonly QueryRow[]): Iterable<st
     yield data.summary(rows[i]!);
   }
   yield "]";
-}
-
-/** The entry a path names: the provider is the first segment, the model id is the rest, slashes and all. */
-export function refFromPath(rest: string): string | null {
-  try {
-    const ref = rest.split("/").map(decodeURIComponent).join("/");
-    return ref.includes("/") && !ref.startsWith("/") && !ref.endsWith("/") ? ref : null;
-  } catch {
-    return null;
-  }
 }
 
 /** What is looked up by key in a publication's data, worked out once per bundle (the rows are its own). */
@@ -273,21 +261,15 @@ export async function handleApi(request: Request, data: ApiData): Promise<Respon
     }
     const provider = data.providers.find((item) => item.id === id);
     if (!provider) return fail(meta, 404, "provider_not_found", `No provider "${id}". GET ${BASE}/providers lists them.`);
-    const values = params(PROVIDER_VIEW_PARAMS);
+    const values = params([]);
     if (values instanceof Response) return values;
     const tag = await tagOf();
     if (etagMatches(request, tag) || request.method === "HEAD") return send(null, tag);
     const entries = [...(lookupsOf(data).byProvider.get(id) ?? [])].sort((a, b) => a.name.localeCompare(b.name) || a.model.localeCompare(b.model));
-    // The same keys in both views: `models` is null until it is asked for. The full entries are the published file
-    // of the provider's models, passed through as it is.
-    const asset = values.view === "full" ? await data.asset(`/data/provider-models/${id}.json`) : null;
-    if (values.view === "full" && !asset?.body) return missing(`/data/provider-models/${id}.json`);
     return send(streamedBody(function* () {
       yield `${head()},"data":{"provider":${JSON.stringify(provider)},"entries":`;
       yield* summaryArray(data, entries);
-      yield ',"models":';
-      yield asset?.body ?? "null";
-      yield "}}";
+      yield ',"models":null}}';
     }), tag);
   }
 
@@ -439,12 +421,4 @@ function joined(parts: Iterable<string | Uint8Array>): Uint8Array<ArrayBuffer> {
     at += part.length;
   }
   return out;
-}
-
-/** The canonical models of an index with their entries, worked out once per index: for the build (sitemaps, pages). */
-const modelsOf = new WeakMap<Index, CanonicalModelDetail[]>();
-export function modelsFor(index: Index): CanonicalModelDetail[] {
-  let models = modelsOf.get(index);
-  if (!models) modelsOf.set(index, (models = canonicalModels(index.entries)));
-  return models;
 }

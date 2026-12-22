@@ -5,7 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { stringify } from "yaml";
 import type { z } from "zod";
-import { handleApi, modelsFor, type ApiData } from "../src/core/api.ts";
+import { handleApi } from "../src/core/api.ts";
+import type { ApiData } from "../src/core/http.ts";
+import { modelsFor } from "../src/core/resources.ts";
 import { handleCatalogEntries, handleV3, isV3, readingDirectory } from "../src/core/v3/api.ts";
 import type { WithheldJSON } from "../src/core/v3/internal-contract.ts";
 import { INTERNAL_CATALOG_ENTRIES, V3_ASSETS, v3Generation } from "../src/core/v3/routes.ts";
@@ -910,7 +912,6 @@ export async function contractProblems(dir: string): Promise<string[]> {
   const picks = [local.index.entries.find((entry) => entry.evaluation_count > 0), local.index.entries.find((entry) => entry.measured_limit_count > 0), local.index.entries[0]].filter((entry) => entry !== undefined);
   for (const entry of picks) {
     valid(one(EntryDetailSchema), await ask(`/api/v1${entryHref(entry.ref)}`), entry.ref);
-    valid(one(ProviderDetailSchema), await ask(`/api/v1/providers/${entry.provider}?view=full`), entry.provider);
     valid(one(ProviderDetailSchema), await ask(`/api/v1/providers/${entry.provider}`), entry.provider);
   }
   return problems;

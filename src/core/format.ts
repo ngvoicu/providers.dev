@@ -152,6 +152,16 @@ export function entryHref(ref: string): string {
   return `/entries/${ref.split("/").map(encodeURIComponent).join("/")}`;
 }
 
+/** The entry a path names: the provider is the first segment, the model id is the rest, slashes and all. */
+export function refFromPath(rest: string): string | null {
+  try {
+    const ref = rest.split("/").map(decodeURIComponent).join("/");
+    return ref.includes("/") && !ref.startsWith("/") && !ref.endsWith("/") ? ref : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The calculator's page (src/core/calculator-page.ts). */
 export const CALCULATOR_PATH = "/calculator/";
 

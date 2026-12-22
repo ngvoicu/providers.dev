@@ -124,9 +124,6 @@ export const CACHE_EVALUATION_PARAMS: ParamDoc[] = [
   ...PAGING,
 ];
 export const LIMIT_EVALUATION_PARAMS: ParamDoc[] = [...EVALUATION_FILTERS, ...PAGING];
-export const PROVIDER_VIEW_PARAMS: ParamDoc[] = [
-  { name: "view", kind: "enum", values: ["summary", "full"], description: "summary (default) = the provider and the summaries of its entries; models is null. full = also every entry in full, under models." },
-];
 /** The parameters of /api/v1/listings. Since 1.5.0. */
 export const LISTING_PARAMS: ParamDoc[] = [
   { name: "provider", kind: "list", description: "Provider ids, comma-separated. A listing matches any of them." },

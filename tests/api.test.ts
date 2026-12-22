@@ -5,8 +5,9 @@ import { isDeepStrictEqual } from "node:util";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { loadUpstream, sync } from "../scripts/lib/sync.ts";
-import { handleApi, modelsFor, type ApiData } from "../src/core/api.ts";
+import { handleApi } from "../src/core/api.ts";
 import { summariesOf } from "../src/core/bundle.ts";
+import type { ApiData } from "../src/core/http.ts";
 import {
   CanonicalModelDetailSchema,
   EntryDetailSchema,
@@ -23,7 +24,7 @@ import { entryHref } from "../src/core/format.ts";
 import { isObject } from "../src/core/merge.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { parseQuery, runQuery } from "../src/core/query.ts";
-import { canonicalModels, inputWindowRange, listEvaluations, withoutEntries } from "../src/core/resources.ts";
+import { canonicalModels, inputWindowRange, listEvaluations, modelsFor, withoutEntries } from "../src/core/resources.ts";
 import { listsPrice, splitRef } from "../src/core/resolve.ts";
 import type { Listing, ListingSource } from "../src/core/listings.ts";
 import { ext, type Catalog, type Meta, type ModelExtension } from "../src/core/schema.ts";
@@ -95,14 +96,13 @@ describe("GET /api/v1/entries", () => {
     const detail = one(EntryDetailSchema).parse(await json("/api/v1/entries/provider-02/lab/model-4"));
     const expected = detail.data.entry.providers_dev;
     const collection = pageOf(EntrySummarySchema).parse(await json("/api/v1/entries?provider=provider-02"));
-    const provider = one(ProviderDetailSchema).parse(await json("/api/v1/providers/provider-02?view=full"));
+    const provider = one(ProviderDetailSchema).parse(await json("/api/v1/providers/provider-02"));
     const model = one(CanonicalModelDetailSchema).parse(await json("/api/v1/models/lab/model-4"));
     const catalog = { providers: JSON.parse(readFileSync(join(published, "site", "api.json"), "utf8")) as Catalog };
     for (const summary of [detail.data.summary, collection.data.find((entry) => entry.ref === detail.data.summary.ref)!, provider.data.entries.find((entry) => entry.ref === detail.data.summary.ref)!, model.data.entries.find((entry) => entry.ref === detail.data.summary.ref)!]) {
       expect(summary.pricing).toEqual(expected.pricing);
       expect(summary.request_controls).toEqual(expected.request_controls);
     }
-    expect(provider.data.models?.["lab/model-4"]?.providers_dev.pricing).toEqual(expected.pricing);
     expect(catalog.providers["provider-02"]!.models["lab/model-4"]!.providers_dev).toMatchObject({ pricing: expected.pricing, request_controls: expected.request_controls });
   });
 
@@ -113,12 +113,11 @@ describe("GET /api/v1/entries", () => {
       const expected = detail.data.entry.providers_dev.cache.lifetime;
       const { provider, model } = { provider: detail.data.summary.provider, model: detail.data.summary.model };
       const collection = pageOf(EntrySummarySchema).parse(await json(`/api/v1/entries?provider=${provider}&limit=200`));
-      const full = one(ProviderDetailSchema).parse(await json(`/api/v1/providers/${provider}?view=full`));
+      const providerDetail = one(ProviderDetailSchema).parse(await json(`/api/v1/providers/${provider}`));
       const canonical = one(CanonicalModelDetailSchema).parse(await json(`/api/v1/models/${detail.data.summary.canonical_id}`));
-      for (const summary of [detail.data.summary, collection.data.find((entry) => entry.ref === ref)!, full.data.entries.find((entry) => entry.ref === ref)!, canonical.data.entries.find((entry) => entry.ref === ref)!]) {
+      for (const summary of [detail.data.summary, collection.data.find((entry) => entry.ref === ref)!, providerDetail.data.entries.find((entry) => entry.ref === ref)!, canonical.data.entries.find((entry) => entry.ref === ref)!]) {
         expect(summary.cache_lifetime, ref).toEqual(expected);
       }
-      expect(full.data.models?.[model]?.providers_dev.cache.lifetime).toEqual(expected);
       expect((catalog[provider]!.models[model]!.providers_dev as unknown as ModelExtension).cache.lifetime).toEqual(expected);
     }
     // The fixture's three kinds: lifetimes documented (5m, 1h), documented as not caching, caching without a lifetime.
@@ -152,12 +151,11 @@ describe("GET /api/v1/entries", () => {
       const expected = detail.data.entry.providers_dev.limits.input_window;
       const { provider, model } = { provider: detail.data.summary.provider, model: detail.data.summary.model };
       const collection = pageOf(EntrySummarySchema).parse(await json(`/api/v1/entries?provider=${provider}&limit=200`));
-      const full = one(ProviderDetailSchema).parse(await json(`/api/v1/providers/${provider}?view=full`));
+      const providerDetail = one(ProviderDetailSchema).parse(await json(`/api/v1/providers/${provider}`));
       const canonical = one(CanonicalModelDetailSchema).parse(await json(`/api/v1/models/${detail.data.summary.canonical_id}`));
-      for (const summary of [detail.data.summary, collection.data.find((entry) => entry.ref === ref)!, full.data.entries.find((entry) => entry.ref === ref)!, canonical.data.entries.find((entry) => entry.ref === ref)!]) {
+      for (const summary of [detail.data.summary, collection.data.find((entry) => entry.ref === ref)!, providerDetail.data.entries.find((entry) => entry.ref === ref)!, canonical.data.entries.find((entry) => entry.ref === ref)!]) {
         expect(summary.input_window, ref).toEqual(expected);
       }
-      expect(full.data.models?.[model]?.providers_dev.limits.input_window).toEqual(expected);
       expect((catalog[provider]!.models[model]!.providers_dev as unknown as ModelExtension).limits.input_window).toEqual(expected);
     }
     // The fixture's three kinds: measured (the direct window on the login, the proxy's lower values not counted),
@@ -397,18 +395,16 @@ describe("lookups", () => {
     }
   });
 
-  it("serves a provider with its entries, and in full on request", async () => {
+  it("serves a provider with its entries and rejects retired ?view=full", async () => {
     const provider = await json<{ data: { provider: { id: string; entry_count: number; env: string[] }; entries: Summary[]; models: Record<string, unknown> | null } }>("/api/v1/providers/provider-01");
     expect(provider.data.provider.id).toBe("provider-01");
     expect(provider.data.provider.entry_count).toBe(20);
     expect(provider.data.entries).toHaveLength(20);
-    // The answer has the same keys whatever the view: `models` is null until it is asked for.
     expect(Object.keys(provider.data)).toEqual(["provider", "entries", "models"]);
     expect(provider.data.models).toBeNull();
-    const full = await json<typeof provider>("/api/v1/providers/provider-01?view=full");
-    expect(Object.keys(full.data)).toEqual(Object.keys(provider.data));
-    expect(Object.keys(full.data.models ?? {})).toHaveLength(20);
-    expect(full.data.entries).toEqual(provider.data.entries);
+    const retiredView = await get("/api/v1/providers/provider-01?view=full");
+    expect(retiredView.status).toBe(400);
+    expect(((await retiredView.json()) as { error: { code: string } }).error.code).toBe("invalid_parameters");
   });
 
   it("lists providers, canonical models and evaluations in the same envelope", async () => {

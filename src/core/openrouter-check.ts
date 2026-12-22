@@ -1,5 +1,5 @@
 // Read-only drift check comparing providers.dev's active OpenRouter text-token prices (built by `npm run data` at
-// data/published/site/data/provider-models/openrouter.json) against OpenRouter's public GET /api/v1/models endpoint.
+// `openrouter.models` in data/published/site/api.json) against OpenRouter's public GET /api/v1/models endpoint.
 // The endpoint is a check only, never a source: nothing fetched here is stored, imported, or applied to data/authored/
 // or data/published/. Any genuine change is updated through the catalog pipeline or hand-authored overrides.
 import { z } from "zod";
@@ -20,7 +20,7 @@ const LIVE_PRICING_KEY: Record<OpenRouterMeter, string> = {
 const MAX_DECIMAL_EXPONENT = 300;
 const DECIMAL_PATTERN = /^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/;
 
-/** An OpenRouter entry as built (data/published/site/data/provider-models/openrouter.json): the parts the check reads. */
+/** An OpenRouter entry as built (`openrouter.models` in data/published/site/api.json): the parts the check reads. */
 export const PublishedOpenRouterEntry = z.looseObject({
   id: z.string(),
   name: z.string().optional(),

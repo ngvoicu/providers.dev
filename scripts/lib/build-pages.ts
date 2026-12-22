@@ -7,7 +7,8 @@
 // into the same shell here, with their feed.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { handleApi, type ApiData } from "../../src/core/api.ts";
+import { handleApi } from "../../src/core/api.ts";
+import type { ApiData } from "../../src/core/http.ts";
 import type { DevinPageCheckSnapshot } from "../../src/core/devin-check.ts";
 import { ARTICLES, ARTICLES_COMPILED, ARTICLES_FEED, articleHref, atomFeed, type Article } from "../../src/core/articles.ts";
 import { SITE, SITEMAP_PATH, sitemapFiles, WORKDAY_LISTED } from "../../src/core/crawl.ts";

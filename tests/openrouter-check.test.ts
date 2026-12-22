@@ -80,7 +80,7 @@ function catalogFrom(payload: unknown) {
 function writeBuiltOpenRouter(dataDir: string, entries: Record<string, PublishedOpenRouterEntry>): void {
   const target = join(dataDir, OPENROUTER_BUILT);
   mkdirSync(join(target, ".."), { recursive: true });
-  writeFileSync(target, JSON.stringify(entries), "utf8");
+  writeFileSync(target, JSON.stringify({ openrouter: { models: entries } }), "utf8");
 }
 
 describe("parseUsdPerTokenToPerMillion", () => {
@@ -447,5 +447,17 @@ describe("scripts/lib/openrouter-check helpers", () => {
     });
     expect(seenAuth).toBeNull();
     expect(ok.status).toBe("matches");
+
+    const missingProviderDir = makeTempDir();
+    const missingDataDir = join(missingProviderDir, "data");
+    mkdirSync(join(missingDataDir, OPENROUTER_BUILT, ".."), { recursive: true });
+    writeFileSync(join(missingDataDir, OPENROUTER_BUILT), JSON.stringify({}), "utf8");
+    const missingProvider = await runOpenRouterCheck({
+      dataDir: missingDataDir,
+      fetch: async () => new Response("{}", { status: 200 }),
+      log: () => {},
+    });
+    expect(missingProvider.status).toBe("unreadable");
+    expect(missingProvider.unreadable[0]).toContain("do not read");
   });
 });

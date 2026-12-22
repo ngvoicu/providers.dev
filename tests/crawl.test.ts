@@ -10,7 +10,7 @@ import { compiledArticles } from "../scripts/lib/build-pages.ts";
 import { loadProofDataset } from "../scripts/lib/proof-dataset.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import type { AssetBinding } from "../src/core/api.ts";
+import type { AssetBinding } from "../src/core/http.ts";
 import { ARTICLES_COMPILED, finishArticle, type Article, type ArticleSource } from "../src/core/articles.ts";
 import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
 import { ARTICLES_SITEMAP, BENCHMARKS_SITEMAP, FIXED_PAGES, listedFixedPages, SITEMAP_ENTRIES, SITEMAP_PATH, sitemapFiles, WORKDAY_LISTED } from "../src/core/crawl.ts";

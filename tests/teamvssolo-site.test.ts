@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { siteRoute } from "../src/core/product-site.ts";
-import type { AssetBinding } from "../src/core/api.ts";
+import type { AssetBinding } from "../src/core/http.ts";
 import { auditWords, boards, checkName, clock, endedWords, isSample, judgedInFull, median, MODEL_ENTRIES, parseResults, roleView, routeWords, runPath, shownRuns, statusWords, TESTS, toolName, usd, whyNotRanked, type Results, type RunRecord } from "../src/core/teamvssolo.ts";
 import { readResults, RESULTS_FILE, teamVsSoloBoards, teamVsSoloResults } from "../src/core/teamvssolo-data.ts";
 import { movedToTeamVsSolo, TEAMVSSOLO, TEAMVSSOLO_PAGE_FAMILIES, TEAMVSSOLO_PAGES, TEAMVSSOLO_SITE } from "../src/core/teamvssolo-site.ts";

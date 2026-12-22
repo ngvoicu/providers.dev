@@ -175,6 +175,14 @@ export function canonicalModels(entries: readonly Summary[]): CanonicalModelDeta
   return [...groups].map(([id, members]) => describe(id, members)).sort((a, b) => b.entry_count - a.entry_count || compareText(a.id, b.id));
 }
 
+/** The canonical models of an index with their entries, worked out once per index: for the build (sitemaps, pages). */
+const modelsOf = new WeakMap<Index, CanonicalModelDetail[]>();
+export function modelsFor(index: Index): CanonicalModelDetail[] {
+  let models = modelsOf.get(index);
+  if (!models) modelsOf.set(index, (models = canonicalModels(index.entries)));
+  return models;
+}
+
 /** The list form of a canonical model: everything but its entries. */
 export function withoutEntries(model: CanonicalModelDetail): CanonicalModel {
   const { entries: _entries, ...rest } = model;

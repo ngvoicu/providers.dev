@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { modelsFor } from "../src/core/api.ts";
+import { modelsFor } from "../src/core/resources.ts";
 import type { Index, Summary } from "../src/core/entries.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { cacheWords, documentMeta, entryMeta, HOME_TITLE, modelMeta, plain, providerLabels, providerMeta, UNNAMED, type PageMeta } from "../src/core/page-meta.ts";

@@ -2,7 +2,6 @@
 // markdown twin. This module has no catalog/index/file-data access, and no request or response of a visitor. One kind
 // of page is not a view of the API: an article (src/core/articles.ts), authored text that reads no dataset, which the
 // build hands over compiled (`articles`) and this module only sets into the shell.
-import { refFromPath } from "./api.ts";
 import { ARTICLES, articleHead, articleHref, articleHtml, articlesHtml, type Article } from "./articles.ts";
 import { CALCULATOR, calculatorPage, pricesCacheStrategy } from "./calculator-page.ts";
 import { catalogHtml, modelsHtml, providersHtml, type Envelope, type One } from "./catalog-view.ts";
@@ -13,7 +12,7 @@ import { apiDocsMeta, articleMeta, articlesMeta, calculatorMeta, catalogMeta, do
 import { articleGraph, articlesGraph, catalogPage, documentGraph, homeGraph, jsonLdScript, webApi, type JsonLd } from "./structured-data.ts";
 import { documentHtml, fillMetaSlots, openapiHtml, type OpenApiDocument } from "./docs-view.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
-import { entryHref, escapeHtml as e, modelHref, providerHref, type Today } from "./format.ts";
+import { entryHref, escapeHtml as e, modelHref, providerHref, refFromPath, type Today } from "./format.ts";
 import type { Listing } from "./listings.ts";
 import type { PromotionNote } from "./introductory.ts";
 import type { JsonObject } from "./merge.ts";

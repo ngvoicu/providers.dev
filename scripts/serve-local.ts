@@ -7,7 +7,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { etagMatches, type AssetBinding } from "../src/core/api.ts";
+import { etagMatches, type AssetBinding } from "../src/core/http.ts";
 import { BUNDLE_FILES } from "../src/core/bundle.ts";
 import { readingDirectory } from "../src/core/v3/api.ts";
 import { V3_ASSETS, v3Generation } from "../src/core/v3/routes.ts";

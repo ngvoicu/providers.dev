@@ -15,7 +15,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join, resolve as resolvePath, sep } from "node:path";
-import type { AssetBinding } from "../src/core/api.ts";
+import type { AssetBinding } from "../src/core/http.ts";
 import { fromBundle } from "../src/core/bundle.ts";
 import { workerFirst } from "../src/core/served-pages.ts";
 import { bundleDir, readBundle } from "../scripts/lib/bundle-files.ts";

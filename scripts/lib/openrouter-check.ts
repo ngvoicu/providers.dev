@@ -8,6 +8,7 @@ import { z } from "zod";
 import {
   checkOpenRouter,
   OPENROUTER_MODELS_URL,
+  OPENROUTER_PROVIDER,
   openrouterCheckHeadline,
   openrouterCheckSummary,
   openrouterCheckWarnings,
@@ -24,8 +25,8 @@ export const OPENROUTER_MAX_BYTES = 16 * 1024 * 1024;
 export const OPENROUTER_MAX_REDIRECTS = 5;
 /** Request and body read timeout. */
 export const OPENROUTER_TIMEOUT_MS = 30_000;
-/** Built OpenRouter entries written by `npm run data`. */
-export const OPENROUTER_BUILT = join("published", "site", "data", "provider-models", "openrouter.json");
+/** Published catalog built by `npm run data` (holds `openrouter.models`). */
+export const OPENROUTER_BUILT = join("published", "site", "api.json");
 
 /** True when the caller opted out of the OpenRouter drift check. */
 export function shouldSkipOpenRouterCheck(env: NodeJS.ProcessEnv = process.env, argv: readonly string[] = []): boolean {
@@ -161,7 +162,10 @@ export function loadOpenRouterPublished(dataDir: string): { published: Record<st
   } catch (error) {
     return { error: `providers.dev's built OpenRouter entries are not valid JSON (${error instanceof Error ? error.message : String(error)})` };
   }
-  const built = z.record(z.string(), PublishedOpenRouterEntry).safeParse(raw);
+  const models = typeof raw === "object" && raw !== null && !Array.isArray(raw)
+    ? (raw as Record<string, { models?: unknown }>)[OPENROUTER_PROVIDER]?.models
+    : undefined;
+  const built = z.record(z.string(), PublishedOpenRouterEntry).safeParse(models);
   if (!built.success) {
     const issue = built.error.issues[0];
     return { error: `providers.dev's built OpenRouter entries do not read (${issue?.path.join(".")}: ${issue?.message})` };

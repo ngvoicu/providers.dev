@@ -22,8 +22,8 @@ export const DEVIN_TIMEOUT_MS = 30_000;
 export const DEVIN_CHECK_FILE = join("authored", "devin-page-check.yaml");
 /** Stored verification snapshot read by the /docs/proof/ report builder (never alters published prices). */
 export const DEVIN_SNAPSHOT_FILE = join("sources", "devin-page-check.json");
-/** The Devin entries as built by `npm run data`. */
-export const DEVIN_BUILT = join("published", "site", "data", "provider-models", "devin.json");
+/** The published catalog built by `npm run data` (holds `devin.models`). */
+export const DEVIN_BUILT = join("published", "site", "api.json");
 
 /** Safely load and validate `<dataDir>/sources/devin-page-check.json` (`null` when absent or invalid). */
 export function loadDevinPageCheck(dataDir: string): DevinPageCheckSnapshot | null {
@@ -127,7 +127,16 @@ export async function readDevinPage(
 export function loadDevinCheckInputs(dataDir: string): { published: Record<string, PublishedDevinEntry>; known: DevinCheckFile } | { error: string } {
   const builtPath = join(dataDir, DEVIN_BUILT);
   if (!existsSync(builtPath)) return { error: `providers.dev's Devin entries are not built (${DEVIN_BUILT}; run npm run data)` };
-  const built = z.record(z.string(), PublishedDevinEntry).safeParse(JSON.parse(readFileSync(builtPath, "utf8")));
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(builtPath, "utf8"));
+  } catch (error) {
+    return { error: `providers.dev's built catalog is not valid JSON (${error instanceof Error ? error.message : String(error)})` };
+  }
+  const models = typeof raw === "object" && raw !== null && !Array.isArray(raw)
+    ? (raw as Record<string, { models?: unknown }>).devin?.models
+    : undefined;
+  const built = z.record(z.string(), PublishedDevinEntry).safeParse(models);
   if (!built.success) return { error: `providers.dev's built Devin entries do not read (${built.error.issues[0]?.path.join(".")}: ${built.error.issues[0]?.message})` };
   const known = DevinCheckFile.safeParse(parseYaml(readFileSync(join(dataDir, DEVIN_CHECK_FILE), "utf8")));
   if (!known.success) return { error: `data/${DEVIN_CHECK_FILE} does not read (${known.error.issues[0]?.path.join(".")}: ${known.error.issues[0]?.message})` };

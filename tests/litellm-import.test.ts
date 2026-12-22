@@ -516,21 +516,22 @@ describe("2. Exact decimal unit normalization, schema validation & strict route 
     ]);
   });
 
-  it("reads root model.capabilities effort levels before per-API endpoints, falling back to recommended_api when root is null", () => {
+  it("reads root model.capabilities effort levels before per-API endpoints, falling back to recommended_api or a sole API when root is null", () => {
     const report = liveReport;
     const catalog = JSON.parse(readFileSync(join(PUBLISHED, "site/api.json"), "utf8")) as Catalog;
     const base = structuredClone(catalog.openai!.models["gpt-6.2-astra"]!);
     ext(base).effort.default = null;
     ext(base).effort.apis = [];
 
-    // Case 1: root declares ["low", "medium", "high"], while a non-recommended endpoint listed first has reasoning disabled.
+    // Case 1: root declares ["low", "medium", "high", "xhigh"], while recommended_api ("responses") has a narrower
+    // ["low", "medium"] array and a non-recommended endpoint listed first has reasoning disabled. Must read root first.
     const rootFirst = structuredClone(base);
     rootFirst.id = "synth-root-effort";
-    rootFirst.capabilities = { reasoning: { supported: true, effort: ["low", "medium", "high"] } };
+    rootFirst.capabilities = { reasoning: { supported: true, effort: ["low", "medium", "high", "xhigh"] } };
     rootFirst.recommended_api = "responses";
     rootFirst.api = {
       "chat-completions": { capabilities: { reasoning: { supported: false } } },
-      responses: { capabilities: { reasoning: { supported: true, effort: ["low", "medium", "high"] } } },
+      responses: { capabilities: { reasoning: { supported: true, effort: ["low", "medium"] } } },
     };
 
     // Case 2: root capabilities absent; must read recommended_api ("responses"), not the first endpoint ("chat-completions").
@@ -543,10 +544,23 @@ describe("2. Exact decimal unit normalization, schema validation & strict route 
       responses: { capabilities: { reasoning: { supported: true, effort: ["low", "medium", "high"] } } },
     };
 
+    // Case 3: root capabilities and recommended_api both absent, with a single endpoint in api; must fall back to that sole API.
+    const soleApiFallback = structuredClone(base);
+    soleApiFallback.id = "synth-sole-api-effort";
+    delete soleApiFallback.capabilities;
+    delete soleApiFallback.recommended_api;
+    soleApiFallback.api = {
+      responses: { capabilities: { reasoning: { supported: true, effort: ["low", "medium", "high"] } } },
+    };
+
     const miniCatalog: Catalog = {
       openai: {
         ...catalog.openai!,
-        models: { "synth-root-effort": rootFirst, "synth-rec-effort": recFallback },
+        models: {
+          "synth-root-effort": rootFirst,
+          "synth-rec-effort": recFallback,
+          "synth-sole-api-effort": soleApiFallback,
+        },
       },
     };
     const matches = new Map([
@@ -561,7 +575,7 @@ describe("2. Exact decimal unit normalization, schema validation & strict route 
           litellmKey: "openai/synth-root-effort",
           source: LITELLM_SOURCE,
           date: "2026-12-21",
-          record: { litellm_provider: "openai", default_reasoning_effort: "high", reasoning_effort_levels: ["low", "medium", "high"] },
+          record: { litellm_provider: "openai", default_reasoning_effort: "xhigh", reasoning_effort_levels: ["low", "medium", "high", "xhigh"] },
         },
       ],
       [
@@ -578,11 +592,26 @@ describe("2. Exact decimal unit normalization, schema validation & strict route 
           record: { litellm_provider: "openai", default_reasoning_effort: "high", reasoning_effort_levels: ["low", "medium", "high"] },
         },
       ],
+      [
+        "openai/synth-sole-api-effort",
+        {
+          ref: "openai/synth-sole-api-effort",
+          provider: "openai",
+          model: "synth-sole-api-effort",
+          access: "api" as const,
+          litellmProvider: "openai",
+          litellmKey: "openai/synth-sole-api-effort",
+          source: LITELLM_SOURCE,
+          date: "2026-12-21",
+          record: { litellm_provider: "openai", default_reasoning_effort: "medium", reasoning_effort_levels: ["low", "medium", "high"] },
+        },
+      ],
     ]);
     const plan = planLitellmPhase0(matches, miniCatalog, report.snapshot);
     expect([...plan.effortDefault.entries()].map(([ref, item]) => [ref, item.value]).sort()).toEqual([
       ["openai/synth-rec-effort", "high"],
-      ["openai/synth-root-effort", "high"],
+      ["openai/synth-root-effort", "xhigh"],
+      ["openai/synth-sole-api-effort", "medium"],
     ]);
     expect(plan.report.conflicts.capabilities.filter((c) => c.field === "effort_levels")).toEqual([]);
   });

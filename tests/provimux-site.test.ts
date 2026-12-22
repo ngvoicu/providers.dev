@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { movedToProvimux, PROVIMUX_PAGES, PROVIMUX_SITE, provimuxRoute } from "../src/core/provimux-site.ts";
-import type { AssetBinding } from "../src/core/api.ts";
+import type { AssetBinding } from "../src/core/http.ts";
 import { siteWorker } from "../worker/app.ts";
 
 /** The Worker with no dataset at all: a request that read it would fail. */

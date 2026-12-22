@@ -2,11 +2,10 @@
 // canonical one, which views of the catalog are kept out of the index, and the sitemaps that list every page.
 // The sitemaps are written by the build with the pages (scripts/build-pages.ts), from the same index the pages read, at
 // the root of the site; nothing here reads a request's data.
-import { modelsFor } from "./api.ts";
 import { ARTICLES, articleHref, publishedArticles, type Article } from "./articles.ts";
 import type { Index } from "./entries.ts";
 import { entryHref, modelHref, providerHref } from "./format.ts";
-import { DOCUMENTS } from "./resources.ts";
+import { DOCUMENTS, modelsFor } from "./resources.ts";
 import { SITE, SITEMAP_PATH } from "./site.ts";
 import { WORKDAY, WORKDAY_DOCUMENT, WORKDAY_METHOD } from "./workday-view.ts";
 

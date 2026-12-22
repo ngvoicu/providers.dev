@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { movedToPiCacheKeeper, PI_CACHE_KEEPER, PI_CACHE_KEEPER_PAGES, PI_CACHE_KEEPER_SITE } from "../src/core/pi-cache-keeper-site.ts";
 import { WORKS_WITH } from "../src/core/pi-cache-keeper-works-with.ts";
 import { siteRoute } from "../src/core/product-site.ts";
-import type { AssetBinding } from "../src/core/api.ts";
+import type { AssetBinding } from "../src/core/http.ts";
 import { siteWorker } from "../worker/app.ts";
 
 /** The Worker with no dataset at all: a request that read it would fail. */

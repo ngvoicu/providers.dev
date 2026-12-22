@@ -11,13 +11,12 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
-import { brief, handleApi, type ApiData, type AssetBinding } from "../src/core/api.ts";
 import type { BundleData } from "../src/core/bundle.ts";
 import { SHARD_BYTES, SHARD_SIZE, shardsOf, type Index } from "../src/core/entries.ts";
+import type { AssetBinding } from "../src/core/http.ts";
 import { runPrepared } from "../src/core/prepared-query.ts";
 import { MAX_LIMIT, parseQuery } from "../src/core/query.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
-import type { Catalog } from "../src/core/schema.ts";
 import { FILES_FIRST } from "../src/core/served-pages.ts";
 import { readingDirectory } from "../src/core/v3/api.ts";
 type ReadingDirectory = ReturnType<typeof readingDirectory>;
@@ -297,45 +296,6 @@ describe("the product hosts", () => {
         expect(work.reads.filter((read) => !read.startsWith(`${folder}/`))).toEqual([]);
       }
     }
-  });
-});
-
-describe("a provider's full view is streamed, never assembled", () => {
-  it("is byte for byte the answer it was when assembled, for every provider and both views, and reads only the provider's entries in full", async () => {
-    const all = JSON.parse(readFileSync(join(dataDir, "published", "site", "api.json"), "utf8")) as Catalog;
-    for (const provider of deps.index.providers) {
-      const entries = deps.index.entries.filter((entry) => entry.provider === provider.id).sort((a, b) => a.name.localeCompare(b.name) || a.model.localeCompare(b.model));
-      for (const view of ["full", "summary"] as const) {
-        const reads: string[] = [];
-        const seen: ApiData = { ...deps, asset: async (path) => (reads.push(path), deps.asset(path)) };
-        const response = await handleApi(new Request(`https://providers.dev/api/v1/providers/${provider.id}?view=${view}`), seen);
-        expect(response.status).toBe(200);
-        expect(response.body).toBeInstanceOf(ReadableStream);
-        const models = view === "full" ? all[provider.id]!.models : null;
-        expect(await response.text(), `${provider.id} ${view}`).toBe(JSON.stringify({ meta: brief(deps.meta), data: { provider, entries, models } }));
-        expect(reads).toEqual(view === "full" ? [`/data/provider-models/${provider.id}.json`] : []);
-      }
-    }
-  });
-
-  it("has a validator known before its body: 304 on a match, no body on HEAD, another for the other view", async () => {
-    const ask = (init?: RequestInit, view = "full") => handleApi(new Request(`https://providers.dev/api/v1/providers/provider-02?view=${view}`, init), deps);
-    const first = await ask();
-    const tag = first.headers.get("etag")!;
-    expect(tag).toMatch(/^"[0-9a-f]{64}"$/);
-    expect((await ask()).headers.get("etag")).toBe(tag);
-    const again = await ask({ headers: { "If-None-Match": tag } });
-    expect([again.status, await again.text()]).toEqual([304, ""]);
-    const head = await ask({ method: "HEAD" });
-    expect([head.status, head.headers.get("etag"), await head.text()]).toEqual([200, tag, ""]);
-    expect((await ask(undefined, "summary")).headers.get("etag")).not.toBe(tag);
-  });
-
-  it("answers 503 where the published file of the provider's entries is missing", async () => {
-    const without: ApiData = { ...deps, asset: async (path) => (path.startsWith("/data/provider-models/") ? null : deps.asset(path)) };
-    const response = await handleApi(new Request("https://providers.dev/api/v1/providers/provider-02?view=full"), without);
-    expect(response.status).toBe(503);
-    expect(((await response.json()) as { error: { code: string } }).error.code).toBe("snapshot_incomplete");
   });
 });
 
