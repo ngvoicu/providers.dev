@@ -906,6 +906,10 @@ the provider altogether, the import drops it, its entries leave the site, and `/
 
 ## API
 
+> **Notice:** `/api/v1/*` was retired and returns `410 Gone` live. Use the live `/api/v3/` endpoints instead
+> (`/api/v3/meta`, `/api/v3/entries`, `/api/v3/readings/{provider}`, `/api/v3/openapi.json`) and `/docs/api/` for
+> the current reference.
+
 Read-only, no key, CORS open. Full reference with every filter: `/docs/api/` on the site, and
 `/api/v1/openapi.json`.
 

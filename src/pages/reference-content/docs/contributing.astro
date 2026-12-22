@@ -15,6 +15,7 @@ const email = "office@providers.dev";
   toc={[
     { id: "no-payment", label: "No payment" },
     { id: "what", label: "What can be contributed" },
+    { id: "provider-requirements", label: "Adding or extending a provider" },
     { id: "evidence", label: "Evidence" },
     { id: "ways-in", label: "Two ways in" },
     { id: "measure", label: "Measure it yourself" },
@@ -52,6 +53,27 @@ const email = "office@providers.dev";
     <p>
       A value belongs to one provider and one access method. An API key and a subscription login are different entries, even for the same model at the same provider, and a value
       is never copied from one to the other.
+    </p>
+
+    <h2 id="provider-requirements">Adding or extending a provider</h2>
+    <p>
+      To add a new provider to providers.dev, or to extend an existing provider with entries authored directly here, providers.dev needs five things:
+    </p>
+    <ol>
+      <li>The legal entity that operates the service, with final terms and a contact.</li>
+      <li>For models from other labs, how access is obtained and that offering it is permitted.</li>
+      <li>
+        For each model, on a public page or endpoint: exact ID, context window, maximum output, input types, supported API formats, and USD prices per million tokens for input,
+        cached input, cache writes and output.
+      </li>
+      <li>Any prompt-cache behaviour to be listed, including its lifetime.</li>
+      <li>
+        A way for providers.dev to check the service, such as a limited test key sent to{" "}
+        <a href={`mailto:${email}`}>{email}</a> (never in a public issue).
+      </li>
+    </ol>
+    <p>
+      Existing entries already imported from <code>models.dev</code> remain unless <code>models.dev</code> corrects or removes them.
     </p>
 
     <h2 id="evidence">Evidence</h2>

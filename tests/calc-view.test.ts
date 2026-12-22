@@ -250,17 +250,22 @@ describe("9. the view (src/core/calc-view.ts)", () => {
 
   it("renders human price-condition warnings on DeepSeek peak, Claude usage credits, and OpenAI healthcare promotional entries", () => {
     const workload = session({ gap_s: 120 });
+    const nextOffPeakUtcNoon = (generatedAt: string): string => {
+      const sameDay = `${generatedAt.slice(0, 10)}T12:00:00Z`;
+      if (Date.parse(sameDay) >= Date.parse(generatedAt)) return sameDay;
+      return `${new Date(Date.parse(sameDay) + 86_400_000).toISOString().slice(0, 10)}T12:00:00Z`;
+    };
     const cases = [
-      { provider: "deepseek", model: "deepseek-v4-pro", chosen: {}, at: "2026-12-20T12:00:00Z", phrase: /peak hours.*twice/i, promotional: undefined },
-      { provider: "claude-subscription", model: "claude-fable-5-2", chosen: { service_tier: "standard", batch: false, billing_mode: "included" }, at: null, phrase: /usage credits/i, promotional: undefined },
-      { provider: "openai", model: "gpt-6-astra-healthcare", chosen: { service_tier: "standard", batch: false, region: "global" }, at: null, phrase: /promotional/i, promotional: true },
+      { provider: "deepseek", model: "deepseek-v4-pro", chosen: {}, offPeak: true, phrase: /peak hours.*twice/i, promotional: undefined },
+      { provider: "claude-subscription", model: "claude-fable-5-2", chosen: { service_tier: "standard", batch: false, billing_mode: "included" }, offPeak: false, phrase: /usage credits/i, promotional: undefined },
+      { provider: "openai", model: "gpt-6-astra-healthcare", chosen: { service_tier: "standard", batch: false, region: "global" }, offPeak: false, phrase: /promotional/i, promotional: true },
     ] as const;
     for (const tc of cases) {
       const { generatedAt, data } = loadPublishedReading(tc.provider, tc.model);
       const id = `${tc.provider}/${tc.model}`;
       expect(data.price?.promotional, id).toBe(tc.promotional);
       expect(data.price?.conditions?.length, id).toBeGreaterThan(0);
-      const evalAt = tc.at && Date.parse(tc.at) > Date.parse(generatedAt) ? tc.at : generatedAt;
+      const evalAt = tc.offPeak ? nextOffPeakUtcNoon(generatedAt) : generatedAt;
       const ev = evaluate(tc.provider, data, generatedAt, { workload, chosen: resolveChosen(frame(data), tc.chosen).chosen, basis: "measured", through: null, at: evalAt });
       expect(ev.strategies.find((s) => s.id === "none")?.state, id).toBe("known");
       expect(ev.caveats.some((c) => c.code === "price_conditions" && c.text && tc.phrase.test(c.text)), id).toBe(true);

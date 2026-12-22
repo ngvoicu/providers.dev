@@ -109,6 +109,15 @@ describe("API response boundary", () => {
       "providers.dev has one maintainer. No response time is promised. A request with a link to the provider's page is quick to check. A measurement waits for quota and time.",
       '<a href="/docs/licensing/">licensing</a>', "<em>I am asking for a measurement</em>", "blank issue",
       'const email = "office@providers.dev";', '<h2 id="contact">Contact</h2>', "write to <a href={`mailto:${email}`}>{email}</a>", "a correction that cannot be made public", "A wrong or missing value goes in an issue",
+      '{ id: "provider-requirements", label: "Adding or extending a provider" }',
+      '<h2 id="provider-requirements">Adding or extending a provider</h2>',
+      "The legal entity that operates the service, with final terms and a contact.",
+      "For models from other labs, how access is obtained and that offering it is permitted.",
+      "For each model, on a public page or endpoint: exact ID, context window, maximum output, input types, supported API formats, and USD prices per million tokens for input, cached input, cache writes and output.",
+      "Any prompt-cache behaviour to be listed, including its lifetime.",
+      "A way for providers.dev to check the service, such as a limited test key sent to",
+      "(never in a public issue).",
+      "Existing entries already imported from <code>models.dev</code> remain unless <code>models.dev</code> corrects or removes them.",
     ]) expect(source, words).toContain(words);
     // Astro drops a line break before a tag: a word at the end of a line and a tag at the start of the next would run together.
     // The same holds on the methodology ("an<em>Input window", "an<em>at least", ":<code>contradicted") and the licensing page ("as<a").
