@@ -5,7 +5,7 @@
 // Pure: no file, no network, no clock. Imports nothing of pi's.
 import { byCharacters, type CacheEvaluation, type RetentionProfile } from "./cache.ts";
 import { windowContradicts, type DocumentedField, type InputWindowMeasurement } from "./limits.ts";
-import { bindingPool, pooledLifetime } from "./pooled.ts";
+import { bindingPool, isControlOnlyPool, pooledLifetime } from "./pooled.ts";
 import { pricingOfPi } from "./policies.ts";
 import type { PiBlock } from "./pi.ts";
 import type { MeasuredLimit, ModelExtension } from "./schema.ts";
@@ -52,6 +52,8 @@ export interface SourceValue {
   client_kind: ClientKind | null;
   /** Measured: the id of the cache evaluation that gives the value; null where its pool has several. Null for a limit evaluation, which has none, and on every other source. */
   evaluation_id: string | null;
+  /** Measured cache lifetime only: true when the selected pool had only a missed immediate control and no timed checks. */
+  control_only?: boolean;
 }
 
 /** The safe value of one quantity and every statement it was chosen from. */
@@ -178,6 +180,7 @@ const statement = (source: ValueSource, more: Partial<SourceValue>): SourceValue
   client_label: null,
   client_kind: null,
   evaluation_id: null,
+  control_only: false,
   ...more,
 });
 
@@ -255,6 +258,7 @@ export function measuredLifetime(evaluations: readonly CacheEvaluation[], profil
     client_label: client?.client_label ?? null,
     client_kind: client?.client_kind ?? null,
     evaluation_id: run?.id ?? null,
+    control_only: isControlOnlyPool(binding),
   });
 }
 

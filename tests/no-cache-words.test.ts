@@ -16,20 +16,22 @@ import { MAX_LIMIT, parseQuery, runQuery } from "../src/core/query.ts";
 import { rowHtml } from "../src/core/render/row.ts";
 import { resolve } from "../src/core/resolve.ts";
 import type { SafeValue, SourceValue, ValueSource } from "../src/core/safe.ts";
-import { lifetimeWords, safeCompact, safeText, safeTitle, zeroLifetimeWords } from "../src/core/safe-view.ts";
+import { CONTROL_ONLY_WORDS, isControlOnlySafe, lifetimeWords, safeCompact, safeText, safeTitle, zeroLifetimeWords } from "../src/core/safe-view.ts";
 import type { UpstreamCatalog } from "../src/core/schema.ts";
 import { formatNumericStatementBrief } from "../src/core/v3/proof-report/sources.ts";
 import { ROOT } from "./helpers.ts";
 
-const life = (value: number | null, source: ValueSource | null): SafeValue =>
-  ({ value, unit: "seconds", at_least: false, scope: null, window_tokens: null, source, date: null, agreement: "single", sources: [], unknown_reason: null }) as SafeValue;
+const life = (value: number | null, source: ValueSource | null, controlOnly = false): SafeValue =>
+  ({ value, unit: "seconds", at_least: false, scope: null, window_tokens: null, source, date: null, agreement: "single", sources: controlOnly && source === "measured" ? [{ source: "measured", value, withheld: false, at_least: false, below: 0, scope: null, date: null, evidence_url: null, client: null, client_label: null, client_kind: null, evaluation_id: null, control_only: true }] : [], unknown_reason: null }) as SafeValue;
 const STATED = ["providers.dev", "provider-docs", "models.dev", "pi.dev"] as const;
 
 describe("a lifetime of 0 in words", () => {
-  it("is No safe lifetime measured and No cache stated by any other source; any other lifetime is a span of time", () => {
+  it("is No safe lifetime measured, Immediate replay missed · no timed checks when control-only, and No cache stated by any other source; any other lifetime is a span of time", () => {
     expect(zeroLifetimeWords("measured")).toBe("No safe lifetime");
+    expect(zeroLifetimeWords("measured", true)).toBe(CONTROL_ONLY_WORDS);
     for (const source of STATED) expect(zeroLifetimeWords(source)).toBe("No cache");
     expect(lifetimeWords(0, "measured")).toBe("No safe lifetime");
+    expect(lifetimeWords(0, "measured", true)).toBe(CONTROL_ONLY_WORDS);
     for (const source of STATED) expect(lifetimeWords(0, source)).toBe("No cache");
     for (const source of ["measured", ...STATED] as const) expect(lifetimeWords(300, source)).toBe("5 min");
   });
@@ -37,10 +39,13 @@ describe("a lifetime of 0 in words", () => {
   it("puts the same words in the entry's cell, the list's cell and the title, the seconds beside them; null stays Unknown", () => {
     expect(safeText(life(0, "models.dev"))).toBe('<span title="0 s">No cache</span>');
     expect(safeText(life(0, "measured"))).toBe('<span title="0 s">No safe lifetime</span>');
+    expect(safeText(life(0, "measured", true))).toBe(`<span title="0 s">${CONTROL_ONLY_WORDS}</span>`);
     expect(safeCompact(life(0, "providers.dev"))).toBe("No cache");
     expect(safeCompact(life(0, "measured"))).toBe("No safe lifetime");
+    expect(safeCompact(life(0, "measured", true))).toBe(CONTROL_ONLY_WORDS);
     expect(safeTitle(life(0, "models.dev"))).toBe("No cache: 0 s.");
     expect(safeTitle(life(0, "measured"))).toBe("No safe lifetime: 0 s.");
+    expect(safeTitle(life(0, "measured", true))).toBe(`${CONTROL_ONLY_WORDS}: 0 s.`);
     expect(safeText(life(null, null))).toContain(">Unknown</span>");
     expect(safeCompact(life(null, null))).toBe("Unknown");
   });
@@ -94,7 +99,9 @@ describe.skipIf(!existsSync(join(published, "bundle")))("the published dataset's
   const row = (ref: string): string => rowText(rowHtml(summaries.get(ref)!, { today }));
   const words = (safe: SafeValue): string => {
     if (safe.value === null) return safe.unknown_reason?.kind === "unsupported" ? "Not supported" : "Unknown";
-    return safe.value === 0 ? (safe.source === "measured" ? "No safe lifetime" : "No cache") : "";
+    if (safe.value !== 0) return "";
+    if (safe.source !== "measured") return "No cache";
+    return isControlOnlySafe(safe) ? CONTROL_ONLY_WORDS : "No safe lifetime";
   };
 
   it("google/gemini-4-live-translate and google/genie-4 (models.dev's cache = false) are No cache; their API value stays 0", () => {
@@ -120,8 +127,8 @@ describe.skipIf(!existsSync(join(published, "bundle")))("the published dataset's
     expect(row("google/gemini-4-neon")).toBe("Short Unknown Long Unknown");
   });
 
-  it("words every lifetime of 0 or null of every entry by its source, and has both kinds of 0", () => {
-    const seen = { "No cache": 0, "No safe lifetime": 0 };
+  it("words every lifetime of 0 or null of every entry by its source, and has all three kinds of 0", () => {
+    const seen = { "No cache": 0, "No safe lifetime": 0, [CONTROL_ONLY_WORDS]: 0 };
     let checked = 0;
     for (const summary of summaries.values()) {
       const { cache_short: short, cache_long: long } = summary.safe;
@@ -130,13 +137,15 @@ describe.skipIf(!existsSync(join(published, "bundle")))("the published dataset's
       for (const [label, safe] of [["Short", short], ["Long", long]] as const) {
         const want = words(safe);
         if (want) expect(text, `${summary.ref} ${label}`).toContain(`${label} ${want}`);
-        if (want === "No cache" || want === "No safe lifetime") seen[want]++;
+        if (want === "No cache" || want === "No safe lifetime" || want === CONTROL_ONLY_WORDS) seen[want]++;
       }
       checked++;
     }
     expect(checked).toBeGreaterThan(0);
     expect(seen["No cache"]).toBeGreaterThan(0);
     expect(seen["No safe lifetime"]).toBeGreaterThan(0);
+    expect(seen[CONTROL_ONLY_WORDS]).toBe(12);
+    expect(row("devin/swe-2")).toContain(`Short ${CONTROL_ONLY_WORDS}`);
   });
 
   it("the catalog's \"Has data\" filter keeps a row exactly where its cell says more than Unknown or Not supported", () => {

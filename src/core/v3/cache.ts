@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { durationSeconds, type CacheEvaluation, type RetentionProfile } from "../cache.ts";
 import type { Json } from "../merge.ts";
 import type { RequestControl } from "../policy-contract.ts";
-import { activePool, bindingPool, compareCodePoints, degradedClients, hitRateInside, poolDocumentedS, pooledLifetime, type Pooled } from "../pooled.ts";
+import { activePool, bindingPool, compareCodePoints, degradedClientPools, hitRateInside, isControlOnlyPool, poolDocumentedS, pooledLifetime, type Pooled } from "../pooled.ts";
 import type { ModelExtension } from "../schema.ts";
 import { durationId, scopesOf } from "./conditions.ts";
 import type { Predicate } from "./contract.ts";
@@ -118,13 +118,20 @@ export function cacheOf(provider: string, _model: string, x: ModelExtension, api
     const { pooled, active } = pooledOf[kind];
     const binding = bindingPool(pooled.pools.filter((pool) => ofProfile(pool.value)));
     const members = binding === null ? [] : active.filter((run) => binding.evaluation_ids.includes(run.id));
-    const through: ProfileJSON["through"] = binding ? degradedClients(active, binding, poolDocumentedS(binding.value, selection.documented_s)) : {};
+    const degraded = binding ? degradedClientPools(active, binding, poolDocumentedS(binding.value, selection.documented_s)) : {};
+    const through: ProfileJSON["through"] = Object.fromEntries(Object.entries(degraded).map(([client, value]) => [client, value.safe_s]));
+    const through_inside = Object.fromEntries(
+      Object.entries(degraded).flatMap(([client, value]) =>
+        value.safe_s > 0 && value.checks_within > 0 ? [[client, { hits: value.hits_within, checks: value.checks_within }] as const] : [],
+      ),
+    );
     const measured_with = (binding?.clients ?? []).flatMap((client) => {
       const run = members.find((member) => member.client === client);
       return run ? [{ client, label: run.client_label, kind: run.client_kind }] : [];
     }).sort((a, b) => compareCodePoints(a.client, b.client));
     const primary = safe.source === "measured" || id !== reportId ? null : safe;
     const rely_on_s = binding?.safe_s ?? primary?.value ?? nominal;
+    const hasInside = binding !== null && binding.safe_s > 0 && binding.checks_within > 0;
     profiles[id] = {
       retention_s: nominal,
       rely_on_s,
@@ -139,6 +146,7 @@ export function cacheOf(provider: string, _model: string, x: ModelExtension, api
       },
       measured_with,
       through,
+      ...(Object.keys(through_inside).length > 0 ? { through_inside } : {}),
       checks: runs.flatMap((run) => run.lifetime_s !== null ? [{
         client: run.client, label: run.client_label, kind: run.client_kind, date: run.date,
         seconds: run.lifetime_s, counts: binding !== null && binding.evaluation_ids.includes(run.id),
@@ -148,6 +156,9 @@ export function cacheOf(provider: string, _model: string, x: ModelExtension, api
         asked: run.parameter && run.value ? { parameter: run.parameter, value: run.value } : null,
       }] : []),
       hit_rate_inside: hitRateInside(binding),
+      hits_inside: hasInside ? binding.hits_within : null,
+      checks_inside: hasInside ? binding.checks_within : null,
+      ...(isControlOnlyPool(binding) ? { control_only: true } : {}),
     };
   }
   const regimes: Rule<string | null>[] = [];

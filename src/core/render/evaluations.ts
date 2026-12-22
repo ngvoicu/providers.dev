@@ -2,9 +2,9 @@ import { lifetimeSeconds, lifetimeSettingPath, RETENTION_PROFILES, settingsText,
 import type { Summary } from "../entries.ts";
 import { escapeHtml as e, exact, isStale, plural, shortAge, type Today } from "../format.ts";
 import { isObject, type Json, type JsonObject } from "../merge.ts";
-import { bindingPool, pooledLifetime, POOL, type Pool, type Pooled, type RetiredWhy } from "../pooled.ts";
+import { bindingPool, isControlOnlyPool, pooledLifetime, POOL, type Pool, type Pooled, type RetiredWhy } from "../pooled.ts";
 import type { SafeValue, SourceValue } from "../safe.ts";
-import { lifetimeWords, span } from "../safe-view.ts";
+import { allAgesDetail, CONTROL_ONLY_WORDS, lifetimeWords, measuredInsideSummary, span } from "../safe-view.ts";
 import { PROFILE_WORD, PROFILE_TITLE, ageText, CONTROL_TITLE, level, said, type CacheAges, type Column, columnsOf, inColumn, andList, valueFrom } from "./words.ts";
 import { promptText, proofLine, runLabel, findingLine } from "./run-reasons.ts";
 
@@ -47,6 +47,7 @@ function restsOn(measured: SourceValue, pool: Pool | null): string {
   const value = measured.value ?? 0;
   const miss = pool ? pool.first_miss_s : measured.below;
   if (value === 0) {
+    if (isControlOnlyPool(pool)) return `${CONTROL_ONLY_WORDS}.`;
     if (miss === null) return "No tested age up to which every check hit.";
     if (miss === 0) return "A check missed when the prompt was sent again at once.";
     const control = pool?.ages.find((age) => age.age_s === 0);
@@ -55,10 +56,15 @@ function restsOn(measured: SourceValue, pool: Pool | null): string {
     }
     return `A check already missed at ${span(miss)}.`;
   }
-  if (pool === null || pool.hits_within === pool.checks_within) return `Every check hit up to ${span(value)}. ${miss === null ? "No check missed." : `The first miss came at ${span(miss)}.`}`;
-  const pct = Math.floor((pool.hits_within * 100) / pool.checks_within);
+  const inside = pool ? measuredInsideSummary(value, pool.hits_within, pool.checks_within) : null;
+  const allAges = pool ? allAgesDetail(pool.hits, pool.checks, pool.checks_within) : null;
+  const allAgesNote = allAges ? ` <span class="all-ages">(${e(allAges)})</span>` : "";
+  if (pool === null || pool.hits_within === pool.checks_within) {
+    const detail = inside ? ` (${e(inside)})` : "";
+    return `Every check hit up to ${span(value)}${detail}. ${miss === null ? "No check missed." : `The first miss came at ${span(miss)}.`}${allAgesNote}`;
+  }
   const strict = pool.strict_s > 0 ? ` Every check hit up to ${span(pool.strict_s)}.` : "";
-  return `${exact(pool.hits_within)} of ${exact(pool.checks_within)} checks hit up to ${span(value)} (${pct} %), pooled over ${plural(pool.evaluation_ids.length, "evaluation")}.${strict} ${POOLED_LINK}`;
+  return `${e(inside!)}, pooled over ${plural(pool.evaluation_ids.length, "evaluation")}.${strict} ${POOLED_LINK}${allAgesNote}`;
 }
 
 /** A lifetime's request setting: the fields its evaluations sent, what the proxy added, and who asked for the lifetime. */
@@ -208,7 +214,8 @@ function lifetimeHead(item: CacheLifetimeItem, newer: readonly CacheEvaluation[]
       ? `<span class="stale" title="The newest evaluation, more than ${plural(today.stale_after_days, "day")} ago.">${e(item.date)} · stale</span>`
       : `<span class="muted date" title="The date of the newest evaluation.">${e(item.date)}</span>`;
   const held = newer.map((run) => `<span class="hint held-back">A newer evaluation of ${e(run.date)} is held back.</span>`).join("");
-  return `<td class="life" data-label="Lifetime"><span class="life-value" title="${exact(item.lifetime_s)} s: the oldest age through which every check hit.">${lifetimeWords(item.lifetime_s, item.basis === "measured" ? "measured" : item.source)}</span>${date}${held}</td>`;
+  const controlOnly = item.basis === "measured" && item.lifetime_s === 0 && item.tested_from_s === null && item.hits === 0 && item.checks > 0;
+  return `<td class="life" data-label="Lifetime"><span class="life-value" title="${exact(item.lifetime_s)} s: the oldest age through which every check hit.">${lifetimeWords(item.lifetime_s, item.basis === "measured" ? "measured" : item.source, controlOnly)}</span>${date}${held}</td>`;
 }
 
 /**

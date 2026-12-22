@@ -217,9 +217,9 @@ function newestBindingRun(profile: CacheProfileJSON | null, runs: readonly Cache
   return members.sort(newestFirst)[0] ?? null;
 }
 
-function formatCacheDisplay(lifetimeS: number | null, source: CellSource | null): string {
+function formatCacheDisplay(lifetimeS: number | null, source: CellSource | null, controlOnly = false): string {
   if (lifetimeS === null) return "Unknown";
-  return `${lifetimeWords(lifetimeS, source)} (${exact(lifetimeS)} s)`;
+  return `${lifetimeWords(lifetimeS, source, controlOnly)} (${exact(lifetimeS)} s)`;
 }
 
 export function buildCacheCell(
@@ -301,7 +301,7 @@ export function buildCacheCell(
   };
 
   let status: CellStatus;
-  let displayValue = formatCacheDisplay(lifetimeS, source);
+  let displayValue = formatCacheDisplay(lifetimeS, source, profile?.control_only === true);
   let summary: string;
   let finalSource = source;
   let finalDate = date;

@@ -106,7 +106,7 @@ export function originCell(origin: Origin, others: readonly string[], today: Tod
 
 /** One source's number as a line of others says it: "500,000 tokens", "at least 921,500 tokens", "5 min", "No cache". */
 const statedNumber = (item: SourceValue, unit: SafeValue["unit"]): string =>
-  item.value === null ? "Unknown" : unit === "seconds" ? lifetimeWords(item.value, item.source) : `${item.at_least ? "at least " : ""}${exact(item.value)} tokens`;
+  item.value === null ? "Unknown" : unit === "seconds" ? lifetimeWords(item.value, item.source, item.control_only === true) : `${item.at_least ? "at least " : ""}${exact(item.value)} tokens`;
 
 /**
  * What every other source states of a number quantity, one phrase each, in the order of the sources: "pi.dev agrees"
@@ -190,17 +190,53 @@ const METHOD = "/docs/methodology/#safe-values";
 
 /** A span of time, as a lifetime or an age: "2.5 min", "1 h 15 min", "24 h" (never "1 d": caches are counted in hours). */
 export const span = (seconds: number): string => (seconds > 0 && seconds % 86400 === 0 ? shortAge(seconds) : duration(seconds));
+/** Words for a measured zero lifetime whose binding pool had only a missed immediate control and no timed checks. */
+export const CONTROL_ONLY_WORDS = "Immediate replay missed · no timed checks";
+/** Whether a safe value's chosen measured statement is a control-only miss (no timed checks). */
+export const isControlOnlySafe = (safe: Pick<SafeValue, "source"> & Partial<Pick<SafeValue, "sources">>): boolean =>
+  safe.source === "measured" && (safe.sources?.some((item) => item.source === "measured" && item.control_only === true) ?? false);
 /**
- * What a lifetime of 0 says, by its source. Measured: "No safe lifetime", no pooled age held (the entry may still cache).
- * Stated by any other source (providers.dev, the provider's documentation, models.dev's `cache = false`, pi.dev): "No
- * cache", the entry does not cache. The value is 0 either way; only the words differ.
+ * What a lifetime of 0 says, by its source. Measured: "Immediate replay missed · no timed checks" when only a cold
+ * control ran (`controlOnly`), else "No safe lifetime", no pooled age held (the entry may still cache). Stated by any
+ * other source (providers.dev, the provider's documentation, models.dev's `cache = false`, pi.dev): "No cache", the
+ * entry does not cache. The value is 0 either way; only the words differ.
  */
-export const zeroLifetimeWords = (source: string | null): string => (source === "measured" ? "No safe lifetime" : "No cache");
+export const zeroLifetimeWords = (source: string | null, controlOnly = false): string =>
+  source === "measured" ? (controlOnly ? CONTROL_ONLY_WORDS : "No safe lifetime") : "No cache";
 /**
- * A lifetime as a page prints it: a span of time, and 0 as `zeroLifetimeWords` of its source ("No safe lifetime"
- * measured, "No cache" stated); the exact seconds go in a title.
+ * A lifetime as a page prints it: a span of time, and 0 as `zeroLifetimeWords` of its source ("No safe lifetime" or
+ * "Immediate replay missed · no timed checks" measured, "No cache" stated); the exact seconds go in a title.
  */
-export const lifetimeWords = (seconds: number, source: string | null): string => (seconds === 0 ? zeroLifetimeWords(source) : span(seconds));
+export const lifetimeWords = (seconds: number, source: string | null, controlOnly = false): string =>
+  seconds === 0 ? zeroLifetimeWords(source, controlOnly) : span(seconds);
+
+/**
+ * Positive measured lifetime evidence from one binding pool's inside counts: e.g. "7/7 through 300s, 100%".
+ * Percentage rounds down so a miss never displays as 100%. Returns null at rely_on_s <= 0 or missing counts.
+ */
+export function measuredInsideSummary(
+  relyOnS: number | null | undefined,
+  hitsInside: number | null | undefined,
+  checksInside: number | null | undefined,
+): string | null {
+  if (relyOnS == null || relyOnS <= 0 || hitsInside == null || checksInside == null || checksInside <= 0) return null;
+  const pct = Math.floor((hitsInside * 100) / checksInside);
+  return `${exact(hitsInside)}/${exact(checksInside)} through ${relyOnS}s, ${pct}%`;
+}
+
+/**
+ * Separate all-ages diagnostic when checks were also made beyond rely_on_s: e.g. "7/13 across all ages".
+ * Returns null when total checks equal inside checks or counts are missing.
+ */
+export function allAgesDetail(
+  hits: number | null | undefined,
+  checks: number | null | undefined,
+  checksInside?: number | null,
+): string | null {
+  if (hits == null || checks == null || checks <= 0) return null;
+  if (checksInside != null && checks === checksInside) return null;
+  return `${exact(hits)}/${exact(checks)} across all ages`;
+}
 
 /**
  * A blank, in words: "Not supported" where providers.dev states that a request for it was refused (`unknown_reason`
@@ -218,24 +254,24 @@ export function blankReason(safe: Pick<SafeValue, "value" | "unknown_reason">): 
   return `<div class="blank-why">${e(safe.unknown_reason.text)}</div>`;
 }
 
-/** The value of a number quantity, exact, as an entry's page prints it: "at least 921,500 tokens", "5 min", "No cache", "No safe lifetime". */
-export function safeText(safe: Pick<SafeValue, "value" | "at_least" | "unit" | "source"> & Partial<Pick<SafeValue, "unknown_reason">>): string {
+/** The value of a number quantity, exact, as an entry's page prints it: "at least 921,500 tokens", "5 min", "No cache", "No safe lifetime", or "Immediate replay missed · no timed checks". */
+export function safeText(safe: Pick<SafeValue, "value" | "at_least" | "unit" | "source"> & Partial<Pick<SafeValue, "unknown_reason" | "sources">>): string {
   if (safe.value === null) return blankText(safe);
-  if (safe.unit === "seconds") return `<span title="${exact(safe.value)} s">${lifetimeWords(safe.value, safe.source)}</span>`;
+  if (safe.unit === "seconds") return `<span title="${exact(safe.value)} s">${lifetimeWords(safe.value, safe.source, isControlOnlySafe(safe))}</span>`;
   return `${safe.at_least ? '<span class="bound">at least</span> ' : ""}${exact(safe.value)} <span class="unit">tokens</span>`;
 }
 
 /** The value of a number quantity in a list: compact, "≥" and rounded down where it is a lower bound. */
-export function safeCompact(safe: Pick<SafeValue, "value" | "at_least" | "unit" | "source">): string {
+export function safeCompact(safe: Pick<SafeValue, "value" | "at_least" | "unit" | "source"> & Partial<Pick<SafeValue, "sources">>): string {
   if (safe.value === null) return "Unknown";
-  if (safe.unit === "seconds") return lifetimeWords(safe.value, safe.source);
+  if (safe.unit === "seconds") return lifetimeWords(safe.value, safe.source, isControlOnlySafe(safe));
   return safe.at_least ? `≥ ${compactTokensDown(safe.value)}` : compactTokens(safe.value);
 }
 
 /** The value in words, for a title: "at least 921,500 tokens", "300 s", "No cache: 0 s.". */
-export function safeTitle(safe: Pick<SafeValue, "value" | "at_least" | "unit" | "window_tokens" | "source"> & Partial<Pick<SafeValue, "unknown_reason">>): string {
+export function safeTitle(safe: Pick<SafeValue, "value" | "at_least" | "unit" | "window_tokens" | "source"> & Partial<Pick<SafeValue, "unknown_reason" | "sources">>): string {
   if (safe.value === null) return safe.unknown_reason ? safe.unknown_reason.text : "Unknown: no source states a value.";
-  if (safe.unit === "seconds") return safe.value === 0 ? `${zeroLifetimeWords(safe.source)}: 0 s.` : `${exact(safe.value)} s.`;
+  if (safe.unit === "seconds") return safe.value === 0 ? `${zeroLifetimeWords(safe.source, isControlOnlySafe(safe))}: 0 s.` : `${exact(safe.value)} s.`;
   const note = safe.window_tokens === null ? "" : ` ${windowNote(safe.window_tokens)}.`;
   return `${safe.at_least ? "At least " : ""}${exact(safe.value)} tokens.${note}`;
 }
@@ -278,7 +314,7 @@ const link = (url: string | null, words: string): string => (url ? `<a href="${e
 
 /** What one source states of a number quantity, as its line says it: the value as the cell writes it, "Unknown" where withheld. */
 function sourceLine(item: SourceValue, unit: SafeValue["unit"], shown: boolean, today: Today): string {
-  const value = item.withheld ? "Unknown" : item.value === null ? "Unknown" : unit === "seconds" ? lifetimeWords(item.value, item.source) : `${item.at_least ? "at least " : ""}${exact(item.value)} tokens`;
+  const value = item.withheld ? "Unknown" : item.value === null ? "Unknown" : unit === "seconds" ? lifetimeWords(item.value, item.source, item.control_only === true) : `${item.at_least ? "at least " : ""}${exact(item.value)} tokens`;
   if (item.source === "measured") {
     const below = item.below === null ? "" : unit === "tokens" ? `${exact(item.below)} refused` : `not relied on from ${span(item.below)}`;
     return line(item.source, value, item.date, today, shown, [item.client_label ? e(item.client_label) : "", below, link(item.evidence_url, "Raw result")]);

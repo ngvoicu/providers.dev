@@ -306,6 +306,14 @@ export function hitRateInside(pool: Pool | null): number | null {
   return Number((2n * BigInt(pool.hits_within) * 10_000n + checks) / (2n * checks)) / 10_000;
 }
 
+/**
+ * Whether a pool tested only the immediate control (no timed ages above 0) and missed it (`safe_s === 0`, `hits === 0`).
+ * Inconclusive: the immediate replay missed with no timed checks to establish a lifetime or rule out timed caching.
+ */
+export function isControlOnlyPool(pool: Pick<Pool, "safe_s" | "hits" | "checks" | "ages"> | null): boolean {
+  return pool !== null && pool.safe_s === 0 && pool.checks > 0 && pool.hits === 0 && !pool.ages.some((age) => age.age_s > 0);
+}
+
 // ---- Step 7: a client a side-by-side window proves lower.
 
 /** A one-sided Fisher p as an exact fraction `num / den`, not reduced. */
@@ -461,7 +469,11 @@ const droppedBy = (own: Counts, rest: Counts): boolean =>
  * a client's own value never relies on more than the route's. Client id -> that value, keys in code point order; {}
  * = no client is proven lower with a lifetime of its own below the pool's.
  */
-export function degradedClients(active: readonly CacheEvaluation[], pool: Pool, documentedS: number | null): Record<string, number> {
+/**
+ * Step 7, returning each degraded client's full `PoolValue` (its own `safe_s`, `hits_within`, `checks_within`, etc.)
+ * computed over its own runs in `pool`. Keys in code point order; `{}` when no client is strictly below `pool.safe_s`.
+ */
+export function degradedClientPools(active: readonly CacheEvaluation[], pool: Pool, documentedS: number | null): Record<string, PoolValue> {
   const ids = new Set(pool.evaluation_ids);
   const members = active.filter((run) => ids.has(run.id));
   const windows = new Map<string, CacheEvaluation[]>();
@@ -492,11 +504,15 @@ export function degradedClients(active: readonly CacheEvaluation[], pool: Pool, 
       if (droppedBy(own, rest) && belowParity(own, rest)) lower.add(client);
     }
   }
-  const out: Record<string, number> = {};
+  const out: Record<string, PoolValue> = {};
   for (const client of [...lower].sort(compareCodePoints)) {
-    const clientSafe = poolValue(pooledAges(members.filter((run) => run.client === client)), documentedS).safe_s;
+    const clientValue = poolValue(pooledAges(members.filter((run) => run.client === client)), documentedS);
     // Only a strictly shorter lifetime: one at or above the pool's would let the "lower" client rely on more.
-    if (clientSafe < pool.safe_s) out[client] = clientSafe;
+    if (clientValue.safe_s < pool.safe_s) out[client] = clientValue;
   }
   return out;
+}
+
+export function degradedClients(active: readonly CacheEvaluation[], pool: Pool, documentedS: number | null): Record<string, number> {
+  return Object.fromEntries(Object.entries(degradedClientPools(active, pool, documentedS)).map(([client, value]) => [client, value.safe_s]));
 }

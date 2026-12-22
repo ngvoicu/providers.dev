@@ -5,7 +5,7 @@
 // where one is not the value the page shows above, the row says so. Nothing here re-ranks a source or works out a value.
 import type { Summary } from "../entries.ts";
 import { duration, escapeHtml as e, exact, plural, usdUnrounded, type Today } from "../format.ts";
-import { lifetimeWords, originCell, originOf, priceOriginOf, safeText, type Origin } from "../safe-view.ts";
+import { allAgesDetail, lifetimeWords, measuredInsideSummary, originCell, originOf, priceOriginOf, safeText, type Origin } from "../safe-view.ts";
 import { VALUE_SOURCES, type SafeValue, type ValueSource } from "../safe.ts";
 import type { Predicate, ReadingJSON } from "../v3/contract.ts";
 import type { PairJSON, WithheldJSON } from "../v3/internal-contract.ts";
@@ -155,12 +155,20 @@ function lifetimeRow(reading: Reading, kind: "short" | "long", page: SafeValue, 
   }
   const seconds = profile.rely_on_s ?? null;
   const stamp: Stamp = { source: profile.source ?? null, date: profile.date ?? null };
-  const value = seconds === null ? '<span class="unknown">Unknown</span>' : `<span title="${exact(seconds)} s">${lifetimeWords(seconds, stamp.source)}</span>`;
-  const through = Object.entries(profile.through ?? {}).map(([client, item]) => `<div class="hint">Through <code>${e(client)}</code>: ${e(duration(item.rely_on_s))}</div>`).join("");
+  const value = seconds === null ? '<span class="unknown">Unknown</span>' : `<span title="${exact(seconds)} s">${lifetimeWords(seconds, stamp.source, profile.control_only === true)}</span>`;
+  const inside = measuredInsideSummary(seconds, profile.hits_inside, profile.checks_inside);
+  const allAges = inside ? allAgesDetail(profile.hits, profile.checks, profile.checks_inside) : null;
+  const evidence = (inside ? `<div class="hint">${e(inside)}</div>` : "") + (allAges ? `<div class="hint muted">${e(allAges)}</div>` : "");
+  const through = Object.entries(profile.through ?? {}).map(([client, item]) => {
+    const clientInside = measuredInsideSummary(item.rely_on_s, item.hits_inside, item.checks_inside);
+    const clientAll = clientInside ? allAgesDetail(item.hits, item.checks, item.checks_inside) : null;
+    const detail = clientInside ? ` (${e(clientInside)}${clientAll ? `; ${e(clientAll)}` : ""})` : "";
+    return `<div class="hint">Through <code>${e(client)}</code>: ${e(duration(item.rely_on_s))}${detail}</div>`;
+  }).join("");
   const notes: string[] = [];
   if (seconds !== null && seconds > 0 && !cache.regimes.some((rule) => rule.value === id)) notes.push('<span class="differs">No request is given this lifetime: no rule of <code>cache.regimes</code> selects it</span>');
   if (seconds !== page.value) notes.push(notOnPage(page));
-  return `<tr><th scope="row">${label}<div class="hint">${field}</div></th><td data-label="Received">${value}${through}</td>${stampCell(stamp, notes, today, originOf(page))}</tr>`;
+  return `<tr><th scope="row">${label}<div class="hint">${field}</div></th><td data-label="Received">${value}${evidence}${through}</td>${stampCell(stamp, notes, today, originOf(page))}</tr>`;
 }
 
 /** Effort levels from the v3 reading. An explicit empty list rules out reasoning. */

@@ -14,11 +14,11 @@ import { dirname, join, resolve } from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import type { z } from "zod";
 import { forecastClaudeBlock, observeClaudeAnswer, settleClaudeWrite } from "../src/core/v3/claude.ts";
-import { AnsweredAttempt, type ExampleCase, type ProviderReadingsJSON, type ReadingJSON } from "../src/core/v3/contract.ts";
+import { AnsweredAttempt, type EntryDefaultsJSON, type ExampleCase, type ProviderReadingsJSON, type ReadingJSON } from "../src/core/v3/contract.ts";
 import { derivePiPairs } from "../src/core/v3/projection.ts";
 import { evaluateReading } from "../src/core/v3/readings.ts";
 import { normalizeFacts } from "../src/core/v3/rules.ts";
-import { expandCache } from "../src/core/v3/select.ts";
+import { expandCache, price, select } from "../src/core/v3/select.ts";
 import { observeCacheBody } from "../src/core/v3/wire-facts.ts";
 import { fetchV3Answers, loadV3Published, type V3Answers } from "./lib/clients-check/answers.ts";
 import { pageApiParity, type PriceParity } from "./lib/page-api-parity.ts";
@@ -191,6 +191,32 @@ async function main(): Promise<number> {
       ...(reading.price?.text ?? []),
       ...(reading.price?.other ?? []).flatMap(({ rates }) => rates),
     ].some(({ when }) => Object.keys(when).length > 0);
+    const expectedDefaults: EntryDefaultsJSON = {};
+    if (reading.price?.text && reading.price.text.length > 0) {
+      expectedDefaults.input = input;
+      expectedDefaults.output = output;
+      expectedDefaults.cache_read = price(reading.price.text, facts, answers.meta.generated_at, (card) => card?.cache_read ?? null);
+      const writes = [...new Set(reading.price.text.flatMap(({ value }) => Object.keys(value?.cache_write ?? {})))];
+      if (writes.length > 0) {
+        expectedDefaults.cache_write = Object.fromEntries(writes.map((key) => [
+          key,
+          price(reading.price!.text!, facts, answers.meta.generated_at, (card) => {
+            const writeRates = card?.cache_write ?? {};
+            return Object.hasOwn(writeRates, key) ? (writeRates[key] ?? null) : (writeRates["*"] ?? null);
+          }),
+        ]));
+      }
+    }
+    if (reading.price?.billing && reading.price.billing.length > 0) {
+      expectedDefaults.billing = select(reading.price.billing, facts);
+    }
+    if (conditional) expectedDefaults.conditional = true;
+    const shortS = cache.short_profile !== null ? (cache.profiles[cache.short_profile]?.rely_on_s ?? null) : null;
+    const longS = cache.long_profile !== null ? (cache.profiles[cache.long_profile]?.rely_on_s ?? null) : null;
+    if (shortS !== null) expectedDefaults.short_s = shortS;
+    if (longS !== null) expectedDefaults.long_s = longS;
+    if (reading.limits?.input_window) expectedDefaults.input_window = reading.limits.input_window.value;
+    if (reading.limits?.max_output) expectedDefaults.max_output = reading.limits.max_output.value;
     const checks: Array<[string, unknown, unknown]> = [
       ["access", summary.access, evaluated.access],
       ["recommended_api", summary.recommended_api, evaluated.recommended_api],
@@ -200,6 +226,7 @@ async function main(): Promise<number> {
       ["price.output", summary.price.output, output],
       ["price.basis", summary.price.basis, basis],
       ["price.conditional", summary.price.conditional, conditional],
+      ["defaults", summary.defaults, expectedDefaults],
     ];
     for (const [field, expected, got] of checks) {
       if (!isDeepStrictEqual(expected, got)) push({ scope: "entries", target: ref, field, expected, got });

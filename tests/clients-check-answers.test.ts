@@ -71,6 +71,7 @@ const summaryOf = (provider: string, one: ReadingJSON): SummaryJSON =>
     cache: one.cache?.support ?? "unknown",
     recommended_api: one.apis?.[0] ?? null,
     price: { input: null, output: null, basis: null, conditional: false },
+    defaults: {},
     evaluation_count: 0,
     verified: null,
     changed: { "models.dev": null, "providers.dev": null, "pi.dev": null },

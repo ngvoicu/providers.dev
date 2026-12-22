@@ -91,8 +91,12 @@ export const InternalProfile = O({
   documented: Comparison,
   measured_with: z.array(O({ client: S, label: Str, kind: z.enum(["proxy", "direct", "own_client"]).nullable() })),
   through: z.record(S, N),
+  through_inside: z.record(S, O({ hits: N, checks: N })).optional(),
   checks: z.array(Check),
   hit_rate_inside: z.number().min(0).max(1).nullable().optional(),
+  hits_inside: Num.optional(),
+  checks_inside: Num.optional(),
+  control_only: z.boolean().optional(),
 });
 export const InternalCache = O({
   support: Badge,

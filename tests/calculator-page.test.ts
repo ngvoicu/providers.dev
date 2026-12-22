@@ -178,6 +178,7 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
       cache: "yes",
       recommended_api: "responses",
       price: { input: 2, output: 10, basis: "per_use", conditional: false },
+      defaults: { input: 2, output: 10, cache_read: null, billing: "per_use", input_window: 922_000, max_output: 128_000 },
       evaluation_count: 0,
       verified: null,
       changed: { "models.dev": "2026-12-01", "providers.dev": null, "pi.dev": null },

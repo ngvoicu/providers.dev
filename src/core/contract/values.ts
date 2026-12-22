@@ -101,6 +101,7 @@ export const SourceValueSchema = z
     client_label: z.string().nullable().describe("Measured: its public label, null with client. Null on every other source."),
     client_kind: clientKind.describe("Measured: its kind, null with client. Null on every other source."),
     evaluation_id: z.string().nullable().describe("Measured: the id of the cache evaluation that gives the value, as in /evaluations/cache; null where the pool the lifetime rests on holds several. Null for a limit evaluation, which has no id, and on every other source."),
+    control_only: z.boolean().optional().describe("Measured cache lifetime only: true when the selected binding pool had only a missed immediate control and no timed checks."),
   })
   .describe("What one source states of one quantity. Since 1.4.0.") satisfies z.ZodType<SourceValue>;
 

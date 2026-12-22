@@ -58,6 +58,22 @@ export const SourceDates = O({
   "Recorded from 2026-11-13 for models.dev and 2026-11-20 for pi.dev (each source's first snapshot in providers.dev).",
 );
 
+export const EntryDefaults = O({
+  input: Money.optional(),
+  output: Money.optional(),
+  cache_read: Money.optional(),
+  cache_write: z.record(S, Money).optional(),
+  billing: Billing.optional(),
+  conditional: z.literal(true).optional(),
+  short_s: N.optional(),
+  long_s: N.optional(),
+  input_window: TokenLimit.optional(),
+  max_output: TokenLimit.optional(),
+}).describe(
+  "Default quote at publication time (recommended API, standard tier, synchronous, 0 input tokens, global region, no cache hint; included billing for subscriptions; implicit caching on alibaba/alibaba-cn). Sparse: unstated fields are omitted, explicit nulls and zero are retained.",
+);
+export type EntryDefaultsJSON = z.infer<typeof EntryDefaults>;
+
 export const EntrySummary = O({
   ...Identity,
   family: Str,
@@ -67,6 +83,7 @@ export const EntrySummary = O({
   cache: Badge,
   recommended_api: Str,
   price: O({ input: Money, output: Money, basis: Basis, conditional: z.boolean() }),
+  defaults: EntryDefaults,
   evaluation_count: N,
   verified: Day.nullable(),
   changed: SourceDates,
@@ -305,14 +322,24 @@ export const Through = O({
   rely_on_s: N,
   hits: N.optional(),
   checks: N.optional(),
+  hits_inside: N.optional()
+    .describe("Qualifying checks through this client's rely_on_s that hit (control included). Omitted when rely_on_s is 0 or unmeasured."),
+  checks_inside: N.optional()
+    .describe("Qualifying checks made through this client's rely_on_s (control included). Omitted when rely_on_s is 0 or unmeasured."),
 });
 export const Profile = O({
   rely_on_s: N.optional(),
   retention_s: N.optional(),
   source: ProfileSource.optional(),
   date: Day.optional(),
+  control_only: z.literal(true).optional()
+    .describe("True when the selected measured pool had only a missed immediate control check and no timed checks (rely_on_s is 0 as a safety ceiling, but the result is inconclusive)."),
   hit_rate_inside: z.number().min(0).max(1).optional()
     .describe("Share of pooled qualifying checks up to rely_on_s that hit (control included). 0.95+ = reliable; 0.80-0.95 = best effort. Omitted when unmeasured or rely_on_s is 0."),
+  hits_inside: N.optional()
+    .describe("Pooled qualifying checks up to rely_on_s that hit (control included), from the same binding pool as hit_rate_inside. Omitted when unmeasured or rely_on_s is 0."),
+  checks_inside: N.optional()
+    .describe("Pooled qualifying checks made up to rely_on_s (control included), from the same binding pool as hit_rate_inside. Omitted when unmeasured or rely_on_s is 0."),
   hits: N.optional(),
   checks: N.optional(),
   through: z.record(S, Through).optional(),

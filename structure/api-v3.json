@@ -1495,6 +1495,115 @@
         ],
         "additionalProperties": false
       },
+      "EntryDefaults": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "output": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cache_read": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cache_write": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "billing": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "per_use",
+                  "included"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conditional": {
+            "type": "boolean",
+            "const": true
+          },
+          "short_s": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "long_s": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "input_window": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max_output": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "EntrySummary": {
         "type": "object",
         "properties": {
@@ -1660,6 +1769,9 @@
             ],
             "additionalProperties": false
           },
+          "defaults": {
+            "$ref": "#/components/schemas/EntryDefaults"
+          },
           "evaluation_count": {
             "type": "integer",
             "minimum": 0,
@@ -1722,6 +1834,7 @@
           "cache",
           "recommended_api",
           "price",
+          "defaults",
           "evaluation_count",
           "verified",
           "changed",
@@ -2375,6 +2488,16 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "hits_inside": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "checks_inside": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -2410,10 +2533,24 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
+          "control_only": {
+            "type": "boolean",
+            "const": true
+          },
           "hit_rate_inside": {
             "type": "number",
             "minimum": 0,
             "maximum": 1
+          },
+          "hits_inside": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "checks_inside": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "hits": {
             "type": "integer",

@@ -2,9 +2,10 @@ import type { ProviderSummary, Summary } from "../entries.ts";
 import { pricingCitationView, type PromotionNote } from "../introductory.ts";
 import { calculatorHref, entryHref, escapeHtml as e, exact, introductoryWords, modelHref, priceDisplayTime, usdUnrounded, type Today } from "../format.ts";
 import type { JsonObject } from "../merge.ts";
+import { bindingPool, pooledLifetime } from "../pooled.ts";
 import { visibleIntroductory, visiblePricingRules } from "../price-at.ts";
 import { withheldOnPurpose, type SafeQuantity } from "../safe.ts";
-import { blankReason, originCell, originLine, originOf, otherPriceSummary, otherSources, priceOriginOf, QUANTITY_LABEL, safeText, safeWarning, warnId, wholePriceWarning, windowNote } from "../safe-view.ts";
+import { allAgesDetail, blankReason, measuredInsideSummary, originCell, originLine, originOf, otherPriceSummary, otherSources, priceOriginOf, QUANTITY_LABEL, safeText, safeWarning, warnId, wholePriceWarning, windowNote } from "../safe-view.ts";
 import { NS, type MetaPi, type ModelExtension } from "../schema.ts";
 import { UNKNOWN, DASH, muted, IN_PLAN, ACCESS_LABEL, copyButton, type CacheAges, LISTED_PRICE, OWN_PRICE, ownPrice, FREE, meterLabel, meterRank, rateHtml, evidenceList, show, sourceOf } from "./words.ts";
 import { sourcesHtml } from "./row.ts";
@@ -120,6 +121,17 @@ export function entryHtml(view: EntryView): string {
     `<span class="safe-cell">${safeText(safe[quantity])}${safeWarning(safe[quantity], quantity, warnId("tile", quantity), today)}</span>`;
   /** Under a value in a tile: where it comes from, its source and date. */
   const tileOrigin = (quantity: Exclude<SafeQuantity, "price">): string => originLine(originOf(safe[quantity]), today);
+  const measuredTileDetail = (profile: "short" | "long"): string => {
+    const quantity = profile === "short" ? "cache_short" : "cache_long";
+    if (safe[quantity].source !== "measured" || !safe[quantity].value) return "";
+    const runs = cache.evaluations.filter((run) => run.retention_profile === profile);
+    const pool = bindingPool(pooledLifetime(runs, summary.access, cache.lifetime[profile].documented_s).pools);
+    if (!pool || pool.safe_s <= 0) return "";
+    const inside = measuredInsideSummary(pool.safe_s, pool.hits_within, pool.checks_within);
+    if (!inside) return "";
+    const allAges = allAgesDetail(pool.hits, pool.checks, pool.checks_within);
+    return `<div class="measured-inside">${e(inside)}</div>${allAges ? `<div class="hint measured-all-ages">${e(allAges)}</div>` : ""}`;
+  };
   const priceOrigin = originLine(priceOriginOf(safe.price), today);
   /** The price in a tile: text input and output, or the first other charge; whose price it is under it. */
   const priceTile = (): string => {
@@ -178,8 +190,8 @@ export function entryHtml(view: EntryView): string {
   ${tile(QUANTITY_LABEL.input_window, tileValue("input_window"), tileOrigin("input_window") + note + blankReason(safe.input_window))}
   ${tile(QUANTITY_LABEL.max_output, tileValue("max_output"), tileOrigin("max_output") + outputNote + blankReason(safe.max_output))}
   ${priceTile()}
-  ${tile(QUANTITY_LABEL.cache_short, tileValue("cache_short"), tileOrigin("cache_short") + (explicitOnly ? "<div>Explicit caching only</div>" : "") + blankReason(safe.cache_short))}
-  ${tile(QUANTITY_LABEL.cache_long, tileValue("cache_long"), tileOrigin("cache_long") + (explicitOnly ? "<div>Explicit caching only</div>" : "") + blankReason(safe.cache_long))}
+  ${tile(QUANTITY_LABEL.cache_short, tileValue("cache_short"), tileOrigin("cache_short") + measuredTileDetail("short") + (explicitOnly ? "<div>Explicit caching only</div>" : "") + blankReason(safe.cache_short))}
+  ${tile(QUANTITY_LABEL.cache_long, tileValue("cache_long"), tileOrigin("cache_long") + measuredTileDetail("long") + (explicitOnly ? "<div>Explicit caching only</div>" : "") + blankReason(safe.cache_long))}
 </div>
 
 <section aria-labelledby="limits">

@@ -6,7 +6,7 @@ import { kinds, type Listing, type ListingModel, type ListingSource } from "../l
 import { isObject, type JsonObject } from "../merge.ts";
 import { ext, type Catalog, type IntroductoryFold, type ModelExtension, type PublishedModel, type UpstreamCatalog } from "../schema.ts";
 import { cacheOf, projectControl } from "./cache.ts";
-import { EntrySummary, ProviderHeader, type Predicate, type Snapshot, type SummaryJSON } from "./contract.ts";
+import { EntrySummary, ProviderHeader, type EntryDefaultsJSON, type Predicate, type Snapshot, type SummaryJSON } from "./contract.ts";
 import {
   Evaluations,
   Evidence,
@@ -250,7 +250,7 @@ export function entryBuilder(
 
 export function summarizeEntry(entry: InternalEntryJSON, generatedAt: string): SummaryJSON {
   const { provider, model, name, canonical_id, type, release_date, access, family, status, origin, limits,
-    recommended_api, evaluation_count, verified, changed, source_conflicts, client_drift } = entry;
+    limit_notes, recommended_api, evaluation_count, verified, changed, source_conflicts, client_drift } = entry;
   const { rates, billing } = entry.pricing;
   const facts = {
     at: generatedAt, api: recommended_api ?? undefined, service_tier: "standard", batch: false,
@@ -260,13 +260,43 @@ export function summarizeEntry(entry: InternalEntryJSON, generatedAt: string): S
   const input = price(rates.text, facts, generatedAt, (card) => card?.input ?? null);
   const output = price(rates.text, facts, generatedAt, (card) => card?.output ?? null);
   const basis = select(billing, facts);
+  const conditional = [...billing, ...rates.text, ...rates.other.flatMap(({ rates }) => rates)].some(({ when }) => Object.keys(when).length > 0);
+  const defaults: EntryDefaultsJSON = {};
+  if (rates.text.length > 0) {
+    defaults.input = input;
+    defaults.output = output;
+    defaults.cache_read = price(rates.text, facts, generatedAt, (card) => card?.cache_read ?? null);
+    const writes = [...new Set(rates.text.flatMap(({ value }) => Object.keys(value?.cache_write ?? {})))];
+    if (writes.length > 0) {
+      defaults.cache_write = Object.fromEntries(writes.map((key) => [
+        key,
+        price(rates.text, facts, generatedAt, (card) => {
+          const writeRates = card?.cache_write ?? {};
+          return Object.hasOwn(writeRates, key) ? (writeRates[key] ?? null) : (writeRates["*"] ?? null);
+        }),
+      ]));
+    }
+  }
+  if (billing.length > 0) defaults.billing = basis;
+  if (conditional) defaults.conditional = true;
+  const shortS = entry.cache.support === "no" ? 0
+    : entry.cache.short_profile !== null ? (entry.cache.profiles[entry.cache.short_profile]?.rely_on_s ?? null) : null;
+  const longS = entry.cache.support === "no" ? 0
+    : entry.cache.long_profile !== null ? (entry.cache.profiles[entry.cache.long_profile]?.rely_on_s ?? null) : null;
+  if (shortS !== null) defaults.short_s = shortS;
+  if (longS !== null) defaults.long_s = longS;
+  const statedLimit = (value: number | null, note: InternalEntryJSON["limit_notes"]["input_window"]): boolean =>
+    value !== null || note.source !== null || note.date !== null || note.at_least;
+  if (statedLimit(limits.input_window, limit_notes.input_window)) defaults.input_window = limits.input_window;
+  if (statedLimit(limits.max_output, limit_notes.max_output)) defaults.max_output = limits.max_output;
   return EntrySummary.parse({
     provider, model, name, canonical_id, type, release_date, access, family, status, origin, limits,
     cache: entry.cache.support, recommended_api,
     price: {
       input, output, basis: input === null && output === null ? null : basis === "included" ? "reference" : basis,
-      conditional: [...billing, ...rates.text, ...rates.other.flatMap(({ rates }) => rates)].some(({ when }) => Object.keys(when).length > 0),
+      conditional,
     },
+    defaults,
     evaluation_count, verified, changed, source_conflicts, client_drift,
   });
 }

@@ -113,7 +113,30 @@ function projectProfile(profile: z.infer<typeof InternalProfile>, reading: Pick<
     out.source = source;
   }
   if (profile.stamp.date !== null) out.date = profile.stamp.date;
+  const hitsInside = profile.hits_inside ?? null;
+  const checksInside = profile.checks_inside ?? null;
+  if ((hitsInside !== null) !== (checksInside !== null)) {
+    halt("cache profile hits_inside and checks_inside must appear together", reading);
+  }
+  if (profile.control_only === true) {
+    if (profile.rely_on_s !== 0 || (profile.hit_rate_inside ?? null) !== null || hitsInside !== null || checksInside !== null) {
+      halt("cache profile control_only requires rely_on_s === 0 and no inside rate/counts", reading);
+    }
+    out.control_only = true;
+  }
   if (profile.hit_rate_inside !== null && profile.hit_rate_inside !== undefined) out.hit_rate_inside = profile.hit_rate_inside;
+  if (hitsInside !== null && checksInside !== null) {
+    if (profile.rely_on_s === null || profile.rely_on_s === 0) {
+      halt("cache profile hits_inside/checks_inside requires positive rely_on_s", reading);
+    }
+    if (hitsInside > checksInside || checksInside === 0) {
+      halt("cache profile invalid hits_inside/checks_inside", reading);
+    }
+    if (out.hit_rate_inside !== undefined) {
+      out.hits_inside = hitsInside;
+      out.checks_inside = checksInside;
+    }
+  }
   if (t.checks > 0) {
     out.hits = t.hits;
     out.checks = t.checks;
@@ -122,7 +145,12 @@ function projectProfile(profile: z.infer<typeof InternalProfile>, reading: Pick<
     out.through = Object.fromEntries(
       Object.entries(profile.through).map(([client, rely_on_s]) => {
         const own = totals(profile.checks.filter((item) => item.client === client));
-        return [client, { rely_on_s, ...(own.checks > 0 ? own : {}) }];
+        const inside = rely_on_s > 0 ? profile.through_inside?.[client] : undefined;
+        return [client, {
+          rely_on_s,
+          ...(own.checks > 0 ? own : {}),
+          ...(inside && inside.checks > 0 ? { hits_inside: inside.hits, checks_inside: inside.checks } : {}),
+        }];
       }),
     );
   }

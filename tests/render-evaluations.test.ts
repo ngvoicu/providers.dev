@@ -76,16 +76,16 @@ describe("prompt caching on an entry page", () => {
     // anthropic/claude-opus-5-5, long: measured directly through the hour, a miss at 65 minutes. Short: nothing measured.
     const opus = bodies(page(CASES.opus));
     expect(opus[0]).toBe("profile: Short retention No evaluation");
-    expect(opus[1]).toBe("profile: Long retention Every check hit up to 1 h. The first miss came at 1 h 5 min. Measured · Requests sent through direct · 2026-11-17 3 clients and settings");
+    expect(opus[1]).toBe("profile: Long retention Every check hit up to 1 h (4/4 through 3600s, 100%). The first miss came at 1 h 5 min. (4/7 across all ages) Measured · Requests sent through direct · 2026-11-17 3 clients and settings");
     // meta-subscription/muse-wonder-1.0, a login: the three clients pool; the vendor's own client never hit, the immediate
     // re-send included, and no pooled age keeps 80 % of its checks hitting from there on. Long, 4 h.
     const wonder = bodies(page(CASES.wonder));
     expect(wonder[0]).toBe("profile: Short retention A check missed when the prompt was sent again at once. Measured · pooled over 3 evaluations from 3 clients · 2026-11-04 3 clients and settings");
-    expect(wonder[4]).toBe("profile: Long retention Every check hit up to 4 h. The first miss came at 12 h. Measured · Requests sent through agent+cliproxyapi · 2026-11-04 1 client and setting");
+    expect(wonder[4]).toBe("profile: Long retention Every check hit up to 4 h (4/4 through 14400s, 100%). The first miss came at 12 h. (4/10 across all ages) Measured · Requests sent through agent+cliproxyapi · 2026-11-04 1 client and setting");
     // A control that hit and a miss at the youngest tested age; and a run in which no check missed.
     expect(bodies(page(CASES.flash))[0]).toBe("profile: Short retention Cache warmed immediately, but already missed at 2.5 min (safe lifetime under 2.5 min). Measured · Requests sent through direct · 2026-11-04 1 client and setting");
     const held = cacheOf(undefined, [run("lab-direct/H1", "direct", "short", [[0, 1, 1], [150, 3, 3], [300, 3, 3]])]);
-    expect(bodies(page(held))[0]).toBe("profile: Short retention Every check hit up to 5 min. No check missed. Measured · Requests sent through direct · 2026-11-04 1 client and setting");
+    expect(bodies(page(held))[0]).toBe("profile: Short retention Every check hit up to 5 min (7/7 through 300s, 100%). No check missed. Measured · Requests sent through direct · 2026-11-04 1 client and setting");
     // An API-key entry evaluated through the proxy only: its value is the documented one, and the band says that none counts.
     const proxied = bodies(page(cacheOf({ explicit: { ttl: ["5m", "1h"] } }, [K1_BETA, K1_NOBETA])));
     expect(proxied[1]).toBe("profile: Long retention No evaluation sets the value: on an API-key entry only requests sent straight to the provider do, and none was made 2 clients and settings");
@@ -159,7 +159,7 @@ describe("prompt caching on an entry page", () => {
     };
     const gpt = page({ ...cacheOf(undefined, [pi], "subscription"), findings: [silent] });
     const gptRows = bodies(section(gpt));
-    expect(gptRows[0]).toBe("profile: Short retention Every check hit up to 30 min. The first miss came at 45 min. Measured · Requests sent through agent+cliproxyapi · 2026-11-07 The Devin CLI reported no cached tokens on any reply: its 2 runs measured nothing, and it sets no value. Runs: own-clients-2026-11-10/DV5 2026-11-10 · harness-2026-11-07/H9 2026-11-07 1 client and setting");
+    expect(gptRows[0]).toBe("profile: Short retention Every check hit up to 30 min (5/5 through 1800s, 100%). The first miss came at 45 min. (5/7 across all ages) Measured · Requests sent through agent+cliproxyapi · 2026-11-07 The Devin CLI reported no cached tokens on any reply: its 2 runs measured nothing, and it sets no value. Runs: own-clients-2026-11-10/DV5 2026-11-10 · harness-2026-11-07/H9 2026-11-07 1 client and setting");
     expect(gptRows[2]).toBe("profile: Long retention No evaluation");
     // The rows stay as they were: Pi's counts; the runs that measured nothing are no row, each a link to its raw result.
     expect(gptRows[1]).toMatch(/^item measured counted: 30 min .* Requests sent through agent\+cliproxyapi Counts /);
@@ -176,7 +176,7 @@ describe("prompt caching on an entry page", () => {
     };
     const opus = bodies(section(page({ ...cacheOf(undefined, [own, h8], "subscription"), findings: [served] })));
     // A login: the two clients pool, 9 of their 10 checks hit up to 5 min.
-    expect(opus[0]).toBe("profile: Short retention 9 of 10 checks hit up to 5 min (90 %), pooled over 2 evaluations. Every check hit up to 2.5 min. How the pooled lifetime is worked out Measured · pooled over 2 evaluations from 2 clients · 2026-11-10 Devin serves the 5-minute cache. Shown by 2 evaluations: own-clients-2026-11-10/DV1 2026-11-10 · harness-2026-11-07/H8 2026-11-07 2 clients and settings");
+    expect(opus[0]).toBe("profile: Short retention 9/10 through 300s, 90%, pooled over 2 evaluations. Every check hit up to 2.5 min. How the pooled lifetime is worked out (9/15 across all ages) Measured · pooled over 2 evaluations from 2 clients · 2026-11-10 Devin serves the 5-minute cache. Shown by 2 evaluations: own-clients-2026-11-10/DV1 2026-11-10 · harness-2026-11-07/H8 2026-11-07 2 clients and settings");
     expect(opus.map((body) => body.split(":")[0])).toEqual(["profile", "item measured counted", "item measured counted", "profile"]);
     // A finding of a profile with no evaluation is said under "No evaluation"; none, and the band is as before.
     expect(bodies(section(page({ ...cacheOf(undefined), findings: [served] })))[0]).toBe("profile: Short retention No evaluation Devin serves the 5-minute cache. Shown by 2 evaluations: own-clients-2026-11-10/DV1 2026-11-10 · harness-2026-11-07/H8 2026-11-07");
@@ -276,7 +276,7 @@ describe("prompt caching on an entry page", () => {
       const html = section(page(cacheOf(undefined, [CX3, H1], "subscription")));
       const rows = bodies(html);
       // H1 alone is pooled: 9 of its 10 checks hit up to 30 min, every one up to 5 min; its own lifetime stays 5 min.
-      expect(rows[0]).toBe("profile: Short retention 9 of 10 checks hit up to 30 min (90 %), pooled over 1 evaluation. Every check hit up to 5 min. How the pooled lifetime is worked out Measured · Requests sent through codex-cli · 2026-11-07 1 client and setting");
+      expect(rows[0]).toBe("profile: Short retention 9/10 through 1800s, 90%, pooled over 1 evaluation. Every check hit up to 5 min. How the pooled lifetime is worked out Measured · Requests sent through codex-cli · 2026-11-07 1 client and setting");
       expect(html).toContain('pooled over 1 evaluation. Every check hit up to 5 min. <a href="/docs/methodology/#pooled-lifetime">How the pooled lifetime is worked out</a></div>');
       expect(rows[1]).toMatch(/^item measured counted: 5 min 2026-11-07 A newer evaluation of 2026-11-24 is held back\. Requests sent through codex-cli Counts /);
       // The evaluation held back is under Other evaluations, with its results, and says why: Held back, never Not counted.
@@ -309,7 +309,7 @@ describe("prompt caching on an entry page", () => {
       const spark = bodies(page(cacheOf(undefined, [M3, LM2], "subscription")));
       // M3 and LM2 asked for the same, so they pool: the band's sentence is the pool's, every check hit up to 10 min and the
       // first miss at 15 min, from two clients; each row keeps its own lifetime.
-      expect(spark[1]).toBe("profile: Long retention Every check hit up to 10 min. The first miss came at 15 min. Measured · pooled over 2 evaluations from 2 clients · 2026-11-17 2 clients and settings");
+      expect(spark[1]).toBe("profile: Long retention Every check hit up to 10 min (14/14 through 600s, 100%). The first miss came at 15 min. (16/20 across all ages) Measured · pooled over 2 evaluations from 2 clients · 2026-11-17 2 clients and settings");
       const m3 = spark.find((row) => row.includes("Requests sent through agent+cliproxyapi Counts"))!;
       expect(m3).toContain("Nothing was checked between 5 min and 1 h.");
       expect(spark.find((row) => row.includes("Requests sent through cliproxyapi"))).not.toContain("Nothing was checked");
@@ -338,7 +338,7 @@ describe("prompt caching on an entry page", () => {
       [["claude-login-2026-11-16/CS7"], settings, { ttl: "1h" }],
     ]);
     const rows = bodies(page(cache));
-    expect(rows[1]).toBe("profile: Long retention Every check hit up to 1 h. The first miss came at 1 h 5 min. Measured · Requests sent through cliproxyapi · 2026-11-16 2 clients and settings");
+    expect(rows[1]).toBe("profile: Long retention Every check hit up to 1 h (32/32 through 3600s, 100%). The first miss came at 1 h 5 min. (32/38 across all ages) Measured · Requests sent through cliproxyapi · 2026-11-16 2 clients and settings");
     expect(rows.filter((row) => row.startsWith("item")).map((row) => row.match(/Requests sent through cliproxyapi · ([^·]*?) (Counts|For comparison)/)?.slice(1))).toEqual([
       ["format messages, ttl 1h asked by the client", "Counts"],
       ["format messages, ttl 1h asked by Provimux", "Counts"],
@@ -347,9 +347,9 @@ describe("prompt caching on an entry page", () => {
     // lowest of: who asked and what the proxy added only where every run of that pool says the same.
     const beta = { ...long, request_settings: { ...settings, beta: "extended-cache-ttl-2025-04-11" } };
     const longer = run("claude-login-2026-11-16/CS9", "cliproxyapi", "long", [[0, 1, 1], [3600, 3, 3], [7200, 3, 3]], { ...beta, asked_by: "client" });
-    expect(bodies(page(cacheOf(undefined, [cs7, cs8, longer], "subscription")))[1]).toBe("profile: Long retention Every check hit up to 1 h. The first miss came at 1 h 5 min. The lowest of 2 settings: format messages, ttl 1h. Measured · Requests sent through cliproxyapi · 2026-11-16 3 clients and settings");
+    expect(bodies(page(cacheOf(undefined, [cs7, cs8, longer], "subscription")))[1]).toBe("profile: Long retention Every check hit up to 1 h (32/32 through 3600s, 100%). The first miss came at 1 h 5 min. (32/38 across all ages) The lowest of 2 settings: format messages, ttl 1h. Measured · Requests sent through cliproxyapi · 2026-11-16 3 clients and settings");
     const shorter = run("claude-login-2026-11-16/CS9", "cliproxyapi", "long", [[0, 1, 1], [150, 3, 3], [300, 3, 3], [900, 0, 3]], { ...beta, asked_by: "proxy", added_by_proxy: { ttl: "1h" } });
-    expect(bodies(page(cacheOf(undefined, [cs7, cs8, shorter], "subscription")))[1]).toBe("profile: Long retention Every check hit up to 5 min. The first miss came at 15 min. The lowest of 2 settings: format messages, ttl 1h asked by Provimux, beta extended-cache-ttl-2025-04-11. Measured · Requests sent through cliproxyapi · 2026-11-16 3 clients and settings");
+    expect(bodies(page(cacheOf(undefined, [cs7, cs8, shorter], "subscription")))[1]).toBe("profile: Long retention Every check hit up to 5 min (7/7 through 300s, 100%). The first miss came at 15 min. (7/10 across all ages) The lowest of 2 settings: format messages, ttl 1h asked by Provimux, beta extended-cache-ttl-2025-04-11. Measured · Requests sent through cliproxyapi · 2026-11-16 3 clients and settings");
   });
 
   it("pools the evaluations of several clients: the band gives the pooled checks and how many evaluations and clients, each row Counts or For comparison and why", () => {
@@ -364,7 +364,7 @@ describe("prompt caching on an entry page", () => {
     const html = section(page(cacheOf(undefined, [codex, pi, old, small, replaced], "subscription")));
     const rows = bodies(html);
     // 24 of the 26 pooled checks hit up to 30 min: 92 %, rounded down; every one up to 5 min.
-    expect(rows[0]).toBe("profile: Short retention 24 of 26 checks hit up to 30 min (92 %), pooled over 2 evaluations. Every check hit up to 5 min. How the pooled lifetime is worked out Measured · pooled over 2 evaluations from 2 clients · 2026-11-26 5 clients and settings");
+    expect(rows[0]).toBe("profile: Short retention 24/26 through 1800s, 92%, pooled over 2 evaluations. Every check hit up to 5 min. How the pooled lifetime is worked out (25/34 across all ages) Measured · pooled over 2 evaluations from 2 clients · 2026-11-26 5 clients and settings");
     const chip = (id: string): string => rows.find((row) => row.includes(` ${id} `))!.match(/(Counts|For comparison)/)![1]!;
     expect(["parity/codex", "parity/pi", "harness-2026-11-07/H2", "probe/small", "own-clients/CX9"].map(chip)).toEqual(["Counts", "Counts", "For comparison", "For comparison", "For comparison"]);
     // Each row for comparison says in its chip's title why it is not pooled, and under it that the value is pooled.
@@ -393,7 +393,7 @@ describe("prompt caching on an entry page", () => {
     expect([dv9.id, dv9d.id, gateway.id].map(chosen)).toEqual([true, true, false]);
     const html = section(page(cache, "subscription"));
     const rows = bodies(html);
-    expect(rows[0]).toMatch(/^profile: Short retention Every check hit up to 10 min\. The first miss came at 15 min\. The lowest of 2 settings: devin\.process_model daemon, reasoning low\. Measured · Requests sent through devin-cli · 2026-11-24 /);
+    expect(rows[0]).toMatch(/^profile: Short retention Every check hit up to 10 min \(14\/14 through 600s, 100%\)\. The first miss came at 15 min\. \(14\/17 across all ages\) The lowest of 2 settings: devin\.process_model daemon, reasoning low\. Measured · Requests sent through devin-cli · 2026-11-24 /);
     const row = (id: string): string => rows.find((body) => body.includes(` ${id} `))!;
     // The setting the value comes from first, marked Counts; the other pooled setting and the retired run after it, quieter.
     expect(rows.filter((body) => body.startsWith("item measured")).map((body) => body.split(":")[0])).toEqual(["item measured counted", "item measured not-counted", "item measured not-counted"]);
@@ -433,7 +433,7 @@ describe("prompt caching on an entry page", () => {
     expect(count(others, ">Counts</span>")).toBe(1);
     expect(html).toContain('<span class="muted">In no lifetime</span>');
     // The band is the pool of both: 13 of 14 checks hit up to 10 min, 92 % rounded down.
-    expect(bodies(html)[0]).toMatch(/^profile: Short retention 13 of 14 checks hit up to 10 min \(92 %\), pooled over 2 evaluations\. Every check hit up to 5 min\. How the pooled lifetime is worked out Measured · Requests sent through direct · 2026-11-10 /);
+    expect(bodies(html)[0]).toMatch(/^profile: Short retention 13\/14 through 600s, 92%, pooled over 2 evaluations\. Every check hit up to 5 min\. How the pooled lifetime is worked out Measured · Requests sent through direct · 2026-11-10 /);
   });
 
   it("says each of a run's own reasons in plain words, in a fixed order, each once (runReasons)", () => {
@@ -503,6 +503,24 @@ describe("prompt caching on an entry page", () => {
     // A run without an immediate control row falls back to the generic miss wording.
     const noControl = run("lab-direct/NC1", "direct", "short", [[150, 0, 3], [300, 0, 3]]);
     expect(bodies(page(cacheOf(undefined, [noControl], "api"), "api"))[0]).toBe("profile: Short retention A check already missed at 2.5 min. Measured · Requests sent through direct · 2026-11-04 1 client and setting");
+  });
+
+  it("renders control-only misses as Immediate replay missed · no timed checks instead of No safe lifetime", () => {
+    const coldControl = run("openrouter-2026-12-20/C1", "direct", "short", [[0, 0, 1]], { date: "2026-12-20" });
+    const html = page(cacheOf(undefined, [coldControl], "api"), "api");
+    expect(text(tiles(bare(html)))).toContain("Cache lifetime, short Immediate replay missed · no timed checks Cache lifetime, long Unknown");
+    expect(rows(html)).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one Immediate replay missed · no timed checks");
+    expect(html).not.toContain("No safe lifetime");
+    const evalRows = bodies(html);
+    expect(evalRows[0]).toBe("profile: Short retention Immediate replay missed · no timed checks. Measured · Requests sent through direct · 2026-12-20 1 client and setting");
+    expect(evalRows[1]).toMatch(/^item measured counted: Immediate replay missed · no timed checks 2026-12-20/);
+  });
+
+  it("renders positive measured lifetimes with inside counts and rate first and all-ages separately (Opus 5.5 5m shape)", () => {
+    const opus5m = run("an-5m/O1", "direct", "short", [[0, 1, 1], [150, 3, 3], [300, 3, 3], [450, 0, 3], [600, 0, 3]], { date: "2026-11-17" });
+    const html = page(cacheOf(undefined, [opus5m], "api"), "api");
+    expect(text(tiles(html))).toContain("5 min Measured · 2026-11-17 7/7 through 300s, 100% 7/13 across all ages");
+    expect(bodies(html)[0]).toBe("profile: Short retention Every check hit up to 5 min (7/7 through 300s, 100%). The first miss came at 7.5 min. (7/13 across all ages) Measured · Requests sent through direct · 2026-11-17 1 client and setting");
   });
 });
 

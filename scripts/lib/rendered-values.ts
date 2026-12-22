@@ -37,7 +37,7 @@ export function checkPrintedValue(html: string, markdown: string | null, quantit
   const value = limit ? (limitItem?.value ?? null) : (profile?.rely_on_s ?? null);
   const received = value === null ? "Unknown" : limit
     ? (limitItem?.at_least ? "at least " : "") + exact(value) + " tokens"
-    : lifetimeWords(value, profile?.source ?? null);
+    : lifetimeWords(value, profile?.source ?? null, profile?.control_only === true);
   // A listing fallback is printed only under Used by. A blank elsewhere can also mean explicitly unsupported.
   const expected = safe.value === null ? (safe.unknown_reason?.kind === "unsupported" ? "Not supported" : "Unknown") : received;
   const check = (field: string, printed: string | null | undefined, wanted = expected) => {

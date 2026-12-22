@@ -181,7 +181,7 @@ describe("3. which measurement counts", () => {
   });
 
   it("pools the evaluations of one setting; the statement names the evaluation where the pool has one, the client where it has one", () => {
-    const measured = { source: "measured", withheld: false, at_least: false, scope: null };
+    const measured = { source: "measured", withheld: false, at_least: false, scope: null, control_only: false };
     // 0 3/3 · 300 3/3 · 450 0/3 · 600 3/3 · 750 0/3 · 1200 3/3 · 1350 0/3: every check hit to 5 minutes, half after it.
     const { safe } = build({ cache: [run("a", "lab/m", "direct", held(10)), run("b", "lab/m", "direct-b", held(5), { date: "2026-11-08" }), run("c", "lab/m", "direct", held(20))] });
     expect(safe("lab/m").cache_short.sources[0]).toEqual({ ...measured, value: 300, below: 450, date: "2026-11-10", evidence_url: null, client: null, client_label: null, client_kind: null, evaluation_id: null });
