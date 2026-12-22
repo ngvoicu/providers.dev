@@ -48,11 +48,14 @@ rules:
   - models: [claude-opus-5-6, claude-sonnet-5-6]
     set:
       capabilities:
-        cache: { explicit: { min_tokens: 512 } }
+        cache: { explicit: { ttl: ["5m", "1h"], min_tokens: 512 } }
     reason: >-
-      Claude Code places requests authenticated with a Claude subscription on Anthropic's prompt cache through the
-      Claude API, whose minimum cacheable prefix for Opus 5.6 and Sonnet 5.6 is 512 tokens. Documented TTL values are
-      omitted here until login cache lifetimes are measured on this access method.
+      Claude Code's prompt caching page documents two cache lifetimes on a Claude subscription (with no model
+      exclusions): one hour for the main conversation within the plan's included usage, five minutes once the plan
+      draws on usage credits and for subagents and other requests outside the main conversation. The promptCacheTtl
+      setting or the CLAUDE_CODE_PROMPT_CACHE_TTL environment variable chooses 5m or 1h for the main conversation. The
+      login uses the Claude API's prompt cache, whose minimum cacheable prefix for Opus 5.6 and Sonnet 5.6 is 512
+      tokens.
     evidence:
       - kind: documented
         url: https://code.claude.com/docs/en/prompt-caching#where-the-cache-lives
@@ -62,6 +65,20 @@ rules:
         url: https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations
         date: "2026-12-21"
         note: The Claude API's 512-token minimum cacheable prefix table explicitly includes Claude Opus 5.6 and Claude Sonnet 5.6.
+      - kind: documented
+        url: https://code.claude.com/docs/en/prompt-caching
+        date: "2026-12-22"
+        note: >-
+          Section "Which TTL each request gets" (no model exclusions): "Unless you choose a TTL yourself, Claude Code
+          requests the one-hour TTL only on a Claude subscription within your plan's included usage." Table "Request
+          bucket | Claude subscription, within plan usage | Usage credits past your plan's limit, API key, or cloud
+          provider": "Main conversation | One hour | Five minutes"; "Everything else | Five minutes, except the
+          server-controlled helper requests, which get one hour | Five minutes". "Once you go over your plan's usage
+          limit and Claude Code draws on usage credits, you are billed for that usage, so Claude Code drops the main
+          conversation to the five-minute TTL, which charges a lower rate for cache writes." "Subagents fall outside
+          the main-conversation TTL bucket, so they get five minutes even on a subscription until you choose a longer
+          one." "You can set a TTL for either bucket. Each control takes `5m` or `1h`, and Claude Code ignores any
+          other value."
   - models: [claude-fable-5-2, claude-haiku-5-5, claude-opus-5-5, claude-opus-5-6, claude-sonnet-5-5, claude-sonnet-5-6]
     set:
       api:
@@ -92,7 +109,7 @@ rules:
   # ---- What a request on the login sends to ask for each lifetime. Claude Code's gateway page: the one-hour TTL is
   # "requested through the ttl field in cache_control"; the Claude API's reference names the field's two values and
   # its default.
-  - models: [claude-fable-5-2, claude-haiku-5-5, claude-opus-5-5, claude-sonnet-5-5]
+  - models: [claude-fable-5-2, claude-haiku-5-5, claude-opus-5-5, claude-opus-5-6, claude-sonnet-5-5, claude-sonnet-5-6]
     reason: >-
       Claude Code asks for the one-hour cache on the login through the ttl field of cache_control, as on the Claude
       API, and leaves the field out for five minutes, the API's default.
@@ -120,7 +137,7 @@ rules:
         # hour on a login's ordinary turns. from_version is the first Provimux release that stops adding it on usage
         # credits, 8.1.8-pmx.4 (released 2026-12-02); every earlier release adds the hour on credits too, which the
         # schema says of a from_version and the gateway's text says in words.
-        client_defaults: &claudeCodeClientDefaults
+        client_defaults:
           - client: claude-code
             name: Claude Code
             rules:
@@ -204,52 +221,6 @@ rules:
               cache_control on a content block: 'type: "ephemeral"', '`ttl: optional "5m" or "1h"` [...] Defaults to
               `5m`.'
     evidence: *loginRetention
-  # ---- Wire-level cache.retention request control for unmeasured Claude 5.6 entries: Claude Code documents the 5m and
-  # 1h request options and client defaults for the login, without establishing a measured login lifetime for 5.6 yet.
-  # Option attributes omit retention_s so V3 cache.profiles stay empty (no rely_on_s or retention_s) until measured.
-  - models: [claude-opus-5-6, claude-sonnet-5-6]
-    reason: >-
-      Claude Code documents the 5m and 1h cache_control.ttl request options and its main-conversation defaults for a
-      Claude subscription. Login cache lifetimes for Opus 5.6 and Sonnet 5.6 remain unknown until measured on this
-      access method.
-    unknown:
-      cache_short:
-        kind: not_evaluated
-        text: "Claude Code documents 5m and 1h TTL request options for this login, but the 5-minute cache lifetime has not been measured on a Claude subscription login for this model yet."
-      cache_long:
-        kind: not_evaluated
-        text: "Claude Code documents 5m and 1h TTL request options for this login, but the 1-hour cache lifetime has not been measured on a Claude subscription login for this model yet."
-    request_controls:
-      - id: cache.retention
-        support: supported
-        when: null
-        bindings:
-          - { location: body, path: /cache_control/ttl, scope: content_block }
-        options:
-          - value: "5m"
-            attributes: { profile: short }
-            settings:
-              - { location: body, path: /cache_control/type, scope: content_block, value: ephemeral }
-            when: null
-          - value: "1h"
-            attributes: { profile: long }
-            settings:
-              - { location: body, path: /cache_control/type, scope: content_block, value: ephemeral }
-              - { location: body, path: /cache_control/ttl, scope: content_block, value: "1h" }
-            when: null
-        default: { value: "5m" }
-        conditions: []
-        client_defaults: *claudeCodeClientDefaults
-        evidence: *loginRetention
-    evidence:
-      - kind: measured
-        url: https://github.com/ngvoicu/groundtruth/blob/main/observed.json
-        date: "2026-12-22"
-        note: The measurements file checked on this day has no cache evaluation of Claude Opus 5.6 or Claude Sonnet 5.6 on the Claude login.
-      - kind: documented
-        url: https://code.claude.com/docs/en/prompt-caching#cache-lifetime
-        date: "2026-12-22"
-        note: Claude Code documents 5m and 1h cache_control TTL request options for a Claude subscription; no model-specific login cache lifetime measurement exists for Opus 5.6 or Sonnet 5.6 yet.
   # ---- When the login spends money. The entries are priced at the API list price of the same model (billing
   # reference). Anthropic's help page on usage credits says what that price is to a login: within the plan's included
   # usage nothing is billed per token; on usage credits, past it, tokens are billed at the standard API rates, the
