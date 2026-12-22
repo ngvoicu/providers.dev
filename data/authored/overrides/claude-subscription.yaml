@@ -45,7 +45,24 @@ rules:
           the CLAUDE_CODE_PROMPT_CACHE_TTL environment variable"; "Everything else: the subagentPromptCacheTtl
           setting, or the CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL environment variable"; both require Claude Code
           v2.1.242 or later.
-  - models: [claude-fable-5-2, claude-haiku-5-5, claude-opus-5-5, claude-sonnet-5-5]
+  - models: [claude-opus-5-6, claude-sonnet-5-6]
+    set:
+      capabilities:
+        cache: { explicit: { min_tokens: 512 } }
+    reason: >-
+      Claude Code places requests authenticated with a Claude subscription on Anthropic's prompt cache through the
+      Claude API, whose minimum cacheable prefix for Opus 5.6 and Sonnet 5.6 is 512 tokens. Documented TTL values are
+      omitted here until login cache lifetimes are measured on this access method.
+    evidence:
+      - kind: documented
+        url: https://code.claude.com/docs/en/prompt-caching#where-the-cache-lives
+        date: "2026-12-22"
+        note: Claude Code places requests authenticated with a Claude subscription on Anthropic's cache through the Claude API.
+      - kind: documented
+        url: https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations
+        date: "2026-12-21"
+        note: The Claude API's 512-token minimum cacheable prefix table explicitly includes Claude Opus 5.6 and Claude Sonnet 5.6.
+  - models: [claude-fable-5-2, claude-haiku-5-5, claude-opus-5-5, claude-opus-5-6, claude-sonnet-5-5, claude-sonnet-5-6]
     set:
       api:
         messages:
@@ -53,8 +70,8 @@ rules:
           capabilities: { effort_updates: true }
       capabilities: { effort_updates: true }
     reason: >-
-      Claude Code uses Anthropic Messages with a Claude subscription. On these four models it can change reasoning
-      effort for a later message within the same conversation.
+      Claude Code uses Anthropic Messages with a Claude subscription. On these models it can change reasoning effort
+      for a later message within the same conversation while preserving the prompt cache.
     evidence:
       - kind: documented
         url: https://code.claude.com/docs/en/llm-gateway-protocol#api-formats
@@ -66,12 +83,12 @@ rules:
         note: The network configuration lists api.anthropic.com for Claude API requests and claude.ai for account authentication.
       - kind: documented
         url: https://code.claude.com/docs/en/llm-gateway-protocol#beta-header-and-body-field-pairs
-        date: "2026-12-04"
-        note: The per-turn effort row names all four models and describes output_config.effort on system messages with a beta header.
+        date: "2026-12-22"
+        note: The per-turn effort row describes output_config.effort on role "system" entries paired with a beta header on models such as Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2, and Fable 5.1.
       - kind: documented
         url: https://code.claude.com/docs/en/prompt-caching#changing-effort-level
-        date: "2026-12-04"
-        note: Claude Code says that changing effort mid-session on a Claude subscription keeps the cache on these models.
+        date: "2026-12-22"
+        note: Claude Code preserves the cache on API key and Claude subscription effort changes by default on Fable 5.1 and later, Opus 5.5 and later, Sonnet 5.5 and later, and Haiku 5.5.
   # ---- What a request on the login sends to ask for each lifetime. Claude Code's gateway page: the one-hour TTL is
   # "requested through the ttl field in cache_control"; the Claude API's reference names the field's two values and
   # its default.
@@ -103,7 +120,7 @@ rules:
         # hour on a login's ordinary turns. from_version is the first Provimux release that stops adding it on usage
         # credits, 8.1.8-pmx.4 (released 2026-12-02); every earlier release adds the hour on credits too, which the
         # schema says of a from_version and the gateway's text says in words.
-        client_defaults:
+        client_defaults: &claudeCodeClientDefaults
           - client: claude-code
             name: Claude Code
             rules:
@@ -187,13 +204,59 @@ rules:
               cache_control on a content block: 'type: "ephemeral"', '`ttl: optional "5m" or "1h"` [...] Defaults to
               `5m`.'
     evidence: *loginRetention
+  # ---- Wire-level cache.retention request control for unmeasured Claude 5.6 entries: Claude Code documents the 5m and
+  # 1h request options and client defaults for the login, without establishing a measured login lifetime for 5.6 yet.
+  # Option attributes omit retention_s so V3 cache.profiles stay empty (no rely_on_s or retention_s) until measured.
+  - models: [claude-opus-5-6, claude-sonnet-5-6]
+    reason: >-
+      Claude Code documents the 5m and 1h cache_control.ttl request options and its main-conversation defaults for a
+      Claude subscription. Login cache lifetimes for Opus 5.6 and Sonnet 5.6 remain unknown until measured on this
+      access method.
+    unknown:
+      cache_short:
+        kind: not_evaluated
+        text: "Claude Code documents 5m and 1h TTL request options for this login, but the 5-minute cache lifetime has not been measured on a Claude subscription login for this model yet."
+      cache_long:
+        kind: not_evaluated
+        text: "Claude Code documents 5m and 1h TTL request options for this login, but the 1-hour cache lifetime has not been measured on a Claude subscription login for this model yet."
+    request_controls:
+      - id: cache.retention
+        support: supported
+        when: null
+        bindings:
+          - { location: body, path: /cache_control/ttl, scope: content_block }
+        options:
+          - value: "5m"
+            attributes: { profile: short }
+            settings:
+              - { location: body, path: /cache_control/type, scope: content_block, value: ephemeral }
+            when: null
+          - value: "1h"
+            attributes: { profile: long }
+            settings:
+              - { location: body, path: /cache_control/type, scope: content_block, value: ephemeral }
+              - { location: body, path: /cache_control/ttl, scope: content_block, value: "1h" }
+            when: null
+        default: { value: "5m" }
+        conditions: []
+        client_defaults: *claudeCodeClientDefaults
+        evidence: *loginRetention
+    evidence:
+      - kind: measured
+        url: https://github.com/ngvoicu/groundtruth/blob/main/observed.json
+        date: "2026-12-22"
+        note: The measurements file checked on this day has no cache evaluation of Claude Opus 5.6 or Claude Sonnet 5.6 on the Claude login.
+      - kind: documented
+        url: https://code.claude.com/docs/en/prompt-caching#cache-lifetime
+        date: "2026-12-22"
+        note: Claude Code documents 5m and 1h cache_control TTL request options for a Claude subscription; no model-specific login cache lifetime measurement exists for Opus 5.6 or Sonnet 5.6 yet.
   # ---- When the login spends money. The entries are priced at the API list price of the same model (billing
   # reference). Anthropic's help page on usage credits says what that price is to a login: within the plan's included
   # usage nothing is billed per token; on usage credits, past it, tokens are billed at the standard API rates, the
   # rates of the referenced entry (claude.com/pricing#api gives Claude Fable 5.2 $8 input and $40 output per MTok, as
   # anthropic/claude-fable-5-2 has them). Anthropic's plans page says Claude Fable on Pro is paid with usage credits.
   # No plan's quota is stated here.
-  - models: [claude-haiku-5-5, claude-opus-5-5, claude-sonnet-5-5]
+  - models: [claude-haiku-5-5, claude-opus-5-5, claude-opus-5-6, claude-sonnet-5-5, claude-sonnet-5-6]
     price_conditions:
       - "On usage credits, once the plan's included usage is used up, Anthropic bills each token at its standard API rates, which are these rates (Anthropic's help page on usage credits, https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans)."
     reason: &creditsReason >-
@@ -224,6 +287,30 @@ rules:
       - "On a Pro plan, Claude Fable is paid with usage credits: every token is billed at these rates (Anthropic's plans page, https://claude.com/pricing)."
     reason: *creditsReason
     evidence: *creditsEvidence
+  - models: [claude-opus-5-6, claude-sonnet-5-6]
+    set:
+      limit: { context: 1000000, output: 128000 }
+    reason: >-
+      Claude Code documents the 1M default context window for Opus 4.7 and later and Sonnet 5 and later, and caps
+      output per model according to Anthropic's model overview (128K for Opus 5.6 and Sonnet 5.6). Not measured on the
+      login yet.
+    evidence:
+      - kind: documented
+        url: https://code.claude.com/docs/en/model-config#extended-context
+        date: "2026-12-22"
+        note: '"Fable models, Sonnet 5 and later, Haiku 5.5, and Opus 4.7 and later run with the 1M window by default, with no [1m] suffix needed."'
+      - kind: documented
+        url: https://code.claude.com/docs/en/env-vars
+        date: "2026-12-22"
+        note: '"CLAUDE_CODE_MAX_OUTPUT_TOKENS | Set the maximum number of output tokens for most requests. Defaults and caps vary by model; see max output tokens" (links Anthropic''s models overview).'
+      - kind: documented
+        url: https://platform.claude.com/docs/en/models/opus-5-6/overview
+        date: "2026-12-21"
+        note: 'Claude Opus 5.6 overview: Context window 1M tokens, Max output 128K tokens.'
+      - kind: documented
+        url: https://platform.claude.com/docs/en/models/sonnet-5-6/overview
+        date: "2026-12-21"
+        note: 'Claude Sonnet 5.6 overview: Context window 1M tokens, Max output 128K tokens.'
   # ---- The maximum output of Claude Fable 5.2 on the login. Not measured there (the limit evaluation of 2026-11-17
   # measured the window only). Claude Code documents its output cap by model through Anthropic's table: its
   # CLAUDE_CODE_MAX_OUTPUT_TOKENS "defaults and caps vary by model" and links the platform's max output tokens, which
@@ -270,25 +357,27 @@ rules:
         note: >-
           "Claude Fable 5.2 supports all five effort levels. The API default is `high`." "Claude Sonnet 5.5 supports
           all five effort levels, and `high` is the default on the Claude API."
-  - models: [claude-haiku-5-5, claude-opus-5-5]
+  - models: [claude-haiku-5-5, claude-opus-5-5, claude-opus-5-6, claude-sonnet-5-6]
     set:
       capabilities:
         reasoning: { default: { type: effort, value: medium } }
     reason: >-
       Claude Code's model configuration page states that when it sends no effort level to a supported model, the API's
-      default applies instead of Claude Code's; Anthropic's effort page gives that default as medium for Claude Opus 5.5
-      and Claude Haiku 5.5.
+      default applies instead of Claude Code's; Anthropic's effort page gives that default as medium for Claude Opus
+      5.5, Claude Opus 5.6, Claude Sonnet 5.6, and Claude Haiku 5.5.
     evidence:
       - kind: documented
         url: https://code.claude.com/docs/en/model-config#send-no-effort-level
-        date: "2026-12-03"
+        date: "2026-12-22"
         note: >-
           "When Claude Code sends no effort level to a supported model, the API's default applies instead of Claude
-          Code's." Its own default, in its resolution order: "The model's default effort: Fable 5.2, Opus 5.5, Sonnet
-          5.5, and Haiku 5.5 default to `medium`", which is the level Claude Code sends, not taken here.
+          Code's." Its own default, in its resolution order: "`medium`: Fable 5.2, Opus 5.5 and later, Sonnet 5.5 and
+          later, and Haiku 5.5", which is the level Claude Code sends, not taken here.
       - kind: documented
         url: https://platform.claude.com/docs/en/build-with-claude/effort
-        date: "2026-12-03"
+        date: "2026-12-21"
         note: >-
-          "Claude Opus 5.5 supports all five effort levels, and `medium` is the default." "Claude Haiku 5.5 supports
-          all five effort levels, and `medium` is the default."
+          "Claude Opus 5.6 supports all five effort levels. Start with `medium`, the default." "Claude Opus 5.5
+          supports all five effort levels. Start with `medium`, the default." "Claude Sonnet 5.6 supports all five
+          effort levels. Start with `medium`, the default." "Claude Haiku 5.5 supports all five effort levels, and
+          `medium` is the default."

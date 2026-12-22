@@ -2,7 +2,7 @@
  "schema": 1,
  "providers": {
   "claude-subscription": {
-   "date": "2026-12-17",
+   "date": "2026-12-22",
    "client": "provimux",
    "models": [
     {
@@ -225,6 +225,24 @@
      }
     },
     {
+     "id": "claude-opus-5-6",
+     "context_window": 1000000,
+     "max_output": 128000,
+     "input_modalities": [
+      "text",
+      "image"
+     ],
+     "reasoning": {
+      "levels": [
+       "low",
+       "medium",
+       "high",
+       "xhigh",
+       "max"
+      ]
+     }
+    },
+    {
      "id": "claude-sonnet-4-5-20250929",
      "context_window": 200000,
      "max_output": 64000,
@@ -297,11 +315,29 @@
        "max"
       ]
      }
+    },
+    {
+     "id": "claude-sonnet-5-6",
+     "context_window": 1000000,
+     "max_output": 128000,
+     "input_modalities": [
+      "text",
+      "image"
+     ],
+     "reasoning": {
+      "levels": [
+       "low",
+       "medium",
+       "high",
+       "xhigh",
+       "max"
+      ]
+     }
     }
    ]
   },
   "devin": {
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "client": "provimux",
    "models": [
     {
@@ -497,6 +533,27 @@
      }
     },
     {
+     "id": "claude-opus-5-6",
+     "context_window": 1000000,
+     "max_output": 128000,
+     "input_modalities": [
+      "text",
+      "image"
+     ],
+     "output_modalities": [
+      "text"
+     ],
+     "reasoning": {
+      "levels": [
+       "low",
+       "medium",
+       "high",
+       "xhigh",
+       "max"
+      ]
+     }
+    },
+    {
      "id": "claude-sonnet-4-6",
      "context_window": 200000,
      "max_output": 128000,
@@ -543,6 +600,27 @@
     },
     {
      "id": "claude-sonnet-5-5",
+     "context_window": 1000000,
+     "max_output": 128000,
+     "input_modalities": [
+      "text",
+      "image"
+     ],
+     "output_modalities": [
+      "text"
+     ],
+     "reasoning": {
+      "levels": [
+       "low",
+       "medium",
+       "high",
+       "xhigh",
+       "max"
+      ]
+     }
+    },
+    {
+     "id": "claude-sonnet-5-6",
      "context_window": 1000000,
      "max_output": 128000,
      "input_modalities": [
@@ -1541,7 +1619,7 @@
    ]
   },
   "openai-codex": {
-   "date": "2026-12-21",
+   "date": "2026-12-22",
    "client": "provimux",
    "models": [
     {

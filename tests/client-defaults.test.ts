@@ -12,7 +12,7 @@ import { RequestControlDeclarationSchema, type RequestControl } from "../src/cor
 import { OverrideFile } from "../src/core/schema.ts";
 import { ROOT } from "./helpers.ts";
 
-const LOGIN = ["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"].map((model) => `claude-subscription/${model}`);
+const LOGIN = ["claude-fable-5-2", "claude-opus-5-5", "claude-opus-5-6", "claude-sonnet-5-5", "claude-sonnet-5-6", "claude-haiku-5-5"].map((model) => `claude-subscription/${model}`);
 
 /** The rule, as a plugin reads it. */
 const CLAUDE_CODE_RULES = [

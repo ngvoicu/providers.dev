@@ -4,11 +4,43 @@ doc: https://code.claude.com/docs/en/overview
 access: subscription
 access_basis: Reached with a Claude Pro or Max login (the Claude Code sign-in), not with an Anthropic API key.
 note: >-
-  Entries are for the models evaluated on this access method. Models the vendor lists but that were not evaluated
-  are shown below them, without prices or cache data. Limits and cache behaviour are not copied from the
-  Anthropic API entries: each value here was measured on the login itself, or documented by Claude Code for it.
+  Entries cover models evaluated on this access method plus Claude Opus 5.6 and Claude Sonnet 5.6 listed on the login
+  and documented by Claude Code. Models the vendor lists that are not published as entries appear below them, without
+  prices or cache data. Limits and cache behaviour are not copied from the Anthropic API entries: each value here was
+  measured on the login itself, or documented by Claude Code for it.
 evidence:
   - kind: measured
     url: https://github.com/ngvoicu/groundtruth/blob/main/results/limits-2026-11-08/limits.jsonl
     date: "2026-11-08"
     note: Context and output limits measured through this login.
+  - kind: listed
+    url: https://code.claude.com/docs/en/model-config#model-aliases
+    date: "2026-12-22"
+    note: Claude Code v2.1.354 and later resolves the opus and sonnet aliases to Opus 5.6 and Sonnet 5.6 on the Anthropic API, including Claude subscription plans.
+  - kind: listed
+    url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+    date: "2026-12-22"
+    note: Live Claude subscription login discovery lists claude-opus-5-6 and claude-sonnet-5-6.
+models:
+  - id: claude-opus-5-6
+    inherits: anthropic/claude-opus-5-6
+    evidence:
+      - kind: listed
+        url: https://code.claude.com/docs/en/model-config#model-aliases
+        date: "2026-12-22"
+        note: The opus alias resolves to Opus 5.6 on the Anthropic API in Claude Code v2.1.354 and later.
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-12-22"
+        note: Live Claude subscription login discovery lists claude-opus-5-6.
+  - id: claude-sonnet-5-6
+    inherits: anthropic/claude-sonnet-5-6
+    evidence:
+      - kind: listed
+        url: https://code.claude.com/docs/en/model-config#model-aliases
+        date: "2026-12-22"
+        note: The sonnet alias resolves to Sonnet 5.6 on the Anthropic API in Claude Code v2.1.354 and later.
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-12-22"
+        note: Live Claude subscription login discovery lists claude-sonnet-5-6.
