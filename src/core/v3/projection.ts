@@ -322,7 +322,7 @@ function projectRequest(reading: Pick<InternalReadingJSON, "provider" | "model" 
   for (const block of Object.values(blocks)) {
     // The types already rule both out; the build data is checked all the same.
     const named: string[] = [block.source, ...Object.values(block.sources ?? {})];
-    if (named.some((source) => source === "pi.dev" || source === "listing" || source === "litellm")) halt("request source pi.dev, listing or litellm", reading);
+    if (named.some((source) => source === "pi.dev" || source === "listing")) halt("request source pi.dev or listing", reading);
     for (const [fact, source] of Object.entries(block.sources ?? {})) {
       if (source === block.source || (block as Record<string, unknown>)[fact] === undefined) halt("request sources names a fact it need not", reading);
     }

@@ -87,7 +87,6 @@ describe("1. ProviderHeader and Meta strict schema validation for api_key_hosts"
       measurements: { ok: true },
       workday: { ok: true },
       provider_docs: { ok: true },
-      litellm: { ok: true },
     },
     directory: {
       providers: ["deepseek", "togetherai"],

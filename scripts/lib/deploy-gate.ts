@@ -23,7 +23,7 @@ export interface GateInput {
   /** The commit the live Worker version was deployed from (its message `commit <sha>`); null = not known. */
   liveCommit: string | null;
   /** What /api/v3/meta of the live site says of the last imports; null = not read. */
-  liveImports: { models: boolean | null; pi: boolean | null; listed: boolean | null; workday?: boolean | null; docs?: boolean | null; litellm?: boolean | null } | null;
+  liveImports: { models: boolean | null; pi: boolean | null; listed: boolean | null; workday?: boolean | null; docs?: boolean | null } | null;
   /** dataset_version of this run's build (data/published/v3/meta.json); null = not read. */
   builtDataset: string | null;
   /** dataset_version of the live /api/v3/meta; null = not read. */
@@ -122,7 +122,7 @@ export function deployDecision(input: GateInput): GateDecision {
   if (input.liveCommit !== input.built) return { deploy: true, reason: `the live site was built from ${input.liveCommit.slice(0, 7)}, not from ${input.built.slice(0, 7)}` };
   const live = input.liveImports;
   if (live === null) return { deploy: true, reason: "the live /api/v3/meta could not be read" };
-  if (live.models !== true || live.pi === false || live.listed === false || live.workday === false || live.docs === false || live.litellm === false) return { deploy: true, reason: "the live site reports a failed import that this run no longer has" };
+  if (live.models !== true || live.pi === false || live.listed === false || live.workday === false || live.docs === false) return { deploy: true, reason: "the live site reports a failed import that this run no longer has" };
   if (input.builtDataset === null || input.liveDataset === null) return { deploy: true, reason: "the dataset version of the build or of the live site is not known" };
   if (input.builtDataset !== input.liveDataset) return { deploy: true, reason: `the build's dataset ${input.builtDataset} is not the live ${input.liveDataset} (a price that changes on a date, or another change of the data)` };
   if (input.liveGeneratedAt === null) return { deploy: true, reason: "the publication time of the live site is not known" };
@@ -190,6 +190,5 @@ export function liveImportsOf(body: unknown): GateInput["liveImports"] {
     listed: ok("listed"),
     ...(ok("workday") === false ? { workday: false } : {}),
     ...(ok("provider_docs") === false ? { docs: false } : {}),
-    ...(ok("litellm") === false ? { litellm: false } : {}),
   };
 }

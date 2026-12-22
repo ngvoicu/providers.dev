@@ -1220,9 +1220,6 @@
           },
           "provider_docs": {
             "$ref": "#/components/schemas/SourceHealth"
-          },
-          "litellm": {
-            "$ref": "#/components/schemas/SourceHealth"
           }
         },
         "required": [
@@ -1231,8 +1228,7 @@
           "listed",
           "measurements",
           "workday",
-          "provider_docs",
-          "litellm"
+          "provider_docs"
         ],
         "additionalProperties": false
       },
@@ -1920,8 +1916,7 @@
               "provider-docs",
               "models.dev",
               "pi.dev",
-              "listing",
-              "litellm"
+              "listing"
             ]
           },
           "date": {
@@ -2231,8 +2226,7 @@
               "provider-docs",
               "models.dev",
               "pi.dev",
-              "listing",
-              "litellm"
+              "listing"
             ]
           },
           "date": {
@@ -2408,8 +2402,7 @@
               "providers.dev",
               "provider-docs",
               "models.dev",
-              "pi.dev",
-              "litellm"
+              "pi.dev"
             ]
           },
           "date": {

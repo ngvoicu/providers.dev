@@ -7,10 +7,8 @@ import type { PiProvider } from "../../src/core/pi-providers.ts";
 import { ext, type Catalog, type IntroductoryFold, type Meta, type UpstreamCatalog } from "../../src/core/schema.ts";
 import { One, ProviderReadings, type ProviderReadingsJSON, type RequestFactsJSON } from "../../src/core/v3/contract.ts";
 import type { WithheldJSON } from "../../src/core/v3/internal-contract.ts";
-import { FIRST_PARTY_APIS } from "../../src/core/effort.ts";
-import { findUnapprovedLitellmSources, type LitellmApprovedSource } from "../../src/core/litellm.ts";
 import { entryBuilder, matchingListing, providerHeader, summarizeEntry } from "../../src/core/v3/entries.ts";
-import { buildMeta, type LitellmSourceHealth } from "../../src/core/v3/meta.ts";
+import { buildMeta } from "../../src/core/v3/meta.ts";
 import { buildPlanning } from "../../src/core/v3/planning.ts";
 import { assertPiParity, projectProviderReadings } from "../../src/core/v3/projection.ts";
 import { addPiPairs, buildReadings, groupOffers, type InternalProviderReading } from "../../src/core/v3/readings.ts";
@@ -35,9 +33,6 @@ export function writeV3Snapshot(
   replacedBy?: ReadonlyMap<string, string>,
   introductoryFolds: readonly IntroductoryFold[] = [],
   promotionalRefs?: ReadonlySet<string>,
-  litellmEffort?: ReadonlyMap<string, string>,
-  litellmHealth?: LitellmSourceHealth,
-  approvedLitellmSources: ReadonlyMap<string, LitellmApprovedSource> = new Map(),
   apiKeyHosts?: ReadonlyMap<string, readonly string[]>,
 ): void {
   const snapshot = { contract_version: 3 as const, dataset_version: meta.dataset_version, generated_at: meta.generated_at };
@@ -85,22 +80,6 @@ export function writeV3Snapshot(
   }
   if (placed !== request.size) throw new Error(`v3 request blocks: ${request.size - placed} without a reading`);
 
-  // Phase 0 sourceless LiteLLM `effort_default` fills: strictly gated to FIRST_PARTY_APIS + api access
-  // (matching `src/core/effort.ts`), only when the reading has APIs and no existing default.
-  if (litellmEffort && litellmEffort.size > 0) {
-    for (const { provider, readings } of internalReadings) {
-      if (!FIRST_PARTY_APIS.has(provider)) continue;
-      for (const reading of readings) {
-        if (!reading.entry || reading.access !== "api") continue;
-        const fill = litellmEffort.get(`${provider}/${reading.model}`);
-        if (fill === undefined) continue;
-        const specs = Object.values(reading.apis);
-        if (specs.length === 0 || specs.some((spec) => spec.effort_default !== null)) continue;
-        for (const spec of specs) spec.effort_default = fill;
-      }
-    }
-  }
-
   addPiPairs(internalReadings, pi);
   const direct = buildMeta(
     meta,
@@ -109,7 +88,6 @@ export function writeV3Snapshot(
     pi,
     providers,
     entries.filter((entry) => entry.evaluation_count > 0).length,
-    litellmHealth,
   );
 
   const projected: ProviderReadingsJSON[] = internalReadings.map(projectProviderReadings);
@@ -118,10 +96,6 @@ export function writeV3Snapshot(
 
   const response = One(ProviderReadings);
   for (const data of projected) {
-    const violations = findUnapprovedLitellmSources(data.provider, data.readings, approvedLitellmSources);
-    if (violations.length > 0) {
-      throw new Error(`v3 LiteLLM manifest violation: unapproved source "litellm" emitted on ${violations.join(", ")}`);
-    }
     write(["readings", `${data.provider}.json`], response.parse({ meta: snapshot, data }));
   }
 

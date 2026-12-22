@@ -20,7 +20,7 @@ function failClosed(title: string, message: string): never {
 }
 
 const parts: Record<string, string> = {};
-for (const part of ["upstream", "measurements", "pi", "listed", "workday", "docs", "litellm"]) {
+for (const part of ["upstream", "measurements", "pi", "listed", "workday", "docs"]) {
   const value = env[`PART_${part.toUpperCase()}`];
   if (value) parts[part] = value;
 }

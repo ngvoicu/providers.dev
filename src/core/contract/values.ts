@@ -79,7 +79,7 @@ export const InputWindowSchema = z
   .describe("How much input a request can carry on this entry, and what that rests on: the safe value, copied from safe.input_window, the documented value and the measured one beside it. Worked out once when the data is built. What the documentation says and what evaluations found on their dates, not a guarantee.") satisfies z.ZodType<InputWindow>;
 
 // ---- the safe values: one per quantity, and what every source states (since 1.4.0)
-const valueSource = z.enum(["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev", "litellm"]);
+const valueSource = z.enum(["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev"]);
 
 const statedScope = z.enum(["input", "window"]).nullable();
 
@@ -149,7 +149,7 @@ export const PriceTierSchema = z
 
 export const PriceStatementSchema = z
   .strictObject({
-    source: z.enum(["providers.dev", "provider-docs", "models.dev", "pi.dev", "litellm"]).describe("provider-docs since 1.27.0."),
+    source: z.enum(["providers.dev", "provider-docs", "models.dev", "pi.dev"]).describe("provider-docs since 1.27.0."),
     withheld: z.boolean().describe("True on providers.dev where it publishes the price as unknown on purpose. Every part is null then."),
     input: z.number().min(0).nullable().describe("The base price of text input, US dollars per million tokens. Null = the source states none."),
     output: z.number().min(0).nullable(),
@@ -164,7 +164,7 @@ export const PriceStatementSchema = z
 
 export const SafePriceSchema = z
   .strictObject({
-    source: z.enum(["providers.dev", "provider-docs", "models.dev", "pi.dev", "litellm"]).nullable().describe("Whose price pricing is, whole: the first of providers.dev, provider-docs (since 1.27.0), models.dev, pi.dev, litellm that states one. A part one source lacks is never filled from another. Null = none states a price."),
+    source: z.enum(["providers.dev", "provider-docs", "models.dev", "pi.dev"]).nullable().describe("Whose price pricing is, whole: the first of providers.dev, provider-docs (since 1.27.0), models.dev, pi.dev that states one. A part one source lacks is never filled from another. Null = none states a price."),
     date: date.nullable(),
     agreement,
     differs: z.array(z.enum(["input", "output", "cache_read", "cache_write", "tiers", "other"])).describe("The parts on which two sources contradict: a price both state that is not equal; tiers with other thresholds or a price both state in a tier that is not equal; other (every rule that is no base price and no tier), compared between providers.dev, provider-docs and models.dev only. Empty unless agreement is differ."),

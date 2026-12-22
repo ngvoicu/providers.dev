@@ -31,7 +31,6 @@ describe("buildDatasetFacts and datasetVersionOf", () => {
     const facts = buildDatasetFacts(input);
     expect(Object.keys(facts)).toEqual(["catalog", "exclusions", "providers", "entries", "listings", "request"]);
     expect(Object.keys(facts.request)).toEqual(["anthropic/claude-opus-4-6", "openai/gpt-5"]);
-    expect("litellmEffort" in facts).toBe(false);
     expect("apiKeyHosts" in facts).toBe(false);
 
     const expectedRaw = JSON.stringify({
@@ -51,23 +50,18 @@ describe("buildDatasetFacts and datasetVersionOf", () => {
     // Empty optional maps produce the exact same baseline facts and hash.
     const withEmptyOptionals = buildDatasetFacts({
       ...input,
-      litellmEffort: new Map(),
       apiKeyHosts: new Map([["togetherai", []]]),
     });
     expect(JSON.stringify(withEmptyOptionals)).toBe(expectedRaw);
     expect(datasetVersionOf(withEmptyOptionals)).toBe(datasetVersionOf(facts));
   });
 
-  it("produces identical hashes regardless of insertion order in requestBlocks and litellmEffort", () => {
+  it("produces identical hashes regardless of insertion order in requestBlocks", () => {
     const a = buildDatasetFacts({
       ...baseInput(),
       requestBlocks: new Map([
         ["z-provider/m", requestBlock("chat")],
         ["a-provider/m", requestBlock("chat")],
-      ]),
-      litellmEffort: new Map([
-        ["z-provider/m", "high"],
-        ["a-provider/m", "medium"],
       ]),
     });
     const b = buildDatasetFacts({
@@ -76,14 +70,9 @@ describe("buildDatasetFacts and datasetVersionOf", () => {
         ["a-provider/m", requestBlock("chat")],
         ["z-provider/m", requestBlock("chat")],
       ]),
-      litellmEffort: new Map([
-        ["a-provider/m", "medium"],
-        ["z-provider/m", "high"],
-      ]),
     });
-    expect(Object.keys(a)).toEqual(["catalog", "exclusions", "providers", "entries", "listings", "request", "litellmEffort"]);
+    expect(Object.keys(a)).toEqual(["catalog", "exclusions", "providers", "entries", "listings", "request"]);
     expect(Object.keys(a.request)).toEqual(["a-provider/m", "z-provider/m"]);
-    expect(Object.keys(a.litellmEffort!)).toEqual(["a-provider/m", "z-provider/m"]);
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
     expect(datasetVersionOf(a)).toBe(datasetVersionOf(b));
   });

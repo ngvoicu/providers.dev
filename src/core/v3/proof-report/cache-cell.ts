@@ -265,7 +265,7 @@ export function buildCacheCell(
   const hasConflict = entry.source_conflicts.includes(quantity);
   const clientDrift = entry.client_drift.includes(quantity);
   const agreement = agreementFor(hasConflict, statements);
-  const nonPi = statements.filter((item) => item.source !== "pi.dev" && item.source !== "litellm");
+  const nonPi = statements.filter((item) => item.source !== "pi.dev");
   const disagreementNote = hasConflict
     ? `Sources disagree: ${nonPi.map((s) => formatNumericStatementBrief(quantity, s)).join("; ")}.`
     : null;
@@ -385,7 +385,7 @@ export function buildCacheCell(
     status = "explained";
     displayValue = "None documented";
     summary = "No long cache retention option is documented or measured on this route.";
-  } else if (source === "models.dev" || source === "pi.dev" || source === "listing" || source === "litellm") {
+  } else if (source === "models.dev" || source === "pi.dev" || source === "listing") {
     status = "secondary";
     const noticeSuffix = overrideNotice !== null ? ` (${overrideNotice})` : "";
     const baseSummary = `From ${sourceLabel ?? source}${date ? ` (${date})` : ""}, unmeasured second-hand catalog${noticeSuffix}.`;

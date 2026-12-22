@@ -12,7 +12,6 @@ import { WORKDAY_URL, WorkdayFile, workdayProblems } from "../../src/core/workda
 import { pretty, readJson, readJsonIfExists, sha256, swapDir, writeFileAtomic } from "./files.ts";
 import { piOfSync } from "./pi-fence.ts";
 import { DOCS_REASONS, runProviderDocsCheck } from "./provider-docs-check.ts";
-import { LITELLM_REASONS, LitellmRefusal, syncLitellm } from "./litellm-sync.ts";
 
 // models.dev hides `openai-codex` (a ChatGPT subscription login) unless a client asks for it (models.dev f648ddb,
 // 2026-11-17). providers.dev lists it as a subscription, so it asks. The README says more, under Syncing.
@@ -40,12 +39,8 @@ export interface SyncOptions {
   log?: (line: string) => void;
   /** Ignore the stored ETag and download again. Applies to every part that runs. */
   force?: boolean;
-  /** Run one part alone (`pi`, `docs`, or `litellm`): other parts are not requested and their status is left as it was. */
-  only?: "pi" | "docs" | "litellm";
-  /** Optional override URL for LiteLLM sync (for offline local HTTP stand-in testing). */
-  litellmUrl?: string;
-  /** Optional override commit metadata URL for LiteLLM sync; null skips GitHub commit lookup. */
-  litellmCommitUrl?: string | null;
+  /** Run one part alone (`pi` or `docs`): other parts are not requested and their status is left as it was. */
+  only?: "pi" | "docs";
 }
 
 export interface PartReport {
@@ -67,8 +62,6 @@ export interface SyncReport {
   workday: PartReport;
   /** Provider documentation live-page check (`data/sources/provider-docs.json`). Outside `ok`: never fails sync or deploy. */
   docs?: PartReport;
-  /** LiteLLM supplementary catalog (`data/sources/litellm.json`). Outside `ok`: never fails sync or deploy. */
-  litellm?: PartReport;
   /** For the commit message: 7 hexadecimal characters of the stored pi snapshot's revision, else "snapshot". */
   piRevision7: string;
 }
@@ -93,8 +86,6 @@ export interface SyncStatus {
   workday?: ListedSyncRecord;
   /** The last attempt to check authored provider documentation pages (same shape). */
   docs?: ListedSyncRecord;
-  /** The last attempt to fetch LiteLLM's catalog (same shape). */
-  litellm?: ListedSyncRecord;
 }
 
 export class SyncBusyError extends Error {}
@@ -502,41 +493,13 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
     let listed: PartReport = { status: "skipped" };
     let workday: PartReport = { status: "skipped" };
     let docs: PartReport = { status: "skipped" };
-    let litellm: PartReport = { status: "skipped" };
     // The record of the discovery file: this attempt's, or the one in the file where the part does not run.
     let listedRecord: ListedSyncRecord | undefined;
-    // The same for the benchmark file, provider-docs check, and LiteLLM snapshot.
+    // The same for the benchmark file and provider-docs check.
     let workdayRecord: ListedSyncRecord | undefined;
     let docsRecord: ListedSyncRecord | undefined;
-    let litellmRecord: ListedSyncRecord | undefined;
     let keptPiRecord: PiSyncRecord | undefined;
     let ok = true;
-
-    const runLitellmPart = async (): Promise<void> => {
-      let litellmAbsent = false;
-      const ranLitellm = await part(async () => {
-        const result = await syncLitellm({
-          dataDir: options.dataDir,
-          fetch: options.fetch,
-          now: options.now,
-          ...(options.force !== undefined ? { force: options.force } : {}),
-          ...(options.log ? { log: options.log } : {}),
-          ...(options.litellmUrl !== undefined ? { url: options.litellmUrl } : {}),
-          ...(options.litellmCommitUrl !== undefined ? { commitUrl: options.litellmCommitUrl } : {}),
-        }).catch((error: unknown) => {
-          throw error instanceof LitellmRefusal ? error : new Error(LITELLM_REASONS.keep);
-        });
-        litellmAbsent = result.absent === true;
-        const { absent: _absent, ...report } = result;
-        return report;
-      });
-      litellm = ranLitellm;
-      litellmRecord = {
-        last_attempt_at: options.now().toISOString(),
-        status: litellmAbsent ? "absent" : ranLitellm.status,
-        ...(ranLitellm.error ? { error: ranLitellm.error } : {}),
-      };
-    };
 
     const runDocsPart = async (): Promise<void> => {
       try {
@@ -567,7 +530,7 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
       }
     };
 
-    if (options.only === "pi" || options.only === "docs" || options.only === "litellm") {
+    if (options.only === "pi" || options.only === "docs") {
       // The five fields of models.dev and the measurements, and nothing else, are kept from the file as it was
       // (absent where there were none). A file that does not parse counts as absent here.
       five = {};
@@ -580,9 +543,7 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
         if (keptWorkday.success) workdayRecord = keptWorkday.data;
         const keptDocs = ListedSyncRecord.safeParse(typeof kept === "object" && kept !== null ? (kept as { docs?: unknown }).docs : undefined);
         if (keptDocs.success) docsRecord = keptDocs.data;
-        const keptLitellm = ListedSyncRecord.safeParse(typeof kept === "object" && kept !== null ? (kept as { litellm?: unknown }).litellm : undefined);
-        if (keptLitellm.success) litellmRecord = keptLitellm.data;
-        if ((options.only === "docs" || options.only === "litellm") && typeof kept === "object" && kept !== null && "pi" in kept) {
+        if (options.only === "docs" && typeof kept === "object" && kept !== null && "pi" in kept) {
           const piVal = (kept as { pi?: unknown }).pi;
           if (piVal && typeof piVal === "object" && !Array.isArray(piVal)) keptPiRecord = piVal as PiSyncRecord;
         }
@@ -595,23 +556,10 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
           ...(listedRecord ? { listed: listedRecord } : {}),
           ...(workdayRecord ? { workday: workdayRecord } : {}),
           ...(docsRecord ? { docs: docsRecord } : {}),
-          ...(litellmRecord ? { litellm: litellmRecord } : {}),
           ...(keptPiRecord ? { pi: keptPiRecord } : {}),
         };
         writeFileAtomic(statusPath, pretty({ ...five, ...withOptional }));
         return { ok: true, upstream, measurements, pi: { status: "skipped" }, listed, workday, docs, piRevision7: "snapshot" };
-      }
-      if (options.only === "litellm") {
-        await runLitellmPart();
-        const withOptional = {
-          ...(listedRecord ? { listed: listedRecord } : {}),
-          ...(workdayRecord ? { workday: workdayRecord } : {}),
-          ...(docsRecord ? { docs: docsRecord } : {}),
-          ...(litellmRecord ? { litellm: litellmRecord } : {}),
-          ...(keptPiRecord ? { pi: keptPiRecord } : {}),
-        };
-        writeFileAtomic(statusPath, pretty({ ...five, ...withOptional }));
-        return { ok: true, upstream, measurements, pi: { status: "skipped" }, listed, workday, litellm, piRevision7: "snapshot" };
       }
     } else {
       const ranUpstream = await part(() => syncUpstream(options));
@@ -644,8 +592,6 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
       workdayRecord = { last_attempt_at: options.now().toISOString(), status: workdayAbsent ? "absent" : ranWorkday.status, ...(ranWorkday.error ? { error: ranWorkday.error } : {}) };
       // Provider documentation live-page check: after the benchmark file, and outside `ok` as well.
       await runDocsPart();
-      // LiteLLM supplementary catalog: outside `ok` as well (keeps last-known-good on failure).
-      await runLitellmPart();
       ok = ranUpstream.status !== "failed" && ranMeasurements.status !== "failed";
       const errors = [ranUpstream, ranMeasurements].map((item) => item.error).filter(Boolean);
       five = {
@@ -662,14 +608,13 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
       ...(listedRecord ? { listed: listedRecord } : {}),
       ...(workdayRecord ? { workday: workdayRecord } : {}),
       ...(docsRecord ? { docs: docsRecord } : {}),
-      ...(litellmRecord ? { litellm: litellmRecord } : {}),
     };
     writeFileAtomic(statusPath, pretty({ ...five, ...withListed, pi: { last_attempt_at: options.now().toISOString(), status: "failed", error: "The pi part did not finish." } }));
     const pi = await piOfSync(options);
     // And after it: a literal of three checked strings; no pi code and no schema runs between the part and the file.
     const record: PiSyncRecord = { last_attempt_at: options.now().toISOString(), status: pi.report.status, ...(pi.report.error ? { error: pi.report.error } : {}) };
     writeFileAtomic(statusPath, pretty({ ...five, ...withListed, pi: record }));
-    return { ok, upstream, measurements, pi: pi.report, listed, workday, ...(docs.status !== "skipped" ? { docs } : {}), ...(litellm.status !== "skipped" ? { litellm } : {}), piRevision7: pi.revision7 };
+    return { ok, upstream, measurements, pi: pi.report, listed, workday, ...(docs.status !== "skipped" ? { docs } : {}), piRevision7: pi.revision7 };
   } finally {
     release();
   }
@@ -698,7 +643,6 @@ export function writeStepOutputs(report: SyncReport, path: string): void {
     ["listed", report.listed],
     ["workday", report.workday],
     ...(report.docs ? ([["docs", report.docs]] as [string, PartReport][]) : []),
-    ...(report.litellm ? ([["litellm", report.litellm]] as [string, PartReport][]) : []),
   ];
   const lines = parts.flatMap(([name, part]) => (part.status === "skipped" ? [] : [`${name}=${part.status}\n`]));
   // The pi part always runs: the seven characters of the stored snapshot's revision, for the commit message.

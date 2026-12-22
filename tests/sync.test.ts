@@ -90,7 +90,7 @@ describe("sync", () => {
     const ledger = readFileSync(ledgerPath, "utf8");
     let sent: string | undefined;
     const conditional = (async (input: RequestInfo | URL, init?: RequestInit) => {
-      if (String(input).includes("observed.json") || String(input).includes("listed.json") || String(input).includes("workday.json") || String(input).includes("model_prices_and_context_window.json") || String(input).startsWith("https://pi.dev/")) return new Response("x", { status: 404 });
+      if (String(input).includes("observed.json") || String(input).includes("listed.json") || String(input).includes("workday.json") || String(input).startsWith("https://pi.dev/")) return new Response("x", { status: 404 });
       sent = (init?.headers as Record<string, string>)["If-None-Match"];
       return new Response(null, { status: 304 });
     }) as typeof fetch;

@@ -8,12 +8,10 @@ import { BUNDLE_FILES, bundleParts } from "../../../src/core/bundle.ts";
 import { shardsOf, type Index } from "../../../src/core/entries.ts";
 import type { PromotionNote } from "../../../src/core/introductory.ts";
 import type { Listing } from "../../../src/core/listings.ts";
-import type { LitellmPhase0Plan } from "../../../src/core/litellm.ts";
 import type { PiProvider } from "../../../src/core/pi-providers.ts";
 import { facets, listCorrections, listEvaluations } from "../../../src/core/resources.ts";
 import type { Catalog, IntroductoryFold, Issue, Meta, ObservedFile, UpstreamCatalog } from "../../../src/core/schema.ts";
 import type { RequestFactsJSON } from "../../../src/core/v3/contract.ts";
-import type { LitellmSourceHealth } from "../../../src/core/v3/meta.ts";
 import { WORKDAY_FILES, type WorkdayPublication } from "../../../src/core/workday.ts";
 import { bundleDir } from "../bundle-files.ts";
 import { fenced } from "../fenced.ts";
@@ -34,7 +32,6 @@ export type StagePublishResult =
 function writePrivateReports(
   nextDir: string,
   piReport: string | null,
-  litellmPlan: LitellmPhase0Plan | undefined,
   issues: Issue[],
 ): void {
   if (piReport !== null) {
@@ -51,10 +48,6 @@ function writePrivateReports(
     if (!written.ok) {
       issues.push({ level: "warning", code: "pi-snapshot-unreadable", target: "data/published/pi-report.json", message: `Pi's report could not be written (${written.why}). The dataset is published with Pi's data as usual; only data/published/pi-report.json is missing.` });
     }
-  }
-  if (litellmPlan) {
-    mkdirSync(nextDir, { recursive: true });
-    writeFileSync(join(nextDir, "litellm-report.json"), `${JSON.stringify(litellmPlan.report, null, 1)}\n`);
   }
 }
 
@@ -149,9 +142,6 @@ export function stageAndPublishSnapshot(params: {
   introductoryFolds?: readonly IntroductoryFold[];
   promotionalRefs: ReadonlySet<string>;
   piReport: string | null;
-  litellmPlan?: LitellmPhase0Plan;
-  litellmEffort: ReadonlyMap<string, string>;
-  litellmHealth: LitellmSourceHealth;
   apiKeyHosts: ReadonlyMap<string, readonly string[]>;
 }): StagePublishResult {
   const {
@@ -172,9 +162,6 @@ export function stageAndPublishSnapshot(params: {
     introductoryFolds,
     promotionalRefs,
     piReport,
-    litellmPlan,
-    litellmEffort,
-    litellmHealth,
     apiKeyHosts,
   } = params;
 
@@ -182,7 +169,7 @@ export function stageAndPublishSnapshot(params: {
   rmSync(next, { recursive: true, force: true });
   let meta: Meta;
   try {
-    writePrivateReports(next, piReport, litellmPlan, issues);
+    writePrivateReports(next, piReport, issues);
     meta = buildMeta(issues);
     writeSnapshot(next, catalog, index, meta, listings, workday, rootDir);
     verifySnapshot(next, index);
@@ -201,9 +188,6 @@ export function stageAndPublishSnapshot(params: {
         replacedBy,
         introductoryFolds,
         promotionalRefs,
-        litellmEffort,
-        litellmHealth,
-        litellmPlan?.approvedSources,
         apiKeyHosts,
       );
     }

@@ -3,7 +3,7 @@
 
 import type { Json, JsonObject } from "./merge.ts";
 
-export { UPSTREAM_SCHEMA, NS, PROVIDER_ID, UpstreamModel, UpstreamProvider, UpstreamCatalog, type UpstreamMeta, PI_URL, PiMeta, PiSyncRecord, LITELLM_URL, LitellmMeta } from "./schema/upstream.ts";
+export { UPSTREAM_SCHEMA, NS, PROVIDER_ID, UpstreamModel, UpstreamProvider, UpstreamCatalog, type UpstreamMeta, PI_URL, PiMeta, PiSyncRecord } from "./schema/upstream.ts";
 export { Evidence, Access, AuthoredModel, AuthoredProvider, RuleSelect, UNKNOWN_KINDS, UnknownStatement, OverrideRule, OverrideFile } from "./schema/authored.ts";
 export { IntroductoryFold, IntroductoryPrices, FamilyExclusion, ReleaseExclusion, CatalogRules, NoReferenceStatement, NoReference, AccessRules, RouteMap, RetiredObservation, RetiredObservations } from "./schema/rules.ts";
 export { type PiWayIn, PiProvidersFile } from "./schema/pi-files.ts";

@@ -403,10 +403,8 @@ describe("v3 publisher projection invariant halts", () => {
     expect(projectReading(withRequest(undefined))).not.toHaveProperty("request");
     expect(() => projectReading(withRequest({}))).toThrow(/empty request/);
     expect(() => projectReading(withRequest({ messages: block }, ["responses"]))).toThrow(/request API not among apis/);
-    expect(() => projectReading(withRequest({ messages: { ...block, source: "pi.dev" as never } }))).toThrow(/request source pi\.dev, listing or litellm/);
-    expect(() => projectReading(withRequest({ messages: { ...block, sources: { temperature: "listing" as never } } }))).toThrow(/request source pi\.dev, listing or litellm/);
-    expect(() => projectReading(withRequest({ messages: { ...block, source: "litellm" as never } }))).toThrow(/request source pi\.dev, listing or litellm/);
-    expect(() => projectReading(withRequest({ messages: { ...block, sources: { temperature: "litellm" as never } } }))).toThrow(/request source pi\.dev, listing or litellm/);
+    expect(() => projectReading(withRequest({ messages: { ...block, source: "pi.dev" as never } }))).toThrow(/request source pi\.dev or listing/);
+    expect(() => projectReading(withRequest({ messages: { ...block, sources: { temperature: "listing" as never } } }))).toThrow(/request source pi\.dev or listing/);
     expect(() => projectReading(withRequest({ messages: { ...block, sources: { temperature: "models.dev" } } }))).toThrow(/names a fact it need not/);
     expect(() => projectReading(withRequest({ messages: { ...block, sources: { tools_strict: "provider-docs" } } }))).toThrow(/names a fact it need not/);
     expect(() => projectReading(withRequest({ messages: { ...block, sources: {} } }))).toThrow(/empty request sources/);

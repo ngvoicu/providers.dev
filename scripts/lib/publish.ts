@@ -7,7 +7,7 @@ import type { Issue, Meta } from "../../src/core/schema.ts";
 import { readJsonIfExists } from "./files.ts";
 import { piOfBuild, type PiOfBuild } from "./pi-fence.ts";
 import type { SyncStatus } from "./sync.ts";
-import { applyLitellmCatalog, applyPiToCatalog, assembleFacts, resolveBaselineCatalog } from "./publish/assemble.ts";
+import { applyPiToCatalog, assembleFacts, resolveBaselineCatalog } from "./publish/assemble.ts";
 import { loadPublishInputs } from "./publish/inputs.ts";
 import { buildPublishedMeta, buildVersionedIndex } from "./publish/metadata.ts";
 import { stageAndPublishSnapshot } from "./publish/stage.ts";
@@ -52,8 +52,7 @@ export function publish(input: PublishOptions): PublishReport {
   const pi = piOfBuild({ dataDir, status, pairs, catalog, before, ruledOut });
   applyPiToCatalog(catalog, pi);
 
-  const litellm = applyLitellmCatalog(dataDir, status, catalog);
-  const assembled = assembleFacts({ dataDir, inputs, resolved, status, pi, litellm });
+  const assembled = assembleFacts({ dataDir, inputs, resolved, status, pi });
   if (!assembled.ok) return { ok: false, errors: assembled.errors, issues: assembled.issues, pi: pi.state };
   const { facts } = assembled;
 
@@ -63,7 +62,6 @@ export function publish(input: PublishOptions): PublishReport {
     exclusions,
     listings: facts.listings,
     requestBlocks: facts.requestBlocks,
-    litellmEffort: litellm.effort,
     apiKeyHosts: facts.apiKeyHosts,
     pi,
     generatedAt,
@@ -101,9 +99,6 @@ export function publish(input: PublishOptions): PublishReport {
     ...(inputs.introductory ? { introductoryFolds: inputs.introductory.folds } : {}),
     promotionalRefs,
     piReport: pi.report,
-    ...(litellm.plan ? { litellmPlan: litellm.plan } : {}),
-    litellmEffort: litellm.effort,
-    litellmHealth: litellm.health,
     apiKeyHosts: facts.apiKeyHosts,
   });
   if (!staged.ok) return { ok: false, errors: staged.errors, issues, pi: pi.state };

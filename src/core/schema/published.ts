@@ -198,7 +198,6 @@ export interface Issue {
     | "listed-provider-unknown"
     | "listed-sync-failed"
     | "workday-sync-failed"
-    | "litellm-sync-failed"
     | "unmapped-listing-client"
     | "page-address-taken"
     | "reference-unmapped"

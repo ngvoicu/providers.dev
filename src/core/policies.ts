@@ -451,18 +451,18 @@ export function priceParts(pricing: Pricing): PriceParts | null {
 
 /** Where pi's catalog is read (PI_URL of schema.ts, kept here too so that this file needs no schema). */
 export const PI_CATALOG_URL = "https://pi.dev/api/models";
-/** Where LiteLLM's catalog is read (LITELLM_URL of litellm/matching.ts, kept here so this file stays cycle-free). */
-export const LITELLM_CATALOG_URL = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json";
 
-function pricingFromCatalogStatement(
-  price: PriceStatement,
-  access: string,
-  meta: { prefix: string; url: string; note: string },
-): Pricing {
+/**
+ * pi's price as a pricing record, where it is the safe price (design/sources-side-by-side.md, 5.2): its four prices
+ * and its tiers as rules of the same shape as an imported price (US dollars per million tokens, the base rules first,
+ * then each tier as an override on request.context_tokens above its threshold), coverage partial, and one evidence
+ * item: pi's catalog, on the day of its snapshot. `priceParts` reads it back as pi's numbers.
+ */
+export function pricingOfPi(price: PriceStatement, access: string): Pricing {
   const unit = { name: "token", quantity: 1000000 };
   const parts = ["input", "output", "cache_read", "cache_write"] as const;
   const rule = (part: (typeof parts)[number], amount: number, threshold: number | null): PricingRuleInput => ({
-    id: threshold === null ? `${meta.prefix}.cost.${part}` : `${meta.prefix}.cost.tiers[${threshold}].${part}`,
+    id: threshold === null ? `pi.cost.${part}` : `pi.cost.tiers[${threshold}].${part}`,
     when: threshold === null ? null : { kind: "predicate", field: "request.context_tokens", op: "gt", value: threshold },
     meter: `text.${part}`,
     operation: "set",
@@ -483,33 +483,6 @@ function pricingFromCatalogStatement(
     rules,
     rule_order: "listed",
     unparsed: [],
-    evidence: [{ kind: "listed", url: meta.url, date: price.date, note: meta.note }],
-  });
-}
-
-/**
- * pi's price as a pricing record, where it is the safe price (design/sources-side-by-side.md, 5.2): its four prices
- * and its tiers as rules of the same shape as an imported price (US dollars per million tokens, the base rules first,
- * then each tier as an override on request.context_tokens above its threshold), coverage partial, and one evidence
- * item: pi's catalog, on the day of its snapshot. `priceParts` reads it back as pi's numbers.
- */
-export function pricingOfPi(price: PriceStatement, access: string): Pricing {
-  return pricingFromCatalogStatement(price, access, {
-    prefix: "pi",
-    url: PI_CATALOG_URL,
-    note: "Pi's catalog lists this price for the entry; no other source states one.",
-  });
-}
-
-/**
- * LiteLLM's complete API price card as a pricing record, strictly where no higher source states or withholds a price
- * and `access === "api"`. Emits base text rules only (never cache lifetimes or subscription prices).
- */
-export function pricingOfLitellm(price: PriceStatement, access: string): Pricing {
-  if (access !== "api") throw new Error("pricingOfLitellm requires access === 'api'");
-  return pricingFromCatalogStatement(price, access, {
-    prefix: "litellm",
-    url: LITELLM_CATALOG_URL,
-    note: "LiteLLM's catalog lists this API price for the entry; no higher source states one.",
+    evidence: [{ kind: "listed", url: PI_CATALOG_URL, date: price.date, note: "Pi's catalog lists this price for the entry; no other source states one." }],
   });
 }

@@ -4,13 +4,6 @@ import type { PiProvider } from "../pi-providers.ts";
 import type { Meta as PublishedMeta } from "../schema.ts";
 import { Meta, type ProviderHeader } from "./contract.ts";
 
-export interface LitellmSourceHealth {
-  ok: boolean;
-  fetched_at: string | null;
-  checked_at: string | null;
-  commit?: string | null;
-}
-
 export function buildMeta(
   old: PublishedMeta,
   providers: readonly string[],
@@ -18,7 +11,6 @@ export function buildMeta(
   pi: readonly PiProvider[],
   providerHeaders: readonly z.infer<typeof ProviderHeader>[],
   evaluatedEntries?: number,
-  litellm?: LitellmSourceHealth,
 ): z.infer<typeof Meta> {
   const counts = {
     entries: old.counts.entries,
@@ -61,18 +53,6 @@ export function buildMeta(
     provider_docs: {
       ok: !hasIssue("provider-docs-unreadable", "data/sources/provider-docs.json"),
     },
-    litellm: litellm
-      ? {
-          ok: litellm.ok,
-          fetched_at: litellm.fetched_at,
-          checked_at: litellm.checked_at,
-          ...(litellm.commit !== undefined ? { commit: litellm.commit } : {}),
-        }
-      : {
-          ok: !hasIssue("litellm-sync-failed"),
-          fetched_at: null,
-          checked_at: null,
-        },
   };
   return Meta.parse({
     contract_version: 3,

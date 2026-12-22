@@ -34,7 +34,6 @@ export interface DatasetFactsInput {
   entries: Index["entries"];
   listings: readonly Listing[];
   requestBlocks: ReadonlyMap<string, Record<string, RequestFactsJSON>>;
-  litellmEffort?: ReadonlyMap<string, string>;
   /** Ordered owner -> API-key hosts mapping; omitted from the facts object when absent or empty. */
   apiKeyHosts?: ReadonlyMap<string, readonly string[]> | Readonly<Record<string, readonly string[]>>;
 }
@@ -46,7 +45,6 @@ export interface DatasetFacts {
   entries: Index["entries"];
   listings: readonly Listing[];
   request: Record<string, Record<string, RequestFactsJSON>>;
-  litellmEffort?: Record<string, string>;
   apiKeyHosts?: Record<string, string[]>;
 }
 
@@ -57,7 +55,6 @@ export interface DatasetFacts {
  */
 export function buildDatasetFacts(input: DatasetFactsInput): DatasetFacts {
   const request = sortedRecord(input.requestBlocks);
-  const litellmEffort = input.litellmEffort ? sortedRecord(input.litellmEffort) : {};
   const hostEntries: Array<[string, string[]]> = [];
   if (input.apiKeyHosts) {
     const rawEntries = isReadonlyMap(input.apiKeyHosts) ? [...input.apiKeyHosts.entries()] : Object.entries(input.apiKeyHosts);
@@ -74,7 +71,6 @@ export function buildDatasetFacts(input: DatasetFactsInput): DatasetFacts {
     entries: input.entries,
     listings: input.listings,
     request,
-    ...(Object.keys(litellmEffort).length > 0 ? { litellmEffort } : {}),
     ...(Object.keys(apiKeyHosts).length > 0 ? { apiKeyHosts } : {}),
   };
 }
@@ -102,13 +98,12 @@ export function buildVersionedIndex(params: {
   exclusions: readonly Exclusion[];
   listings: readonly Listing[];
   requestBlocks: ReadonlyMap<string, Record<string, RequestFactsJSON>>;
-  litellmEffort: ReadonlyMap<string, string>;
   apiKeyHosts: ReadonlyMap<string, readonly string[]>;
   pi: PiOfBuild;
   generatedAt: string;
   upstreamFetchedAt: string;
 }): { datasetVersion: string; index: Index; pageTakenIssues: Issue[] } {
-  const { catalog, exclusions, listings, requestBlocks, litellmEffort, apiKeyHosts, pi, generatedAt, upstreamFetchedAt } = params;
+  const { catalog, exclusions, listings, requestBlocks, apiKeyHosts, pi, generatedAt, upstreamFetchedAt } = params;
   const draft = attachPiSummaries(buildIndex(catalog, "", generatedAt, upstreamFetchedAt), pi);
   const datasetVersion = datasetVersionOf(buildDatasetFacts({
     catalog,
@@ -117,7 +112,6 @@ export function buildVersionedIndex(params: {
     entries: draft.entries,
     listings,
     requestBlocks,
-    litellmEffort,
     apiKeyHosts,
   }));
   const index = attachPiSummaries(buildIndex(catalog, datasetVersion, generatedAt, upstreamFetchedAt), pi);
