@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "checked_at": "2026-12-21T23:15:02.283Z",
+ "checked_at": "2026-12-22T06:01:41.810Z",
  "sets": {
   "anthropic-docs": {
-   "checked_at": "2026-12-21T23:15:02.283Z",
+   "checked_at": "2026-12-22T06:01:41.810Z",
    "pages": {
     "effort": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -55,7 +55,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "4ae63c8237965cc89cb6009bf7a7b97529f217d0b081fffc438f1230a146769f",
+     "content_sha256": "a06f3a6d75e20cdd8047a67a2495b925f6da6d55979e7608aa47eb6e80b35ea0",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 3,
@@ -83,7 +83,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "40fe57cb9d5c75f2f14887f164ba6ee067ff8d6ec46969dd878cf566f4df42a7",
+     "content_sha256": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 55,
@@ -111,7 +111,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "fd2b9c3369f697d031d80f27b9b4734997df90a75cf5c1bf479c608f404f42ef",
+     "content_sha256": "9270708f9de9091fa583cd62c1b26444cc63645e41b0118b924e63a1fc63d96f",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 3,
@@ -148,7 +148,7 @@
    }
   },
   "claude-code-docs": {
-   "checked_at": "2026-12-21T23:15:02.283Z",
+   "checked_at": "2026-12-22T06:01:41.810Z",
    "pages": {
     "llm-gateway-protocol": {
      "url": "https://code.claude.com/docs/en/llm-gateway-protocol",
@@ -158,7 +158,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "e87e3545f686536caa1379728e3a417b33a061e656529050158321d37c09bd67",
+     "content_sha256": "239ae493ebabc4eb46c185e0e918d6c9c825df090cc62cd8aecc6f23fe0066d8",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 2,
@@ -172,7 +172,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "714004a59622b5cd9af07f7d655f50db11b48012ba774d679c99df647e87865c",
+     "content_sha256": "98edd75bbee36199df565ef3368bd9ff7a6fff6c1e658252e2d61026a74ee6c3",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 1,
@@ -195,7 +195,7 @@
    }
   },
   "openai-docs": {
-   "checked_at": "2026-12-21T23:15:02.283Z",
+   "checked_at": "2026-12-22T06:01:41.810Z",
    "pages": {
     "chat-latest": {
      "url": "https://developers.openai.com/api/docs/models/chat-latest",
@@ -368,7 +368,7 @@
    }
   },
   "google-docs": {
-   "checked_at": "2026-12-21T23:15:02.283Z",
+   "checked_at": "2026-12-22T06:01:41.810Z",
    "pages": {
     "pricing": {
      "url": "https://aistudio.google.com/docs/pricing",
@@ -611,7 +611,7 @@
    }
   },
   "alibaba-docs": {
-   "checked_at": "2026-12-21T23:15:02.283Z",
+   "checked_at": "2026-12-22T06:01:41.810Z",
    "pages": {
     "ali-max": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
@@ -756,7 +756,7 @@
    }
   },
   "meta-docs": {
-   "checked_at": "2026-12-21T23:15:02.283Z",
+   "checked_at": "2026-12-22T06:01:41.810Z",
    "pages": {
     "meta-ember": {
      "url": "https://dev.meta.ai/docs/muse-ember",
@@ -780,7 +780,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "f8369454882837242cb239c37414bf9291b68123ed88aade0514ee013ae5bcf5",
+     "content_sha256": "11f642daf9ef04309653421f6521a568bebbb8c94c8417196520e02f84cd5867",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 15,
@@ -803,7 +803,7 @@
    }
   },
   "zai-docs": {
-   "checked_at": "2026-12-21T23:15:02.283Z",
+   "checked_at": "2026-12-22T06:01:41.810Z",
    "pages": {
     "zai-54": {
      "url": "https://docs.z.ai/guides/llm/glm-5.4",
@@ -892,7 +892,7 @@
    }
   },
   "zhipuai-docs": {
-   "checked_at": "2026-12-21T23:15:02.283Z",
+   "checked_at": "2026-12-22T06:01:41.810Z",
    "pages": {
     "zhipu-models": {
      "url": "https://docs.bigmodel.cn/cn/guide/start/model-overview",

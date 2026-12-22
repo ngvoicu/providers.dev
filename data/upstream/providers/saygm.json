@@ -6337,13 +6337,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.9355,
+      "price": 3,
       "cache": {
-       "read": 0.29355
+       "read": 0.3
       }
      },
      "output": {
-      "price": 14.6775
+      "price": 15
      }
     }
    },

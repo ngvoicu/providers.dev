@@ -4,18 +4,6 @@
 # deleted.
 provider: openrouter
 rules:
-  - models: [anthropic/claude-opus-5.6]
-    set:
-      cost:
-        text:
-          input:
-            cache: { write: { "5m": 5, "1h": 8 } }
-    reason: OpenRouter lists separate five-minute and one-hour cache writes for Opus 5.6. models.dev gives only the five-minute rate.
-    evidence:
-      - kind: listed
-        url: https://openrouter.ai/api/v1/models
-        date: "2026-12-21"
-        note: 'anthropic/claude-opus-5.6 lists input_cache_write "0.000005" and input_cache_write_1h "0.000008" per token.'
   - models: [anthropic/claude-opus-5.6, anthropic/claude-sonnet-5.6]
     default_effort: medium
     reason: OpenRouter lists medium as the default reasoning effort for both models.

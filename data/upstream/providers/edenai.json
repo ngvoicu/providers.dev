@@ -964,6 +964,98 @@
    "last_updated": "2026-07-24",
    "recommended_api": "chat-completions"
   },
+  "claude-opus-5-6": {
+   "id": "claude-opus-5-6",
+   "name": "Claude Opus 5.6",
+   "description": "Claude model for long-running agentic coding and knowledge work",
+   "type": "chat",
+   "family": "claude-opus",
+   "canonical_id": "anthropic/claude-opus-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "ttl": [
+       "5m"
+      ]
+     },
+     "explicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4,
+      "cache": {
+       "read": 0.2,
+       "write": 5
+      }
+     },
+     "output": {
+      "price": 20
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.edenai.run/v3",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
+   "recommended_api": "chat-completions"
+  },
   "claude-opus-5.5": {
    "id": "claude-opus-5.5",
    "name": "Claude Opus 5.5",
@@ -1231,6 +1323,98 @@
    "open_weights": false,
    "knowledge": "2026-01-31",
    "last_updated": "2026-06-30",
+   "recommended_api": "chat-completions"
+  },
+  "claude-sonnet-5-6": {
+   "id": "claude-sonnet-5-6",
+   "name": "Claude Sonnet 5.6",
+   "description": "Fast Claude model for well-scoped coding, agent, and enterprise workloads",
+   "type": "chat",
+   "family": "claude-sonnet",
+   "canonical_id": "anthropic/claude-sonnet-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "ttl": [
+       "5m"
+      ]
+     },
+     "explicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2,
+      "cache": {
+       "read": 0.1,
+       "write": 2.5
+      }
+     },
+     "output": {
+      "price": 10
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.edenai.run/v3",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
    "recommended_api": "chat-completions"
   },
   "claude-sonnet-5.5": {
@@ -20022,12 +20206,12 @@
   },
   "~claude-opus-latest": {
    "id": "~claude-opus-latest",
-   "name": "Claude Opus Latest (Claude Opus 5.5)",
+   "name": "Claude Opus Latest (Claude Opus 5.6)",
    "description": "Claude model for long-running agentic coding and knowledge work",
    "type": "chat",
    "family": "claude-opus",
-   "canonical_id": "anthropic/claude-opus-5-5",
-   "release_date": "2026-09-22",
+   "canonical_id": "anthropic/claude-opus-5-6",
+   "release_date": "2026-12-21",
    "limit": {
     "context": 1000000,
     "output": 128000
@@ -20108,18 +20292,18 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2026-06",
-   "last_updated": "2026-09-22",
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
    "recommended_api": "chat-completions"
   },
   "~claude-sonnet-latest": {
    "id": "~claude-sonnet-latest",
-   "name": "Claude Sonnet Latest (Claude Sonnet 5.5)",
-   "description": "Fast Claude model for everyday coding, agents, and knowledge work",
+   "name": "Claude Sonnet Latest (Claude Sonnet 5.6)",
+   "description": "Fast Claude model for well-scoped coding, agent, and enterprise workloads",
    "type": "chat",
    "family": "claude-sonnet",
-   "canonical_id": "anthropic/claude-sonnet-5-5",
-   "release_date": "2026-09-28",
+   "canonical_id": "anthropic/claude-sonnet-5-6",
+   "release_date": "2026-12-21",
    "limit": {
     "context": 1000000,
     "output": 128000
@@ -20200,8 +20384,8 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2026-06",
-   "last_updated": "2026-09-28",
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
    "recommended_api": "chat-completions"
   },
   "~deepseek-flash-latest": {

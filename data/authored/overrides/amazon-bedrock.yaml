@@ -3,14 +3,14 @@
 # field differs by API. The rule applies to every entry here that documents both lifetimes.
 provider: amazon-bedrock
 rules:
-  - models: [anthropic.claude-fable-5-2, global.anthropic.claude-fable-5-2, us.anthropic.claude-fable-5-2]
+  - models: [global.anthropic.claude-fable-5-2, us.anthropic.claude-fable-5-2]
     default_effort: high
-    reason: The Bedrock model card states the default effort and lists these invocation IDs.
+    reason: The Bedrock model card states the default effort and lists these cross-Region inference profiles (In-Region endpoint URL is N/A).
     evidence:
       - kind: documented
         url: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-fable-5-2.html
-        date: "2026-12-04"
-        note: The Reasoning row lists high as the default. The inference table lists the bare model ID and the US and global profiles.
+        date: "2026-12-22"
+        note: The Reasoning row lists high as the default. The Programmatic Access table lists In-Region endpoint URL N/A and the US and global cross-Region inference profiles (us.anthropic.claude-fable-5-2, global.anthropic.claude-fable-5-2).
   - models:
       - anthropic.claude-opus-5-5
       - au.anthropic.claude-opus-5-5

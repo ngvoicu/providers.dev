@@ -2076,6 +2076,96 @@
    "last_updated": "2026-09-22",
    "recommended_api": "chat-completions"
   },
+  "anthropic/claude-opus-5.6": {
+   "id": "anthropic/claude-opus-5.6",
+   "name": "Anthropic: Claude Opus 5.6 (new)",
+   "description": "Claude Opus 5.6 is Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work, succeeding Claude Opus 5.5 at the same price. Anthropic reports a large jump in coding,...",
+   "type": "chat",
+   "family": "claude-opus",
+   "canonical_id": "anthropic/claude-opus-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4,
+      "cache": {
+       "read": 0.2,
+       "write": 5
+      }
+     },
+     "output": {
+      "price": 20
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
+   "recommended_api": "chat-completions"
+  },
   "anthropic/claude-sonnet-4.5": {
    "id": "anthropic/claude-sonnet-4.5",
    "name": "Claude Sonnet 4.5 (latest)",
@@ -3039,10 +3129,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2
+      "price": 0.1
      },
      "output": {
-      "price": 0.9
+      "price": 0.45
      }
     }
    },
@@ -24845,13 +24935,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.081,
+      "price": 0.085,
       "cache": {
-       "read": 0.073
+       "read": 0.0765
       }
      },
      "output": {
-      "price": 0.119
+      "price": 0.125
      }
     }
    },

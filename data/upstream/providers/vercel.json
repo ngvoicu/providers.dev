@@ -11196,6 +11196,358 @@
    "last_updated": "2026-10-01",
    "recommended_api": "decisions"
   },
+  "deepgram/aura-2": {
+   "id": "deepgram/aura-2",
+   "name": "Aura-2",
+   "description": "Enterprise text-to-speech model for real-time voice agents",
+   "type": "speech",
+   "family": "aura",
+   "canonical_id": "deepgram/aura-2",
+   "release_date": "2025-04-15",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 30,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/wav",
+     "audio/pcm",
+     "audio/basic",
+     "audio/alaw",
+     "audio/mpeg",
+     "audio/opus",
+     "audio/flac",
+     "audio/aac"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-04-15",
+   "recommended_api": "speech"
+  },
+  "deepgram/flux-general-en": {
+   "id": "deepgram/flux-general-en",
+   "name": "Flux General (English)",
+   "description": "Conversational streaming speech-to-text model for English voice agents with integrated turn detection",
+   "type": "transcription",
+   "family": "deepgram-flux-transcribe",
+   "canonical_id": "deepgram/flux-general-en",
+   "release_date": "2025-10-02",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.0065
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/pcm",
+     "audio/pcmu",
+     "audio/pcma",
+     "audio/opus",
+     "audio/ogg",
+     "audio/wav",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-10-02",
+   "recommended_api": "transcriptions"
+  },
+  "deepgram/flux-general-multi": {
+   "id": "deepgram/flux-general-multi",
+   "name": "Flux General (Multilingual)",
+   "description": "Multilingual conversational streaming speech-to-text model for voice agents with integrated turn detection and code-switching",
+   "type": "transcription",
+   "family": "deepgram-flux-transcribe",
+   "canonical_id": "deepgram/flux-general-multi",
+   "release_date": "2026-04-15",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.0078
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/pcm",
+     "audio/pcmu",
+     "audio/pcma",
+     "audio/opus",
+     "audio/ogg",
+     "audio/wav",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-04-15",
+   "recommended_api": "transcriptions"
+  },
+  "deepgram/flux-tts": {
+   "id": "deepgram/flux-tts",
+   "name": "Flux TTS",
+   "description": "Conversation-native text-to-speech model for real-time voice agents",
+   "type": "speech",
+   "family": "deepgram-flux",
+   "canonical_id": "deepgram/flux-tts",
+   "release_date": "2026-08-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 45,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-08-12",
+   "recommended_api": "speech"
+  },
+  "deepgram/nova-3": {
+   "id": "deepgram/nova-3",
+   "name": "Nova-3",
+   "description": "General-purpose speech-to-text model with monolingual and multilingual transcription",
+   "type": "transcription",
+   "family": "deepgram-nova",
+   "canonical_id": "deepgram/nova-3",
+   "release_date": "2025-02-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.0000716666
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/aac",
+     "audio/wav",
+     "audio/flac",
+     "audio/ogg",
+     "audio/opus",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-02-12",
+   "recommended_api": "transcriptions"
+  },
+  "deepgram/nova-3-medical": {
+   "id": "deepgram/nova-3-medical",
+   "name": "Nova-3 Medical",
+   "description": "Speech-to-text model tuned for clinical vocabulary, medication names, and healthcare workflows",
+   "type": "transcription",
+   "family": "deepgram-nova",
+   "canonical_id": "deepgram/nova-3-medical",
+   "release_date": "2025-03-03",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.0000716666
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/aac",
+     "audio/wav",
+     "audio/flac",
+     "audio/ogg",
+     "audio/opus",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-03-03",
+   "recommended_api": "transcriptions"
+  },
   "deepseek/deepseek-r1": {
    "id": "deepseek/deepseek-r1",
    "name": "DeepSeek-R1",
@@ -27940,6 +28292,118 @@
    "last_updated": "2026-10-20",
    "recommended_api": "transcriptions"
   },
+  "mistral/voxtral-mini-transcribe-3.1": {
+   "id": "mistral/voxtral-mini-transcribe-3.1",
+   "name": "Voxtral Mini Transcribe 3.1",
+   "description": "Fast, cost-effective speech-to-text model with diarization, speaker references, and timestamps across 54 languages",
+   "type": "transcription",
+   "family": "voxtral-transcribe",
+   "canonical_id": "mistral/voxtral-mini-transcribe-3-1",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.00005834
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/ogg",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-21",
+   "recommended_api": "transcriptions"
+  },
+  "mistral/voxtral-mini-transcribe-realtime-3.1": {
+   "id": "mistral/voxtral-mini-transcribe-realtime-3.1",
+   "name": "Voxtral Mini Transcribe Realtime 3.1",
+   "description": "Low-latency streaming speech-to-text model with turn detection, on-demand flush, and diarization for voice agents",
+   "type": "transcription",
+   "family": "voxtral-transcribe",
+   "canonical_id": "mistral/voxtral-mini-transcribe-realtime-3-1",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.008
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/pcm",
+     "audio/pcmu",
+     "audio/pcma"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-21",
+   "recommended_api": "transcriptions"
+  },
   "mistral/voxtral-mini-tts-3": {
    "id": "mistral/voxtral-mini-tts-3",
    "name": "Voxtral TTS 3",
@@ -27968,7 +28432,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 16,
+      "price": 13,
       "unit": "character"
      }
     }
@@ -27995,6 +28459,63 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-20",
+   "recommended_api": "speech"
+  },
+  "mistral/voxtral-mini-tts-3.1": {
+   "id": "mistral/voxtral-mini-tts-3.1",
+   "name": "Voxtral Mini TTS 3.1",
+   "description": "Expressive multilingual text-to-speech model with voice cloning, voice localization, and realtime streaming",
+   "type": "speech",
+   "family": "voxtral-tts",
+   "canonical_id": "mistral/voxtral-mini-tts-3-1",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 13,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/pcm",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/opus"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-21",
    "recommended_api": "speech"
   },
   "mistral/voxtral-small-transcribe-3": {
@@ -28052,6 +28573,63 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-20",
+   "recommended_api": "transcriptions"
+  },
+  "mistral/voxtral-small-transcribe-3.1": {
+   "id": "mistral/voxtral-small-transcribe-3.1",
+   "name": "Voxtral Small Transcribe 3.1",
+   "description": "Mistral's flagship speech-to-text model for multilingual transcription, diarization, speaker references, and timestamps",
+   "type": "transcription",
+   "family": "voxtral-transcribe",
+   "canonical_id": "mistral/voxtral-small-transcribe-3-1",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.00006667
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/ogg",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-21",
    "recommended_api": "transcriptions"
   },
   "mixedbread/toast-1": {
@@ -40313,6 +40891,72 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-19",
+   "recommended_api": "live"
+  },
+  "openai/gpt-live-1.2": {
+   "id": "openai/gpt-live-1.2",
+   "name": "GPT-Live 1.2",
+   "description": "Full-duplex voice model that can also watch live video from the caller's camera or screen while it listens and speaks",
+   "type": "realtime",
+   "family": "gpt-live",
+   "canonical_id": "openai/gpt-live-1.2",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.0008334
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/pcm",
+     "audio/pcmu",
+     "audio/pcma"
+    ],
+    "output": [
+     "text",
+     "audio/pcm",
+     "audio/pcmu",
+     "audio/pcma"
+    ]
+   },
+   "api": {
+    "live": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {},
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-18",
    "recommended_api": "live"
   },
   "openai/gpt-live-transcribe": {
