@@ -8397,7 +8397,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -8416,10 +8416,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05
+      "price": 0.04,
+      "cache": {
+       "read": 0.02
+      }
      },
      "output": {
-      "price": 0.1
+      "price": 0.05
      }
     }
    },

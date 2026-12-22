@@ -2529,13 +2529,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15825,
+      "price": 0.2954,
       "cache": {
-       "read": 0.01
+       "read": 0.04642
       }
      },
      "output": {
-      "price": 0.633
+      "price": 1.266
      }
     }
    },
@@ -4941,7 +4941,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,

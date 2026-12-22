@@ -1407,7 +1407,7 @@
    "canonical_id": "alibaba/qwen3.8-27b",
    "release_date": "2026-08-14",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
     "output": 262144
    },
    "capabilities": {
@@ -2070,7 +2070,7 @@
    "canonical_id": "alibaba/qwen3.8-27b",
    "release_date": "2026-08-14",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
     "output": 262144
    },
    "capabilities": {

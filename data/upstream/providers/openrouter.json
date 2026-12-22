@@ -1252,7 +1252,15 @@
        }
       },
       "factor": {
-       "text": 0.5
+       "text": {
+        "input": {
+         "price": 0.4,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.4166667
+       }
       }
      }
     ],
@@ -11239,13 +11247,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.69296,
+      "price": 0.888188,
       "cache": {
-       "read": 0.21
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5522
+      "price": 1.5082
      }
     }
    },
@@ -19155,7 +19163,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -19174,10 +19182,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05
+      "price": 0.04,
+      "cache": {
+       "read": 0.02
+      }
      },
      "output": {
-      "price": 0.1
+      "price": 0.05
      }
     }
    },
@@ -19252,13 +19263,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06375,
+      "price": 0.075,
       "cache": {
-       "read": 0.031875
+       "read": 0.0375
       }
      },
      "output": {
-      "price": 0.19125
+      "price": 0.225
      }
     }
    },
@@ -22039,6 +22050,61 @@
    "open_weights": true,
    "last_updated": "2023-06",
    "recommended_api": "embeddings"
+  },
+  "inworld/inworld-tts-2": {
+   "id": "inworld/inworld-tts-2",
+   "name": "Realtime TTS-2",
+   "description": "Expressive text-to-speech model with natural-language steering, voice cloning and cross-lingual synthesis",
+   "type": "speech",
+   "family": "inworld-tts",
+   "canonical_id": "inworld/inworld-tts-2",
+   "release_date": "2026-05-05",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 20,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-05-05",
+   "recommended_api": "speech"
   },
   "jaredpalmer/kev-4b": {
    "id": "jaredpalmer/kev-4b",

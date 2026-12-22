@@ -8678,14 +8678,56 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.67,
+      "price": 0.48,
       "cache": {
-       "read": 0.14,
+       "read": 0.096,
        "write": 0.0024
-      }
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 32000
+         }
+        },
+        "price": 0.72,
+        "cache": {
+         "read": 0.144
+        }
+       },
+       {
+        "when": {
+         "context": {
+          "gt": 128000
+         }
+        },
+        "price": 1.44,
+        "cache": {
+         "read": 0.288
+        }
+       }
+      ]
      },
      "output": {
-      "price": 3.36
+      "price": 2.4,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 32000
+         }
+        },
+        "price": 3.6
+       },
+       {
+        "when": {
+         "context": {
+          "gt": 128000
+         }
+        },
+        "price": 7.2
+       }
+      ]
      }
     }
    },

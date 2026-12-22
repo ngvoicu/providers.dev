@@ -406,6 +406,60 @@
     }
    }
   },
+  "claude-opus-5-6": {
+   "id": "claude-opus-5-6",
+   "name": "Claude Opus 5.6",
+   "reasoning": true,
+   "thinkingLevelMap": {
+    "minimal": null,
+    "low": "low",
+    "medium": "medium",
+    "high": "high",
+    "xhigh": "xhigh",
+    "max": "max",
+    "off": null
+   },
+   "input": [
+    "text",
+    "image"
+   ],
+   "contextWindow": 1000000,
+   "maxTokens": 128000,
+   "type": "chat",
+   "lab": "Anthropic",
+   "cost": {
+    "input": 4,
+    "output": 20,
+    "cacheRead": 0.2,
+    "cacheWrite": 5
+   },
+   "enabled": true,
+   "providers": [
+    {
+     "id": "vercel-ai-gateway",
+     "name": "Vercel AI Gateway",
+     "credential": "radius",
+     "source": "radius"
+    }
+   ],
+   "promptCache": {
+    "short": 300,
+    "long": 3600
+   },
+   "api": "pi-messages",
+   "provider": "radius",
+   "baseUrl": "https://radius.pi.dev/v1",
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   }
+  },
   "claude-sonnet-5": {
    "id": "claude-sonnet-5",
    "name": "Claude Sonnet 5",
@@ -458,6 +512,60 @@
   "claude-sonnet-5-5": {
    "id": "claude-sonnet-5-5",
    "name": "Claude Sonnet 5.5",
+   "reasoning": true,
+   "thinkingLevelMap": {
+    "minimal": null,
+    "low": "low",
+    "medium": "medium",
+    "high": "high",
+    "xhigh": "xhigh",
+    "max": "max",
+    "off": null
+   },
+   "input": [
+    "text",
+    "image"
+   ],
+   "contextWindow": 1000000,
+   "maxTokens": 128000,
+   "type": "chat",
+   "lab": "Anthropic",
+   "cost": {
+    "input": 2,
+    "output": 10,
+    "cacheRead": 0.1,
+    "cacheWrite": 2.5
+   },
+   "enabled": true,
+   "providers": [
+    {
+     "id": "vercel-ai-gateway",
+     "name": "Vercel AI Gateway",
+     "credential": "radius",
+     "source": "radius"
+    }
+   ],
+   "promptCache": {
+    "short": 300,
+    "long": 3600
+   },
+   "api": "pi-messages",
+   "provider": "radius",
+   "baseUrl": "https://radius.pi.dev/v1",
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   }
+  },
+  "claude-sonnet-5-6": {
+   "id": "claude-sonnet-5-6",
+   "name": "Claude Sonnet 5.6",
    "reasoning": true,
    "thinkingLevelMap": {
     "minimal": null,

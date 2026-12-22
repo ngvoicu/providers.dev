@@ -13054,7 +13054,7 @@
    "canonical_id": "moonshotai/kimi-k2.6",
    "release_date": "2026-04-20",
    "limit": {
-    "context": 262144,
+    "context": 1000000,
     "output": 262144
    },
    "capabilities": {
@@ -13134,7 +13134,7 @@
    "canonical_id": "moonshotai/kimi-k2.7-code",
    "release_date": "2026-06-12",
    "limit": {
-    "context": 262144,
+    "context": 1000000,
     "output": 262144
    },
    "capabilities": {
@@ -13325,13 +13325,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.85,
+      "price": 2.312713,
       "cache": {
-       "read": 0.285
+       "read": 0.256968
       }
      },
      "output": {
-      "price": 14.25
+      "price": 11.563565
      }
     }
    },
@@ -14617,13 +14617,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.135,
       "cache": {
-       "read": 0.0075
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.54
      }
     }
    },
@@ -17314,6 +17314,69 @@
    "open_weights": true,
    "knowledge": "2024-06",
    "last_updated": "2024-12-12",
+   "recommended_api": "chat-completions"
+  },
+  "phonellm-mini-alpha-2": {
+   "id": "phonellm-mini-alpha-2",
+   "name": "PhoneLLM Mini Alpha 2",
+   "description": "Fast open-weights Nemotron 3 Nano fine-tune for phone voice agents with tool calling",
+   "type": "chat",
+   "family": "phonellm-mini",
+   "canonical_id": "pipecat-ai/phonellm-mini-alpha-2",
+   "release_date": "2026-10-15",
+   "limit": {
+    "context": 262140,
+    "output": 262140
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0011
+     },
+     "output": {
+      "price": 0.0011
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.edenai.run/v3",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-15",
    "recommended_api": "chat-completions"
   },
   "pixtral-large-2502": {
