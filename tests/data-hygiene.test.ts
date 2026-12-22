@@ -18,6 +18,16 @@ import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuth
 const limitFields = ["context", "input", "output"] as const;
 const nonPositive = (value: unknown): boolean => typeof value === "number" && value <= 0;
 
+/** Stale-rule issues that fail data hygiene. Scheduled/sync Publish sets ALLOW_REDUNDANT_OVERRIDE=1 so an upstream catch-up notice never blocks live deploys. */
+function staleMetaIssues(issues: readonly Issue[], env: NodeJS.ProcessEnv = process.env): Issue[] {
+  const stale = new Set([
+    "introductory-price-unmatched",
+    "unknown-reason-unused",
+    ...(env.ALLOW_REDUNDANT_OVERRIDE === "1" ? [] : ["redundant-override"]),
+  ]);
+  return issues.filter(({ code }) => stale.has(code));
+}
+
 function api(dir: string) {
   const deps = depsFrom(dir);
   return async <T>(path: string): Promise<T> => {
@@ -152,11 +162,33 @@ describe("the published catalog's data hygiene", () => {
 
   it("has no stale introductory rules, redundant overrides, unused unknown reasons, or acknowledged retired orphans in meta", async () => {
     const { data: meta } = await get<{ data: { issues: Issue[] } }>("/api/v1/meta");
-    const stale = new Set(["introductory-price-unmatched", "redundant-override", "unknown-reason-unused"]);
-    expect(meta.issues.filter(({ code }) => stale.has(code))).toEqual([]);
+    expect(staleMetaIssues(meta.issues)).toEqual([]);
     const retired = RetiredObservations.parse(parseYaml(readFileSync(join(ROOT, "data", "authored", "retired-observations.yaml"), "utf8")));
     const retiredTargets = new Set(retired.entries.map((item) => item.entry));
     expect(meta.issues.filter(({ code, target }) => code === "orphan-observation" && retiredTargets.has(target))).toEqual([]);
+  });
+
+  it("allows redundant-override only when ALLOW_REDUNDANT_OVERRIDE=1 while keeping other stale-rule codes strict", () => {
+    const sample: Issue[] = [
+      { level: "notice", code: "redundant-override", target: "openrouter/anthropic/claude-opus-5.6#cost.text.input.cache.write.5m", message: "redundant" },
+      { level: "warning", code: "introductory-price-unmatched", target: "p/m", message: "unmatched" },
+      { level: "warning", code: "unknown-reason-unused", target: "p/m#cache_short", message: "unused" },
+      { level: "notice", code: "provider-docs-not-applied", target: "openai/gpt-6-astra", message: "other" },
+    ];
+    expect(staleMetaIssues(sample, {}).map(({ code }) => code)).toEqual([
+      "redundant-override",
+      "introductory-price-unmatched",
+      "unknown-reason-unused",
+    ]);
+    expect(staleMetaIssues(sample, { ALLOW_REDUNDANT_OVERRIDE: "" }).map(({ code }) => code)).toEqual([
+      "redundant-override",
+      "introductory-price-unmatched",
+      "unknown-reason-unused",
+    ]);
+    expect(staleMetaIssues(sample, { ALLOW_REDUNDANT_OVERRIDE: "1" }).map(({ code }) => code)).toEqual([
+      "introductory-price-unmatched",
+      "unknown-reason-unused",
+    ]);
   });
 
   it("publishes Fable 5.2's five-minute write rate without an unconditional one-hour reading on Vercel", () => {

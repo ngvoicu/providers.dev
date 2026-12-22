@@ -126,7 +126,12 @@ jobs:
         continue-on-error: true
         run: npm run openrouter:check
 
+      # When Publish imported fresh upstream data (schedule or workflow_dispatch), upstream may now agree with an
+      # existing override (`redundant-override` notice); keep sync publishes green while push runs, PR checks, and
+      # local `npm run check` still fail on redundant overrides so they get cleaned up.
       - name: Lint, type-check and test
+        env:
+          ALLOW_REDUNDANT_OVERRIDE: ${{ github.event_name != 'push' && '1' || '' }}
         run: npm run check
 
       - name: Keep the new snapshot

@@ -436,6 +436,10 @@ describe("Publish workflow safety invariants and deploy outcomes", () => {
     const checkRaw = readFileSync(join(ROOT, ".github/workflows/check.yml"), "utf8");
     expect(checkRaw).not.toContain("secrets.");
     expect(checkRaw).not.toContain("wrangler deploy");
+    const publishCheckStep = steps.find((step) => step.name === "Lint, type-check and test")!;
+    expect(publishCheckStep.env?.ALLOW_REDUNDANT_OVERRIDE).toBe("${{ github.event_name != 'push' && '1' || '' }}");
+    const prCheckStep = checkDoc.jobs.check.steps.find((step) => step.name === "Lint, type-check and test")!;
+    expect(prCheckStep.env?.ALLOW_REDUNDANT_OVERRIDE).toBeUndefined();
   });
 
   it("emits an explicit warning and distinct summary outcome when Cloudflare deploy credentials are absent (fork-safe)", () => {
