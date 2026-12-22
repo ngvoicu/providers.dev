@@ -396,7 +396,7 @@ function timelineSection(run: WorkdayRun, scenario: WorkdayScenario | null, draw
   </section>`;
 }
 
-function breaksSection(run: WorkdayRun, scenario: WorkdayScenario | null, drawn: readonly Drawn[]): string {
+function breaksSection(scenario: WorkdayScenario | null, drawn: readonly Drawn[]): string {
   const ran = drawn.filter((one) => one.arm.breaks.length > 0);
   if (ran.length === 0) return "";
   const ids = scenario?.breaks.map((item) => item.id) ?? ran[0]!.arm.breaks.map((item) => item.break);
@@ -661,7 +661,7 @@ export function workdayRunHtml(record: WorkdayRun, scenario: WorkdayScenario | n
   </header>
   ${totalsSection(run, drawn, baseline)}
   ${timelineSection(run, scenario, drawn)}
-  ${breaksSection(run, scenario, drawn)}
+  ${breaksSection(scenario, drawn)}
   ${missesSection(run, scenario, drawn)}
   ${eventsSection(run, drawn)}
   ${recallSection(run, scenario, drawn)}

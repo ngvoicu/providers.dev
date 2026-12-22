@@ -66,10 +66,13 @@ function rate(day: Day, meter: "input" | "cache_read" | "cache_write", lifetime 
   return found ? cents(found.usd_per_million) : null;
 }
 
+/** What a million tokens cost once their cache is gone: written into a cache of this lifetime, or as input where a write has no price of its own. */
+const sentAgain = (day: Day, lifetime: number): string | null => rate(day, "cache_write", lifetime) ?? rate(day, "input");
+
 function priceWords(day: Day, life: number, longer: number | null): string {
-  const read = rate(day, "cache_read"), again = rate(day, "cache_write", life) ?? rate(day, "input");
+  const read = rate(day, "cache_read"), again = sentAgain(day, life), longWrite = longer && sentAgain(day, longer);
   if (!read || !again) return "";
-  return ` While the provider still has it in its cache, ${day.model} reads it for ${read} per million tokens. Once the cache is gone, the same tokens cost ${again}${longer ? `, or ${rate(day, "cache_write", longer)} where they go into a ${lifetimeName(longer)} cache` : ""}.`;
+  return ` While the provider still has it in its cache, ${day.model} reads it for ${read} per million tokens. Once the cache is gone, the same tokens cost ${again}${longer && longWrite && longWrite !== again ? `, or ${longWrite} where they go into a ${lifetimeName(longer)} cache` : ""}.`;
 }
 
 function pauseWords(day: Day, life: number, longer: number | null): string {
@@ -256,7 +259,7 @@ function costSection(day: Day, run: WorkdayRun): string {
   const longer = longestLife(day);
   const notes = [
     e(verdict(day)),
-    longer === null ? "" : e(`A ${lifetimeName(longer)} cache costs more to write, which is part of the normal cost with ${list(day.setups.filter((setup) => setup.lifetime === longer).map(inWords))}.`),
+    longer === null || sentAgain(day, longer) === sentAgain(day, day.life!) ? "" : e(`A ${lifetimeName(longer)} cache costs more to write, which is part of the normal cost with ${list(day.setups.filter((setup) => setup.lifetime === longer).map(inWords))}.`),
     day.missing.length ? `Planned as well, but not run: ${e(list(day.missing.map((name) => name.replace(/^The /, "the "))))} (<a href="${e(workdayRunHref(run.id))}#not-run">why</a>).` : "",
   ].filter(Boolean).join(" ");
   return `<section><h2 id="cost">What the day cost</h2>

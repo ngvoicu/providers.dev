@@ -30,11 +30,45 @@ const DRAWING = /<svg\b(?:(?!<svg\b)[\s\S])*?<\/svg>/g;
 const words = (html: string): string => html.replace(DRAWING, "").replace(DRAWING, "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/ ([.,])/g, "$1").trim();
 const section = (html: string, from: string, to: string): string => html.slice(html.indexOf(`id="${from}"`), html.indexOf(`id="${to}"`));
 const count = (html: string, piece: string): number => html.split(piece).length - 1;
+/** What a setup's day cost by its messages, by what it sent by itself before, while and after they ran, and by its second session. */
+function accounted(setup: Setup): number {
+  const costs = setup.costs.flatMap((cost) => cost ?? []), pauses = setup.pauses.flatMap((pause) => pause ?? []);
+  return sum(costs, (cost) => cost.usd + sentUsd(cost.during)) + sum(pauses, (pause) => sentUsd(pause.sent)) + sentUsd(setup.after) + setup.side;
+}
+/** The day's two layouts. */
+const drawingsOf = (day: Day): string[] => timelineHtml(day).split(/(?=<svg class="wt-(?:wide|tall)")/);
+/** Where the marks of one class lie along the day: from left to right in the wide layout, from top to bottom in the tall one. */
+function along(drawing: string, mark: string): { from: number; to: number }[] {
+  const [at, size] = drawing.startsWith('<svg class="wt-wide"') ? ["x", "width"] : ["y", "height"];
+  return [...drawing.matchAll(new RegExp(`<rect class="${mark}"[^>]*? ${at}="([^"]+)"[^>]*? ${size}="([^"]+)"`, "g"))].map((match) => ({ from: Number(match[1]), to: Number(match[1]) + Number(match[2]) }));
+}
+/** In both layouts each message has an area for the pointer: wider than a bar, right after the area before it, and over a bar of its own. */
+function expectAreas(day: Day): void {
+  // The bars stand setup by setup, and in the messages' order in each.
+  const owners = day.setups.flatMap((setup) => setup.costs.flatMap((cost, m) => (cost && cost.normal > 0 ? [m] : [])));
+  for (const drawing of drawingsOf(day)) {
+    const areas = along(drawing, "wt-area"), bars = along(drawing, "wt-normal").slice(1);
+    expect([areas.length, bars.length]).toEqual([day.messages.length, owners.length]);
+    const thick = bars[0]!.to - bars[0]!.from;
+    for (const [m, area] of areas.entries()) {
+      const what = `${day.messages[m]!.steps[0]}, ${drawing.slice(12, 19)}`;
+      expect(area.to - area.from, what).toBeGreaterThan(thick);
+      if (m > 0) expect(Math.abs(area.from - areas[m - 1]!.to), what).toBeLessThan(0.11);
+      expect(bars.some((bar, b) => owners[b] === m && bar.from > area.from - 0.11 && bar.to < area.to + 0.11), what).toBe(true);
+    }
+  }
+}
 /** The steps, or the breaks, after which a setup's cache was gone. */
 const lostSteps = (day: Day, setup: Setup): string[] => day.messages.flatMap((message) => (message.pause && setup.pauses[day.pauses.indexOf(message.pause)]?.lost ? [message.steps[0]!] : []));
 
 const RUN_1 = published.runs[0]!;
 const named = claudeDay(scenario, { named: true }), unnamed = claudeDay(scenario, { named: false });
+/** The made-up day with something else in the record of one setup, or of the run. */
+function change(id: string, edit: (arm: WorkdayRun["arms"][number], run: WorkdayRun) => void): WorkdayRun {
+  const run = structuredClone(named.run);
+  edit(run.arms.find((arm) => arm.id === id)!, run);
+  return run;
+}
 const DAYS = [
   // The record's own word for each break: a miss, or for a conversation compacted in the break and then left alone, a rewrite.
   { what: "run 1, four setups on GPT", run: RUN_1, lost: { A: ["b4-01", "b6-01"], N: ["b4-01", "b6-01"], K: [], KP: ["b4-01", "b6-01", "r-end-1"] } as Record<string, string[]> },
@@ -48,13 +82,11 @@ describe.each(DAYS)("the page of $what", ({ run, lost }) => {
   it("accounts for every dollar of the record's totals, by message, by pause and by kind", () => {
     expect(day.setups.map((setup) => setup.id)).toEqual(arms.map((arm) => arm.id));
     for (const [i, setup] of day.setups.entries()) {
-      const costs = setup.costs.flatMap((cost) => cost ?? []), pauses = setup.pauses.flatMap((pause) => pause ?? []);
-      for (const cost of costs) {
+      for (const cost of setup.costs.flatMap((cost) => cost ?? [])) {
         expect(cost.normal + cost.extra).toBeCloseTo(cost.usd, 6);
         expect(Math.min(cost.normal, cost.extra)).toBeGreaterThanOrEqual(0);
       }
-      const itself = sum(pauses, (pause) => sentUsd(pause.sent)) + sum(costs, (cost) => sentUsd(cost.during)) + sentUsd(setup.after);
-      expect(sum(costs, (cost) => cost.usd) + itself + setup.side, setup.id).toBeCloseTo(arms[i]!.totals!.usd, 4);
+      expect(accounted(setup), setup.id).toBeCloseTo(arms[i]!.totals!.usd, 4);
       expect(sum(Object.values(setup.parts), (part) => part), setup.id).toBeCloseTo(arms[i]!.totals!.usd, 6);
       expect(Math.min(...Object.values(setup.parts)), setup.id).toBeGreaterThanOrEqual(0);
     }
@@ -90,7 +122,7 @@ describe.each(DAYS)("the page of $what", ({ run, lost }) => {
   });
 
   it("draws every message, every lost cache and every refresh in both layouts, and names them", () => {
-    const drawings = timelineHtml(day).split(/(?=<svg class="wt-(?:wide|tall)")/);
+    const drawings = drawingsOf(day);
     expect(drawings.length).toBe(2);
     const { title, desc } = inWords(day);
     const key = { normal: 1, extra: 1, live: 2, gone: 1 };
@@ -109,6 +141,7 @@ describe.each(DAYS)("the page of $what", ({ run, lost }) => {
       expect(drawing).toContain(`${desc.replace(/'/g, "&#39;")}</desc>`);
       expect(drawing).not.toMatch(/NaN|Infinity|undefined|null/);
     }
+    expectAreas(day);
     for (const setup of day.setups) expect(desc).toContain(`${setup.name}: `);
     // The two are on one page: an id is there once, and each name and description is found.
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]!);
@@ -188,6 +221,7 @@ describe("what the page says of a day on Claude", () => {
     expect(text).toContain("A 1-hour cache needs a refresh from here on");
     expect(text).toContain("A 1-hour cache outlasts all but lunch.");
     expect(text).toContain("reads it for $0.20 per million tokens. Once the cache is gone, the same tokens cost $5.00, or $8.00 where they go into a 1-hour cache.");
+    expect(text).toContain("A 1-hour cache costs more to write, which is part of the normal cost with pi-cache-keeper through Provimux.");
   });
 
   it("does not let the result stand for other providers' models, nor its dollars for a subscription's bill", () => {
@@ -209,12 +243,6 @@ describe("what the page says of a day on Claude", () => {
 });
 
 describe("a day that did not go by the script", () => {
-  const change = (id: string, edit: (arm: WorkdayRun["arms"][number], run: WorkdayRun) => void): WorkdayRun => {
-    const run = structuredClone(named.run);
-    edit(run.arms.find((arm) => arm.id === id)!, run);
-    return run;
-  };
-
   /** A minute of the day as the record writes it. */
   const at = (minute: number): string => new Date(Date.parse(named.run.arms[0]!.steps[0]!.sent!) + minute * 60_000).toISOString();
 
@@ -250,6 +278,33 @@ describe("a day that did not go by the script", () => {
     expect(words(pageOf(run))).toMatch(/Outside the pauses while a message ran, or after the last one \$[\d.]+ 1 refresh \$[\d.]+ 1 refresh \$0\.20 gone once/);
   });
 
+  it("keeps an area for every message where a slow setup is still at one when the others are at the next", () => {
+    const send = (arm: WorkdayRun["arms"][number], id: string, minute: number): void => { arm.steps.find((step) => step.step === id)!.sent = at(minute); };
+    // Default Pi is sent b2-08 after the two others have answered it, and after what they are asked because they compacted.
+    const late = change("A", (arm) => send(arm, "b2-08", 167));
+    // The last setup is sent b3-01 after the others' b3-02, and then nothing more.
+    const stopped = change("KP", (arm) => {
+      send(arm, "b3-01", 212);
+      arm.steps.splice(arm.steps.findIndex((step) => step.step === "b3-02"));
+      Object.assign(arm, { status: "partial", recall: null });
+    });
+    for (const run of [late, stopped]) expectAreas(read(run));
+  });
+
+  it("counts what a setup sent by itself between an answer and the questions right after it", () => {
+    // K answers b2-08 a few seconds before the questions, and its record has money in between without a request's name.
+    const run = change("K", (arm) => {
+      const before = arm.steps.find((step) => step.step === "b2-08")!;
+      Object.assign(before, { settled_s: before.settled_s! - 6, idle_usd: before.idle_usd + 0.03 });
+      arm.totals!.usd += 0.03;
+    });
+    const day = read(run), setup = day.setups.find((one) => one.id === "K")!, m = day.messages.findIndex((message) => message.kind === "after-compaction");
+    expect(setup.parts.unnamed).toBeCloseTo(0.03, 6);
+    expect(setup.costs[m]!.during.unnamed).toBeCloseTo(0.03, 6);
+    expect(accounted(setup)).toBeCloseTo(setup.usd, 4);
+    expect(readout(day).messages[m]!.costs[1]!.at(-1)).toBe("other requests\n$0.03");
+  });
+
   it("never says that a message cost more extra than it cost", () => {
     const run = change("A", (arm) => { for (const miss of arm.misses) miss.usd_over_hit = 9; });
     const [setup] = read(run).setups as [Setup];
@@ -273,6 +328,34 @@ describe("a day that did not go by the script", () => {
     expect(text.slice(0, text.indexOf("Why the breaks matter"))).not.toContain("through Provimux");
     expect(readout(day).messages.at(-1)!.costs.map((cost) => cost === null)).toEqual([false, false, true]);
     expect(html).not.toMatch(/NaN|Infinity|undefined/);
+  });
+});
+
+describe("a day at other prices", () => {
+  type Rate = WorkdayRun["prices"]["entries"][number]["rates"][number];
+
+  it("has a price for the longer cache only where writing to it has a price of its own", () => {
+    const written = (rates: Rate[]): string => words(pageOf(change("A", (_, run) => { for (const entry of run.prices.entries) entry.rates = [...entry.rates.filter((rate) => rate.meter !== "cache_write"), ...rates]; })));
+    const none = written([]), same = written([{ meter: "cache_write", lifetime_s: null, usd_per_million: 5 }]);
+    expect(none).toContain("Once the cache is gone, the same tokens cost $4.00. The clock starts again");
+    expect(same).toContain("Once the cache is gone, the same tokens cost $5.00. The clock starts again");
+    for (const text of [none, same]) {
+      expect(text).toContain("A 1-hour cache outlasts all but lunch.");
+      expect(text).not.toContain("costs more to write");
+    }
+  });
+
+  it.each([[0.45, 4], [0.09, 4], [0.035, 3], [0.004, 0]])("fits its dollar scale to a dearest message of $%d, with %d lines on it", (dearest, steps) => {
+    // The dearest message of the made-up day cost $0.45.
+    const run = JSON.parse(JSON.stringify(named.run), (key, value: unknown) => (typeof value === "number" && /usd$/.test(key) ? (value * dearest) / 0.45 : value)) as WorkdayRun;
+    const day = read(run);
+    expect(day.dearest).toBeCloseTo(dearest, 6);
+    for (const drawing of drawingsOf(day)) {
+      const grids = [...drawing.matchAll(/class="wt-grid" d="([^"]*)"/g)].map((match) => count(match[1]!, "M"));
+      expect(grids, drawing.slice(12, 19)).toEqual(steps ? day.setups.map(() => steps) : []);
+      expect(count(drawing, ">$0</text>")).toBe(day.setups.length);
+    }
+    expect(pageOf(run)).not.toMatch(/NaN|Infinity|undefined/);
   });
 });
 

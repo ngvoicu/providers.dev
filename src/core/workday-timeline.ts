@@ -117,10 +117,14 @@ function places(setup: Setup, along: (minute: number) => number, thick: number):
   });
 }
 
-/** Each message's own stretch of the drawing, for the readout: from the bar before it to the end of its own. */
+/**
+ * Each message's own stretch of the drawing, for the readout: from the bar before it to the end of its own. A slow setup
+ * can still be at one message when the others are at the next: the stretch then ends where the next one's bar begins.
+ */
 function stretches(day: Day, along: (minute: number) => number, thick: number): Stretch[] {
   const starts = day.setups.map((setup) => places(setup, along, thick));
   const ends = day.messages.map((_, i) => Math.max(...starts.map((row) => row[i] ?? -Infinity)) + thick + 1);
+  for (let i = ends.length - 1; i > 0; i--) ends[i - 1] = Math.min(ends[i - 1]!, ends[i]! - thick - 1);
   return ends.map((to, i) => ({ from: i ? ends[i - 1]! : along(0) - 4, to }));
 }
 
@@ -137,9 +141,9 @@ function names(day: Day, x: (minute: number) => number): { pause: Pause; middle:
   return all;
 }
 
-/** The round dollar steps up to the dearest message, about three of them. */
+/** The round dollar steps up to the dearest message, two to four of them: on a phone the label of a single one would touch the zero's. None where it cost less than a cent. */
 function dollars(day: Day): number[] {
-  const step = [0.1, 0.25, 0.5, 1, 2].find((size) => day.dearest / size <= 4) ?? 5;
+  const step = [0.01, 0.02, 0.05, 0.1, 0.25, 0.5, 1, 2].find((size) => day.dearest / size < 5) ?? 5;
   return Array.from({ length: Math.floor(day.dearest / step) }, (_, i) => (i + 1) * step);
 }
 
@@ -260,7 +264,7 @@ function tall(day: Day): string {
       lines(stripAt, top - 22 - line * (cache.length - 1), line, cache),
       path("wt-grid", steps.map((usd) => `M${n(foot + usd * scale)} ${top}V${n(bottom)}`).join("")),
       path("wt-foot", `M${foot - 0.5} ${top}V${n(bottom)}`),
-      text(foot, top - 6, "$0", "", "middle"), text(foot + steps.at(-1)! * scale, top - 6, cents(steps.at(-1)!), "", "middle"),
+      text(foot, top - 6, "$0", "", "middle"), ...steps.slice(-1).map((usd) => text(foot + usd * scale, top - 6, cents(usd), "", "middle")),
       ...bars.map((bar) => (bar.foot ? rect("wt-normal", foot, bar.at, bar.foot, thick, 1) : "") + (bar.end > bar.foot ? rect("wt-extra", foot + bar.amber, bar.at, bar.end - bar.amber, thick, 1) : "")),
       rect("wt-live", stripAt, y(setup.first), strip, y(setup.last) - y(setup.first), 2),
       ...setup.gone.map((gone) => { const height = Math.max(2.5, y(gone.to) - y(gone.from)); return hollow(stripAt, y(gone.to) - height, strip, height); }),

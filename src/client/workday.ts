@@ -17,7 +17,8 @@ if (figure) {
   const place = (area: DOMRect): void => {
     const frame = figure.getBoundingClientRect();
     const { offsetWidth: width, offsetHeight: height } = box;
-    const ceiling = document.querySelector("header")!.getBoundingClientRect().bottom;
+    // On a phone the site's header scrolls away with the page.
+    const ceiling = Math.max(0, document.querySelector("header")!.getBoundingClientRect().bottom);
     const under = area.bottom + 8, over = area.top - 8 - height;
     let left = area.left + (area.width - width) / 2, top = under;
     if (under + height > innerHeight) {
@@ -32,7 +33,7 @@ if (figure) {
   };
 
   /** A message's own area, in the one of the two drawings that is shown. */
-  const areaOf = (index: number): Element => [...figure.querySelectorAll(`[data-message="${index}"]`)].find((one) => one.getClientRects().length > 0)!;
+  const areaOf = (index: number): Element | undefined => [...figure.querySelectorAll(`[data-message="${index}"]`)].find((one) => one.getClientRects().length > 0);
   let current = -1;
   const hide = (): void => {
     figure.querySelector(".wt-on")?.classList.remove("wt-on");
@@ -52,6 +53,7 @@ if (figure) {
     box.hidden = false;
     spoken.textContent = `${what}. ${costs.map((cost, i) => `${setups[i]}: ${cost ? `${cost[0]}, ${cost[2]} extra` : "not asked"}`).join(". ")}.`;
     const area = areaOf(index);
+    if (!area) return;
     area.classList.add("wt-on");
     place(area.getBoundingClientRect());
   };
@@ -73,7 +75,7 @@ if (figure) {
     if (step === undefined) return;
     event.preventDefault();
     const next = Math.max(0, Math.min(messages.length - 1, current + step));
-    areaOf(next).scrollIntoView({ block: "nearest" });
+    areaOf(next)?.scrollIntoView({ block: "nearest" });
     show(next);
   });
   figure.tabIndex = 0;

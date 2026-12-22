@@ -65,7 +65,7 @@ export interface MessageCost extends Stretch {
   usd: number;
   normal: number;
   extra: number;
-  /** What the setup sent by itself while the message ran. */
+  /** What the setup sent by itself while the message ran, and since the answer before it where no pause lies between the two. */
   during: Sent;
   /** The caches that ran out while it ran, behind a long tool call. */
   waits: Loss[];
@@ -235,10 +235,11 @@ function readSetup(run: WorkdayRun, arm: Arm, day: { pauses: Pause[]; messages: 
       }
       pauses[day.pauses.indexOf(message.pause)] = { sent, lost };
     }
+    const during = sentIn({ from: message.pause ? from : end, to });
     end = to;
     const usd = sum(ran, (step) => step.usd);
     const extra = Math.min(usd, sum(missed, (miss) => miss.usd));
-    return { from, to, usd, normal: usd - extra, extra, during: sentIn({ from, to }), waits: missed.filter((miss) => miss !== lost) };
+    return { from, to, usd, normal: usd - extra, extra, during, waits: missed.filter((miss) => miss !== lost) };
   });
 
   const sideMisses = arm.misses.filter((miss) => miss.session !== session && !refreshed.has(miss.at));
