@@ -16,7 +16,7 @@ import type { Index } from "../src/core/entries.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { pageFiles, sitePages, takenIssues } from "../src/core/site-files.ts";
 import { v3Generation } from "../src/core/v3/routes.ts";
-import { WORKDAY, WORKDAY_METHOD } from "../src/core/workday-view.ts";
+import { WORKDAY, WORKDAY_METHOD, WORKDAY_RUNS } from "../src/core/workday-view.ts";
 import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, summaryOf, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
@@ -162,7 +162,7 @@ describe("the built site", () => {
     expect(headers).toContain(`/entries/*\n  Cache-Control: public, max-age=300, stale-while-revalidate=3600\n  X-Dataset-Version: ${meta.dataset_version}\n/`);
     expect(headers).not.toContain("X-Dataset-Generated-At");
     expect(headers).toContain('/entries/*.md\n  Link: <https://providers.dev/entries/:splat>; rel="canonical"\n');
-    // Every markdown twin served as a file says its charset (RFC 7763), in the feed's form: each of the ten twin rules
+    // Every markdown twin served as a file says its charset (RFC 7763), in the feed's form: each of the eleven twin rules
     // carries the line. The fixture's entry lab/model-0.md has its page at an address the twin rule matches: a rule of its
     // own, after the twin rule, gives the page back its type. No other rule sends a type but the feed's.
     const rules = headers.split(/\n(?=\/)/).map((block) => block.split("\n"));
@@ -170,7 +170,7 @@ describe("the built site", () => {
     const twins = rules.filter(([path]) => path!.endsWith(".md") && path !== page);
     expect(twins.map(([path]) => path)).toEqual([
       "/entries/*.md", "/providers/index.html.md", "/models/index.html.md", "/providers/:id/index.html.md", "/models/:lab/:model/index.html.md",
-      "/articles/index.html.md", "/articles/:slug/index.html.md", `${WORKDAY}index.html.md`, `${WORKDAY_METHOD}index.html.md`, `${WORKDAY}runs/:run/index.html.md`,
+      "/articles/index.html.md", "/articles/:slug/index.html.md", `${WORKDAY}index.html.md`, `${WORKDAY_METHOD}index.html.md`, `${WORKDAY_RUNS}index.html.md`, `${WORKDAY_RUNS}:run/index.html.md`,
     ]);
     for (const [path, ...lines] of twins) expect([path, lines.filter((line) => line.startsWith("  Content-Type:"))]).toEqual([path, ["  Content-Type: text/markdown; charset=utf-8"]]);
     expect(rules.filter(([path]) => path === page)).toEqual([[page, "  ! Content-Type", "  Content-Type: text/html; charset=utf-8"]]);

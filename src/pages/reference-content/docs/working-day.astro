@@ -2,7 +2,8 @@
 // The methodology of the working-day benchmark, in the API at /api/v1/docs/working-day; its page is
 // /benchmarks/working-day/methodology/ (src/core/workday-view.ts). Written from groundtruth's design
 // (docs/benchmark/working-day.md, sections 1.1 to 1.9). It states rules, never a result: the margin in force and each
-// scenario are the API's (/api/v1/benchmarks/working-day), which the page prints into the two slots below.
+// scenario are the API's (/api/v1/benchmarks/working-day), which the page prints into the slots below, as it does the
+// standing differences.
 import Doc from "../../../layouts/Doc.astro";
 ---
 
@@ -42,12 +43,12 @@ import Doc from "../../../layouts/Doc.astro";
     <h2 id="setups">The setups</h2>
     <p>A setup is called an arm. Each scenario lists its arms; these are the kinds:</p>
     <ul>
-      <li><strong>A.</strong> Pi alone, nothing changed. The baseline every other arm is compared with.</li>
-      <li><strong>N.</strong> Pi with pi-cached-compaction, nothing changed.</li>
-      <li><strong>K.</strong> Pi with pi-cache-keeper, set to keep the cache warm through idle time and to compact at the scenario's size.</li>
+      <li><strong>A.</strong> Pi (default): Pi alone, nothing changed. The baseline every other arm is compared with.</li>
+      <li><strong>N.</strong> Pi + pi-cached-compaction, nothing changed.</li>
+      <li><strong>K.</strong> Pi + pi-cache-keeper, set to keep the cache warm through idle time and to compact at the scenario's size.</li>
       <li><strong>KP.</strong> Arm K with pi-provimux, through a Provimux as released that holds the same credential.</li>
       <li><strong>C.</strong> The vendor's own client alone: Claude Code on Anthropic's routes, the Codex CLI on OpenAI's.</li>
-      <li><strong>D.</strong> Pi with pi-cache-keeper as installed, nothing changed. The parent of settings that are tested as candidates.</li>
+      <li><strong>D.</strong> Pi + pi-cache-keeper as installed, nothing changed. The parent of settings that are tested as candidates.</li>
     </ul>
     <p>On a key, the arms A, N, K and KP run, and C where the vendor's client accepts the key. On a subscription, C, K and KP run. An arm that cannot run on a route is listed as not run, with the reason, every time.</p>
     <h3>What is held equal</h3>
@@ -101,9 +102,12 @@ import Doc from "../../../layouts/Doc.astro";
     <p>What the margin assumes: that an arm with an extension is as noisy as plain Pi, and that one model's spread holds for another. The first is not known.</p>
     <ul>
       <li><strong>One run stands on its own</strong>, labelled as one run.</li>
-      <li><strong>A standing difference</strong> between two arms on a model and route is stated only when two runs on different days, of the same major, show it beyond the margin in the same direction.</li>
       <li><strong>Between runs</strong>, totals are shown side by side and never called different by the margin: the day, the versions and often the prices differ.</li>
+      <li><strong>A standing difference</strong> between two arms on a model and route is stated only when two runs on different days, of the same major, show it beyond the margin in the same direction. These stand:</li>
     </ul>
+  </div>
+  <div data-workday="standing"></div>
+  <div class="prose">
 
     <h2 id="recall">Recall</h2>
     <p>A scenario asks a fixed set of questions from memory, without tools, some after lunch and some at the day's end. Each fact lies deep in a tool result the script made the arm read, or is a decision of the morning; one is a control that a compaction can still see. An arm that compacted is asked some of them once more at its next message.</p>
@@ -160,7 +164,7 @@ import Doc from "../../../layouts/Doc.astro";
   <div class="prose">
     <h2 id="data">The data</h2>
     <p>The benchmark is run by groundtruth, the repository that holds providers.dev's measurements. A run's folder there has its raw files: every request's cache fields and the provider's usage, every message and answer, the settings, and the notes written by hand. No prompt, credential or account is in them.</p>
-    <p>providers.dev serves the results as JSON, and these pages print those files and work nothing out:</p>
+    <p>providers.dev serves the results as JSON, and these pages print those files. One thing is added up here, on <a href="/benchmarks/working-day/">the benchmark's page</a>: what each message and each pause of the day cost, from the run's own steps, requests and misses.</p>
     <ul>
       <li><a href="/data/benchmarks/working-day.json"><code>/data/benchmarks/working-day.json</code></a>: the margin, the scenarios in short, one row per run and the standing differences;</li>
       <li><code>/data/benchmarks/working-day/runs/{"{run}"}.json</code>: one run's record, whole;</li>

@@ -190,7 +190,8 @@ export function llmsTxt(input: LlmsInput): string {
       ? [
           "## Benchmarks",
           "",
-          `- [The working-day benchmark](${at("/benchmarks/working-day/index.html.md")}): one scripted developer's working day run in several coding-agent setups side by side; each run's cost at list prices, its cache misses at each break, its compactions and its recall`,
+          `- [The working-day benchmark](${at("/benchmarks/working-day/index.html.md")}): what one scripted working day with a coding agent costs in several setups side by side, from the newest run: what each message and each pause cost at list prices, and what the day does not prove`,
+          `- [The working-day benchmark, all runs](${at("/benchmarks/working-day/runs/index.html.md")}): every run by day, model and route, with what the day cost in each setup, and why a run is in no comparison`,
           `- [The working-day benchmark, methodology](${at("/benchmarks/working-day/methodology/index.html.md")}): the scripted day, the setups, what a cache miss is, the noise margin, and what a run cannot tell`,
           ...input.workdayRuns.map((run) => `- [Working day, ${run.date}, ${run.model}](${at(`/benchmarks/working-day/runs/${encodeURIComponent(run.run)}/index.html.md`)}): the run on route ${run.route}, scenario ${run.scenario}, with its timeline, breaks, recall and raw data`),
           `- [The working-day benchmark, as JSON](${at("/data/benchmarks/working-day.json")}): \`GET /data/benchmarks/working-day.json\`; one run at \`/data/benchmarks/working-day/runs/{run}.json\`, one scenario at \`/data/benchmarks/working-day/scenarios/{version}.json\``,

@@ -14,6 +14,7 @@ import type { CanonicalModel, Page } from "./resources.ts";
 import { span } from "./safe-view.ts";
 import { withheldOnPurpose, type SafeValue } from "./safe.ts";
 import type { Meta } from "./schema.ts";
+import { setupName } from "./workday.ts";
 
 export interface PageMeta {
   /** The full title, as <title> and og:title carry it. */
@@ -400,12 +401,21 @@ export function articleMeta(article: { title: string; description: string }): Pa
   return { title: full(article.title), description: article.description };
 }
 
-/** The working-day benchmark's index (src/core/workday-view.ts): what it is, and how many runs it lists. */
-export function workdayMeta(benchmark: { index: readonly { model: string }[] }): PageMeta {
+/** The working-day benchmark's page (src/core/workday-page.ts): the day of the run it shows, and what that cost in each setup. */
+export function workdayMeta(run: { date: string; route: { provider: string }; models: { main: string }; arms: readonly { label: string; totals: { usd: number } | null }[] } | null, names: { models: ReadonlyMap<string, string> }): PageMeta {
+  const title = full("What does a day of AI coding cost? The working-day benchmark");
+  if (!run) return { title, description: "What one scripted working day with a coding agent costs in several setups side by side: each message, each pause, and what the day does not prove. No run counts yet." };
+  const model = names.models.get(`${run.route.provider}/${run.models.main}`) ?? run.models.main;
+  const totals = run.arms.flatMap((arm) => (arm.totals ? [`${setupName(arm.label)} $${arm.totals.usd.toFixed(2)}`] : []));
+  return { title, description: `One scripted working day with a coding agent on ${model}, ${dayText(run.date)}, at list prices: ${totals.join("; ")}. What each message and each pause cost, and what the day does not prove.` };
+}
+
+/** The list of the benchmark's runs (src/core/workday-view.ts), and how many there are. */
+export function workdayRunsMeta(benchmark: { index: readonly unknown[] }): PageMeta {
   const runs = benchmark.index.length;
   return {
-    title: full("The working-day benchmark: a coding agent's day, setup by setup"),
-    description: `A scripted developer's working day, run in several coding-agent setups side by side: what the day costs at list prices, which breaks the prompt cache survived, and what was remembered. ${runs === 0 ? "No run is published yet." : `${plural(runs, "run")} published.`}`,
+    title: full("The working-day benchmark: all runs"),
+    description: `Every run of the working-day benchmark, by day, model and route: what the day cost at list prices in each setup, and whether the run counts in a comparison. ${runs === 0 ? "No run is published yet." : `${plural(runs, "run")} published.`}`,
   };
 }
 

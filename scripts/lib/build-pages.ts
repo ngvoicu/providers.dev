@@ -19,7 +19,7 @@ import { PAGE_SHELL } from "../../src/core/page-shell.ts";
 import { renderPage, type PageDeps } from "../../src/core/pages.ts";
 import type { Meta } from "../../src/core/schema.ts";
 import { sitePages, type TakenFile } from "../../src/core/site-files.ts";
-import { WORKDAY, WORKDAY_METHOD, workdayRunHref } from "../../src/core/workday-view.ts";
+import { WORKDAY, WORKDAY_METHOD, WORKDAY_RUNS, workdayRunHref } from "../../src/core/workday-view.ts";
 import { handleCatalogEntries, handleV3, isV3, readingDirectory } from "../../src/core/v3/api.ts";
 import type { WithheldJSON } from "../../src/core/v3/internal-contract.ts";
 import { DEFAULT_PROOF_SCOPE, scopeProviders, type ProofDataset } from "../../src/core/v3/proof-report.ts";
@@ -191,15 +191,7 @@ export function headersFile(meta: Meta, site: string = SITE, drafts: readonly st
     "/benchmarks/*",
     ...page,
     ...(workdayListed ? [] : ["  X-Robots-Tag: noindex"]),
-    `${WORKDAY}index.html.md`,
-    `  Link: <${site}${WORKDAY}>; rel="canonical"`,
-    twin,
-    `${WORKDAY_METHOD}index.html.md`,
-    `  Link: <${site}${WORKDAY_METHOD}>; rel="canonical"`,
-    twin,
-    `${WORKDAY}runs/:run/index.html.md`,
-    `  Link: <${site}${WORKDAY}runs/:run/>; rel="canonical"`,
-    twin,
+    ...[WORKDAY, WORKDAY_METHOD, WORKDAY_RUNS, `${WORKDAY_RUNS}:run/`].flatMap((address) => [`${address}index.html.md`, `  Link: <${site}${address}>; rel="canonical"`, twin]),
     "",
   ].join("\n");
 }

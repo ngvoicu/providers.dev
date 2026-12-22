@@ -29,6 +29,10 @@
   --wd-3: #00a37a;
   --wd-4: #c2255c;
   --wd-5: #3b9ae8;
+  /* Its own page: a live cache, what a lost one cost, and the time without one. Written once, for both themes */
+  --day-live: color-mix(in oklab, var(--brand) 60%, var(--brand-line));
+  --day-lost: light-dark(#b45309, #d28627);
+  --day-gone: color-mix(in oklab, var(--warn) 18%, var(--bg));
   --shadow: 0 1px 2px rgb(9 9 11 / 0.04), 0 1px 3px rgb(9 9 11 / 0.06);
   --header: rgb(255 255 255 / 0.82);
 }
@@ -3987,7 +3991,7 @@
     }
   }
 
-  /* The working-day benchmark (src/core/workday-view.ts): its index, a run and its methodology. An arm has one colour
+  /* The working-day benchmark (src/core/workday-view.ts): its runs, a run and its methodology. An arm has one colour
      on every page (wd-s1 the plain grey of the baseline, wd-s2 to wd-s5 the --wd-* tokens, wd-s0 an arm past the
      fifth); a dashed mark is an arm through Provimux or a settings variant. Amber says cold, or a check that fails,
      and always beside the word. */
@@ -4012,9 +4016,6 @@
   .wd-head .lead {
     max-width: 50rem;
     margin-top: 0.7rem;
-  }
-  .wd-head .lead + .lead {
-    margin-top: 0.4rem;
   }
   .wd-head .note {
     margin-bottom: 0;
@@ -4152,9 +4153,11 @@
     color: var(--muted);
   }
 
-  /* The index */
+  /* All runs */
   .wd-cards {
     display: grid;
+    /* As wide as the page, whatever a table in a card would take */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.6rem;
   }
   .wd-card-head h3 {
@@ -4639,6 +4642,7 @@
   .wd-list > li > p {
     margin-top: 0.15rem;
     color: var(--fg-soft);
+    overflow-wrap: anywhere;
   }
   ol.wd-caveats {
     gap: 0.55rem;
@@ -4736,6 +4740,449 @@
     max-width: 52rem;
     color: var(--fg-soft);
     font-size: 0.86rem;
+  }
+
+  /* ---- The benchmark's own page (src/core/workday-page.ts), its marks wt-. Blue is a live cache and a message's normal
+     cost, amber a lost cache and what it cost. */
+  .wt-icon {
+    fill: none;
+    stroke: var(--fg-soft);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Why the breaks matter: the words, and every pause as a cell */
+  .wt-why {
+    display: grid;
+    gap: 1.4rem 4.5rem;
+    align-items: start;
+    max-width: 40rem;
+  }
+  @media (min-width: 1100px) {
+    .wt-why {
+      grid-template-columns: minmax(0, 32rem) minmax(0, 43rem);
+      max-width: none;
+    }
+  }
+  .wt-why p {
+    color: var(--fg-soft);
+  }
+  .wt-why p + p {
+    margin-top: 0.7rem;
+  }
+  .wt-lengths {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  .wt-lengths caption {
+    padding-bottom: 0.35rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-align: left;
+  }
+  .wt-lengths th {
+    width: 11rem;
+    padding: 0.4rem 1rem 0.4rem 0;
+    font-weight: 500;
+    text-align: left;
+    vertical-align: top;
+  }
+  .wt-lengths td {
+    vertical-align: top;
+  }
+  .wt-count {
+    display: flex;
+    gap: 1rem;
+    padding: 0.45rem 0;
+  }
+  .wt-cells {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .wt-cells i {
+    display: grid;
+    place-items: center;
+    width: 0.95rem;
+    height: 1.2rem;
+    border-radius: 2px;
+  }
+  .wt-short {
+    background: color-mix(in oklab, var(--fg) 20%, var(--bg));
+  }
+  .wt-long {
+    background: color-mix(in oklab, var(--fg) 58%, var(--bg));
+  }
+  .wt-cells .wt-icon {
+    width: 0.82rem;
+    height: 0.82rem;
+    stroke: var(--bg);
+    stroke-width: 2;
+  }
+  .wt-short .wt-icon {
+    stroke: var(--fg);
+  }
+  .wt-lengths .num {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .wt-limit div {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.15rem 0;
+    color: var(--day-lost);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .wt-limit div::after {
+    content: "";
+    flex: 1;
+    border-top: 1.5px solid;
+  }
+
+  /* The day as a drawing: left to right on a wide page, top to bottom below that and on a phone */
+  .wt {
+    position: relative;
+    max-width: 30rem;
+    padding: 0.9rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+  .wt-wide {
+    display: none;
+  }
+  .wt-wide,
+  .wt-tall {
+    width: 100%;
+    height: auto;
+  }
+  .wt .hint {
+    max-width: 58rem;
+    margin-top: 0.6rem;
+  }
+  @media (scripting: none) {
+    .wt-hint {
+      display: none;
+    }
+  }
+  @media (min-width: 1100px) {
+    .wt {
+      max-width: none;
+      padding: 1.2rem 1.3rem;
+    }
+    .wt-wide {
+      display: block;
+    }
+    .wt-tall {
+      display: none;
+    }
+  }
+  @media (max-width: 639.98px) {
+    /* From edge to edge: a phone has no width to spare for a frame */
+    .wt {
+      margin-inline: -1rem;
+      border-inline: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+  .wt text {
+    fill: var(--fg-soft);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .wt .wt-strong {
+    fill: var(--fg);
+    font-weight: 520;
+  }
+  .wt .wt-name {
+    fill: var(--fg);
+    font-size: 15px;
+    font-weight: 620;
+    letter-spacing: -0.15px;
+  }
+  .wt .wt-say {
+    font-size: 13px;
+  }
+  .wt .wt-total {
+    fill: var(--fg);
+    font-size: 23px;
+    font-weight: 640;
+    letter-spacing: -0.5px;
+  }
+  .wt-tall text,
+  .wt-tall .wt-name {
+    font-size: 11px;
+  }
+  .wt-tall .wt-name {
+    letter-spacing: -0.2px;
+  }
+  .wt-tall .wt-total {
+    font-size: 18px;
+  }
+  .wt-band {
+    fill: color-mix(in oklab, var(--fg) 6%, var(--bg));
+    shape-rendering: crispEdges;
+  }
+  .wt-live,
+  .wt-normal {
+    fill: var(--day-live);
+  }
+  .wt-extra {
+    fill: var(--day-lost);
+  }
+  .wt-gone {
+    fill: var(--day-gone);
+    stroke: var(--day-lost);
+  }
+  .wt-grid,
+  .wt-foot,
+  .wt-tick,
+  .wt-leader,
+  .wt-refresh {
+    fill: none;
+    stroke: var(--line-strong);
+  }
+  .wt-grid {
+    stroke: var(--line);
+  }
+  .wt-leader,
+  .wt-refresh {
+    stroke: var(--muted);
+  }
+  .wt-refresh {
+    stroke-width: 1.2;
+  }
+  .wt-area {
+    fill: transparent;
+  }
+  .wt-area.wt-on {
+    fill: color-mix(in oklab, var(--fg) 9%, transparent);
+  }
+
+  /* One message's numbers, beside the drawing (src/client/workday.ts) */
+  .wt-readout {
+    position: absolute;
+    z-index: 5;
+    width: max-content;
+    /* Narrow enough to stand beside the longest pause */
+    max-width: min(100% - 1rem, 28rem);
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--bg);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.14);
+    font-size: 0.82rem;
+    line-height: 1.45;
+    pointer-events: none;
+  }
+  .wt-readout p {
+    font-weight: 520;
+  }
+  .wt-readout table {
+    margin-top: 0.25rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .wt-readout th,
+  .wt-readout td {
+    padding: 0.12rem 0 0.12rem 0.9rem;
+    color: var(--fg-soft);
+    font-weight: 400;
+    text-align: right;
+    vertical-align: top;
+    white-space: pre;
+  }
+  .wt-readout th:first-child {
+    padding-left: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .wt-readout thead th {
+    color: var(--muted);
+  }
+  .wt-readout td:nth-child(2):not([colspan]) {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  @media (max-width: 639.98px) {
+    .wt-readout {
+      font-size: 0.76rem;
+    }
+    .wt-readout th,
+    .wt-readout td {
+      padding-left: 0.5rem;
+    }
+  }
+
+  /* What each pause cost, and what the day cost */
+  table.wt-pauses {
+    table-layout: fixed;
+  }
+  table.wt-pauses th:first-child {
+    width: 28%;
+  }
+  table.wt-pauses .num {
+    white-space: normal;
+  }
+  table.wt-pauses td .hint,
+  table.wt-pauses thead th {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+  }
+  table.wt-pauses .wt-lost {
+    color: var(--day-lost);
+    font-weight: 600;
+  }
+  table.wt-pauses .wt-ordinary > * {
+    background: color-mix(in oklab, var(--warn-bg) 55%, var(--bg));
+  }
+  table.wt-pauses .wt-sum > * {
+    border-top: 1px solid var(--line-strong);
+    font-weight: 600;
+  }
+  table.wt-pauses tbody th {
+    position: relative;
+    padding-left: 2.9rem;
+  }
+  table.wt-pauses .wt-icon {
+    position: absolute;
+    top: 0.7rem;
+    left: 0.9rem;
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  table.wt-results .wt-day {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .wt-whole {
+    white-space: nowrap;
+  }
+  .wt-split {
+    display: flex;
+    gap: 2px;
+    height: 0.8rem;
+    margin: 0.3rem 0 0.4rem;
+  }
+  .wt-split i {
+    min-width: 2px;
+    border-radius: 1px;
+  }
+  .wt-split i:last-child {
+    border-radius: 1px 3px 3px 1px;
+  }
+  .wt-part {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-right: 1rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .wt-part i {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 2px;
+  }
+  table.wt-results i.wt-normal {
+    background: var(--day-live);
+  }
+  table.wt-results i.wt-extra {
+    background: var(--day-lost);
+  }
+  table.wt-results i.wt-own {
+    background: color-mix(in oklab, var(--fg) 58%, var(--bg));
+  }
+  @media (min-width: 640px) {
+    table.wt-results .wt-went {
+      width: 38%;
+    }
+  }
+  @media (min-width: 640px) and (max-width: 767.98px) {
+    /* All five columns in the frame: closer together, their headings on two lines */
+    table.wt-results :is(th, td) {
+      min-width: 0;
+      padding-inline: 0.6rem;
+    }
+    table.wt-results thead :is(th, .num) {
+      white-space: normal;
+    }
+  }
+  @media (max-width: 639.98px) {
+    /* The bar and its parts on a line of their own, under the row's three facts */
+    table.wt-results > tbody > tr > td {
+      flex-basis: 5rem;
+    }
+    table.wt-results > tbody > tr > .wt-went {
+      flex-basis: 100%;
+      order: 1;
+    }
+    /* All setups side by side also here: the pauses are read across */
+    table.wt-pauses th,
+    table.wt-pauses td {
+      min-width: 0;
+      padding: 0.55rem 0.25rem;
+    }
+    table.wt-pauses .num {
+      font-size: 0.8rem;
+    }
+    table.wt-pauses td .hint,
+    table.wt-pauses thead th {
+      font-size: 0.72rem;
+      line-height: 1.35;
+    }
+    table.wt-pauses th:last-child,
+    table.wt-pauses td:last-child {
+      padding-right: 0.5rem;
+    }
+    table.wt-pauses th:first-child {
+      padding-left: 0.6rem;
+    }
+    table.wt-pauses .wt-icon {
+      display: none;
+    }
+    .wt-lengths th {
+      width: 7.6rem;
+      padding-right: 0.7rem;
+    }
+  }
+  @media (max-width: 413.98px) {
+    /* With a fourth setup the columns are narrower than the longest word */
+    table.wt-pauses:has(th:nth-child(5)) :is(td .hint, thead th) {
+      hyphens: auto;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* What it does not prove, and where to read on */
+  .wt-limits,
+  .wt-more {
+    max-width: 54rem;
+    color: var(--fg-soft);
+  }
+  .wt-limits li {
+    padding: 0.35rem 0;
+  }
+  .wt-limits strong {
+    color: var(--fg);
+  }
+  .wt-more li {
+    display: grid;
+    gap: 0 1rem;
+    padding: 0.3rem 0;
+  }
+  @media (min-width: 640px) {
+    .wt-more li {
+      grid-template-columns: 9rem 1fr;
+    }
   }
 
   /* ---- The prompt cache calculator (src/core/calculator-page.ts; its results are src/core/calc-view.ts's). The form

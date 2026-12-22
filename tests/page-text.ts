@@ -156,3 +156,20 @@ export function markdownText(markdown: string): PageText {
   if (rows) out.tables.push(rows);
   return out;
 }
+
+/** Where a page and its markdown version first differ, or null: the text outside tables, then each table, row by row. */
+export function difference(page: PageText, markdown: PageText): string | null {
+  const at = (a: string, b: string): string => {
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    return `page …${a.slice(Math.max(0, i - 60), i + 60)}\n markdown …${b.slice(Math.max(0, i - 60), i + 60)}`;
+  };
+  if (page.text !== markdown.text) return `text: ${at(page.text, markdown.text)}`;
+  if (page.tables.length !== markdown.tables.length) return `${page.tables.length} tables, ${markdown.tables.length} in markdown`;
+  for (const [t, table] of page.tables.entries()) {
+    const other = markdown.tables[t]!;
+    if (table.length !== other.length) return `table ${t}: ${table.length} rows, ${other.length} in markdown`;
+    for (const [r, row] of table.entries()) if (JSON.stringify(row) !== JSON.stringify(other[r])) return `table ${t}, row ${r}: ${at(JSON.stringify(row), JSON.stringify(other[r]))}`;
+  }
+  return null;
+}

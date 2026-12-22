@@ -74,6 +74,12 @@ const settings = z.record(z.string(), z.json()).superRefine((value, ctx) => {
   for (const path of quotaKeys(value)) ctx.addIssue({ code: "custom", path, message: "a plan's quota is never published, by any name" });
 });
 
+/**
+ * What the pages call a setup, from the label its record has. The record says "Pi alone" and "Pi with pi-cache-keeper";
+ * the pages say that nothing was changed in the first, and what was added to Pi in the others.
+ */
+export const setupName = (label: string): string => (label === "Pi alone" ? "Pi (default)" : label.replace(/^Pi with /, "Pi + "));
+
 // ---- the scenario (workday-scenario.schema.json)
 export const WorkdayScenarioSchema = z
   .strictObject({

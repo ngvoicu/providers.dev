@@ -16,7 +16,7 @@ import { pageFiles, sitePages } from "../src/core/site-files.ts";
 import { FIXED_PAGES } from "../src/core/crawl.ts";
 import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, indexOfBuild } from "./helpers.ts";
-import { htmlText, markdownText, type PageText } from "./page-text.ts";
+import { difference, htmlText, markdownText } from "./page-text.ts";
 import { runPath, suitePath } from "../src/core/teamvssolo.ts";
 import { teamVsSoloBoards } from "../src/core/teamvssolo-data.ts";
 
@@ -61,23 +61,6 @@ function bareMarkdownCells(markdown: string): string[] {
     .map((piece) => piece.replace(/\*\*/g, "").trim())
     .filter((piece) => BARE.test(piece))
     .map((piece) => piece.slice(0, 160));
-}
-
-/** Where the HTML page and its markdown version first differ, or null: the text outside tables, then each table, row by row. */
-function difference(page: PageText, markdown: PageText): string | null {
-  const at = (a: string, b: string): string => {
-    let i = 0;
-    while (i < a.length && a[i] === b[i]) i++;
-    return `page …${a.slice(Math.max(0, i - 60), i + 60)}\n markdown …${b.slice(Math.max(0, i - 60), i + 60)}`;
-  };
-  if (page.text !== markdown.text) return `text: ${at(page.text, markdown.text)}`;
-  if (page.tables.length !== markdown.tables.length) return `${page.tables.length} tables, ${markdown.tables.length} in markdown`;
-  for (const [t, table] of page.tables.entries()) {
-    const other = markdown.tables[t]!;
-    if (table.length !== other.length) return `table ${t}: ${table.length} rows, ${other.length} in markdown`;
-    for (const [r, row] of table.entries()) if (JSON.stringify(row) !== JSON.stringify(other[r])) return `table ${t}, row ${r}: ${at(JSON.stringify(row), JSON.stringify(other[r]))}`;
-  }
-  return null;
 }
 
 /** The HTML page at `path` and its markdown version at its own address, compared; null where they agree. */

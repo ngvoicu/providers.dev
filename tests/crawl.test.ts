@@ -147,7 +147,7 @@ function checkSitemaps(files: Map<string, string>, meta: Meta, models: number, r
   const count = (name: string) => locs(files.get(name)!).length;
   // The working-day benchmark's pages are in a sitemap only once it is listed (WORKDAY_LISTED).
   const fixed = listedFixedPages().length;
-  expect(FIXED_PAGES.length - fixed).toBe(WORKDAY_LISTED ? 0 : 2);
+  expect(FIXED_PAGES.length - fixed).toBe(WORKDAY_LISTED ? 0 : 3);
   expect(count("sitemap-pages.xml")).toBe(fixed);
   expect(count("sitemap-providers.xml")).toBe(meta.counts.providers);
   expect(count("sitemap-models.xml")).toBe(models);

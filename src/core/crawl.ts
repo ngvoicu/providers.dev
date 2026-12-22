@@ -7,9 +7,12 @@ import type { Index } from "./entries.ts";
 import { entryHref, modelHref, providerHref } from "./format.ts";
 import { DOCUMENTS, modelsFor } from "./resources.ts";
 import { SITE, SITEMAP_PATH } from "./site.ts";
-import { WORKDAY, WORKDAY_DOCUMENT, WORKDAY_METHOD } from "./workday-view.ts";
+import { WORKDAY, WORKDAY_DOCUMENT, WORKDAY_METHOD, WORKDAY_RUNS } from "./workday-view.ts";
 
 export { SITE, SITEMAP_PATH };
+
+/** The working-day benchmark's own pages: its newest run, the list of its runs and its methodology. */
+const WORKDAY_PAGES: readonly string[] = [WORKDAY, WORKDAY_RUNS, WORKDAY_METHOD];
 
 /** The pages that are not a provider, a model or an entry, at their canonical addresses. */
 export const FIXED_PAGES: readonly string[] = [
@@ -18,9 +21,9 @@ export const FIXED_PAGES: readonly string[] = [
   ...DOCUMENTS.filter((name) => name !== "support" && name !== WORKDAY_DOCUMENT).map((name) => `/docs/${name}/`),
   // "How we know": the proof report as a page (src/core/proof-view.ts), made from the API like the lists.
   "/docs/proof/",
-  // The working-day benchmark: its index and its methodology, built also while no run is published. A run's page is
-  // of the data (`runs` of sitemapFiles, `more` of sitePages). Built always; in a sitemap only once WORKDAY_LISTED.
-  WORKDAY, WORKDAY_METHOD,
+  // Built also while no run is published. A run's page is of the data (`runs` of sitemapFiles, `more` of sitePages).
+  // Built always; in a sitemap only once WORKDAY_LISTED.
+  ...WORKDAY_PAGES,
 ];
 
 /**
@@ -32,9 +35,9 @@ export const FIXED_PAGES: readonly string[] = [
  */
 export const WORKDAY_LISTED: boolean = true;
 
-/** The fixed pages a sitemap names: all of them, less the working-day benchmark's two while it is not listed. */
+/** The fixed pages a sitemap names: all of them, less the working-day benchmark's while it is not listed. */
 export const listedFixedPages = (workdayListed: boolean = WORKDAY_LISTED): string[] =>
-  FIXED_PAGES.filter((path) => workdayListed || (path !== WORKDAY && path !== WORKDAY_METHOD));
+  FIXED_PAGES.filter((path) => workdayListed || !WORKDAY_PAGES.includes(path));
 
 /** The sitemap of the working-day benchmark's runs; written only when there is one and the benchmark is listed. */
 export const BENCHMARKS_SITEMAP = "sitemap-benchmarks.xml";
@@ -60,7 +63,7 @@ function urlset(site: string, paths: readonly string[]): string {
  * a page last changed. No priority or changefreq. The published articles have a sitemap of their own once there is
  * one, `sitemap-articles.xml`, and there each has a lastmod: an article does say the day its text last changed. A
  * draft is in none. The pages of the working-day benchmark's runs (`runs`) have `sitemap-benchmarks.xml`, once there
- * is a run; its index and its methodology are among the fixed pages. While the benchmark is not listed
+ * is a run; its own pages are among the fixed ones. While the benchmark is not listed
  * (`workdayListed`, WORKDAY_LISTED) none of its pages is in a sitemap.
  */
 export function sitemapFiles(index: Index, site: string = SITE, leftOut: ReadonlySet<string> = new Set(), articles: readonly Article[] = [], runs: readonly string[] = [], workdayListed: boolean = WORKDAY_LISTED): Map<string, string> {

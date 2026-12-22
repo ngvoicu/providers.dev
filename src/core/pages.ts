@@ -8,7 +8,7 @@ import { catalogHtml, modelsHtml, providersHtml, type Envelope, type One } from 
 import { evidenceHtml, modelHtml, providerHtml } from "./detail-view.ts";
 import { markdownHref } from "./agents.ts";
 import { elementHtml, htmlToMarkdown } from "./markdown.ts";
-import { apiDocsMeta, articleMeta, articlesMeta, calculatorMeta, catalogMeta, documentMeta, entryGroupPath, entryMeta, errorMeta, evidenceMeta, modelGroupPath, modelMeta, modelsMeta, proofMeta, providerLabels, providerMeta, providersMeta, workdayMeta, workdayMethodMeta, workdayRunMeta } from "./page-meta.ts";
+import { apiDocsMeta, articleMeta, articlesMeta, calculatorMeta, catalogMeta, documentMeta, entryGroupPath, entryMeta, errorMeta, evidenceMeta, modelGroupPath, modelMeta, modelsMeta, proofMeta, providerLabels, providerMeta, providersMeta, workdayMeta, workdayMethodMeta, workdayRunMeta, workdayRunsMeta } from "./page-meta.ts";
 import { articleGraph, articlesGraph, catalogPage, documentGraph, homeGraph, jsonLdScript, webApi, type JsonLd } from "./structured-data.ts";
 import { documentHtml, fillMetaSlots, openapiHtml, type OpenApiDocument } from "./docs-view.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
@@ -22,7 +22,8 @@ import { parseQuery, serializeQuery, SITE_DEFAULT } from "./query.ts";
 import { entryHtml } from "./render/entry.ts";
 import type { Reading, UsedBy } from "./render/used-by.ts";
 import { piRechecked } from "./render/words.ts";
-import { fillWorkdaySlots, WORKDAY, WORKDAY_DOCUMENT, WORKDAY_METHOD, workdayIndexHtml, workdayMethodHtml, workdayRunHref, workdayRunHtml, type WorkdayNames } from "./workday-view.ts";
+import { newestRun, workdayHtml } from "./workday-page.ts";
+import { fillWorkdaySlots, WORKDAY, WORKDAY_DOCUMENT, WORKDAY_METHOD, WORKDAY_RUNS, workdayMethodHtml, workdayRunHref, workdayRunHtml, workdayRunsHtml, type WorkdayNames } from "./workday-view.ts";
 import { isRunId, type WorkdayBenchmark, type WorkdayRun, type WorkdayScenario } from "./workday.ts";
 import { WORKDAY_LISTED } from "./crawl.ts";
 import { DOCUMENTS, type CanonicalModel, type CanonicalModelDetail, type Correction, type CacheEvaluationRecord, type Documentation, type Facets, type LimitEvaluationRecord } from "./resources.ts";
@@ -177,6 +178,8 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
   };
   /** The working-day benchmark's pages while it is not listed: each says noindex (WORKDAY_LISTED). */
   const hidden: { unlisted?: true } = deps.workdayListed ?? WORKDAY_LISTED ? {} : { unlisted: true };
+  /** The trail to a page under the benchmark's own. */
+  const workdayCrumbs = (...below: [name: string, address: string][]): [string, string][] => [["The working-day benchmark", WORKDAY] as const, ...below].map(([name, address]) => [name, absolute(address)]);
   /** The names the benchmark's pages print beside its ids: of the entries the catalog holds, and of every provider. */
   const workdayNames = async (refs: readonly string[]): Promise<WorkdayNames> => {
     const [facets, summaries] = await Promise.all([
@@ -296,27 +299,40 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         };
       } else if (path === WORKDAY.slice(0, -1)) {
         const benchmark = await one<WorkdayBenchmark>("/api/v1/benchmarks/working-day");
+        const newest = newestRun(benchmark);
+        const run = newest === null ? null : await one<WorkdayRun>(`/api/v1/benchmarks/working-day/runs/${encodeURIComponent(newest)}`);
+        const [scenario, names] = await Promise.all([
+          run && one<WorkdayScenario>(`/api/v1/benchmarks/working-day/scenarios/${run.scenario.version}`),
+          workdayNames(run ? [`${run.route.provider}/${run.models.main}`, `${run.route.provider}/${run.models.side}`] : []),
+        ]);
+        const about = workdayMeta(run, names);
+        view = { ...about, ...hidden, html: workdayHtml(run && scenario && { run, scenario }, names, benchmark.index.length), canonical: WORKDAY, ld: catalogPage(absolute(WORKDAY), about) };
+      } else if (path === WORKDAY_RUNS.slice(0, -1)) {
+        const benchmark = await one<WorkdayBenchmark>("/api/v1/benchmarks/working-day");
         // A run that is in no comparison says why on the list: its own record's caveats and what did not run.
         const [names, notCounted] = await Promise.all([
           workdayNames(benchmark.index.map((row) => `${row.provider}/${row.model}`)),
           Promise.all(benchmark.index.filter((row) => !row.counts).map(async (row) => [row.run, await one<WorkdayRun>(`/api/v1/benchmarks/working-day/runs/${encodeURIComponent(row.run)}`)] as const)),
         ]);
-        const about = workdayMeta(benchmark);
-        view = { ...about, ...hidden, html: workdayIndexHtml(benchmark, names, new Map(notCounted)), canonical: WORKDAY, ld: catalogPage(absolute(WORKDAY), about, { type: "CollectionPage" }) };
+        const about = workdayRunsMeta(benchmark);
+        view = { ...about, ...hidden, html: workdayRunsHtml(benchmark, names, new Map(notCounted)), canonical: WORKDAY_RUNS, ld: catalogPage(absolute(WORKDAY_RUNS), about, { type: "CollectionPage", crumbs: workdayCrumbs(["All runs", WORKDAY_RUNS]) }) };
       } else if (path === WORKDAY_METHOD.slice(0, -1)) {
         const [document, benchmark] = await Promise.all([one<Documentation>(`/api/v1/docs/${WORKDAY_DOCUMENT}`), one<WorkdayBenchmark>("/api/v1/benchmarks/working-day")]);
-        const scenarios = await Promise.all(benchmark.scenarios.map((scenario) => one<WorkdayScenario>(`/api/v1/benchmarks/working-day/scenarios/${scenario.version}`)));
+        const [names, ...scenarios] = await Promise.all([
+          workdayNames(benchmark.index.map((row) => `${row.provider}/${row.model}`)),
+          ...benchmark.scenarios.map((scenario) => one<WorkdayScenario>(`/api/v1/benchmarks/working-day/scenarios/${scenario.version}`)),
+        ]);
         const about = workdayMethodMeta(document);
-        view = { ...about, ...hidden, html: workdayMethodHtml(fillWorkdaySlots(document, benchmark, scenarios)), canonical: WORKDAY_METHOD, ld: documentGraph(absolute(WORKDAY_METHOD), about, document.title, true) };
-      } else if (path.startsWith(`${WORKDAY}runs/`)) {
-        const id = path.slice(`${WORKDAY}runs/`.length);
+        view = { ...about, ...hidden, html: workdayMethodHtml(fillWorkdaySlots(document, benchmark, scenarios, names)), canonical: WORKDAY_METHOD, ld: documentGraph(absolute(WORKDAY_METHOD), about, document.title, true) };
+      } else if (path.startsWith(WORKDAY_RUNS)) {
+        const id = path.slice(WORKDAY_RUNS.length);
         if (!isRunId(id)) throw new ApiError(404);
         const run = await one<WorkdayRun>(`/api/v1/benchmarks/working-day/runs/${id}`);
         const scenario = await maybe<WorkdayScenario>(`/api/v1/benchmarks/working-day/scenarios/${run.scenario.version}`);
         const names = await workdayNames([`${run.route.provider}/${run.models.main}`, `${run.route.provider}/${run.models.side}`, ...run.prices.entries.map((entry) => entry.ref), ...run.arms.flatMap((arm) => arm.sessions.flatMap((session) => (session.entry ? [session.entry] : [])))]);
         const about = workdayRunMeta(run, names);
         const canonical = workdayRunHref(run.id);
-        view = { ...about, ...hidden, canonical, html: workdayRunHtml(run, scenario, names), ld: catalogPage(absolute(canonical), about, { crumbs: [["The working-day benchmark", absolute(WORKDAY)], [about.title.split(" · ")[0]!, absolute(canonical)]] }) };
+        view = { ...about, ...hidden, canonical, html: workdayRunHtml(run, scenario, names), ld: catalogPage(absolute(canonical), about, { crumbs: workdayCrumbs(["All runs", WORKDAY_RUNS], [about.title.split(" · ")[0]!, canonical]) }) };
       } else if (path === "/docs/api") {
         const openapi = await read<OpenApiDocument>(V3_PATHS.openapi);
         const about = apiDocsMeta(openapi.info);

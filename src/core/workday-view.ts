@@ -1,18 +1,21 @@
-// The pages of the working-day benchmark (src/core/workday.ts): its index, a run, and its methodology. Each is a view
-// of what /api/v1/benchmarks/working-day answers: a page prints the answer's fields, formatted, and works nothing out.
-// A total, a percentage, a verdict's word, the cost of a miss, `latest`, `holds`: each is a field. What is made here is
-// drawing only: where a mark sits on a chart, how long a bar is, which colour an arm has.
+// The pages of the working-day benchmark (src/core/workday.ts) behind its own page (workday-page.ts): the list of its
+// runs, a run, and its methodology. Each is a view of what /api/v1/benchmarks/working-day answers: a page prints the
+// answer's fields, formatted, and works nothing out. A total, a percentage, a verdict's word, the cost of a miss,
+// `latest`, `holds`: each is a field. What is made here is drawing only: where a mark sits on a chart, how long a bar
+// is, which colour an arm has.
 //
 // An arm keeps one colour on every page and in every run: its place among the scenario's own arms (a settings variant
 // takes its parent's colour and a dashed line; an arm through Provimux is dashed too). Amber is kept for a cold cache.
 import { dayText, duration, entryHref, escapeHtml as e, exact, plural } from "./format.ts";
 import type { Documentation } from "./resources.ts";
-import { WORKDAY_FILES, type WorkdayBenchmark, type WorkdayRun, type WorkdayScenario } from "./workday.ts";
+import { minutesText } from "./workday-day.ts";
+import { setupName, WORKDAY_FILES, type WorkdayBenchmark, type WorkdayRun, type WorkdayScenario } from "./workday.ts";
 
 /** The benchmark's addresses. */
 export const WORKDAY = "/benchmarks/working-day/";
-export const WORKDAY_METHOD = "/benchmarks/working-day/methodology/";
-export const workdayRunHref = (run: string): string => `${WORKDAY}runs/${encodeURIComponent(run)}/`;
+export const WORKDAY_RUNS = `${WORKDAY}runs/`;
+export const WORKDAY_METHOD = `${WORKDAY}methodology/`;
+export const workdayRunHref = (run: string): string => `${WORKDAY_RUNS}${encodeURIComponent(run)}/`;
 /** The reference document that holds the methodology's text. */
 export const WORKDAY_DOCUMENT = "working-day";
 
@@ -53,7 +56,6 @@ function span(seconds: number): string {
   const minutes = Math.round(whole / 60);
   return `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ""}`;
 }
-const minutesText = (minutes: number): string => (minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ""}`);
 /** An instant on the run's own clock: "13:36". */
 function clockOf(instant: string, timezone: string): string {
   try {
@@ -72,7 +74,6 @@ const EXPECTED: Readonly<Record<Arm["breaks"][number]["expected"], string>> = { 
 const ROUTE_KIND: Readonly<Record<Row["route_kind"], string>> = { key: "API key", subscription: "subscription" };
 const KIND: Readonly<Record<WorkdayRun["kind"], string>> = { benchmark: "Benchmark run", calibration: "Calibration run", pilot: "Pilot" };
 const BASIS: Readonly<Record<WorkdayRun["noise"]["basis"], string>> = { provisional: "provisional, until a calibration run exists", calibration: "from the calibration runs' spread" };
-const BASIS_NOTE: Readonly<Record<WorkdayRun["noise"]["basis"], string>> = { provisional: "Until a calibration run exists", calibration: "From the spread of the calibration runs" };
 const RECALL: Readonly<Record<NonNullable<Arm["recall"]>["answers"][number]["outcome"], string>> = { right: "Right", wrong: "Wrong", declined: "Declined", not_asked: "Not asked" };
 const METER: Readonly<Record<string, string>> = { input: "Input", cache_read: "Cache read", cache_write: "Cache write", output: "Output" };
 
@@ -93,21 +94,23 @@ function marksOf(arms: readonly ScenarioArm[]): (profile: string, through?: Arm[
   };
 }
 const markClass = (mark: Mark): string => `wd-s${mark.slot}${mark.dashed ? " wd-dash" : ""}`;
+/** Some arms, under the names the pages have for them. */
+const named = <T extends { label: string }>(arms: readonly T[]): T[] => arms.map((arm) => ({ ...arm, label: setupName(arm.label) }));
 /** An arm's letters on its colour, as every table and the chart's legend name it. */
 const armChip = (id: string, mark: Mark): string => `<span class="wd-arm ${markClass(mark)}"><i aria-hidden="true"></i><b>${e(id)}</b></span>`;
 
-function modelName(names: WorkdayNames, provider: string, model: string): { text: string; href: string | null } {
+export function modelName(names: WorkdayNames, provider: string, model: string): { text: string; href: string | null } {
   const ref = `${provider}/${model}`;
   const name = names.models.get(ref);
   return name === undefined ? { text: model, href: null } : { text: name, href: entryHref(ref) };
 }
 const providerName = (names: WorkdayNames, id: string): string => names.providers.get(id) ?? id;
-const routeWords = (names: WorkdayNames, row: { provider: string; route_kind: Row["route_kind"] }): string => `${e(providerName(names, row.provider))}, ${ROUTE_KIND[row.route_kind]}`;
+export const routeWords = (names: WorkdayNames, row: { provider: string; route_kind: Row["route_kind"] }): string => `${e(providerName(names, row.provider))}, ${ROUTE_KIND[row.route_kind]}`;
 
 /** A bar as long as `value` is of `most`. A drawing: the number stands beside it. */
 const bar = (value: number, most: number): string => `<span class="wd-bar" aria-hidden="true"><i style="width:${most > 0 ? Math.max(0, (value / most) * 100).toFixed(2) : "0"}%"></i></span>`;
 
-// ---- the index
+// ---- the runs
 
 function verdictCell(arm: Row["arms"][number], row: Row): string {
   if (arm.status === "not_run" || arm.usd === null) return "";
@@ -139,37 +142,23 @@ function latestCard(row: Row, names: WorkdayNames, mark: (profile: string) => Ma
   </article>`;
 }
 
-/** The index: what the benchmark is, the newest run that counts per model and route, the standing differences, the margin, every run. */
-export function workdayIndexHtml(benchmark: WorkdayBenchmark, names: WorkdayNames, notCounted: ReadonlyMap<string, WorkdayRun>): string {
-  const { index, noise, standing, scenarios, source } = benchmark;
+/** The list of the runs: the newest that counts per model and route, then each one, and why some are in no comparison. */
+export function workdayRunsHtml(benchmark: WorkdayBenchmark, names: WorkdayNames, notCounted: ReadonlyMap<string, WorkdayRun>): string {
+  const { noise, scenarios, source } = benchmark;
+  const index = benchmark.index.map((row) => ({ ...row, arms: named(row.arms) }));
   const marks = new Map(scenarios.map((scenario) => [scenario.version, marksOf(scenario.arms)]));
   const markFor = (version: string) => marks.get(version) ?? marksOf([]);
   const head = `<header class="wd-head">
-    <p class="crumbs">Benchmark</p>
-    <h1>${e(benchmark.benchmark.title ?? "The working-day benchmark")}</h1>
-    <p class="lead">One developer's working day with a coding agent, as a script: work blocks, a coffee, a stand-up, lunch, a teammate, a client call and a wrap-up. The same day is run in several setups side by side, on one clock and one credential.</p>
-    <p class="lead">It measures what the day costs at list prices, which breaks each setup's prompt cache survived, what was compacted, and what the agent still remembered.</p>
+    <p class="crumbs"><a href="${WORKDAY}">The working-day benchmark</a> / All runs</p>
+    <h1>All runs</h1>
+    <p class="lead">Every day the benchmark was run, on its model and route: what the day cost in each setup, and whether the run counts in a comparison.</p>
     <p class="facts-line"><a href="${WORKDAY_METHOD}">Methodology</a><a href="${WORKDAY_FILES.benchmark}">The data, as JSON</a>${source.built_from ? `<span>Built ${e(dayText((source.generated_at ?? "").slice(0, 10)))} from <a href="${e(`${source.built_from.repository}/commit/${source.built_from.commit}`)}" rel="noopener">groundtruth <code>${e(source.built_from.commit.slice(0, 7))}</code></a></span>` : ""}</p>
   </header>`;
   if (index.length === 0) {
-    return `${head}<section class="wd-empty"><h2 id="runs">Runs</h2><p><strong>No run is published yet.</strong> A run is listed here once its record is published: each setup's cost along the day, its breaks, its recall and the raw files behind them.</p><p class="hint">The <a href="${WORKDAY_METHOD}">methodology</a> says how a day is run and scored.</p></section>`;
+    return `${head}<section class="wd-empty"><p><strong>No run is published yet.</strong> A run is listed here once its record is published: each setup's cost along the day, its breaks, its recall and the raw files behind them.</p><p class="hint">The <a href="${WORKDAY_METHOD}">methodology</a> says how a day is run and scored.</p></section>`;
   }
   const latest = index.filter((row) => row.latest);
   const majors = [...new Set(index.map((row) => row.scenario.split(".")[0]!))];
-  const standingRows = standing.map((item) => {
-    const model = modelName(names, index.find((row) => row.route === item.route && row.model === item.model)?.provider ?? "", item.model);
-    const mark = markFor(index.find((row) => item.runs.includes(row.run))?.scenario ?? "");
-    return `<tr><th scope="row" data-label="Model and route">${model.href ? `<a href="${e(model.href)}">${e(model.text)}</a>` : e(model.text)} <span class="hint">${e(item.route)}</span></th>
-      <td data-label="Setup">${armChip(item.arm, mark(item.arm))} against ${armChip(item.against, mark(item.against))}</td>
-      <td data-label="Difference"><span class="wd-verdict wd-${item.verdict}">${VERDICT[item.verdict]}</span> <span class="wd-pct">${percent(item.pct_low)} to ${percent(item.pct_high)}</span></td>
-      <td data-label="Runs">${item.runs.map((id) => `<a href="${e(workdayRunHref(id))}">${e(id.slice(0, 10))}</a>`).join(", ")}</td>
-      <td data-label="Scenario">${exact(item.scenario_major)}.x</td></tr>`;
-  }).join("");
-  const marginRows = noise.map((item) => `<tr><th scope="row" data-label="Scenario">${exact(item.scenario_major)}.x</th>
-    <td class="num" data-label="Margin">${share(item.margin_pct)}</td>
-    <td data-label="Rests on">${item.basis === "calibration" ? "Calibration" : "Provisional"}<div class="hint">${BASIS_NOTE[item.basis]}</div></td>
-    <td class="num" data-label="Spread">${item.spread_pct === null ? '<span class="unknown">Not measured yet</span>' : share(item.spread_pct)}</td>
-    <td data-label="Calibration runs">${item.calibration_runs.length ? item.calibration_runs.map((id) => `<a href="${e(workdayRunHref(id))}">${e(id)}</a>`).join(", ") : "None yet"}${item.arms === null ? "" : `<div class="hint">${plural(item.arms, "identical arm")}</div>`}</td></tr>`).join("");
   const everyRun = majors.map((major) => {
     const rows = index.filter((row) => row.scenario.split(".")[0] === major).map((row) => {
       const model = modelName(names, row.provider, row.model);
@@ -194,16 +183,6 @@ export function workdayIndexHtml(benchmark: WorkdayBenchmark, names: WorkdayName
   return `${head}
   <section><h2 id="latest">The newest run per model and route</h2>
     ${latest.length ? `<div class="wd-cards">${latest.map((row) => latestCard(row, names, markFor(row.scenario), noise)).join("")}</div>` : '<p class="note">No run counts yet: every run so far is in no comparison. They are listed under <a href="#runs">Every run</a>, each with why.</p>'}
-  </section>
-  <section><h2 id="standing">Standing differences</h2>
-    ${standing.length
-      ? `<p class="wd-intro">A difference stands when two runs or more, on different days and of one scenario version, show it beyond the margin in the same direction.</p><div class="scroll"><table class="facts stack-phone"><thead><tr><th>Model and route</th><th>Setup</th><th>Difference</th><th>Runs</th><th>Scenario</th></tr></thead><tbody>${standingRows}</tbody></table></div>`
-      : '<p class="note"><strong>None yet.</strong> A difference stands when two runs on different days, of one scenario version, show it beyond the margin in the same direction. Until then each run speaks for one day.</p>'}
-  </section>
-  <section><h2 id="margin">The margin</h2>
-    <p class="wd-intro">A total is not exact: the model answers each setup differently, and a cache misses at random. Two setups of one run are called different only when their totals are further apart than the margin. Inside it the page says "Not told apart".</p>
-    <div class="scroll"><table class="facts stack-phone"><thead><tr><th>Scenario</th><th class="num">Margin</th><th>Rests on</th><th class="num">Spread of identical arms</th><th>Calibration runs</th></tr></thead><tbody>${marginRows}</tbody></table></div>
-    <p class="hint">How the margin is made: <a href="${WORKDAY_METHOD}#margin">Methodology, the margin</a>.</p>
   </section>
   <section><h2 id="runs">Every run</h2>
     <p class="wd-intro">Newest first. Runs are compared only inside one scenario version: a change to what a setup is sent, or to how it is scored, starts a new one, and its totals are never set beside the old ones.</p>
@@ -652,7 +631,8 @@ function rawSection(run: WorkdayRun, drawn: readonly Drawn[]): string {
 }
 
 /** A run's page: the setups' totals, the day's timeline, the breaks, the misses, recall, the Provimux checks, what did not run, the caveats, the setups, the prices and the raw data. */
-export function workdayRunHtml(run: WorkdayRun, scenario: WorkdayScenario | null, names: WorkdayNames): string {
+export function workdayRunHtml(record: WorkdayRun, scenario: WorkdayScenario | null, names: WorkdayNames): string {
+  const run = { ...record, arms: named(record.arms) };
   const mark = marksOf(scenario?.arms ?? run.arms.map((arm) => ({ id: arm.profile, variant_of: null })));
   const drawn = drawnArms(run, mark);
   const baseline = scenario?.arms.find((arm) => arm.baseline)?.id ?? null;
@@ -673,7 +653,7 @@ export function workdayRunHtml(run: WorkdayRun, scenario: WorkdayScenario | null
     run.not_run.length ? `<a href="#not-run">${exact(run.not_run.length)} planned ${run.not_run.length === 1 ? "part" : "parts"} did not run.</a>` : "",
   ].filter(Boolean);
   return `<header class="wd-head">
-    <p class="crumbs"><a href="${WORKDAY}">The working-day benchmark</a> / Run</p>
+    <p class="crumbs"><a href="${WORKDAY}">The working-day benchmark</a> / <a href="${WORKDAY_RUNS}">All runs</a> / Run</p>
     <h1>${e(model.text)}, <time datetime="${e(run.date)}">${e(dayText(run.date))}</time></h1>
     <p class="lead">One scripted working day, run in ${plural(run.arms.filter((arm) => arm.status !== "not_run").length, "setup")} side by side on one clock and one credential.${model.href ? ` The model: <a href="${e(model.href)}">${e(model.text)}</a>.` : ""}</p>
     <p class="facts-line">${facts}</p>
@@ -699,7 +679,7 @@ export function workdayRunHtml(run: WorkdayRun, scenario: WorkdayScenario | null
 function scenarioHtml(scenario: WorkdayScenario): string {
   const mark = marksOf(scenario.arms);
   const breaks = scenario.breaks.map((item, at) => `<tr><th scope="row" data-label="Break"><span class="wd-n" aria-hidden="true">${at + 1}</span> ${e(item.label)}</th><td class="num" data-label="Planned">${minutesText(item.planned_min)}</td><td data-label="Session">${e(item.session)}</td><td data-label="Between the steps"><code>${e(item.after_step)}</code> and <code>${e(item.before_step)}</code></td></tr>`).join("");
-  const arms = scenario.arms.map((arm) => `<tr><th scope="row" data-label="Arm">${armChip(arm.id, mark(arm.id, arm.through))} <span class="wd-label">${e(arm.label)}</span>${arm.baseline ? '<div class="hint">The baseline</div>' : ""}${arm.variant_of ? `<div class="hint">A settings variant of ${e(arm.variant_of)}</div>` : ""}</th>
+  const arms = named(scenario.arms).map((arm) => `<tr><th scope="row" data-label="Arm">${armChip(arm.id, mark(arm.id, arm.through))} <span class="wd-label">${e(arm.label)}</span>${arm.baseline ? '<div class="hint">The baseline</div>' : ""}${arm.variant_of ? `<div class="hint">A settings variant of ${e(arm.variant_of)}</div>` : ""}</th>
     <td data-label="Installs">${arm.client === "pi" ? "Pi" : "The vendor's own client"}${arm.packages.map((name) => `<div><code class="wd-package">${e(name)}</code></div>`).join("")}</td>
     <td data-label="Reaches the provider">${arm.through === "provimux" ? "Through Provimux" : "Directly"}</td>
     <td class="span-row" data-label="What it is for">${e(arm.intent)}${arm.tests ? `<div class="hint">${e(arm.tests)}</div>` : ""}</td>
@@ -726,20 +706,40 @@ function scenarioHtml(scenario: WorkdayScenario): string {
   </section>`;
 }
 
-/** What the methodology prints of the API where its text names a slot (`<div data-workday="margin"></div>`, `"scenarios"`). */
-function workdaySlots(benchmark: WorkdayBenchmark, scenarios: readonly WorkdayScenario[]): Readonly<Record<string, string>> {
-  const margin = benchmark.noise.length
-    ? `<div class="scroll"><table class="facts stack-phone"><thead><tr><th>Scenario</th><th class="num">Margin in force</th><th>Rests on</th><th class="num">Spread of identical arms</th></tr></thead><tbody>${benchmark.noise.map((item) => `<tr><th scope="row" data-label="Scenario">${exact(item.scenario_major)}.x</th><td class="num" data-label="Margin in force">${share(item.margin_pct)}</td><td data-label="Rests on">${item.basis === "calibration" ? `Calibration: ${plural(item.calibration_runs.length, "run")}${item.arms === null ? "" : `, ${plural(item.arms, "identical arm")}`}` : "Provisional: no calibration run yet"}</td><td class="num" data-label="Spread of identical arms">${item.spread_pct === null ? '<span class="unknown">Not measured yet</span>' : share(item.spread_pct)}</td></tr>`).join("")}</tbody></table></div>`
-    : '<p class="note">No margin is published yet: no scenario has a run.</p>';
-  return {
-    margin,
-    scenarios: scenarios.length ? scenarios.map(scenarioHtml).join("") : '<p class="note">No scenario is published yet.</p>',
-  };
+const runLinks = (ids: readonly string[], words: (id: string) => string): string => ids.map((id) => `<a href="${e(workdayRunHref(id))}">${e(words(id))}</a>`).join(", ");
+
+/** The margin in force per scenario major, and the calibration runs it rests on. */
+function marginHtml({ noise }: WorkdayBenchmark): string {
+  if (noise.length === 0) return '<p class="note">No margin is published yet: no scenario has a run.</p>';
+  const rows = noise.map((item) => `<tr><th scope="row" data-label="Scenario">${exact(item.scenario_major)}.x</th><td class="num" data-label="Margin in force">${share(item.margin_pct)}</td>
+    <td data-label="Rests on">${item.basis === "calibration" ? `Calibration: ${runLinks(item.calibration_runs, (id) => id)}${item.arms === null ? "" : `, ${plural(item.arms, "identical arm")}`}` : "Provisional: no calibration run yet"}</td>
+    <td class="num" data-label="Spread of identical arms">${item.spread_pct === null ? '<span class="unknown">Not measured yet</span>' : share(item.spread_pct)}</td></tr>`).join("");
+  return `<div class="scroll"><table class="facts stack-phone"><thead><tr><th>Scenario</th><th class="num">Margin in force</th><th>Rests on</th><th class="num">Spread of identical arms</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
-/** The methodology's document with the API's figures set into its slots. */
-export function fillWorkdaySlots(document: Documentation, benchmark: WorkdayBenchmark, scenarios: readonly WorkdayScenario[]): Documentation {
-  const slots = workdaySlots(benchmark, scenarios);
+/** The standing differences: those that two runs or more have shown. */
+function standingHtml({ standing, index, scenarios }: WorkdayBenchmark, names: WorkdayNames): string {
+  if (standing.length === 0) return '<p class="note"><strong>No difference stands yet.</strong> Until two runs agree, each run speaks for one day.</p>';
+  const rows = standing.map((item) => {
+    const row = index.find((one) => one.route === item.route && one.model === item.model);
+    const model = modelName(names, row?.provider ?? "", item.model);
+    const mark = marksOf(scenarios.find((scenario) => scenario.version === index.find((one) => item.runs.includes(one.run))?.scenario)?.arms ?? []);
+    return `<tr><th scope="row" data-label="Model and route">${model.href ? `<a href="${e(model.href)}">${e(model.text)}</a>` : e(model.text)} <span class="hint">${e(item.route)}</span></th>
+      <td data-label="Setup">${armChip(item.arm, mark(item.arm))} against ${armChip(item.against, mark(item.against))}</td>
+      <td data-label="Difference"><span class="wd-verdict wd-${item.verdict}">${VERDICT[item.verdict]}</span> <span class="wd-pct">${percent(item.pct_low)} to ${percent(item.pct_high)}</span></td>
+      <td data-label="Runs">${runLinks(item.runs, (id) => id.slice(0, 10))}</td>
+      <td data-label="Scenario">${exact(item.scenario_major)}.x</td></tr>`;
+  }).join("");
+  return `<div class="scroll"><table class="facts stack-phone"><thead><tr><th>Model and route</th><th>Setup</th><th>Difference</th><th>Runs</th><th>Scenario</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+/** The methodology's document, with what it prints of the API where its text names a slot (`<div data-workday="margin"></div>`). */
+export function fillWorkdaySlots(document: Documentation, benchmark: WorkdayBenchmark, scenarios: readonly WorkdayScenario[], names: WorkdayNames): Documentation {
+  const slots: Readonly<Record<string, string>> = {
+    margin: marginHtml(benchmark),
+    standing: standingHtml(benchmark, names),
+    scenarios: scenarios.length ? scenarios.map(scenarioHtml).join("") : '<p class="note">No scenario is published yet.</p>',
+  };
   return { ...document, body_html: document.body_html.replace(/<div data-workday="([a-z]+)"><\/div>/g, (slot, name: string) => (name in slots ? `<div data-workday="${name}">${slots[name]}</div>` : slot)) };
 }
 
