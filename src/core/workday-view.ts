@@ -108,14 +108,16 @@ const providerName = (names: WorkdayNames, id: string): string => names.provider
 export const routeWords = (names: WorkdayNames, row: { provider: string; route_kind: Row["route_kind"] }): string => `${e(providerName(names, row.provider))}, ${ROUTE_KIND[row.route_kind]}`;
 
 /**
- * What stands beside a result of the comparison through Provimux where the main session's cache does not live as long in
- * both setups: the gateway is then not all that differs. Nothing where it does, or where a lifetime is not known.
+ * What stands beside every result of the comparison through Provimux where the main session's cache does not live as long
+ * in both setups: the gateway is then not all that differs. The record has the two lifetimes and not what set them, so
+ * the words name no cause. Nothing where the lifetimes are the same, or where one is not known.
  */
-export function lifetimeWords({ arms, models, through_provimux: check }: WorkdayRun): string {
-  const lifetime = (id: string | undefined): number | null => arms.find((arm) => arm.id === id)?.sessions.find((session) => session.model === models.main)?.lifetime_s ?? null;
+export function lifetimeCaveat({ arms, through_provimux: check }: WorkdayRun): string {
+  // The main session by its id, as groundtruth's runner finds it: both sessions can run on one model.
+  const lifetime = (id: string | undefined): number | null => arms.find((arm) => arm.id === id)?.sessions.find(({ session }) => session === "main")?.lifetime_s ?? null;
   const [direct, through] = [lifetime(check?.against), lifetime(check?.arm)];
   if (!direct || !through || direct === through) return "";
-  return `Going through Provimux also changed how long the cache lives, from ${minutesInWords(direct / 60)} to ${minutesInWords(through / 60)}, so this comparison does not show the effect of the gateway alone.`;
+  return `The two also differ in how long the cache lives: ${minutesInWords(direct / 60)} directly, ${minutesInWords(through / 60)} through Provimux. So this comparison does not show the effect of the gateway alone.`;
 }
 
 /** A bar as long as `value` is of `most`. A drawing: the number stands beside it. */
@@ -130,8 +132,9 @@ function verdictCell(arm: Row["arms"][number], row: Row): string {
   return `<span class="wd-pct">${percent(arm.pct)}</span> <span class="wd-verdict wd-${arm.verdict}">${VERDICT[arm.verdict]}</span>`;
 }
 
-function latestCard(row: Row, names: WorkdayNames, mark: (profile: string) => Mark, noise: WorkdayBenchmark["noise"]): string {
+function latestCard(row: Row, record: WorkdayRun | null, names: WorkdayNames, mark: (profile: string) => Mark, noise: WorkdayBenchmark["noise"]): string {
   const model = modelName(names, row.provider, row.model);
+  const caveat = record && lifetimeCaveat(record);
   const most = Math.max(...row.arms.map((arm) => arm.usd ?? 0), 0);
   const margin = noise.find((item) => String(item.scenario_major) === row.scenario.split(".")[0]);
   const rows = row.arms.map((arm) => {
@@ -149,12 +152,15 @@ function latestCard(row: Row, names: WorkdayNames, mark: (profile: string) => Ma
       <p class="hint">${routeWords(names, row)} · <time datetime="${e(row.date)}">${e(dayText(row.date))}</time> · scenario ${e(row.scenario)} · one run</p>
     </header>
     <div class="scroll"><table class="facts stack-phone wd-arms"><thead><tr><th>Setup</th><th>The day's cost, at list prices</th><th>Against the baseline</th><th class="num">Cold after a break</th><th class="num">Recall</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="hint wd-card-foot">${margin ? `Two setups differ when their totals are more than ${share(margin.margin_pct)} apart (${BASIS[margin.basis]}). ` : ""}${row.through_provimux_holds === null ? "" : `Through Provimux, no worse than direct: <strong>${row.through_provimux_holds ? "holds" : "does not hold"}</strong>. `}<a href="${e(workdayRunHref(row.run))}">The run, with its timeline</a></p>
+    <p class="hint wd-card-foot">${margin ? `Two setups differ when their totals are more than ${share(margin.margin_pct)} apart (${BASIS[margin.basis]}). ` : ""}${row.through_provimux_holds === null ? "" : `Through Provimux, no worse than direct: <strong>${row.through_provimux_holds ? "holds" : "does not hold"}</strong>. ${caveat ? `${e(caveat)} ` : ""}`}<a href="${e(workdayRunHref(row.run))}">The run, with its timeline</a></p>
   </article>`;
 }
 
-/** The list of the runs: the newest that counts per model and route, then each one, and why some are in no comparison. */
-export function workdayRunsHtml(benchmark: WorkdayBenchmark, names: WorkdayNames, notCounted: ReadonlyMap<string, WorkdayRun>): string {
+/**
+ * The list of the runs: the newest that counts per model and route, then each one, and why some are in no comparison.
+ * `records` has the runs' own records by id, for what a row of the index does not hold.
+ */
+export function workdayRunsHtml(benchmark: WorkdayBenchmark, names: WorkdayNames, records: ReadonlyMap<string, WorkdayRun | null>): string {
   const { noise, scenarios, source } = benchmark;
   const index = benchmark.index.map((row) => ({ ...row, arms: named(row.arms) }));
   const marks = new Map(scenarios.map((scenario) => [scenario.version, marksOf(scenario.arms)]));
@@ -175,7 +181,7 @@ export function workdayRunsHtml(benchmark: WorkdayBenchmark, names: WorkdayNames
       const model = modelName(names, row.provider, row.model);
       const mark = markFor(row.scenario);
       const arms = row.arms.map((arm) => `<span class="wd-mini">${armChip(arm.id, mark(arm.id))} ${arm.usd === null ? `<span class="wd-status">${STATUS[arm.status]}</span>` : `<span class="wd-usd">${money(arm.usd)}</span>${arm.status === "ran" ? "" : ` <span class="wd-status">${STATUS[arm.status]}</span>`}`}</span>`).join(" ");
-      const record = notCounted.get(row.run);
+      const record = row.counts ? null : records.get(row.run);
       const notes = [
         row.counts ? (row.latest ? "The newest that counts" : "Counts") : "<strong>In no comparison</strong>",
         row.caveats ? `<a href="${e(workdayRunHref(row.run))}#caveats">${plural(row.caveats, "caveat")}</a>` : "",
@@ -194,7 +200,7 @@ export function workdayRunsHtml(benchmark: WorkdayBenchmark, names: WorkdayNames
   return `${head}
   <section><h2 id="latest">The newest run per model and route</h2>
     ${latest.length ? `<p class="wd-intro">"Cold after a break" counts how often a setup's cache was gone after one of the day's named breaks, like lunch, in both sessions: the main one and the short second one. <a href="${WORKDAY}">The benchmark's page</a> counts every pause, but of the main session only, so its numbers can differ.</p>
-    <div class="wd-cards">${latest.map((row) => latestCard(row, names, markFor(row.scenario), noise)).join("")}</div>` : '<p class="note">No run counts yet: every run so far is in no comparison. They are listed under <a href="#runs">Every run</a>, each with why.</p>'}
+    <div class="wd-cards">${latest.map((row) => latestCard(row, records.get(row.run) ?? null, names, markFor(row.scenario), noise)).join("")}</div>` : '<p class="note">No run counts yet: every run so far is in no comparison. They are listed under <a href="#runs">Every run</a>, each with why.</p>'}
   </section>
   <section><h2 id="runs">Every run</h2>
     <p class="wd-intro">Newest first. Runs are compared only inside one scenario version: a change to what a setup is sent, or to how it is scored, starts a new one, and its totals are never set beside the old ones.</p>
@@ -542,7 +548,7 @@ function provimuxSection(run: WorkdayRun, scenario: WorkdayScenario | null, draw
   const chip = (id: string): string => { const one = drawn.find((item) => item.arm.id === id); return one ? armChip(id, one.mark) : `<b>${e(id)}</b>`; };
   const total = (id: string): string => { const usd = run.arms.find((arm) => arm.id === id)?.totals?.usd; return usd === undefined ? "" : ` ${money(usd)}`; };
   const row = (passes: boolean, title: string, text: string): string => `<li class="${passes ? "wd-pass" : "wd-fail"}"><span class="wd-check">${passes ? "Passes" : "Fails"}</span><div><strong>${title}</strong><p>${text}</p></div></li>`;
-  const caveat = lifetimeWords(run);
+  const caveat = lifetimeCaveat(run);
   const colder = check.colder_breaks.map((id) => e(scenario?.breaks.find((item) => item.id === id)?.label ?? id));
   return `<section><h2 id="provimux">Through Provimux, no worse than direct</h2>
     <p class="wd-intro">The same setup twice: ${chip(check.against)} talks to the provider directly, ${chip(check.arm)} through the gateway. ${caveat && `${e(caveat)} `}Three checks, and one word for the three.</p>

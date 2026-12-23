@@ -2,16 +2,19 @@
 // workday-page.ts): of run 1 as groundtruth published it, four setups on GPT-6.2 Astra (tests/fixtures/workday.json), and
 // of a made-up day on Claude, three setups with the refreshes that Pi sends by itself (tests/workday-claude.ts), once
 // with those refreshes named in the record and once not. Its sums are held to the record's own totals, and its words to
-// its markdown version, its drawing and its readout.
+// its markdown version, its drawing and its readout. What it says beside the result through Provimux is held to what a
+// run's page and the list of all runs say there.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { htmlToMarkdown } from "../src/core/markdown.ts";
+import { MARK } from "../src/core/page-shell.ts";
+import { renderPage, type BuiltPage } from "../src/core/pages.ts";
 import { cents, minutesText, readDay, remainder, sentUsd, sum, type Day, type Setup } from "../src/core/workday-day.ts";
 import { newestRun, readout, workdayHtml } from "../src/core/workday-page.ts";
 import { describe as inWords, timelineHtml } from "../src/core/workday-timeline.ts";
 import { WORKDAY, WORKDAY_METHOD, WORKDAY_RUNS, workdayRunHref, workdayRunHtml, type WorkdayNames } from "../src/core/workday-view.ts";
-import { WorkdayRunSchema, type WorkdayBenchmark, type WorkdayFile, type WorkdayRun } from "../src/core/workday.ts";
+import { workdayPublication, WorkdayRunSchema, type WorkdayBenchmark, type WorkdayFile, type WorkdayRun } from "../src/core/workday.ts";
 import { ROOT } from "./helpers.ts";
 import { difference, htmlText, markdownText } from "./page-text.ts";
 import { claudeDay } from "./workday-claude.ts";
@@ -69,6 +72,10 @@ function change(id: string, edit: (arm: WorkdayRun["arms"][number], run: Workday
   edit(run.arms.find((arm) => arm.id === id)!, run);
   return run;
 }
+/** Run 1's row of the index, as another run's. */
+const row = (run: string, more: Partial<WorkdayBenchmark["index"][number]> = {}): WorkdayBenchmark["index"][number] => ({ ...published.index[0]!, run, ...more });
+/** What each page says beside the result through Provimux where the cache does not live as long in both setups. */
+const CAVEAT = "The two also differ in how long the cache lives";
 /** A minute of the made-up day as its record writes it. */
 const at = (minute: number): string => new Date(Date.parse(named.run.arms[0]!.steps[0]!.sent!) + minute * 60_000).toISOString();
 const DAYS = [
@@ -249,21 +256,79 @@ describe("the comparison through Provimux", () => {
   const live = (direct: number | null, through: number | null): WorkdayRun => change("KP", (_, run) => {
     for (const [id, lifetime] of [["K", direct], ["KP", through]] as const) run.arms.find((arm) => arm.id === id)!.sessions.find(({ session }) => session === "main")!.lifetime_s = lifetime;
   });
-  /** What stands beside the result: under the table of the benchmark's page, and over the checks of the run's own. */
-  const beside = (run: WorkdayRun): string[] => [section(pageOf(run), "cost", "limits"), section(workdayRunHtml(run, scenario, names), "provimux", "not-run")].map(words);
+  /** The page of all runs as the build makes it, from an API that has these runs and, but for `without`, their records. */
+  const listOf = async (runs: readonly WorkdayRun[], without?: string): Promise<BuiltPage> => {
+    const index = runs.map((run) => row(run.id, { counts: run.counts, latest: run.counts, through_provimux_holds: run.through_provimux?.holds ?? null, caveats: run.caveats.length }));
+    const answers = new Map<string, unknown>([
+      ["/api/v1/meta", { generated_at: "2026-12-31T20:00:00Z", stale_after_days: 30, provider_docs: [], upstream: { fetched_at: "2026-12-31T20:00:00Z" }, pi: { snapshot: null } }],
+      ["/api/v1/facets", { providers: [] }],
+      ["/api/v1/benchmarks/working-day", workdayPublication({ ...published, index }, { fetched_at: null }).benchmark],
+      ...runs.filter((run) => run.id !== without).map((run) => [`/api/v1/benchmarks/working-day/runs/${run.id}`, run] as const),
+    ]);
+    return renderPage(WORKDAY_RUNS, {
+      api: async (path) => (answers.has(path) ? new Response(JSON.stringify({ data: answers.get(path) })) : new Response("{}", { status: 404 })),
+      shell: async () => new Response(`<html><head><title>${MARK.title}</title></head><body><main>${MARK.html}</main></body></html>`),
+      site: "https://providers.dev", now: () => new Date("2026-12-31T21:00:00Z"),
+    });
+  };
+  /** What the list says of its newest runs, on their cards. */
+  const cardsOf = ({ html }: BuiltPage): string => words(section(html, "latest", "runs"));
+  /**
+   * What stands beside the result: under the table of the benchmark's page, over the checks of the run's own, and on the
+   * run's card in the list of all runs. The caveat is there once, right after the result, or not at all.
+   */
+  const expectBeside = async (run: WorkdayRun, caveat = ""): Promise<void> => {
+    const page = words(section(pageOf(run), "cost", "limits"));
+    const checks = words(section(workdayRunHtml(run, scenario, names), "provimux", "not-run"));
+    const card = cardsOf(await listOf([run]));
+    const next = caveat && `${caveat} `;
+    expect(page).toContain(`by which two runs of one setup may differ${caveat ? `. ${caveat}` : ""}`);
+    expect(checks).toContain(`KP through the gateway. ${next}Three checks`);
+    expect(card).toContain(`Through Provimux, no worse than direct: ${run.through_provimux!.holds ? "holds" : "does not hold"}. ${next}The run, with its timeline`);
+    for (const text of [page, checks, card]) expect(count(text, CAVEAT)).toBe(caveat ? 1 : 0);
+  };
 
-  it.each([[300, 3600, "from 5 minutes to 1 hour"], [3600, 300, "from 1 hour to 5 minutes"], [1800, 86_400, "from 30 minutes to 24 hours"]])("says beside its result that the cache lives for another time too: %d s directly, %d s through the gateway", (direct, through, change) => {
-    const caveat = `Going through Provimux also changed how long the cache lives, ${change}, so this comparison does not show the effect of the gateway alone.`;
-    const [page, checks] = beside(live(direct, through)) as [string, string];
-    expect(page).toContain(`by which two runs of one setup may differ. ${caveat}`);
-    expect(checks).toContain(`KP through the gateway. ${caveat} Three checks`);
+  it.each([[300, 3600, "5 minutes directly, 1 hour through Provimux"], [3600, 300, "1 hour directly, 5 minutes through Provimux"], [1800, 86_400, "30 minutes directly, 24 hours through Provimux"]])("says beside its result, on each page that gives it, that the cache lives for another time too: %d s directly, %d s through the gateway", async (direct, through, lifetimes) => {
+    await expectBeside(live(direct, through), `${CAVEAT}: ${lifetimes}. So this comparison does not show the effect of the gateway alone.`);
   });
 
-  it("says nothing of the cache where it lives as long in both, or where a lifetime is not known", () => {
-    for (const run of [live(300, 300), live(null, 3600), live(300, null), RUN_1]) for (const text of beside(run)) {
-      expect(text.length).toBeGreaterThan(200);
-      expect(text).not.toContain("Going through Provimux");
+  it("says nothing of the cache where it lives as long in both, or where a lifetime is not known", async () => {
+    for (const run of [live(300, 300), live(1800, 1800), live(null, 3600), live(300, null), live(null, null), RUN_1]) await expectBeside(run);
+  });
+
+  it("goes by the main session, wherever its record stands and also where the second one runs on the same model", async () => {
+    // The second session keeps 5 minutes directly and 1 hour through the gateway.
+    const run = live(1800, 86_400);
+    run.models.side = run.models.main;
+    for (const { sessions } of run.arms) {
+      for (const session of sessions) session.model = run.models.main;
+      sessions.reverse();
     }
+    await expectBeside(run, `${CAVEAT}: 30 minutes directly, 24 hours through Provimux. So this comparison does not show the effect of the gateway alone.`);
+  });
+
+  it("is on the card of its own run only, in the page as in its markdown version", async () => {
+    const list = await listOf([live(300, 3600), RUN_1]);
+    const [claude, gpt] = list.html.split('<article class="wd-card">').slice(1).map(words) as [string, string];
+    expect(claude).toContain(`no worse than direct: holds. ${CAVEAT}: 5 minutes directly, 1 hour through Provimux.`);
+    expect(gpt).toContain("no worse than direct: does not hold. The run, with its timeline");
+    expect(difference(htmlText(list.html), markdownText(list.markdown))).toBeNull();
+  });
+
+  it("keeps the list, the card and its result where the API has no record of the run", async () => {
+    const run = live(300, 3600), list = await listOf([run, RUN_1], run.id);
+    expect(list.status).toBe(200);
+    expect(cardsOf(list)).toContain("Through Provimux, no worse than direct: holds. The run, with its timeline");
+  });
+
+  it("leaves the list to say why a run is in no comparison, and only of such a run", async () => {
+    const left = { ...live(300, 3600), id: "2026-12-30-made-up-in-no-comparison", counts: false };
+    const { html } = await listOf([named.run, left]);
+    const rows = html.slice(html.indexOf('id="runs"')).split("<tr>").filter((one) => one.includes('<th scope="row"'));
+    expect(rows.map((one) => one.includes(`href="${workdayRunHref(left.id)}"`))).toEqual([false, true]);
+    expect(rows.map((one) => words(one).includes("Why it is in no comparison Nobody ran this day."))).toEqual([false, true]);
+    expect(rows.map((one) => words(one).includes("1 caveat"))).toEqual([true, true]);
+    expect(count(html, '<article class="wd-card">')).toBe(1);
   });
 });
 
@@ -383,7 +448,7 @@ describe("a day that did not go by the script", () => {
     expect(setup.costs[0]).not.toBeNull();
     expect(text).toContain("Partial");
     expect(text).toContain("Not compared Not asked");
-    expect(text).not.toContain("Going through Provimux");
+    expect(text).not.toContain(CAVEAT);
     expect(text).toContain("not reached");
     expect(text.slice(0, text.indexOf("Why the breaks matter"))).not.toContain("through Provimux");
     expect(readout(day).messages.at(-1)!.costs.map((cost) => cost === null)).toEqual([false, false, true]);
@@ -420,7 +485,6 @@ describe("a day at other prices", () => {
 });
 
 describe("the run the page shows", () => {
-  const row = (run: string, more: Partial<WorkdayBenchmark["index"][number]> = {}): WorkdayBenchmark["index"][number] => ({ ...published.index[0]!, run, ...more });
   const index = (...rows: WorkdayBenchmark["index"]): WorkdayBenchmark => ({ index: rows }) as unknown as WorkdayBenchmark;
 
   it("is the newest one that counts and has a baseline, whatever its model and route", () => {

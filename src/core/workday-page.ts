@@ -4,7 +4,7 @@
 import { dayText, escapeHtml as e, plural } from "./format.ts";
 import { cents, lifetimeName, minutesInWords, minutesText, readDay, refreshes, remainder, sentUsd, sum, thousands, type Day, type Loss, type Pause, type Sent, type Setup } from "./workday-day.ts";
 import { breakIcon, timelineHtml } from "./workday-timeline.ts";
-import { lifetimeWords, modelName, routeWords, WORKDAY_METHOD, WORKDAY_RUNS, workdayRunHref, type WorkdayNames } from "./workday-view.ts";
+import { lifetimeCaveat, modelName, routeWords, WORKDAY_METHOD, WORKDAY_RUNS, workdayRunHref, type WorkdayNames } from "./workday-view.ts";
 import type { WorkdayBenchmark, WorkdayRun, WorkdayScenario } from "./workday.ts";
 
 /** The run the page shows: the newest that counts, so one with a baseline that ran whole. Null while there is none. */
@@ -259,7 +259,7 @@ function costSection(day: Day, run: WorkdayRun): string {
   const longer = longestLife(day);
   const notes = [
     e(verdict(day)),
-    e(lifetimeWords(run)),
+    e(lifetimeCaveat(run)),
     longer === null || sentAgain(day, longer) === sentAgain(day, day.life!) ? "" : e(`A ${lifetimeName(longer)} cache costs more to write, which is part of the normal cost with ${list(day.setups.filter((setup) => setup.lifetime === longer).map(inWords))}.`),
     day.missing.length ? `Planned as well, but not run: ${e(list(day.missing.map((name) => name.replace(/^The /, "the "))))} (<a href="${e(workdayRunHref(run.id))}#not-run">why</a>).` : "",
   ].filter(Boolean).join(" ");

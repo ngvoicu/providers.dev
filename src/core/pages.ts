@@ -309,13 +309,14 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         view = { ...about, ...hidden, html: workdayHtml(run && scenario && { run, scenario }, names, benchmark.index.length), canonical: WORKDAY, ld: catalogPage(absolute(WORKDAY), about) };
       } else if (path === WORKDAY_RUNS.slice(0, -1)) {
         const benchmark = await one<WorkdayBenchmark>("/api/v1/benchmarks/working-day");
-        // A run that is in no comparison says why on the list: its own record's caveats and what did not run.
-        const [names, notCounted] = await Promise.all([
+        // Each run's own record too, for what its row does not have: how long the caches lived, and why a run is in no
+        // comparison. A run without one keeps its row and its card, which then say neither.
+        const [names, records] = await Promise.all([
           workdayNames(benchmark.index.map((row) => `${row.provider}/${row.model}`)),
-          Promise.all(benchmark.index.filter((row) => !row.counts).map(async (row) => [row.run, await one<WorkdayRun>(`/api/v1/benchmarks/working-day/runs/${encodeURIComponent(row.run)}`)] as const)),
+          Promise.all(benchmark.index.map(async ({ run }) => [run, await maybe<WorkdayRun>(`/api/v1/benchmarks/working-day/runs/${encodeURIComponent(run)}`)] as const)),
         ]);
         const about = workdayRunsMeta(benchmark);
-        view = { ...about, ...hidden, html: workdayRunsHtml(benchmark, names, new Map(notCounted)), canonical: WORKDAY_RUNS, ld: catalogPage(absolute(WORKDAY_RUNS), about, { type: "CollectionPage", crumbs: workdayCrumbs(["All runs", WORKDAY_RUNS]) }) };
+        view = { ...about, ...hidden, html: workdayRunsHtml(benchmark, names, new Map(records)), canonical: WORKDAY_RUNS, ld: catalogPage(absolute(WORKDAY_RUNS), about, { type: "CollectionPage", crumbs: workdayCrumbs(["All runs", WORKDAY_RUNS]) }) };
       } else if (path === WORKDAY_METHOD.slice(0, -1)) {
         const [document, benchmark] = await Promise.all([one<Documentation>(`/api/v1/docs/${WORKDAY_DOCUMENT}`), one<WorkdayBenchmark>("/api/v1/benchmarks/working-day")]);
         const [names, ...scenarios] = await Promise.all([
