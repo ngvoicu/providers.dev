@@ -494,12 +494,27 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
     "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
+    "system_updates": true,
+    "effort_updates": true,
     "tools": {
      "supported": true
     },
@@ -511,7 +526,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -520,12 +539,30 @@
       "price": 10,
       "cache": {
        "read": 0.25,
-       "write": 12.5
+       "write": {
+        "5m": 12.5,
+        "1h": 20
+       }
       }
      },
      "output": {
       "price": 50
      }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     }
+    ],
+    "web_search": {
+     "price": 10
     }
    },
    "modalities": {
@@ -549,12 +586,20 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
         "none"
        ],
-       "updates": [],
+       "strict": true,
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
+       "search": true,
        "async": false
       }
      }
@@ -564,6 +609,157 @@
    "knowledge": "2026-06",
    "last_updated": "2026-09-01",
    "recommended_api": "messages"
+  },
+  "anthropic/claude-fable-5-2": {
+   "id": "anthropic/claude-fable-5-2",
+   "name": "Claude Fable 5.2",
+   "description": "Claude model for demanding reasoning and long-horizon agentic work",
+   "type": "chat",
+   "family": "claude-fable",
+   "canonical_id": "anthropic/claude-fable-5-2",
+   "release_date": "2026-11-09",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": true,
+    "service_tier": [
+     "fast"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 8,
+      "cache": {
+       "read": 0.2,
+       "write": {
+        "5m": 10,
+        "1h": 16
+       }
+      }
+     },
+     "output": {
+      "price": 40
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "fast"
+       }
+      },
+      "factor": {
+       "text": 2
+      }
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     }
+    ],
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://api.aixy-gateway.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "strict": true,
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
+       "search": true,
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-06",
+   "last_updated": "2026-11-09",
+   "recommended_api": "messages",
+   "experimental": {
+    "modes": {
+     "fast": {
+      "body": {
+       "speed": "fast"
+      }
+     }
+    }
+   }
   },
   "anthropic/claude-haiku-5-5": {
    "id": "anthropic/claude-haiku-5-5",
@@ -578,12 +774,27 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
     "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
+    "system_updates": true,
+    "effort_updates": true,
     "tools": {
      "supported": true
     },
@@ -596,7 +807,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -605,7 +820,10 @@
       "price": 0.1,
       "cache": {
        "read": 0.01,
-       "write": 0.125
+       "write": {
+        "5m": 0.125,
+        "1h": 0.2
+       }
       },
       "overrides": [
        {
@@ -617,7 +835,10 @@
         "price": 0.5,
         "cache": {
          "read": 0.05,
-         "write": 0.625
+         "write": {
+          "5m": 0.625,
+          "1h": 1
+         }
         }
        }
       ]
@@ -635,6 +856,21 @@
        }
       ]
      }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     }
+    ],
+    "web_search": {
+     "price": 10
     }
    },
    "modalities": {
@@ -658,8 +894,22 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
-       "updates": [],
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "strict": true,
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
+       "search": true,
        "async": false
       }
      }
@@ -683,12 +933,30 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
     "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
+    "system_updates": true,
+    "effort_updates": true,
+    "service_tier": [
+     "fast"
+    ],
     "tools": {
      "supported": true
     },
@@ -700,7 +968,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -709,12 +981,40 @@
       "price": 4,
       "cache": {
        "read": 0.2,
-       "write": 5
+       "write": {
+        "5m": 5,
+        "1h": 8
+       }
       }
      },
      "output": {
       "price": 20
      }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "fast"
+       }
+      },
+      "factor": {
+       "text": 2
+      }
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     }
+    ],
+    "web_search": {
+     "price": 10
     }
    },
    "modalities": {
@@ -738,12 +1038,20 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
         "none"
        ],
-       "updates": [],
+       "strict": true,
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
+       "search": true,
        "async": false
       }
      }
@@ -752,7 +1060,16 @@
    "open_weights": false,
    "knowledge": "2026-06",
    "last_updated": "2026-09-22",
-   "recommended_api": "messages"
+   "recommended_api": "messages",
+   "experimental": {
+    "modes": {
+     "fast": {
+      "body": {
+       "speed": "fast"
+      }
+     }
+    }
+   }
   },
   "anthropic/claude-sonnet-5-5": {
    "id": "anthropic/claude-sonnet-5-5",
@@ -767,12 +1084,27 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
     "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
+    "system_updates": true,
+    "effort_updates": true,
     "tools": {
      "supported": true
     },
@@ -784,7 +1116,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -793,12 +1129,30 @@
       "price": 2,
       "cache": {
        "read": 0.1,
-       "write": 2.5
+       "write": {
+        "5m": 2.5,
+        "1h": 4
+       }
       }
      },
      "output": {
       "price": 10
      }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     }
+    ],
+    "web_search": {
+     "price": 10
     }
    },
    "modalities": {
@@ -822,12 +1176,20 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
         "none"
        ],
-       "updates": [],
+       "strict": true,
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
+       "search": true,
        "async": false
       }
      }

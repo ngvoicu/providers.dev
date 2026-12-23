@@ -71,7 +71,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -133,7 +133,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -207,7 +207,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -265,7 +265,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      }
     }
    },
@@ -329,7 +329,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -404,7 +404,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -478,7 +478,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -557,7 +557,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -631,7 +631,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -711,7 +711,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -791,7 +791,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -869,7 +869,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -948,7 +948,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -1053,7 +1053,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -1158,7 +1158,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -1245,7 +1245,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -1332,7 +1332,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -1418,7 +1418,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -1470,7 +1470,7 @@
     "embeddings": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      }
     }
    },
@@ -1523,7 +1523,7 @@
     "embeddings": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      }
     }
    },
@@ -1594,7 +1594,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -1671,7 +1671,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -1748,7 +1748,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -1826,7 +1826,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -1905,7 +1905,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -1984,7 +1984,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -2087,7 +2087,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -2190,7 +2190,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -2293,7 +2293,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -2359,7 +2359,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -2426,7 +2426,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -2492,7 +2492,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -2553,7 +2553,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -2604,7 +2604,7 @@
     "embeddings": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      }
     }
    },
@@ -2663,7 +2663,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -2728,7 +2728,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -2781,7 +2781,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -2846,7 +2846,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -2916,7 +2916,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      },
      "capabilities": {
       "tools": {
@@ -2977,7 +2977,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      }
     }
    },
@@ -3040,7 +3040,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      }
     }
    },
@@ -3100,7 +3100,7 @@
     "chat-completions": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      }
     }
    },
@@ -3156,7 +3156,7 @@
     "embeddings": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      }
     }
    },
@@ -3211,7 +3211,7 @@
     "embeddings": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      }
     }
    },
@@ -3256,7 +3256,7 @@
     "embeddings": {
      "base_url": "${AICORE_DEPLOYMENT_URL}",
      "sdk": {
-      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+      "aisdk": "@jerome-benoit/sap-ai-provider"
      }
     }
    },
