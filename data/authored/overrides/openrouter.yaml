@@ -151,17 +151,17 @@ rules:
         default: { value: "5m" }
         conditions: []
         evidence: *retention
-  # ---- OpenAI's 12-hour cache at OpenRouter (GPT-5.6 and later). models.dev lists only the 30-minute lifetime and
-  # one cache-write price for these entries; OpenRouter's caching guide documents a 12-hour lifetime too, asked for
+  # ---- OpenAI's 12-hour cache option at OpenRouter (GPT-5.6 and later). models.dev lists only the 30-minute lifetime
+  # and one cache-write price for these entries; OpenRouter's caching guide also documents a 12-hour option asked for
   # with prompt_cache_options.ttl (or prompt_cache_breakpoint.ttl), with cache writes charged at 2.5 times the input
   # price, and 30-minute writes at 1.25 times. The write prices below are those factors applied to each entry's own
   # input price, in the base rate and in the tier above 272,000 tokens (2.5 x $1 = $2.50 for Terra, and so on); the
-  # rest of each price stays as models.dev has it. The -pro entries are left alone: models.dev states no caching for
-  # them, and OpenRouter's guide does not name them.
+  # rest of each price stays as models.dev has it. capabilities.cache.explicit.ttl stays at models.dev's ["30m"] and
+  # the "12h" retention option omits retention_s so providers.dev does not claim an unmeasured 12-hour lifetime when
+  # fallback hosts may keep a cache for only 30 minutes. The -pro entries are left alone: models.dev states no caching
+  # for them, and OpenRouter's guide does not name them.
   - models: [openai/gpt-6.1-terra]
     set:
-      capabilities:
-        cache: { explicit: { ttl: ["30m", "12h"] } }
       cost:
         text:
           input:
@@ -169,9 +169,9 @@ rules:
             overrides:
               - { when: { context: { gt: 272000 } }, price: 2, cache: { read: 0.1, write: { "30m": 2.5, "12h": 5 } } }
     reason: &or12h >-
-      OpenRouter's prompt caching guide documents a 12-hour cache lifetime for OpenAI models from GPT-5.6 on, beside
-      the 30-minute default, and prices cache writes at 2.5 times the input price for 12 hours and 1.25 times for 30
-      minutes. models.dev lists the 30-minute lifetime and its write price only.
+      OpenRouter's prompt caching guide documents a 12-hour option for OpenAI models from GPT-5.6 on, beside the
+      30-minute default, and prices cache writes at 2.5 times the input price for 12 hours and 1.25 times for 30
+      minutes. models.dev lists the 30-minute write price only.
     evidence: &or12hsource
       - kind: documented
         url: https://openrouter.ai/docs/guides/best-practices/prompt-caching#explicit-prompt-caching
@@ -182,10 +182,21 @@ rules:
           the original input pricing"; "Cache reads: charged at the model's discounted cache read rate, same as
           automatic caching, regardless of TTL". "Cached prefixes have a minimum 30-minute TTL by default, or 12
           hours with "ttl": "12h"." "OpenAI explicit prompt caching is only supported by OpenAI GPT-5.6 and newer."
+      - &or12hdocs20261223
+        kind: documented
+        url: https://openrouter.ai/docs/guides/best-practices/prompt-caching
+        date: "2026-12-23"
+        note: >-
+          Provider Sticky Routing: "Sticky sessions expire after 60 minutes of inactivity. Each successful request
+          resets the timer." OpenAI, Explicit prompt caching: "12h requests prefer OpenAI and Azure. When a fallback
+          provider that only supports 30 minutes (such as Amazon Bedrock or Google Vertex) serves a 12h request, the
+          request still succeeds and the response includes a warnings entry saying the 12h setting was not applied;
+          any caching uses the provider's shorter default TTL." "Tokens written with a 12-hour TTL are billed at the
+          12-hour cache-write rate; the rest of the write is billed at the 30-minute rate. Both are included in
+          cache_write_tokens in the response usage, and cache_write_tokens_details splits that total into
+          ttl_12h_tokens and ttl_30m_tokens so you can see which TTL each write actually got."
   - models: [openai/gpt-6.2-sol]
     set:
-      capabilities:
-        cache: { explicit: { ttl: ["30m", "12h"] } }
       cost:
         text:
           input:
@@ -196,8 +207,6 @@ rules:
     evidence: *or12hsource
   - models: [openai/gpt-6.2-astra]
     set:
-      capabilities:
-        cache: { explicit: { ttl: ["30m", "12h"] } }
       cost:
         text:
           input:
@@ -206,11 +215,12 @@ rules:
               - { when: { context: { gt: 272000 } }, price: 16, cache: { read: 0.8, write: { "30m": 20, "12h": 40 } } }
     reason: *or12h
     evidence: *or12hsource
-  # What a request sends to ask for the 12-hour lifetime of an OpenAI model at OpenRouter. It applies to every entry
-  # here that documents both lifetimes for explicit caching: the three above. Each option names the request-level
-  # field it sets (`settings`) and the endpoints it holds for (`when`): the Chat Completions and the Responses API.
-  - select: { cache_mode: explicit, cache_ttl: ["30m", "12h"] }
-    reason: OpenRouter's prompt caching guide names the fields that set the minimum cache lifetime of an OpenAI model, and their two values.
+  # What a request sends to ask for the 30-minute or 12-hour option of these three OpenAI models at OpenRouter. Each
+  # option names the request-level field it sets (`settings`) and the endpoints it holds for (`when`): the Chat
+  # Completions and the Responses API. The "12h" option omits `retention_s` because fallback hosts may keep the cache
+  # for only 30 minutes and 12-hour retention has not been measured at OpenRouter.
+  - select: { models: [openai/gpt-6.1-terra, openai/gpt-6.2-sol, openai/gpt-6.2-astra] }
+    reason: OpenRouter's prompt caching guide names the fields that ask for the 30-minute or 12-hour cache option on these OpenAI models, and their two values.
     evidence: &or12hcontrol
       - kind: documented
         url: https://openrouter.ai/docs/guides/best-practices/prompt-caching#explicit-prompt-caching
@@ -230,6 +240,7 @@ rules:
           default, or 12 hours with "ttl": "12h"." "Explicit prompt caching works on both the Chat Completions and
           Responses APIs". "TTLs are not translated — ... a prompt_cache_breakpoint ttl is dropped toward Anthropic or
           Google, and the request-level prompt_cache_options stays OpenAI-only."
+      - *or12hdocs20261223
     request_controls:
       - id: cache.retention
         support: supported
@@ -244,13 +255,24 @@ rules:
               - { location: body, path: /prompt_cache_options/ttl, scope: request, value: "30m" }
             when: &orOpenaiFormats { kind: predicate, field: request.endpoint, op: in, value: [/api/v1/chat/completions, /api/v1/responses] }
           - value: "12h"
-            attributes: { retention_s: 43200, profile: long }
+            attributes: { profile: long }
             settings:
               - { location: body, path: /prompt_cache_options/ttl, scope: request, value: "12h" }
             when: *orOpenaiFormats
         default: { value: "30m" }
         conditions: []
         evidence: *or12hcontrol
+  - models: [openai/gpt-6.1-terra, openai/gpt-6.2-sol, openai/gpt-6.2-astra]
+    unknown:
+      cache_long:
+        kind: not_evaluated
+        text: "OpenRouter documents a 12-hour option and sends such requests to OpenAI or Azure first. If another host answers, the cache may last only 30 minutes, and the response carries a warning. We have not measured the 12 hours."
+    reason: >-
+      OpenRouter documents a 12-hour option that prefers OpenAI and Azure, falls back to 30-minute hosts with a
+      warning, and expires sticky sessions after 60 minutes of inactivity; providers.dev has not measured 12-hour
+      retention at OpenRouter.
+    evidence:
+      - *or12hdocs20261223
   # ---- Release date of GPT-Image-2.6 Flare and Sunburst: OpenAI's changelog dates their release November 4, 2026;
   # models.dev gives 2026-10-28. The lab's date is the release date at every provider that serves the model.
   - models: [openai/gpt-image-2.6-flare, openai/gpt-image-2.6-sunburst]
