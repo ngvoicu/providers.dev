@@ -10,8 +10,8 @@ import { htmlToMarkdown } from "../src/core/markdown.ts";
 import { cents, minutesText, readDay, remainder, sentUsd, sum, type Day, type Setup } from "../src/core/workday-day.ts";
 import { newestRun, readout, workdayHtml } from "../src/core/workday-page.ts";
 import { describe as inWords, timelineHtml } from "../src/core/workday-timeline.ts";
-import { WORKDAY, WORKDAY_METHOD, WORKDAY_RUNS, workdayRunHref, type WorkdayNames } from "../src/core/workday-view.ts";
-import type { WorkdayBenchmark, WorkdayFile, WorkdayRun } from "../src/core/workday.ts";
+import { WORKDAY, WORKDAY_METHOD, WORKDAY_RUNS, workdayRunHref, workdayRunHtml, type WorkdayNames } from "../src/core/workday-view.ts";
+import { WorkdayRunSchema, type WorkdayBenchmark, type WorkdayFile, type WorkdayRun } from "../src/core/workday.ts";
 import { ROOT } from "./helpers.ts";
 import { difference, htmlText, markdownText } from "./page-text.ts";
 import { claudeDay } from "./workday-claude.ts";
@@ -69,6 +69,8 @@ function change(id: string, edit: (arm: WorkdayRun["arms"][number], run: Workday
   edit(run.arms.find((arm) => arm.id === id)!, run);
   return run;
 }
+/** A minute of the made-up day as its record writes it. */
+const at = (minute: number): string => new Date(Date.parse(named.run.arms[0]!.steps[0]!.sent!) + minute * 60_000).toISOString();
 const DAYS = [
   // The record's own word for each break: a miss, or for a conversation compacted in the break and then left alone, a rewrite.
   { what: "run 1, four setups on GPT", run: RUN_1, lost: { A: ["b4-01", "b6-01"], N: ["b4-01", "b6-01"], K: [], KP: ["b4-01", "b6-01", "r-end-1"] } as Record<string, string[]> },
@@ -242,10 +244,67 @@ describe("what the page says of a day on Claude", () => {
   });
 });
 
-describe("a day that did not go by the script", () => {
-  /** A minute of the day as the record writes it. */
-  const at = (minute: number): string => new Date(Date.parse(named.run.arms[0]!.steps[0]!.sent!) + minute * 60_000).toISOString();
+describe("the comparison through Provimux", () => {
+  /** The made-up day with other lifetimes, in seconds, for the main session's cache without the gateway and through it. The second session keeps its own. */
+  const live = (direct: number | null, through: number | null): WorkdayRun => change("KP", (_, run) => {
+    for (const [id, lifetime] of [["K", direct], ["KP", through]] as const) run.arms.find((arm) => arm.id === id)!.sessions.find(({ session }) => session === "main")!.lifetime_s = lifetime;
+  });
+  /** What stands beside the result: under the table of the benchmark's page, and over the checks of the run's own. */
+  const beside = (run: WorkdayRun): string[] => [section(pageOf(run), "cost", "limits"), section(workdayRunHtml(run, scenario, names), "provimux", "not-run")].map(words);
 
+  it.each([[300, 3600, "from 5 minutes to 1 hour"], [3600, 300, "from 1 hour to 5 minutes"], [1800, 86_400, "from 30 minutes to 24 hours"]])("says beside its result that the cache lives for another time too: %d s directly, %d s through the gateway", (direct, through, change) => {
+    const caveat = `Going through Provimux also changed how long the cache lives, ${change}, so this comparison does not show the effect of the gateway alone.`;
+    const [page, checks] = beside(live(direct, through)) as [string, string];
+    expect(page).toContain(`by which two runs of one setup may differ. ${caveat}`);
+    expect(checks).toContain(`KP through the gateway. ${caveat} Three checks`);
+  });
+
+  it("says nothing of the cache where it lives as long in both, or where a lifetime is not known", () => {
+    for (const run of [live(300, 300), live(null, 3600), live(300, null), RUN_1]) for (const text of beside(run)) {
+      expect(text.length).toBeGreaterThan(200);
+      expect(text).not.toContain("Going through Provimux");
+    }
+  });
+});
+
+describe("Pi's own refreshes in the record", () => {
+  it("are keep-warm requests by the client, with a trigger or without; under any other name the record is refused whole", () => {
+    const { events } = named.run.arms[0]!;
+    expect(new Set(events.map(({ kind, by }) => `${kind} by the ${by}`))).toEqual(new Set(["keep-warm by the client"]));
+    expect(read(named.run).setups[0]!.refreshes).toHaveLength(events.length);
+    const bare = change("A", (arm) => { for (const event of arm.events) event.trigger = null; });
+    expect(WorkdayRunSchema.safeParse(bare).success).toBe(true);
+    expect(pageOf(bare)).toBe(pageOf(named.run));
+    for (const other of [{ kind: "cache_warm" }, { by: "pi" }, { warming: "warm" }]) {
+      const run = change("A", (arm) => Object.assign(arm.events[0]!, other));
+      expect(WorkdayRunSchema.safeParse(run).success, JSON.stringify(other)).toBe(false);
+    }
+  });
+
+  it("are counted with pi-cache-keeper's where one setup has both, and named apart on the run's page", () => {
+    // Pi refreshes once while b2-09 is being answered, and once in the second session.
+    const run = change("K", (arm) => {
+      for (const [session, minute, usd] of [["main", 170.2, 0.02], ["side", 400, 0.002]] as const) {
+        const event = { ...arm.events[0]!, at: at(minute), session, by: "client" as const, trigger: null, usd };
+        arm.events.push(event);
+        arm.steps.filter((step) => step.sent! <= event.at).at(-1)!.idle_usd += usd;
+        for (const total of ["usd", "keep_warm_usd"] as const) arm.totals![total] += usd;
+        arm.totals!.keep_warm_count++;
+      }
+    });
+    const day = read(run), m = day.messages.findIndex((message) => message.steps[0] === "b2-09");
+    const [before, after] = [read(named.run), day].map((one) => one.setups.find((setup) => setup.id === "K")!) as [Setup, Setup];
+    expect(after.refreshes.length).toBe(before.refreshes.length + 1);
+    expect(after.costs[m]!.during.refreshes).toEqual({ count: 1, usd: 0.02 });
+    expect(after.parts.refreshes - before.parts.refreshes).toBeCloseTo(0.022, 6);
+    expect([after.parts.normal, after.parts.extra, after.parts.unnamed].map((usd) => usd.toFixed(4))).toEqual([before.parts.normal, before.parts.extra, before.parts.unnamed].map((usd) => usd.toFixed(4)));
+    expect(accounted(after)).toBeCloseTo(after.usd, 4);
+    const sent = words(section(workdayRunHtml(run, scenario, names), "idle", "recall"));
+    for (const [who, count] of [["client", named.run.arms[0]!.events.length + 2], ["extension", run.arms.flatMap((arm) => arm.events).filter((event) => event.by === "extension").length]] as const) expect(sent.split(`by the ${who}`).length - 1, who).toBe(count);
+  });
+});
+
+describe("a day that did not go by the script", () => {
   it("does not charge a message for a refresh that came too late, in a pause or while the message ran", () => {
     const run = change("K", (arm) => {
       // The first refresh at lunch finds the cache gone and writes it again. So does one in the middle of an answer.
@@ -324,6 +383,7 @@ describe("a day that did not go by the script", () => {
     expect(setup.costs[0]).not.toBeNull();
     expect(text).toContain("Partial");
     expect(text).toContain("Not compared Not asked");
+    expect(text).not.toContain("Going through Provimux");
     expect(text).toContain("not reached");
     expect(text.slice(0, text.indexOf("Why the breaks matter"))).not.toContain("through Provimux");
     expect(readout(day).messages.at(-1)!.costs.map((cost) => cost === null)).toEqual([false, false, true]);

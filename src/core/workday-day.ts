@@ -5,6 +5,7 @@
 // The run's record has the steps, the requests a setup sent by itself and the cache misses, each with its time and its
 // dollars. This sets the three side by side, and is the one place where the site adds up a run's numbers. A total, a
 // difference, a verdict and a cache's lifetime are the record's own.
+import { plural } from "./format.ts";
 import { setupName, type WorkdayRun, type WorkdayScenario } from "./workday.ts";
 
 type Arm = WorkdayRun["arms"][number];
@@ -316,5 +317,7 @@ export const thousands = (tokens: number): string => `${Math.round(tokens / 1000
 export const refreshes = (count: number): string => `${count} ${count === 1 ? "refresh" : "refreshes"}`;
 /** 21 min, 1 h, 2 h 16 min */
 export const minutesText = (minutes: number): string => (minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ""}`);
+/** The same in a sentence: 21 minutes, 1 hour, 136 minutes */
+export const minutesInWords = (minutes: number): string => (minutes % 60 ? plural(minutes, "minute") : plural(minutes / 60, "hour"));
 /** What a cache is called by its lifetime: 5-minute, 1-hour */
 export const lifetimeName = (minutes: number): string => (minutes < 60 ? `${Math.round(minutes)}-minute` : `${Math.round(minutes / 60)}-hour`);

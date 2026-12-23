@@ -8,7 +8,7 @@
 // takes its parent's colour and a dashed line; an arm through Provimux is dashed too). Amber is kept for a cold cache.
 import { dayText, duration, entryHref, escapeHtml as e, exact, plural } from "./format.ts";
 import type { Documentation } from "./resources.ts";
-import { minutesText } from "./workday-day.ts";
+import { minutesInWords, minutesText } from "./workday-day.ts";
 import { setupName, WORKDAY_FILES, type WorkdayBenchmark, type WorkdayRun, type WorkdayScenario } from "./workday.ts";
 
 /** The benchmark's addresses. */
@@ -107,6 +107,17 @@ export function modelName(names: WorkdayNames, provider: string, model: string):
 const providerName = (names: WorkdayNames, id: string): string => names.providers.get(id) ?? id;
 export const routeWords = (names: WorkdayNames, row: { provider: string; route_kind: Row["route_kind"] }): string => `${e(providerName(names, row.provider))}, ${ROUTE_KIND[row.route_kind]}`;
 
+/**
+ * What stands beside a result of the comparison through Provimux where the main session's cache does not live as long in
+ * both setups: the gateway is then not all that differs. Nothing where it does, or where a lifetime is not known.
+ */
+export function lifetimeWords({ arms, models, through_provimux: check }: WorkdayRun): string {
+  const lifetime = (id: string | undefined): number | null => arms.find((arm) => arm.id === id)?.sessions.find((session) => session.model === models.main)?.lifetime_s ?? null;
+  const [direct, through] = [lifetime(check?.against), lifetime(check?.arm)];
+  if (!direct || !through || direct === through) return "";
+  return `Going through Provimux also changed how long the cache lives, from ${minutesInWords(direct / 60)} to ${minutesInWords(through / 60)}, so this comparison does not show the effect of the gateway alone.`;
+}
+
 /** A bar as long as `value` is of `most`. A drawing: the number stands beside it. */
 const bar = (value: number, most: number): string => `<span class="wd-bar" aria-hidden="true"><i style="width:${most > 0 ? Math.max(0, (value / most) * 100).toFixed(2) : "0"}%"></i></span>`;
 
@@ -182,7 +193,8 @@ export function workdayRunsHtml(benchmark: WorkdayBenchmark, names: WorkdayNames
   }).join("");
   return `${head}
   <section><h2 id="latest">The newest run per model and route</h2>
-    ${latest.length ? `<div class="wd-cards">${latest.map((row) => latestCard(row, names, markFor(row.scenario), noise)).join("")}</div>` : '<p class="note">No run counts yet: every run so far is in no comparison. They are listed under <a href="#runs">Every run</a>, each with why.</p>'}
+    ${latest.length ? `<p class="wd-intro">"Cold after a break" counts how often a setup's cache was gone after one of the day's named breaks, like lunch, in both sessions: the main one and the short second one. <a href="${WORKDAY}">The benchmark's page</a> counts every pause, but of the main session only, so its numbers can differ.</p>
+    <div class="wd-cards">${latest.map((row) => latestCard(row, names, markFor(row.scenario), noise)).join("")}</div>` : '<p class="note">No run counts yet: every run so far is in no comparison. They are listed under <a href="#runs">Every run</a>, each with why.</p>'}
   </section>
   <section><h2 id="runs">Every run</h2>
     <p class="wd-intro">Newest first. Runs are compared only inside one scenario version: a change to what a setup is sent, or to how it is scored, starts a new one, and its totals are never set beside the old ones.</p>
@@ -350,7 +362,7 @@ function totalsSection(run: WorkdayRun, drawn: readonly Drawn[], baseline: strin
   }).join("");
   return `<section><h2 id="totals">What the day cost</h2>
     <div class="wd-tiles">${tiles}</div>
-    <p class="hint wd-under">US dollars at list prices, as providers.dev had them on the day (<a href="#prices">the prices used</a>). Two setups differ when their totals are more than ${share(run.noise.margin_pct)} apart: the margin is ${BASIS[run.noise.basis]} (<a href="${WORKDAY_METHOD}#margin">how it is made</a>). One run, one day.</p>
+    <p class="hint wd-under">US dollars at list prices, as providers.dev had them on the day (<a href="#prices">the prices used</a>). Two setups differ when their totals are more than ${share(run.noise.margin_pct)} apart: the margin is ${BASIS[run.noise.basis]} (<a href="${WORKDAY_METHOD}#margin">how it is made</a>). The breaks counted are the named ones, like lunch, in both sessions. One run, one day.</p>
   </section>`;
 }
 
@@ -530,9 +542,10 @@ function provimuxSection(run: WorkdayRun, scenario: WorkdayScenario | null, draw
   const chip = (id: string): string => { const one = drawn.find((item) => item.arm.id === id); return one ? armChip(id, one.mark) : `<b>${e(id)}</b>`; };
   const total = (id: string): string => { const usd = run.arms.find((arm) => arm.id === id)?.totals?.usd; return usd === undefined ? "" : ` ${money(usd)}`; };
   const row = (passes: boolean, title: string, text: string): string => `<li class="${passes ? "wd-pass" : "wd-fail"}"><span class="wd-check">${passes ? "Passes" : "Fails"}</span><div><strong>${title}</strong><p>${text}</p></div></li>`;
+  const caveat = lifetimeWords(run);
   const colder = check.colder_breaks.map((id) => e(scenario?.breaks.find((item) => item.id === id)?.label ?? id));
   return `<section><h2 id="provimux">Through Provimux, no worse than direct</h2>
-    <p class="wd-intro">The same setup twice: ${chip(check.against)} talks to the provider directly, ${chip(check.arm)} through the gateway. Three checks, and one word for the three.</p>
+    <p class="wd-intro">The same setup twice: ${chip(check.against)} talks to the provider directly, ${chip(check.arm)} through the gateway. ${caveat && `${e(caveat)} `}Three checks, and one word for the three.</p>
     <div class="wd-holds ${check.holds ? "wd-pass" : "wd-fail"}">
       <p class="wd-word">${check.holds ? "Holds" : "Does not hold"}</p>
       <ol>

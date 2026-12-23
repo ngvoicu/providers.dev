@@ -2,9 +2,9 @@
 // cost. Every number is the run's (workday-day.ts). The sentences are written here and choose their words by the record,
 // so the page of another day's run says what that day showed; what a run cannot show is `unproved`.
 import { dayText, escapeHtml as e, plural } from "./format.ts";
-import { cents, lifetimeName, minutesText, readDay, refreshes, remainder, sentUsd, sum, thousands, type Day, type Loss, type Pause, type Sent, type Setup } from "./workday-day.ts";
+import { cents, lifetimeName, minutesInWords, minutesText, readDay, refreshes, remainder, sentUsd, sum, thousands, type Day, type Loss, type Pause, type Sent, type Setup } from "./workday-day.ts";
 import { breakIcon, timelineHtml } from "./workday-timeline.ts";
-import { modelName, routeWords, WORKDAY_METHOD, WORKDAY_RUNS, workdayRunHref, type WorkdayNames } from "./workday-view.ts";
+import { lifetimeWords, modelName, routeWords, WORKDAY_METHOD, WORKDAY_RUNS, workdayRunHref, type WorkdayNames } from "./workday-view.ts";
 import type { WorkdayBenchmark, WorkdayRun, WorkdayScenario } from "./workday.ts";
 
 /** The run the page shows: the newest that counts, so one with a baseline that ran whole. Null while there is none. */
@@ -92,7 +92,7 @@ function refreshWords(day: Day): string {
   return [
     "A refresh repeats the last request just before the cache runs out, and the clock starts again.",
     onClaude(day) ? "Pi sends refreshes by itself on Claude, but only in a long conversation, and for 30 minutes at most." : `Pi sends refreshes by itself only on Claude, so on ${day.model} ${PLAIN} sent none.`,
-    covered ? `pi-cache-keeper was set to cover pauses of up to ${covered % 60 ? `${covered} minutes` : `${covered / 60} hours`}, and stops when its refreshes would cost more than writing the conversation again.${through && through.refreshes.length === 0 && through.parts.unnamed < 0.005 ? " Through Provimux it sent none in this run." : ""}` : "",
+    covered ? `pi-cache-keeper was set to cover pauses of up to ${minutesInWords(covered)}, and stops when its refreshes would cost more than writing the conversation again.${through && through.refreshes.length === 0 && through.parts.unnamed < 0.005 ? " Through Provimux it sent none in this run." : ""}` : "",
     has("pi-cached-compaction") ? "pi-cached-compaction sends no refreshes: just before the cache runs out it replaces the conversation by a summary." : "",
   ].filter(Boolean).join(" ");
 }
@@ -259,6 +259,7 @@ function costSection(day: Day, run: WorkdayRun): string {
   const longer = longestLife(day);
   const notes = [
     e(verdict(day)),
+    e(lifetimeWords(run)),
     longer === null || sentAgain(day, longer) === sentAgain(day, day.life!) ? "" : e(`A ${lifetimeName(longer)} cache costs more to write, which is part of the normal cost with ${list(day.setups.filter((setup) => setup.lifetime === longer).map(inWords))}.`),
     day.missing.length ? `Planned as well, but not run: ${e(list(day.missing.map((name) => name.replace(/^The /, "the "))))} (<a href="${e(workdayRunHref(run.id))}#not-run">why</a>).` : "",
   ].filter(Boolean).join(" ");

@@ -160,6 +160,19 @@ describe("the working-day benchmark's pages, on run 1", () => {
     expect(html).not.toContain("wd-verdict wd-more");
   });
 
+  it("says beside each count of cold breaks what it counts, where the benchmark's page has another number for the same setup", async () => {
+    const plain = run.arms.find((arm) => arm.id === "A")!;
+    // Default Pi came back cold from two breaks of the main session and from one of the second.
+    expect(plain.misses.map((miss) => miss.session).sort()).toEqual(["main", "main", "side"]);
+    expect(main(await (await ask(WORKDAY)).text())).toContain("after 2 of the 43 pauses");
+    const list = main(await (await ask(WORKDAY_RUNS)).text());
+    expect(list).toContain('<td class="num" data-label="Cold after a break"><span class="wd-cold">3</span></td>');
+    expect(list).toContain(`"Cold after a break" counts how often a setup's cache was gone after one of the day's named breaks, like lunch, in both sessions: the main one and the short second one. <a href="${WORKDAY}">The benchmark's page</a> counts every pause, but of the main session only, so its numbers can differ.`);
+    const page = main(await (await ask(workdayRunHref(RUN))).text());
+    expect(page).toContain('<span class="wd-cold">3 breaks came back cold</span>');
+    expect(page).toContain("The breaks counted are the named ones, like lunch, in both sessions.");
+  });
+
   it("prints on a run's page its totals, the day, the breaks, the misses, recall with every answer, the three Provimux checks, what did not run, the caveats, the prices and the raw data", async () => {
     const html = main(await (await ask(workdayRunHref(RUN))).text());
     for (const id of ["totals", "timeline", "breaks", "misses", "idle", "recall", "provimux", "not-run", "caveats", "setups", "prices", "raw"]) expect(html, id).toContain(`<h2 id="${id}">`);
@@ -224,6 +237,8 @@ describe("the working-day benchmark's pages, on run 1", () => {
     for (const step of scenario.steps) if (step.text !== null) expect(html, step.id).toContain(escapeHtml(step.text));
     for (const question of scenario.recall.questions) expect(html, question.id).toContain(escapeHtml(question.text));
     for (const arm of scenario.arms) expect(html, arm.id).toContain(escapeHtml(arm.intent));
+    // Which arms run on a subscription is the document's own text, and this site's document is a stand-in.
+    expect(readFileSync(join(ROOT, "src", "pages", "reference-content", "docs", "working-day.astro"), "utf8")).toContain("Through 15 December 2026, a subscription's day ran C, K and KP; since 23 December 2026 it runs A, K and KP, so that the day has a baseline to compare with.");
   });
 
   it("gives the pages' files the pages' headers", () => {
