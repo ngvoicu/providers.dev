@@ -334,11 +334,13 @@ describe("the comparison through Provimux", () => {
   });
 
   it("leaves the list to say why a run is in no comparison, and only of such a run", async () => {
-    const left = { ...live(300, 3600), id: "2026-12-30-made-up-in-no-comparison", counts: false };
+    const day = live(300, 3600), text = "Nobody ran this day: `counts` is false.";
+    const left = { ...day, id: "2026-12-30-made-up-in-no-comparison", counts: false, caveats: day.caveats.map((caveat) => ({ ...caveat, text })) };
     const { html } = await listOf([named.run, left]);
     const rows = html.slice(html.indexOf('id="runs"')).split("<tr>").filter((one) => one.includes('<th scope="row"'));
     expect(rows.map((one) => one.includes(`href="${workdayRunHref(left.id)}"`))).toEqual([false, true]);
-    expect(rows.map((one) => words(one).includes("Why it is in no comparison Nobody ran this day."))).toEqual([false, true]);
+    expect(rows.map((one) => one.includes("<summary>Why it is in no comparison</summary>"))).toEqual([false, true]);
+    expect(rows[1]).toContain("<li>Nobody ran this day: <code>counts</code> is false.</li>");
     expect(rows.map((one) => words(one).includes("1 caveat"))).toEqual([true, true]);
     expect(count(html, '<article class="wd-card">')).toBe(1);
   });

@@ -1,11 +1,8 @@
 ---
 import Doc from "../../../layouts/Doc.astro";
 import { IDENTITY_FIELDS } from "../../../core/resolve.ts";
-import { escapeHtml } from "../../../core/format.ts";
+import { withCode } from "../../../core/format.ts";
 import { PI_ACCEPTS_FLAGS, PI_FLAG_GROUPS, PI_FORMAT_WORDS, PI_OWN_FLAGS } from "../../../core/pi-words.ts";
-
-/** A word of the table of words: escaped, a field or value in backticks as code. */
-const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
 ---
 
 <Doc
@@ -457,7 +454,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <table class="facts">
       <thead><tr><th scope="col">Pi's flag (<code>compat</code>)</th><th scope="col">Group</th><th scope="col">On the page</th></tr></thead>
       <tbody>
-        {Object.entries(PI_ACCEPTS_FLAGS).map(([name, flag]) => <tr><th scope="row"><code>{name}</code></th><td class="whitespace-nowrap">{PI_FLAG_GROUPS.accepts.title}</td><td set:html={words(flag.label) + (flag.says === "accepted" ? ": Accepted or Not accepted" : flag.says === "required" ? ": Required or Not required" : ": the value as stated")} /></tr>)}
+        {Object.entries(PI_ACCEPTS_FLAGS).map(([name, flag]) => <tr><th scope="row"><code>{name}</code></th><td class="whitespace-nowrap">{PI_FLAG_GROUPS.accepts.title}</td><td set:html={withCode(flag.label) + (flag.says === "accepted" ? ": Accepted or Not accepted" : flag.says === "required" ? ": Required or Not required" : ": the value as stated")} /></tr>)}
         {PI_OWN_FLAGS.map((name) => <tr><th scope="row"><code>{name}</code></th><td class="whitespace-nowrap">{PI_FLAG_GROUPS.own.title}</td><td>As Pi states it: Pi's own switch, not a statement about the provider</td></tr>)}
         <tr><th scope="row">Any other</th><td class="whitespace-nowrap">{PI_FLAG_GROUPS.other.title}</td><td>As Pi states it</td></tr>
       </tbody>

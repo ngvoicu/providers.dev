@@ -6,7 +6,7 @@
 //
 // An arm keeps one colour on every page and in every run: its place among the scenario's own arms (a settings variant
 // takes its parent's colour and a dashed line; an arm through Provimux is dashed too). Amber is kept for a cold cache.
-import { dayText, duration, entryHref, escapeHtml as e, exact, plural } from "./format.ts";
+import { dayText, duration, entryHref, escapeHtml as e, exact, plural, withCode } from "./format.ts";
 import type { Documentation } from "./resources.ts";
 import { minutesInWords, minutesText } from "./workday-day.ts";
 import { setupName, WORKDAY_FILES, type WorkdayBenchmark, type WorkdayRun, type WorkdayScenario } from "./workday.ts";
@@ -189,7 +189,7 @@ export function workdayRunsHtml(benchmark: WorkdayBenchmark, names: WorkdayNames
       ].filter(Boolean).join(" · ");
       // Why a run is in no comparison, in the run's own words: folded, since one run's caveats can outweigh the whole list.
       const reasons = record ? [...record.caveats.map((item) => item.text), ...record.not_run.map((item) => `${item.what}: ${item.reason}`)] : [];
-      const why = reasons.length ? `<details class="wd-fold"><summary>Why it is in no comparison</summary><ul class="wd-why">${reasons.map((text) => `<li>${e(text)}</li>`).join("")}</ul></details>` : "";
+      const why = reasons.length ? `<details class="wd-fold"><summary>Why it is in no comparison</summary><ul class="wd-why">${reasons.map((text) => `<li>${withCode(text)}</li>`).join("")}</ul></details>` : "";
       return `<tr><th scope="row" data-label="Run"><a href="${e(workdayRunHref(row.run))}"><time datetime="${e(row.date)}">${e(dayText(row.date))}</time></a><div class="hint">${row.kind === "calibration" ? "Calibration" : "Benchmark"} · scenario ${e(row.scenario)}</div></th>
         <td data-label="Model and route">${e(model.text)}<div class="hint">${routeWords(names, row)}</div></td>
         <td class="span-row" data-label="The day's cost per setup"><div class="wd-minis">${arms}</div></td>
@@ -576,7 +576,7 @@ function notRunSection(run: WorkdayRun): string {
 }
 
 function caveatsSection(run: WorkdayRun): string {
-  return `<section><h2 id="caveats">Before comparing this run with another</h2>${run.caveats.length ? `<ol class="wd-list wd-caveats">${run.caveats.map((item) => `<li id="caveat-${e(item.id)}"><p>${e(item.text)}</p></li>`).join("")}</ol>` : '<p class="note">The run has no caveat.</p>'}</section>`;
+  return `<section><h2 id="caveats">Before comparing this run with another</h2>${run.caveats.length ? `<ol class="wd-list wd-caveats">${run.caveats.map((item) => `<li id="caveat-${e(item.id)}"><p>${withCode(item.text)}</p></li>`).join("")}</ol>` : '<p class="note">The run has no caveat.</p>'}</section>`;
 }
 
 function setupSection(run: WorkdayRun, scenario: WorkdayScenario | null, drawn: readonly Drawn[], names: WorkdayNames): string {

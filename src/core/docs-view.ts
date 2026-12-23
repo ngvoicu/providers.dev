@@ -1,5 +1,5 @@
 // Presentation only: endpoints, parameters and response schemas come from the served OpenAPI JSON.
-import { escapeHtml as e, exact, shortAge } from "./format.ts";
+import { escapeHtml as e, exact, shortAge, withCode } from "./format.ts";
 import type { Documentation } from "./resources.ts";
 import type { Meta } from "./schema.ts";
 import { V3_PATHS } from "./v3/routes.ts";
@@ -97,9 +97,6 @@ function typeOf(schema: Schema = {}, defs: Record<string, Schema> = {}, componen
   return typeof schema.type === "string" ? schema.type : "any";
 }
 
-/** Text of the OpenAPI document as HTML: escaped, with `code` in backticks set as code. */
-const inline = (text: string): string => e(text).replace(/`([^`]+)`/g, "<code>$1</code>");
-
 const V3_CURL = [
   "# Publication metadata, counts, source health, providers and reading directory",
   "curl -fsS https://providers.dev/api/v3/meta",
@@ -196,7 +193,7 @@ function pathParameters(pathItem: OpenApiDocument["paths"][string]): Parameter[]
 export function documentHtml(document: Documentation): string {
   const links = document.toc.map((item) => `<a href="#${e(item.id)}">${e(item.label)}</a>`).join("");
   // The contents sit beside the text where there is room, and under the title where there is not.
-  return `<div class="grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]"><aside class="hidden lg:block"><nav class="toc" aria-label="On this page"><p>On this page</p>${links}</nav></aside><article class="min-w-0"><header class="prose"><h1>${e(document.title)}</h1><p class="lead !mt-3">${inline(document.lead)}</p></header><nav class="toc toc-inline lg:hidden" aria-label="On this page"><p>On this page</p>${links}</nav>${document.body_html}</article></div>`;
+  return `<div class="grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]"><aside class="hidden lg:block"><nav class="toc" aria-label="On this page"><p>On this page</p>${links}</nav></aside><article class="min-w-0"><header class="prose"><h1>${e(document.title)}</h1><p class="lead !mt-3">${withCode(document.lead)}</p></header><nav class="toc toc-inline lg:hidden" aria-label="On this page"><p>On this page</p>${links}</nav>${document.body_html}</article></div>`;
 }
 
 export function openapiHtml(document: OpenApiDocument): string {
@@ -204,13 +201,13 @@ export function openapiHtml(document: OpenApiDocument): string {
   const description = document.info.description ?? V3_API_DESCRIPTION;
   const xGuide = document["x-guide"];
   const guideSections = xGuide
-    ? xGuide.map(({ id, title, paragraphs }) => ({ id, title, html: paragraphs.map((p) => `<p>${inline(p)}</p>`).join("") }))
+    ? xGuide.map(({ id, title, paragraphs }) => ({ id, title, html: paragraphs.map((p) => `<p>${withCode(p)}</p>`).join("") }))
     : isV3 ? V3_GUIDE : [];
   const toc = [...guideSections.map(({ id, title }) => ({ id, label: title })), { id: "endpoints", label: "Endpoints" }, { id: "fields", label: "Response schemas" }];
   const endpoints = Object.entries(document.paths).map(([path, pathItem]) => {
     const { get } = pathItem;
     const params = pathParameters(pathItem);
-    return `<section class="mt-8"><h3><code>GET ${e(path)}</code></h3><p>${e(get.summary)}</p>${get.description ? `<p class="hint mt-2">${inline(get.description)}</p>` : ""}
+    return `<section class="mt-8"><h3><code>GET ${e(path)}</code></h3><p>${e(get.summary)}</p>${get.description ? `<p class="hint mt-2">${withCode(get.description)}</p>` : ""}
     ${params.length ? `<div class="scroll mt-3"><table class="facts stack-phone"><thead><tr><th>Parameter</th><th>Location</th><th>Value</th><th>Meaning</th></tr></thead><tbody>${params.map((param) => `<tr><th class="nowrap" data-label="Parameter"><code>${e(param.name)}</code>${param.required ? " *" : ""}</th><td data-label="Location">${e(param.in)}</td><td data-label="Value"><code>${e(typeOf(param.schema, {}, document.components.schemas))}</code>${param.schema.default !== undefined ? `<div class="hint">Default: ${e(String(param.schema.default))}</div>` : ""}</td><td class="span-row" data-label="Meaning">${e(param.description ?? "")}</td></tr>`).join("")}</tbody></table></div>` : ""}
     <details class="mt-3"><summary>Response schemas and headers</summary><pre>${e(JSON.stringify(get.responses, null, 2))}</pre></details></section>`;
   }).join("");

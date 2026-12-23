@@ -13,7 +13,7 @@ import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { markdownHref } from "../src/core/agents.ts";
 import { BENCHMARKS_SITEMAP, FIXED_PAGES, listedFixedPages, sitemapFiles, WORKDAY_LISTED } from "../src/core/crawl.ts";
-import { escapeHtml } from "../src/core/format.ts";
+import { escapeHtml, withCode } from "../src/core/format.ts";
 import { htmlToMarkdown } from "../src/core/markdown.ts";
 import { FILES_FIRST } from "../src/core/served-pages.ts";
 import { WORKDAY, WORKDAY_METHOD, WORKDAY_RUNS, workdayRunHref, workdayRunHtml } from "../src/core/workday-view.ts";
@@ -185,7 +185,7 @@ describe("the working-day benchmark's pages, on run 1", () => {
     }
     for (const item of scenario.breaks) expect(html, item.id).toContain(escapeHtml(item.label));
     for (const point of scenario.points) expect(html, point.id).toContain(escapeHtml(point.label));
-    for (const caveat of run.caveats) expect(html, caveat.id).toContain(escapeHtml(caveat.text));
+    for (const caveat of run.caveats) expect(html, caveat.id).toContain(withCode(caveat.text));
     for (const item of run.not_run) for (const words of [item.what, item.evidence ?? ""]) expect(html).toContain(escapeHtml(words));
     // The day as a chart, drawn twice (a wide and a narrow one), out of the markdown and of a screen reader's way: the table under it has its numbers.
     expect(html.match(/<svg class="wd-chart [^"]*"[^>]*aria-hidden="true"/g)?.length).toBe(2);

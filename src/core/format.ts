@@ -5,6 +5,11 @@ export function escapeHtml(value: unknown): string {
   return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] as string);
 }
 
+/** A text as HTML: escaped, with `code` in backticks set as code. */
+export function withCode(text: string): string {
+  return escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
 /** 1048576 -> "1,048,576". */
 export function exact(value: number): string {
   return value.toLocaleString("en-US");

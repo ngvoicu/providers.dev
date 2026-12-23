@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pricingOf } from "../src/core/policies.ts";
 import { addResults, cacheResult, documentedCache, profileOf, retentionOf } from "../src/core/cache.ts";
-import { compactTokens, compactTokensDown, importDate, shortAge } from "../src/core/format.ts";
+import { compactTokens, compactTokensDown, importDate, shortAge, withCode } from "../src/core/format.ts";
 import { emptyInputWindow } from "../src/core/limits.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import type { MeasuredLimit } from "../src/core/schema.ts";
@@ -14,6 +14,13 @@ const PUBLISHED = "2026-11-14T00:00:00Z";
 describe("ages", () => {
   it("keeps age headings short", () => {
     expect([150, 3600, 4500, 86400].map(shortAge)).toEqual(["2.5 min", "1 h", "1 h 15", "24 h"]);
+  });
+});
+
+describe("a text as HTML", () => {
+  it("sets what stands in backticks as code, escaped like the rest, and leaves a single backtick as it is", () => {
+    expect(withCode("`counts` is false & cut to `<email>`")).toBe("<code>counts</code> is false &amp; cut to <code>&lt;email&gt;</code>");
+    expect(withCode("a ` b")).toBe("a ` b");
   });
 });
 

@@ -1,4 +1,4 @@
-import { escapeHtml as e, exact } from "../format.ts";
+import { escapeHtml as e, exact, withCode } from "../format.ts";
 import type { Json } from "../merge.ts";
 import type { PiBlock } from "../pi.ts";
 import { PI_ACCEPTS_FLAGS, PI_FLAG_GROUPS, PI_FORMAT_WORDS, piFlagGroup, type PiFlagGroup } from "../pi-words.ts";
@@ -16,9 +16,6 @@ function piPairs(pairs: [string, string][], className: string): string {
   return `<dl class="pi-pairs ${className}">${pairs.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
 }
 
-/** A word of the table of words: escaped, a field or value in backticks as code. */
-const piWord = (text: string): string => e(text).replace(/`([^`]+)`/g, "<code>$1</code>");
-
 const rawFlag = (value: Json): string => (typeof value === "string" ? value : JSON.stringify(value));
 
 /**
@@ -35,7 +32,7 @@ function piFlags(compat: PiBlock["compat"]): Record<PiFlagGroup, string> {
     const said = typeof value === "boolean" && words.says !== "value"
       ? words.says === "required" ? (value ? "Required" : "Not required") : value ? "Accepted" : "Not accepted"
       : `<code>${e(rawFlag(value))}</code>`;
-    return [`${piWord(words.label)}<div class="hint"><code>${e(name)}: ${e(JSON.stringify(value))}</code></div>`, said];
+    return [`${withCode(words.label)}<div class="hint"><code>${e(name)}: ${e(JSON.stringify(value))}</code></div>`, said];
   });
   const raw = (group: PiFlagGroup): [string, string][] => of(group).map(([name, value]) => [`<code>${e(name)}</code>`, `<code>${e(JSON.stringify(value))}</code>`]);
   return {
@@ -66,7 +63,7 @@ function piCallTable(block: PiBlock): string {
     : "The same provider and model id as this entry.";
   const words = PI_FORMAT_WORDS[block.api];
   const format = words ? `${e(words)}<div class="id"><code>${e(block.api)}</code></div>` : `<code>${e(block.api)}</code>`;
-  const group = (key: PiFlagGroup): string => row(e(PI_FLAG_GROUPS[key].title), piWord(PI_FLAG_GROUPS[key].said), flags[key]);
+  const group = (key: PiFlagGroup): string => row(e(PI_FLAG_GROUPS[key].title), withCode(PI_FLAG_GROUPS[key].said), flags[key]);
   return `<div class="scroll"><table class="facts pairs pi-call stack-phone"><thead><tr><th scope="col">In Pi's catalog</th><th scope="col">As Pi states it</th></tr></thead><tbody>
 ${row("Model", named, `<strong>${e(block.name)}</strong><div class="id"><code>${e(block.ref)}</code>${copyButton(block.ref, "Pi's id")}</div>`)}
 ${row("Request format", "<code>api</code>: the API Pi speaks to this model, in words and in Pi's word", format)}
