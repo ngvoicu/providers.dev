@@ -36,7 +36,7 @@ export const isScenarioVersion = (value: string): boolean => VERSION.test(value)
  * The three patterns are groundtruth's (docs/benchmark/schema/workday-run.schema.json, $defs failure, arm_reason,
  * step_reason), character for character.
  */
-const CATEGORY = String.raw`(?:rate_limited|plan_limit|billing|auth|provider_error|timeout)(?: \(HTTP [1-5][0-9]{2}\))?(?:: [a-z][a-z_]{0,79})?`;
+const CATEGORY = String.raw`(?:rate_limited|plan_limit|billing|auth|provider_error|timeout|client_exited)(?: \(HTTP [1-5][0-9]{2}\))?(?:: [a-z][a-z_]{0,79})?`;
 const STOPPED = String.raw`the day stopped(?: at its dollar ceiling| at the plan's meter|: its spend could not be priced)`;
 export const FAILURE = new RegExp(`^${CATEGORY}$`);
 export const ARM_REASON = new RegExp(String.raw`^(?:${CATEGORY}|[0-9]+ steps failed, [0-9]+ skipped|no request was answered|${STOPPED}|the route [a-z0-9-]+ has no vendor's own client|the runner has no driver for this arm)$`);

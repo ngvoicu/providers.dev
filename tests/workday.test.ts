@@ -11,7 +11,7 @@ import { publish } from "../scripts/lib/publish.ts";
 import { sync, WORKDAY_REASONS } from "../scripts/lib/sync.ts";
 import { handleApi } from "../src/core/api.ts";
 import { one } from "../src/core/contract.ts";
-import { quotaKeys, WORKDAY_URL, WorkdayBenchmarkSchema, WorkdayFile, workdayProblems, WorkdayRunSchema, WorkdayScenarioSchema, type WorkdayBenchmark, type WorkdayRun } from "../src/core/workday.ts";
+import { ARM_REASON, FAILURE, quotaKeys, STEP_REASON, WORKDAY_URL, WorkdayBenchmarkSchema, WorkdayFile, workdayProblems, WorkdayRunSchema, WorkdayScenarioSchema, type WorkdayBenchmark, type WorkdayRun } from "../src/core/workday.ts";
 import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const FIXTURES = join(ROOT, "tests", "fixtures");
@@ -88,6 +88,38 @@ describe("the schema of workday.json", () => {
     orphan.index[0]!.run = "2026-12-03-elsewhere";
     orphan.runs[0]!.scenario.version = "9.9";
     expect(workdayProblems(orphan)).toEqual(["an index row names a run the file does not hold", "a run names a scenario the file does not hold"]);
+  });
+
+  it("accepts client_exited (without an HTTP status) across failure, arm, step and not_run fields", () => {
+    expect([FAILURE.test("client_exited"), ARM_REASON.test("client_exited"), STEP_REASON.test("client_exited"), STEP_REASON.test("refused by the client: client_exited")]).toEqual([true, true, true, true]);
+    const cases: [string, (file: WorkdayFile) => void][] = [
+      ["arm reason", (file) => { file.runs[0]!.arms[4]!.reason = "client_exited"; }],
+      ["arm evidence", (file) => { file.runs[0]!.arms[4]!.evidence = "client_exited"; }],
+      ["step reason", (file) => { Object.assign(file.runs[0]!.arms[0]!.steps[0]!, { status: "failed", reason: "client_exited" }); }],
+      ["step refusal", (file) => { Object.assign(file.runs[0]!.arms[0]!.steps[0]!, { status: "failed", reason: "refused by the client: client_exited" }); }],
+      ["not_run reason", (file) => { file.runs[0]!.not_run[0]!.reason = "client_exited"; }],
+      ["not_run evidence", (file) => { file.runs[0]!.not_run[0]!.evidence = "client_exited"; }],
+    ];
+    for (const [name, edit] of cases) {
+      const file = fixture();
+      edit(file);
+      expect(WorkdayFile.safeParse(file).success, name).toBe(true);
+    }
+  });
+
+  it("still rejects arbitrary uncategorized failure strings", () => {
+    for (const bad of ["client exited", "client_exited (SIGKILL)", "pi exited with code 137", "broken pipe", "unknown_category"]) {
+      expect([FAILURE.test(bad), ARM_REASON.test(bad), STEP_REASON.test(bad)], bad).toEqual([false, false, false]);
+      const step = fixture();
+      Object.assign(step.runs[0]!.arms[0]!.steps[0]!, { status: "failed", reason: bad });
+      expect(WorkdayFile.safeParse(step).success, `step ${bad}`).toBe(false);
+      const arm = fixture();
+      arm.runs[0]!.arms[4]!.reason = bad;
+      expect(WorkdayFile.safeParse(arm).success, `arm ${bad}`).toBe(false);
+      const notRun = fixture();
+      notRun.runs[0]!.not_run[0]!.evidence = bad;
+      expect(WorkdayFile.safeParse(notRun).success, `not_run ${bad}`).toBe(false);
+    }
   });
 });
 
