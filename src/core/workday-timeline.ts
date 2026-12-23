@@ -4,7 +4,8 @@
 // extra because the cache was gone.
 //
 // Two layouts of the same marks: `wide` runs left to right, `tall` runs down and is for a phone. The colours are the
-// stylesheet's (the wt- classes of global.css). No position depends on a text's width, which nothing here can measure.
+// stylesheet's (the wt- classes of global.css). Nothing here can measure a text: where its width matters, widthOf() says
+// how much it takes at most.
 import { escapeHtml as e } from "./format.ts";
 import { cents, lifetimeName, minutesText, refreshes, thousands, type BreakIcon, type Day, type MessageCost, type Pause, type Setup, type Stretch } from "./workday-day.ts";
 
@@ -31,6 +32,8 @@ const rect = (cls: string, x: number, y: number, width: number, height: number, 
 /** A stretch without the cache: an outline inside its edges. */
 const hollow = (x: number, y: number, width: number, height: number): string => rect("wt-gone", x + 0.5, y + 0.5, width - 1, height - 1);
 const path = (cls: string, d: string): string => (d ? `<path class="${cls}" d="${d}"/>` : "");
+/** The most that words of the drawing's usual size take from left to right. */
+const widthOf = (words: string): number => words.length * 6.6;
 
 /** Lines of at most `width` characters, broken where a browser would break them: at a space or after a hyphen. */
 function wrap(words: string, width: number): string[] {
@@ -70,6 +73,12 @@ function longest(day: Day, setup: Setup): { pause: Pause; words: string[] } | nu
   const before = sent.refreshes.count ? [`${refreshes(sent.refreshes.count)},`] : [];
   const words = lost ? [before.length ? "then gone" : "Gone", lost.expired ? `at ${day.clock(lost.from)}` : "too early"] : [before.length ? "still alive" : "Still alive", `at ${day.clock(pause.to)}`];
   return { pause, words: [...before, ...words] };
+}
+
+/** What a compaction did: in full, and in short lines. */
+function compacted({ before, after, usd }: Setup["compactions"][number]): { full: string; short: string[] } {
+  const sizes = before === null || after === null ? "" : ` from ${thousands(before)} to ${thousands(after)} tokens`;
+  return { full: `Compacted${sizes} for ${cents(usd)}`, short: ["Compacted", ...(after === null ? [] : [`to ${thousands(after)}`])] };
 }
 
 /** The drawing's name, and what it shows for someone who does not see it. The page's tables have the same numbers. */
@@ -130,7 +139,7 @@ function stretches(day: Day, along: (minute: number) => number, thick: number): 
 
 /** Where the breaks' names stand: over the middle of the break, moved apart where two would touch. */
 function names(day: Day, x: (minute: number) => number): { pause: Pause; middle: number }[] {
-  const half = (pause: Pause): number => pause.break!.short.length * 3.3;
+  const half = (pause: Pause): number => widthOf(pause.break!.short) / 2;
   const all = day.pauses.flatMap((pause) => (pause.break ? [{ pause, middle: x((pause.from + pause.to) / 2) }] : []));
   all.slice(1).forEach((one, i) => {
     const before = all[i]!;
@@ -139,6 +148,20 @@ function names(day: Day, x: (minute: number) => number): { pause: Pause; middle:
     one.middle += shift;
   });
   return all;
+}
+
+/** The place nearest to `wanted` where something fits, at most `reach` away. Where it fits nowhere, it stands where it was wanted. */
+function nearest(wanted: number, reach: number, fits: (at: number) => boolean): number {
+  for (let off = 0; off <= reach; off++) for (const at of [wanted + off, wanted - off]) if (fits(at)) return at;
+  return wanted;
+}
+
+/** Words at the bars of the wide layout: they end at `x` or have their middle there, and stand `up` over the foot line. */
+interface Note { x: number; up: number; words: string; anchor: "middle" | "end"; cls: string }
+/** What a note takes of its row, from left to right and over the foot line. */
+function boxOf({ x, up, words, anchor }: Note): { from: number; to: number; high: number } {
+  const width = widthOf(words), from = anchor === "end" ? x - width : x - width / 2;
+  return { from, to: from + width, high: up + 12 };
 }
 
 /** The round dollar steps up to the dearest message, two to four of them: on a phone the label of a single one would touch the zero's. None where it cost less than a cent. */
@@ -164,15 +187,13 @@ const areas = (rects: readonly string[]): string => `<g><title></title>${rects.j
 /** Left to right, for a container of about 1000 px and more. */
 function wide(day: Day): string {
   const W = 1180, left = 40, right = 1036, aside = 1050, thick = 4, reach = 92, strip = 6;
-  const top = 130, pitch = 164, footAt = 128, bands = 94;
+  const top = 130, footAt = 128, gap = 36, bands = 94;
   const x = (minute: number): number => left + (minute / day.end) * (right - left);
-  const bottom = top + pitch * (day.setups.length - 1) + footAt + 4 + strip + 6;
   const scale = reach / day.dearest;
   const steps = dollars(day);
   const breaks = names(day, x);
 
   const out = [
-    ...breaks.map(({ pause }) => rect("wt-band", x(pause.from), bands, x(pause.to) - x(pause.from), bottom - bands + 6)),
     rect("wt-normal", 0, 1, 5, 13, 1), text(12, 13, "Normal cost"),
     rect("wt-extra", 100, 1, 5, 13, 1), text(112, 13, "Extra for a lost cache"),
     rect("wt-live", 256, 5, 22, strip, 2), text(285, 13, "Cache alive"),
@@ -184,12 +205,31 @@ function wide(day: Day): string {
     text(aside, 116, "The day's cost"),
   ];
 
-  day.setups.forEach((setup, i) => {
-    const y = top + i * pitch, foot = y + footAt, stripTop = foot + 4;
+  /** Where a row begins. */
+  let y = top;
+  for (const setup of day.setups) {
     const starts = places(setup, x, thick);
     const bars = setup.costs.flatMap((cost, at) => (cost ? [{ cost, at: starts[at]!, ...barOf(cost, scale) }] : []));
-    /** The highest bar between two places, for what is written over them. */
-    const highest = (from: number, to: number): number => foot - Math.max(0, ...bars.filter((bar) => bar.at + thick > from && bar.at < to).map((bar) => bar.end));
+    const notes = labelled(setup).flatMap((cost): Note[] => {
+      const bar = bars.find((one) => one.cost === cost)!, wait = waitOf(setup, cost), amount = { up: bar.end + 5, words: cents(cost.usd), cls: "wt-strong" };
+      return [
+        bar.at > right - 20 ? { ...amount, x: bar.at + thick, anchor: "end" } : { ...amount, x: bar.at + thick / 2, anchor: "middle" },
+        ...(wait === null ? [] : [`a ${Math.round(wait)}-minute wait`, "inside this message"]).map((words, i): Note => ({ x: bar.at - 8, up: bar.end - 12 - i * 14, words, anchor: "end", cls: "" })),
+      ];
+    });
+    const rest = longest(day, setup);
+    if (rest) notes.push({ x: x((rest.pause.from + rest.pause.to) / 2), up: 9, words: rest.words.join(" "), anchor: "middle", cls: "wt-strong" });
+    const standing = [...bars.map((bar) => ({ from: bar.at, to: bar.at + thick, high: bar.end })), ...notes.map(boxOf)];
+    /** How high the bars and their words are between two places. */
+    const highest = (from: number, to: number): number => Math.max(0, ...standing.filter((one) => one.to > from && one.from < to).map((one) => one.high));
+    /** The compactions' words, each right of a line that leads down to the bars. One that begins where an earlier one still runs stands below it: no line then crosses words. */
+    const labels: { at: number; to: number; under: number; words: string }[] = [];
+    for (const compaction of setup.compactions) {
+      const at = x(compaction.at), { full, short } = compacted(compaction), words = at + 8 + widthOf(full) > W ? short.join(" ") : full;
+      labels.push({ at, to: at + 8 + widthOf(words), under: Math.max(39, ...labels.filter((one) => one.to > at).map((one) => one.under + 16)), words });
+    }
+    // Where something under these words is too high for them, the whole row is taller.
+    const foot = y + Math.ceil(Math.max(footAt, ...labels.map(({ at, to, under }) => under + 8 + highest(at - 2, to)))), stripTop = foot + 4;
     out.push(
       `<text x="0" y="${y + 14}"><tspan class="wt-name">${e(setup.name)}</tspan><tspan class="wt-say" dx="12">${e(outcome(day, setup))}</tspan></text>`,
       path("wt-grid", steps.map((usd) => `M${left} ${n(foot - usd * scale)}H${right}`).join("")),
@@ -200,28 +240,21 @@ function wide(day: Day): string {
       rect("wt-live", x(setup.first), stripTop, x(setup.last) - x(setup.first), strip, 2),
       ...setup.gone.map((gone) => { const width = Math.max(2.5, x(gone.to) - x(gone.from)); return hollow(x(gone.to) - width, stripTop, width, strip); }),
       path("wt-refresh", setup.refreshes.map((at) => `M${n(x(at))} ${stripTop + strip + 1.5}v4`).join("")),
-    );
-    for (const cost of labelled(setup)) {
-      const bar = bars.find((one) => one.cost === cost)!, over = foot - bar.end - 5, wait = waitOf(setup, cost);
-      out.push(bar.at > right - 20 ? text(bar.at + thick, over, cents(cost.usd), "wt-strong", "end") : text(bar.at + thick / 2, over, cents(cost.usd), "wt-strong", "middle"));
-      if (wait !== null) out.push(lines(bar.at - 8, over + 17, 14, [`a ${Math.round(wait)}-minute wait`, "inside this message"], "", "end"));
-    }
-    for (const { at, before, after, usd } of setup.compactions) {
-      const over = Math.min(y + 39, highest(x(at), x(at) + 260) - 8);
-      const sizes = before === null || after === null ? "" : ` from ${thousands(before)} to ${thousands(after)} tokens`;
-      out.push(path("wt-leader", `M${n(x(at) + 2)} ${n(over - 9)}V${n(highest(x(at) - 2, x(at) + 4) - 3)}`), text(x(at) + 8, over, `Compacted${sizes} for ${cents(usd)}`));
-    }
-    const rest = longest(day, setup);
-    if (rest) out.push(text(x((rest.pause.from + rest.pause.to) / 2), foot - 9, rest.words.join(" "), "wt-strong", "middle"));
-    out.push(
+      ...notes.map((note) => text(note.x, foot - note.up, note.words, note.cls, note.anchor)),
+      ...labels.map(({ at, under, words }) => path("wt-leader", `M${n(at + 2)} ${y + under - 9}V${n(foot - highest(at - 2, at + 4) - 3)}`) + text(at + 8, y + under, words)),
       text(aside, foot - 46, cents(setup.usd), "wt-total"),
       setup.parts.extra >= 0.005 ? rect("wt-extra", aside, foot - 36, 5, 9, 1) + text(aside + 12, foot - 27, `${cents(setup.parts.extra)} extra`) : "",
       setup.refreshes.length ? path("wt-refresh", `M${aside + 2.5} ${foot + 4}v5`) : "",
       text(aside + 12, foot + 11, kept(setup).join(" ")),
     );
-  });
-  out.push(areas(stretches(day, x, thick).map(({ from, to }, i) => `<rect class="wt-area" data-message="${i}" x="${n(from)}" y="${bands}" width="${n(to - from)}" height="${bottom - bands + 6}"/>`)));
-  return svg(day, "wide", W, bottom + 6, out);
+    y = foot + gap;
+  }
+  const bottom = y - gap + 4 + strip + 6;
+  return svg(day, "wide", W, bottom + 6, [
+    ...breaks.map(({ pause }) => rect("wt-band", x(pause.from), bands, x(pause.to) - x(pause.from), bottom - bands + 6)),
+    ...out,
+    areas(stretches(day, x, thick).map(({ from, to }, i) => `<rect class="wt-area" data-message="${i}" x="${n(from)}" y="${bands}" width="${n(to - from)}" height="${bottom - bands + 6}"/>`)),
+  ]);
 }
 
 /** Top to bottom, for a phone: the clock runs down, and a message's cost grows to the right. */
@@ -270,15 +303,27 @@ function tall(day: Day): string {
       ...setup.gone.map((gone) => { const height = Math.max(2.5, y(gone.to) - y(gone.from)); return hollow(stripAt, y(gone.to) - height, strip, height); }),
       path("wt-refresh", setup.refreshes.map((at) => `M${stripAt - 1.5} ${n(y(at))}h-3.5`).join("")),
     );
+    /** Where words stand beside the bars, line by line. */
+    const written: number[] = [];
+    const write = (left: number, at: number, rows: readonly string[], cls = ""): void => {
+      out.push(lines(left, at, line, rows, cls));
+      written.push(...rows.map((_, row) => at + row * line));
+    };
     for (const cost of labelled(setup)) {
       const bar = bars.find((one) => one.cost === cost)!, wait = waitOf(setup, cost);
-      out.push(text(foot + bar.end + 3.5, bar.at + 6, cents(cost.usd), "wt-strong"));
-      if (wait !== null) out.push(lines(farthest(bar.at - 42, bar.at - 1) + 5, bar.at - 31, line, [`${Math.round(wait)} minutes'`, "wait inside", "a message"]));
+      write(foot + bar.end + 3.5, bar.at + 6, [cents(cost.usd)], "wt-strong");
+      if (wait !== null) write(farthest(bar.at - 42, bar.at - 1) + 5, bar.at - 31, [`${Math.round(wait)} minutes'`, "wait inside", "a message"]);
     }
-    for (const { at, after } of setup.compactions) out.push(lines(farthest(y(at) - 2, y(at) + 24) + 5, y(at) + 9, line, ["Compacted", ...(after === null ? [] : [`to ${thousands(after)}`])]));
     const rest = longest(day, setup);
     // From the middle down: a 1-hour cache is refreshed just before it, and beside the words that tick would read as a dash.
-    if (rest) out.push(lines(foot + 5, y((rest.pause.from + rest.pause.to) / 2), line, rest.words, "wt-strong"));
+    if (rest) write(foot + 5, y((rest.pause.from + rest.pause.to) / 2), rest.words, "wt-strong");
+    // A compaction's words stand at its time, or as near to it as the bars, the other words and the day's end leave room for. Further than 20 minutes away they would tell the wrong time.
+    for (const compaction of setup.compactions) {
+      const { short } = compacted(compaction), beside = (at: number): number => farthest(at - 11, at + 15) + 3.5;
+      const apart = (at: number): boolean => short.every((_, row) => written.every((other) => Math.abs(other - at - row * line) >= 14));
+      const place = nearest(y(compaction.at) + 9, 20 * perMinute, (at) => at <= bottom - line && beside(at) + widthOf(short[0]!) <= x + pitch && apart(at));
+      write(beside(place), place, short);
+    }
     out.push(
       text(stripAt, bottom + 34, cents(setup.usd), "wt-total"),
       setup.parts.extra >= 0.005 ? rect("wt-extra", stripAt, bottom + 43, 5, 9, 1) + lines(stripAt + 10, bottom + 51, line, [cents(setup.parts.extra), "extra"]) : "",

@@ -61,6 +61,16 @@ function expectAreas(day: Day): void {
     }
   }
 }
+/** Words of a drawing, or the line that leads from them to a bar: where they stand, by the width and height that a letter takes at most. */
+interface Box { words: string; left: number; right: number; top: number; bottom: number }
+function wordsIn(drawing: string): Box[] {
+  return [...drawing.matchAll(/<text x="([^"]+)" y="([^"]+)"(?: class="[^"]*")?(?: text-anchor="([^"]+)")?>(.*?)<\/text>/g)].map(([, x, y, anchor, inner]) => {
+    const words = inner!.replace(/<[^>]+>/g, ""), width = words.length * 6.6, left = Number(x) - (anchor === "end" ? width : anchor === "middle" ? width / 2 : 0);
+    return { words, left, right: left + width, top: Number(y) - 10, bottom: Number(y) + 3 };
+  });
+}
+const leadersIn = (drawing: string): Box[] => [...drawing.matchAll(/class="wt-leader" d="M([\d.]+) ([\d.]+)V([\d.]+)"/g)].map(([, x, top, bottom]) => ({ words: "a line", left: Number(x) - 0.5, right: Number(x) + 0.5, top: Number(top), bottom: Number(bottom) }));
+const touch = (one: Box, other: Box): boolean => one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom;
 /** The steps, or the breaks, after which a setup's cache was gone. */
 const lostSteps = (day: Day, setup: Setup): string[] => day.messages.flatMap((message) => (message.pause && setup.pauses[day.pauses.indexOf(message.pause)]?.lost ? [message.steps[0]!] : []));
 
@@ -366,6 +376,70 @@ describe("Pi's own refreshes in the record", () => {
     expect(accounted(after)).toBeCloseTo(after.usd, 4);
     const sent = words(section(workdayRunHtml(run, scenario, names), "idle", "recall"));
     for (const [who, count] of [["client", named.run.arms[0]!.events.length + 2], ["extension", run.arms.flatMap((arm) => arm.events).filter((event) => event.by === "extension").length]] as const) expect(sent.split(`by the ${who}`).length - 1, who).toBe(count);
+  });
+});
+
+describe("the words of a compaction", () => {
+  /** The made-up day with K compacting at these minutes, from 140k tokens to 20k, 21k and so on, and with whatever else is changed in its record. */
+  const compacting = (minutes: readonly number[], edit: (arm: WorkdayRun["arms"][number]) => void = () => {}): string[] => drawingsOf(read(change("K", (arm) => {
+    const { events } = arm, one = events.find((event) => event.kind === "compaction")!;
+    arm.events = [...events.filter((event) => event !== one), ...minutes.map((minute, i) => ({ ...one, at: at(minute), context_after: 20_000 + i * 1000 }))].sort((a, b) => (a.at < b.at ? -1 : 1));
+    edit(arm);
+  })));
+  /** No message costs as much that day as K's first after lunch: its bar is as high as one can be, with its amount over it. */
+  const dearLunch = (arm: WorkdayRun["arms"][number]): void => {
+    arm.steps.find((step) => step.step === "b4-01")!.usd = 1.5;
+    arm.misses.push({ ...named.run.arms[0]!.misses.find((miss) => miss.step === "b4-01")!, usd_over_hit: 1.4 });
+  };
+  /** The message after a compaction costs nearly as much as the dearest, with the cache alive: a long bar without an amount beside it. */
+  const dearNext = (arm: WorkdayRun["arms"][number]): void => { arm.steps.find((step) => step.step === "b1-05")!.usd = 0.4; };
+  const DAYS: { what: string; minutes: number[]; edit?: (arm: WorkdayRun["arms"][number]) => void }[] = [
+    { what: "twice in one morning, 34 minutes apart", minutes: [18, 52, 409] },
+    { what: "twice within five minutes", minutes: [47, 52] },
+    { what: "four times, each before the words of the one before end", minutes: [18, 52, 100, 170] },
+    { what: "before a dear message that kept its cache", minutes: [18, 52], edit: dearNext },
+    { what: "before a lunch that costs more than any other message", minutes: [150, 185, 210], edit: dearLunch },
+    { what: "right after that message", minutes: [361, 380], edit: dearLunch },
+    { what: "in the middle of lunch", minutes: [285, 300] },
+    { what: "at the end of the day", minutes: [505, 545] },
+  ];
+
+  it.each(DAYS)("touch no other words, no line and no bar, and stay in the drawing: $what", ({ minutes, edit }) => {
+    for (const drawing of compacting(minutes, edit)) {
+      const layout = drawing.slice(12, 19), [, W, H] = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(drawing)!.map(Number) as [number, number, number];
+      const texts = wordsIn(drawing), leaders = leadersIn(drawing);
+      const labels = texts.flatMap((box, i) => (box.words.startsWith("Compacted") ? [layout === "wt-wide" ? box : { ...box, words: `Compacted ${texts[i + 1]!.words}`, bottom: texts[i + 1]!.bottom }] : [])).filter(({ words }) => !words.includes("30k"));
+      expect(labels.map(({ words }) => /to (\d+k)/.exec(words)![1]), layout).toEqual(minutes.map((_, i) => `${20 + i}k`));
+      const bars = [...drawing.matchAll(/<rect class="wt-(?:normal|extra)" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g)].map(([, x, y, width, height]) => ({ words: "a bar", left: Number(x), right: Number(x) + Number(width), top: Number(y), bottom: Number(y) + Number(height) }));
+      for (const label of labels) {
+        const others = [...labels, ...texts.filter(({ words }) => !/^(?:Compacted|to \d+k)/.test(words)), ...leaders, ...bars].filter((other) => other !== label);
+        expect(others.filter((other) => touch(label, other)), `${layout}: ${label.words}`).toEqual([]);
+        expect([label.left >= 0, label.right <= W, label.top >= 0, label.bottom <= H], `${layout}: ${label.words}`).toEqual([true, true, true, true]);
+      }
+      if (layout === "wt-wide") continue;
+      // On a phone they stand in the order of the day, in the column of their own setup and beside its strip, not under it.
+      const [, own, next] = along(drawing.replaceAll(/ x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g, ' y="$1" x="$2" height="$3" width="$4"'), "wt-live").slice(2);
+      const end = Math.max(...along(drawing, "wt-live").map(({ to }) => to));
+      expect(labels.map(({ top }) => top)).toEqual(labels.map(({ top }) => top).sort((a, b) => a - b));
+      for (const label of labels) expect([label.left > own!.to, label.right < next!.from, label.bottom < end + 4], label.words).toEqual([true, true, true]);
+    }
+  });
+
+  it("take a second line only where an earlier one still runs, and more height only where a bar is too high for them", () => {
+    const height = (drawing: string): number => Number(/viewBox="0 0 [\d.]+ ([\d.]+)"/.exec(drawing)![1]);
+    const [alone] = compacting([18]) as [string, string], [close] = compacting([18, 52, 409]) as [string, string], [dear] = compacting([150, 185, 210], dearLunch) as [string, string];
+    const lines = (drawing: string): number[] => wordsIn(drawing).filter(({ words }) => /^Compacted.* to 2\dk/.test(words)).map(({ bottom }) => bottom);
+    const [first] = lines(alone) as [number];
+    expect(lines(close)).toEqual([first, first + 16, first]);
+    expect(height(close)).toBe(height(alone));
+    expect(height(dear)).toBeGreaterThan(height(alone));
+  });
+
+  it("say it in full where there is room, and in short at the end of the day", () => {
+    const [wide, tall] = compacting([18, 545]) as [string, string];
+    expect(wide).toContain(">Compacted from 140k to 20k tokens for $0.06</text>");
+    expect(wide).toContain(">Compacted to 21k</text>");
+    expect(count(tall, ">Compacted</text>")).toBe(3);
   });
 });
 
