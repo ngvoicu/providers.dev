@@ -6,7 +6,7 @@ import { ratesAt, visibleIntroductory, type RateInEffect } from "../price-at.ts"
 import { priceAdditions, type PricePart } from "../safe.ts";
 import { originCell, otherPriceSources, priceAdditionsNote, priceOriginOf, priceWarning, warnId, wholePriceWarning } from "../safe-view.ts";
 import type { PublishedEvidence } from "../schema.ts";
-import { UNKNOWN, DASH, IN_PLAN, LISTED_PRICE, ownPrice, FREE, METER_ORDER, meterLabel, meterRank, PERIOD_LABEL, APPLIES_TO, rateHtml, linkedText, shortUrl } from "./words.ts";
+import { UNKNOWN, DASH, IN_PLAN, LISTED_PRICE, ownPrice, FREE, leadingRate, METER_ORDER, meterLabel, meterRank, PERIOD_LABEL, APPLIES_TO, rateHtml, linkedText, shortUrl } from "./words.ts";
 
 /**
  * A cache write price that differs by lifetime only is a base price with a lifetime, not a conditional rate. The same
@@ -165,7 +165,7 @@ function priceAnswer(summary: Summary, providerName: string, today: Today): stri
   let now: string;
   if (input === null && output === null) {
     // No price per token for text: the first charge in effect, in its own unit, with its name.
-    const other = summary.price_at_publication.rates.filter((rate) => rate.lifetime_s === null && rate.lifetime_value === null).sort((a, b) => meterRank(a.meter) - meterRank(b.meter))[0];
+    const other = leadingRate(summary.price_at_publication.rates);
     now = other ? `<span class="amount">${rateHtml(other)}</span> <span class="per">${e(meterLabel(other.meter))}</span>` : `<span class="amount none">${pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN}</span>`;
   } else if (free) now = '<span class="amount">Free</span>';
   else now = `${side(input, "input")}<span class="dot">·</span>${side(output, "output")} <span class="per">per 1M tokens</span>`;

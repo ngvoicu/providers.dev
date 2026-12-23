@@ -2,10 +2,10 @@ import type { CacheResult } from "../cache.ts";
 import type { CatalogRow } from "../catalog-row.ts";
 import type { Summary } from "../entries.ts";
 import { entryHref, escapeHtml as e, introductoryWords, ORIGIN_LABEL, ORIGIN_TITLE, priceDisplayTime, usdUnrounded, type Today } from "../format.ts";
-import { visibleIntroductory, visiblePricingRules } from "../price-at.ts";
+import { ratesAt, visibleIntroductory, visiblePricingRules } from "../price-at.ts";
 import { withheldOnPurpose } from "../safe.ts";
 import { warnId, wholePriceWarning } from "../safe-view.ts";
-import { UNKNOWN, DASH, IN_PLAN, ACCESS_LABEL, copyButton, dateTag, importedChangedTitle, piMark, ageText, listValue, lifetimeCell, level, said, type CacheAges, columnsOf, inColumn, type RetentionSetting, retentionWord, retentionSaid, LISTED_PRICE, OWN_PRICE, ownPrice, FREE, meterLabel, meterRank, rateHtml } from "./words.ts";
+import { UNKNOWN, DASH, IN_PLAN, ACCESS_LABEL, copyButton, dateTag, importedChangedTitle, piMark, ageText, listValue, lifetimeCell, level, said, type CacheAges, columnsOf, inColumn, type RetentionSetting, retentionWord, retentionSaid, LISTED_PRICE, OWN_PRICE, ownPrice, FREE, leadingRate, meterLabel, rateHtml } from "./words.ts";
 
 /** One mark per source, dated from that entry's source record rather than the catalog import. */
 export function sourcesHtml(entry: Pick<Summary, "origin" | "verified" | "overridden_fields" | "pi" | "changed">, options: Pick<RowOptions, "today">, inline = false, first = ""): string {
@@ -126,8 +126,8 @@ function priceCell(entry: Pick<Summary, "price_in" | "price_out" | "price_from" 
   // A subscription entry with no API entry of the same model to refer to has no price per token at all.
   if (input === null && output === null) {
     // No price per token for text: a model that makes video or transcribes speech is priced by the second, the image
-    // or the minute. The first of its base charges stands in the cell, with its name; the rest are on its page.
-    const other = rules.filter((rule) => rule.when === null && rule.operation === "set").sort((a, b) => meterRank(a.meter) - meterRank(b.meter))[0];
+    // or the minute. The first of its charges in effect stands in the cell, with its name; the rest are on its page.
+    const other = leadingRate(ratesAt(entry.pricing, at));
     if (other) return `${cell(`<span class="price">${rateHtml(other)}</span>`)}<div class="hint">${e(meterLabel(other.meter))}</div>${conditionNote}`;
     return cell(entry.pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN) + conditionNote;
   }

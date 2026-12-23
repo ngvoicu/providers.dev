@@ -7,7 +7,7 @@ import { visibleIntroductory, visiblePricingRules } from "../price-at.ts";
 import { withheldOnPurpose, type SafeQuantity } from "../safe.ts";
 import { allAgesDetail, blankReason, measuredInsideSummary, originCell, originLine, originOf, otherPriceSummary, otherSources, priceOriginOf, QUANTITY_LABEL, safeText, safeWarning, warnId, wholePriceWarning, windowNote } from "../safe-view.ts";
 import { NS, type MetaPi, type ModelExtension } from "../schema.ts";
-import { UNKNOWN, DASH, muted, IN_PLAN, ACCESS_LABEL, copyButton, type CacheAges, LISTED_PRICE, OWN_PRICE, ownPrice, FREE, meterLabel, meterRank, rateHtml, evidenceList, show, sourceOf } from "./words.ts";
+import { UNKNOWN, DASH, muted, IN_PLAN, ACCESS_LABEL, copyButton, type CacheAges, LISTED_PRICE, OWN_PRICE, ownPrice, FREE, leadingRate, meterLabel, rateHtml, evidenceList, show, sourceOf } from "./words.ts";
 import { sourcesHtml } from "./row.ts";
 import { priceSection } from "./price.ts";
 import { evaluationsTable } from "./evaluations.ts";
@@ -147,7 +147,7 @@ export function entryHtml(view: EntryView): string {
         ? `<div title="${e(OWN_PRICE)}">Provider's price</div>`
         : summary.access === "subscription" && summary.pricing.rules !== null ? `<div title="${e(LISTED_PRICE)}">Listed price</div>` : "";
     if (summary.price_in === null && summary.price_out === null) {
-      const other = rules.filter((rule) => rule.when === null && rule.operation === "set").sort((a, b) => meterRank(a.meter) - meterRank(b.meter))[0];
+      const other = leadingRate(summary.price_at_publication.rates);
       if (other) return tile("Price", `<span class="safe-cell"><span>${rateHtml(other)}</span>${warning}</span>`, `${e(meterLabel(other.meter))}${priceOrigin}${whose}${conditional}`, true);
       return tile("Price", `<span class="safe-cell">${summary.pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN}${warning}</span>`, `${priceOrigin}${whose}${conditional}`);
     }

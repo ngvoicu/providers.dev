@@ -4,6 +4,7 @@ import type { PricingRule } from "../policy-contract.ts";
 import { escapeHtml as e, exact, isStale, plural, usdUnrounded, type Today } from "../format.ts";
 import type { Json } from "../merge.ts";
 import type { PiSummary } from "../pi.ts";
+import type { RateInEffect } from "../price-at.ts";
 import type { SafeQuantity, SafeValue } from "../safe.ts";
 import { blankText, safeCompact, sourceName, safeTitle, safeWarning, span, warnId } from "../safe-view.ts";
 import type { MetaPi, ModelExtension, Provenance, PublishedEvidence } from "../schema.ts";
@@ -186,6 +187,14 @@ export function meterLabel(meter: string): string {
 }
 
 export const meterRank = (meter: string): number => { const at = METER_ORDER.indexOf(meter); return at === -1 ? METER_ORDER.length : at; };
+
+/**
+ * The charge that stands for the price of an entry with no price per token for text (a model that makes video or
+ * transcribes speech): the first of its rates in effect, in the order of the charges, that no cache lifetime keys. It
+ * is read from the rates in effect, never from the base rules, which a dated rate may have scaled or replaced.
+ */
+export const leadingRate = (rates: readonly RateInEffect[]): RateInEffect | undefined =>
+  rates.filter((rate) => rate.lifetime_s === null && rate.lifetime_value === null).sort((a, b) => meterRank(a.meter) - meterRank(b.meter))[0];
 
 export const PERIOD_LABEL = { peak: "Peak hours", off_peak: "Off-peak hours" } as const;
 

@@ -8,7 +8,7 @@ import { SITE } from "../src/core/crawl.ts";
 import type { Listing } from "../src/core/listings.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import { resolve } from "../src/core/resolve.ts";
-import { ext, IntroductoryPrices, type Catalog, type UpstreamCatalog } from "../src/core/schema.ts";
+import { ext, IntroductoryPrices, NoReference, type Catalog, type UpstreamCatalog } from "../src/core/schema.ts";
 import { readingDirectory } from "../src/core/v3/api.ts";
 import { Cache, EntrySummary, Meta, One, Page, Price, ProviderReadings, Reading, Snapshot, When, type ReadingJSON } from "../src/core/v3/contract.ts";
 import { entryBuilder, evidenceOf, offerOf, piInput, registration } from "../src/core/v3/entries.ts";
@@ -295,7 +295,9 @@ describe("v3 claims and catalog coverage", () => {
       const included = select(reading.price?.billing ?? [], { billing_mode: "included" });
       if (billing === "reference") expect(reference?.status, ref).toBe("known");
       if (billing === "not_applicable") {
-        expect(reference, ref).toEqual({ status: "unknown", reason: expect.any(String) });
+        // The reason the entry is published with. A maker's API entry that is listed without a price is "unpriced".
+        const stated = old.api_twin_unknown_reason!.kind;
+        expect(reference, ref).toEqual({ status: "unknown", reason: stated === "not_listed" ? expect.stringMatching(/^(not_listed|unpriced)$/) : stated });
         expect(quote(reading).rates, ref).toEqual([null, null, null, null]);
       }
       expect(included, ref).toBe(billing === "per_use" ? "per_use" : billing === "unknown" ? null : "included");
@@ -307,8 +309,20 @@ describe("v3 claims and catalog coverage", () => {
     const devin = get("devin/swe-2-1-lightning");
     expect(quote(devin).rates).toEqual([5, 25, 0.5, null]);
     expect(devin.price?.reference).toEqual({ status: "unknown", reason: "no_api_model" });
-    const router = get("stepfun-step-plan/step-router-v1");
-    expect(router.price?.reference).toEqual({ status: "unknown", reason: "no_api_model" });
+  });
+
+  it("gives a plan's own model the reason stated for it, and a model with no statement not_established", () => {
+    const noReference = NoReference.parse({ entries: [{
+      entry: "plan/router", unknown: { kind: "no_api_model", text: "Only the plan has the router." }, reason: "The router picks a model per request.",
+      evidence: [{ kind: "documented", url: "https://example.com/router", date: "2026-12-04" }],
+    }] });
+    const plan = resolve({
+      upstream: { plan: { id: "plan", name: "Plan", models: { router: { id: "router", name: "Router" }, other: { id: "other", name: "Other" } } } },
+      additions: [], overrides: [], access: { default: "subscription", default_basis: "test", patterns: [], providers: {} }, routes: {}, upstreamDate: "2026-12-08", noReference,
+    }).catalog;
+    const reference = (id: string) => projectPrice(entryBuilder(plan, meta)({ provider: "plan", model: plan.plan!.models[id]!, listing: null }).data)?.reference;
+    expect(reference("router")).toEqual({ status: "unknown", reason: "no_api_model" });
+    expect(reference("other")).toEqual({ status: "unknown", reason: "not_established" });
   });
 
   it("separates Claude billing from the explicit and client-default lifetime choices", () => {

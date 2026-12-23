@@ -193,6 +193,39 @@ describe("the entry page", () => {
   });
 });
 
+describe("the price of a model with no price per token for text", () => {
+  // The tile, the answer of the Price section and the cell of a list print one rate: the one in effect at publication.
+  const prices = (video: JsonObject, instant: string, multipliers: Json = []): string[] => {
+    const model = UpstreamModel.parse({ id: "m", name: "M", type: "video", cost: { video: { output: video }, multipliers } });
+    const { catalog } = resolve({
+      upstream: { p: { id: "p", name: "P", models: { m: model } } }, additions: [], overrides: [], routes: {},
+      access: { default: "api", default_basis: "fixture", patterns: [], providers: {} },
+    });
+    const index = buildIndex(catalog, "fixture", instant, instant);
+    const summary = index.entries[0]!;
+    const today = { date: new Date(instant), generated_at: instant, stale_after_days: 90 };
+    const page = entryHtml({ summary, provider: index.providers[0]!, model: catalog.p!.models.m!, today, cache_ages_s: CACHE_AGES_S });
+    return [
+      [page, '<div class="label">Price</div>'],
+      [page, '<div class="price-now">'],
+      [rowHtml(summary, { today }), 'data-label="Price in / out">'],
+    ].map(([html, start]) => /\$[\d.]+/.exec(html!.slice(html!.indexOf(start!)))![0]);
+  };
+
+  it("is scaled by a discount until a date, and the base rate from that date", () => {
+    // volcengine/doubao-seedance-2-6-flash-261215 as models.dev has it: 20% off until 2027-01-15.
+    const video = { price: 4.61856, overrides: [{ when: { resolution: { equals: "720p" } }, price: 4.1716 }] };
+    const discount = [{ when: { date: { lt: "2027-01-15" } }, factor: 0.8 }];
+    expect(prices(video, "2027-01-14T23:59:59Z", discount)).toEqual(Array(3).fill("$3.694848"));
+    expect(prices(video, "2027-01-15T00:00:00Z", discount)).toEqual(Array(3).fill("$4.61856"));
+  });
+
+  it("is the later price once a dated price has begun", () => {
+    const video = { unit: "second", price: 0.24, overrides: [{ when: { date: { gte: "2027-01-01" } }, price: 0.3 }] };
+    expect(prices(video, "2026-12-31T23:59:59Z")).toEqual(Array(3).fill("$0.24"));
+    expect(prices(video, "2027-01-01T00:00:00Z")).toEqual(Array(3).fill("$0.30"));
+  });
+});
 
 describe("stale evidence", () => {
   // The threshold is the one the API publishes in /api/v1/meta; the renderer has none of its own.
