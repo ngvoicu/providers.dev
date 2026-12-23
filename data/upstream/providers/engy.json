@@ -283,7 +283,7 @@
      "input": {
       "price": 0.06,
       "cache": {
-       "read": 0.006
+       "read": 0.003
       }
      },
      "output": {

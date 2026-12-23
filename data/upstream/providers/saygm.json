@@ -155,17 +155,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 6.18,
+      "price": 5.15,
       "cache": {
-       "read": 0.1545,
+       "read": 0.12875,
        "write": {
-        "5m": 7.725,
-        "1h": 12.36
+        "5m": 6.4375,
+        "1h": 10.3
        }
       }
      },
      "output": {
-      "price": 30.9
+      "price": 25.75
      }
     }
    },
@@ -257,17 +257,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.944,
+      "price": 4.12,
       "cache": {
-       "read": 0.1236,
+       "read": 0.103,
        "write": {
-        "5m": 6.18,
-        "1h": 9.888
+        "5m": 5.15,
+        "1h": 8.24
        }
       }
      },
      "output": {
-      "price": 24.72
+      "price": 20.6
      }
     }
    },
@@ -454,12 +454,12 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09064,
+      "price": 0.0515,
       "cache": {
-       "read": 0.009064,
+       "read": 0.00515,
        "write": {
-        "5m": 0.1133,
-        "1h": 0.18128
+        "5m": 0.064375,
+        "1h": 0.103
        }
       },
       "overrides": [
@@ -469,19 +469,19 @@
           "gt": 100000
          }
         },
-        "price": 0.4532,
+        "price": 0.2575,
         "cache": {
-         "read": 0.04532,
+         "read": 0.02575,
          "write": {
-          "5m": 0.5665,
-          "1h": 0.9064
+          "5m": 0.321875,
+          "1h": 0.515
          }
         }
        }
       ]
      },
      "output": {
-      "price": 0.4532,
+      "price": 0.2575,
       "overrides": [
        {
         "when": {
@@ -489,7 +489,7 @@
           "gt": 100000
          }
         },
-        "price": 2.266
+        "price": 1.2875
        }
       ]
      }
@@ -924,6 +924,108 @@
    "last_updated": "2026-09-22",
    "recommended_api": "messages"
   },
+  "claude-opus-5-6": {
+   "id": "claude-opus-5-6",
+   "name": "Claude Opus 5.6",
+   "description": "Claude model for long-running agentic coding and knowledge work",
+   "type": "chat",
+   "family": "claude-opus",
+   "canonical_id": "anthropic/claude-opus-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.06,
+      "cache": {
+       "read": 0.103,
+       "write": {
+        "5m": 2.575,
+        "1h": 4.12
+       }
+      }
+     },
+     "output": {
+      "price": 10.3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
+   "recommended_api": "messages"
+  },
   "claude-sonnet-4-6": {
    "id": "claude-sonnet-4-6",
    "name": "Claude Sonnet 4.6",
@@ -1174,17 +1276,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.236,
+      "price": 1.03,
       "cache": {
-       "read": 0.0618,
+       "read": 0.0515,
        "write": {
-        "5m": 1.545,
-        "1h": 2.472
+        "5m": 1.2875,
+        "1h": 2.06
        }
       }
      },
      "output": {
-      "price": 6.18
+      "price": 5.15
      }
     }
    },
@@ -1223,6 +1325,108 @@
    "open_weights": false,
    "knowledge": "2026-06",
    "last_updated": "2026-09-28",
+   "recommended_api": "messages"
+  },
+  "claude-sonnet-5-6": {
+   "id": "claude-sonnet-5-6",
+   "name": "Claude Sonnet 5.6",
+   "description": "Fast Claude model for well-scoped coding, agent, and enterprise workloads",
+   "type": "chat",
+   "family": "claude-sonnet",
+   "canonical_id": "anthropic/claude-sonnet-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.03,
+      "cache": {
+       "read": 0.0515,
+       "write": {
+        "5m": 1.2875,
+        "1h": 2.06
+       }
+      }
+     },
+     "output": {
+      "price": 5.15
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
    "recommended_api": "messages"
   },
   "deepseek-v3.2-tee": {
@@ -1337,13 +1541,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.358028,
+      "price": 0.40788,
       "cache": {
-       "read": 0.0113918
+       "read": 0.012978
       }
      },
      "output": {
-      "price": 1.074084
+      "price": 1.22364
      }
     }
    },
@@ -1490,13 +1694,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.220935,
+      "price": 0.24411,
       "cache": {
-       "read": 0.0044187
+       "read": 0.0048822
       }
      },
      "output": {
-      "price": 0.88374
+      "price": 0.97644
      }
     }
    },
@@ -1784,6 +1988,89 @@
    "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
+  "deepseek-v4.1-flash-1214-uncensored-tee": {
+   "id": "deepseek-v4.1-flash-1214-uncensored-tee",
+   "name": "DeepSeek V4.1 Flash 1214 Uncensored TEE",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "output": 393216
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.55,
+      "cache": {
+       "read": 0.077
+      }
+     },
+     "output": {
+      "price": 1.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
   "ergo-1.0": {
    "id": "ergo-1.0",
    "name": "Ergo 1.0",
@@ -1964,15 +2251,15 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.648
+      "price": 1.545
      },
      "output": {
-      "price": 9.888
+      "price": 9.27
      }
     },
     "image": {
      "output": {
-      "price": 98.88
+      "price": 92.7
      }
     }
    },
@@ -2319,9 +2606,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.648,
+      "price": 1.545,
       "cache": {
-       "read": 0.1648
+       "read": 0.1545
       },
       "overrides": [
        {
@@ -2330,15 +2617,15 @@
           "gt": 200000
          }
         },
-        "price": 3.296,
+        "price": 3.09,
         "cache": {
-         "read": 0.3296
+         "read": 0.309
         }
        }
       ]
      },
      "output": {
-      "price": 9.888,
+      "price": 9.27,
       "overrides": [
        {
         "when": {
@@ -2346,14 +2633,14 @@
           "gt": 200000
          }
         },
-        "price": 14.832
+        "price": 13.905
        }
       ]
      }
     },
     "audio": {
      "input": {
-      "price": 1.648
+      "price": 1.545
      }
     }
    },
@@ -2451,18 +2738,18 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2472,
+      "price": 0.23175,
       "cache": {
-       "read": 0.02472
+       "read": 0.023175
       }
      },
      "output": {
-      "price": 2.06
+      "price": 1.93125
      }
     },
     "audio": {
      "input": {
-      "price": 0.2472
+      "price": 0.23175
      }
     }
    },
@@ -2560,18 +2847,18 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.618,
+      "price": 0.579375,
       "cache": {
-       "read": 0.0618
+       "read": 0.0579375
       }
      },
      "output": {
-      "price": 3.09
+      "price": 2.896875
      }
     },
     "audio": {
      "input": {
-      "price": 0.618
+      "price": 0.579375
      }
     }
    },
@@ -2668,18 +2955,18 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.618,
+      "price": 0.579375,
       "cache": {
-       "read": 0.0618
+       "read": 0.0579375
       }
      },
      "output": {
-      "price": 3.09
+      "price": 2.896875
      }
     },
     "audio": {
      "input": {
-      "price": 0.618
+      "price": 0.579375
      }
     }
    },
@@ -2735,6 +3022,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-09-02",
    "recommended_api": "generate-content"
   },
@@ -2883,18 +3171,18 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3.296,
+      "price": 3.09,
       "cache": {
-       "read": 0.1648
+       "read": 0.1545
       }
      },
      "output": {
-      "price": 16.48
+      "price": 15.45
      }
     },
     "audio": {
      "input": {
-      "price": 3.296
+      "price": 3.09
      }
     }
    },
@@ -3210,15 +3498,15 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.236
+      "price": 1.15875
      },
      "output": {
-      "price": 6.18
+      "price": 5.79375
      }
     },
     "image": {
      "output": {
-      "price": 24.72
+      "price": 23.175
      }
     }
    },
@@ -3257,6 +3545,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-10-06",
    "recommended_api": "generate-content"
   },
@@ -3345,6 +3634,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-12-08",
    "recommended_api": "generate-content"
   },
@@ -3388,6 +3678,85 @@
      },
      "output": {
       "price": 0.117
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-01",
+   "last_updated": "2026-04-02",
+   "recommended_api": "chat-completions"
+  },
+  "gemma-4-31b-heretic-tee": {
+   "id": "gemma-4-31b-heretic-tee",
+   "name": "Gemma 4 31B Heretic TEE",
+   "description": "Largest Gemma 4 instruction model for open, self-hosted chat and reasoning",
+   "type": "chat",
+   "family": "gemma",
+   "canonical_id": "google/gemma-4-31b-it",
+   "release_date": "2026-04-02",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.4,
+      "cache": {
+       "read": 0.2
+      }
+     },
+     "output": {
+      "price": 1.2
      }
     }
    },
@@ -3945,6 +4314,83 @@
      "video/x-matroska",
      "video/quicktime",
      "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-26",
+   "recommended_api": "chat-completions"
+  },
+  "glm-5.3-flash-uncensored-tee": {
+   "id": "glm-5.3-flash-uncensored-tee",
+   "name": "GLM-5.3-Flash Uncensored TEE",
+   "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
+   "type": "chat",
+   "family": "glm-flash",
+   "canonical_id": "zhipuai/glm-5.3-flash",
+   "release_date": "2026-08-26",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.165,
+      "cache": {
+       "read": 0.076065
+      }
+     },
+     "output": {
+      "price": 0.55
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
     ],
     "output": [
      "text"
@@ -6937,6 +7383,90 @@
      },
      "output": {
       "price": 1.4602104
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-14",
+   "recommended_api": "chat-completions"
+  },
+  "qwen3.8-27b-uncensored-tee": {
+   "id": "qwen3.8-27b-uncensored-tee",
+   "name": "Qwen3.8 27B Uncensored TEE",
+   "description": "Dense 27B vision-language model for coding, agent tasks, and image and video understanding",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3.8-27b",
+   "release_date": "2026-08-14",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "medium",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.5,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 3
      }
     }
    },

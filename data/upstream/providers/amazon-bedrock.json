@@ -877,6 +877,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1015,6 +1016,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1334,6 +1336,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1445,6 +1448,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1464,6 +1468,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1574,6 +1579,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -1591,6 +1597,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "effort_updates": true,
       "tools": {
        "choice": [
@@ -1821,6 +1828,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1840,6 +1848,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1946,6 +1955,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2541,6 +2551,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2871,6 +2882,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2989,6 +3001,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -3093,6 +3106,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -3431,6 +3445,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -3535,6 +3550,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -3781,6 +3797,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -3885,6 +3902,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -4999,6 +5017,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5449,6 +5468,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5567,6 +5587,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5671,6 +5692,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -6009,6 +6031,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6113,6 +6136,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -6626,6 +6650,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6730,6 +6755,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -6832,6 +6858,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -7076,6 +7103,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7526,6 +7554,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7644,6 +7673,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7748,6 +7778,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -7762,6 +7793,126 @@
    "open_weights": false,
    "knowledge": "2026-06",
    "last_updated": "2026-09-22",
+   "recommended_api": "converse"
+  },
+  "global.anthropic.claude-opus-5-6": {
+   "id": "global.anthropic.claude-opus-5-6",
+   "name": "Claude Opus 5.6 (Global)",
+   "description": "Claude model for long-running agentic coding and knowledge work",
+   "type": "chat",
+   "family": "claude-opus",
+   "canonical_id": "anthropic/claude-opus-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4,
+      "cache": {
+       "read": 0.2,
+       "write": {
+        "5m": 5,
+        "1h": 8
+       }
+      }
+     },
+     "output": {
+      "price": 20
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "converse": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/amazon-bedrock",
+      "opencodeai": "@opencode/ai/providers/amazon-bedrock"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto"
+       ],
+       "strict": true,
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
    "recommended_api": "converse"
   },
   "global.anthropic.claude-sonnet-4-5-20250929-v1:0": {
@@ -8086,6 +8237,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -8190,6 +8342,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -8204,6 +8357,126 @@
    "open_weights": false,
    "knowledge": "2026-06",
    "last_updated": "2026-09-28",
+   "recommended_api": "converse"
+  },
+  "global.anthropic.claude-sonnet-5-6": {
+   "id": "global.anthropic.claude-sonnet-5-6",
+   "name": "Claude Sonnet 5.6 (Global)",
+   "description": "Fast Claude model for well-scoped coding, agent, and enterprise workloads",
+   "type": "chat",
+   "family": "claude-sonnet",
+   "canonical_id": "anthropic/claude-sonnet-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2,
+      "cache": {
+       "read": 0.1,
+       "write": {
+        "5m": 2.5,
+        "1h": 4
+       }
+      }
+     },
+     "output": {
+      "price": 10
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "converse": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/amazon-bedrock",
+      "opencodeai": "@opencode/ai/providers/amazon-bedrock"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto"
+       ],
+       "strict": true,
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
    "recommended_api": "converse"
   },
   "global.cohere.embed-v4:0": {
@@ -8269,6 +8542,7 @@
    "type": "chat",
    "family": "kimi",
    "canonical_id": "moonshotai/kimi-k3",
+   "status": "deprecated",
    "release_date": "2026-07-16",
    "limit": {
     "context": 1048576,
@@ -10052,6 +10326,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.3",
+   "status": "deprecated",
    "release_date": "2026-08-14",
    "limit": {
     "context": 1000000,
@@ -10263,7 +10538,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-23",
    "recommended_api": "converse"
   },
@@ -10677,6 +10952,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -10690,6 +10966,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -10789,6 +11066,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -10802,6 +11080,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -10900,6 +11179,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -10913,6 +11193,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -11152,6 +11433,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -11270,6 +11552,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -11374,6 +11657,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -11391,6 +11675,126 @@
    "last_updated": "2026-06-30",
    "recommended_api": "converse"
   },
+  "in.anthropic.claude-sonnet-5-6": {
+   "id": "in.anthropic.claude-sonnet-5-6",
+   "name": "Claude Sonnet 5.6 (India)",
+   "description": "Fast Claude model for well-scoped coding, agent, and enterprise workloads",
+   "type": "chat",
+   "family": "claude-sonnet",
+   "canonical_id": "anthropic/claude-sonnet-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.2,
+      "cache": {
+       "read": 0.11,
+       "write": {
+        "5m": 2.75,
+        "1h": 4.4
+       }
+      }
+     },
+     "output": {
+      "price": 11
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "converse": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/amazon-bedrock",
+      "opencodeai": "@opencode/ai/providers/amazon-bedrock"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto"
+       ],
+       "strict": true,
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
+   "recommended_api": "converse"
+  },
   "in.moonshotai.kimi-k3": {
    "id": "in.moonshotai.kimi-k3",
    "name": "Kimi K3 (India)",
@@ -11398,6 +11802,7 @@
    "type": "chat",
    "family": "kimi",
    "canonical_id": "moonshotai/kimi-k3",
+   "status": "deprecated",
    "release_date": "2026-07-16",
    "limit": {
     "context": 1048576,
@@ -12195,6 +12600,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -12405,6 +12811,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -12509,6 +12916,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -12846,6 +13254,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -16803,6 +17212,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -16975,6 +17385,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -17138,6 +17549,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -17240,6 +17652,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -17253,6 +17666,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -17446,6 +17860,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -17459,6 +17874,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -19638,6 +20054,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -19742,6 +20159,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -19844,6 +20262,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -20088,6 +20507,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -20634,6 +21054,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -20752,6 +21173,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -20856,6 +21278,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -20870,6 +21293,126 @@
    "open_weights": false,
    "knowledge": "2026-06",
    "last_updated": "2026-09-22",
+   "recommended_api": "converse"
+  },
+  "us.anthropic.claude-opus-5-6": {
+   "id": "us.anthropic.claude-opus-5-6",
+   "name": "Claude Opus 5.6 (US)",
+   "description": "Claude model for long-running agentic coding and knowledge work",
+   "type": "chat",
+   "family": "claude-opus",
+   "canonical_id": "anthropic/claude-opus-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4.4,
+      "cache": {
+       "read": 0.22,
+       "write": {
+        "5m": 5.5,
+        "1h": 8.8
+       }
+      }
+     },
+     "output": {
+      "price": 22
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "converse": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/amazon-bedrock",
+      "opencodeai": "@opencode/ai/providers/amazon-bedrock"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto"
+       ],
+       "strict": true,
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
    "recommended_api": "converse"
   },
   "us.anthropic.claude-sonnet-4-5-20250929-v1:0": {
@@ -21194,6 +21737,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -21298,6 +21842,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -21312,6 +21857,126 @@
    "open_weights": false,
    "knowledge": "2026-06",
    "last_updated": "2026-09-28",
+   "recommended_api": "converse"
+  },
+  "us.anthropic.claude-sonnet-5-6": {
+   "id": "us.anthropic.claude-sonnet-5-6",
+   "name": "Claude Sonnet 5.6 (US)",
+   "description": "Fast Claude model for well-scoped coding, agent, and enterprise workloads",
+   "type": "chat",
+   "family": "claude-sonnet",
+   "canonical_id": "anthropic/claude-sonnet-5-6",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.2,
+      "cache": {
+       "read": 0.11,
+       "write": {
+        "5m": 2.75,
+        "1h": 4.4
+       }
+      }
+     },
+     "output": {
+      "price": 11
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "converse": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/amazon-bedrock",
+      "opencodeai": "@opencode/ai/providers/amazon-bedrock"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto"
+       ],
+       "strict": true,
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-10",
+   "last_updated": "2026-12-21",
    "recommended_api": "converse"
   },
   "us.cohere.embed-v4:0": {
@@ -21901,6 +22566,7 @@
    "type": "chat",
    "family": "kimi",
    "canonical_id": "moonshotai/kimi-k3",
+   "status": "deprecated",
    "release_date": "2026-07-16",
    "limit": {
     "context": 1048576,
@@ -24802,6 +25468,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.3",
+   "status": "deprecated",
    "release_date": "2026-08-14",
    "limit": {
     "context": 1000000,
@@ -25013,7 +25680,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-23",
    "recommended_api": "converse"
   },
@@ -25310,6 +25977,7 @@
       "opencodeai": "@opencode/ai/providers/amazon-bedrock/mantle/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false

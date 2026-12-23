@@ -662,6 +662,84 @@
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
+  "arlen-1": {
+   "id": "arlen-1",
+   "name": "Arlen",
+   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
+   "type": "chat",
+   "release_date": "2026-12-23",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 3.75,
+      "cache": {
+       "read": 0.375
+      }
+     },
+     "output": {
+      "price": 12.5
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.venice.ai/api/v1",
+     "sdk": {
+      "aisdk": "venice-ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/venice"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://api.venice.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-23",
+   "recommended_api": "chat-completions"
+  },
   "claude-fable-5": {
    "id": "claude-fable-5",
    "name": "Claude Fable 5",
@@ -2659,104 +2737,6 @@
    "last_updated": "2025-12-01",
    "recommended_api": "chat-completions"
   },
-  "deepseek-v4-1-flash": {
-   "id": "deepseek-v4-1-flash",
-   "name": "DeepSeek V4.1 Flash",
-   "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
-   "type": "chat",
-   "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash",
-   "status": "deprecated",
-   "release_date": "2026-09-10",
-   "limit": {
-    "context": 1000000,
-    "output": 262144
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "prompt_cache_key": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3,
-      "cache": {
-       "read": 0.0075
-      }
-     },
-     "output": {
-      "price": 1.2
-     }
-    },
-    "web_search": {
-     "price": 10
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.venice.ai/api/v1",
-     "sdk": {
-      "aisdk": "venice-ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/venice"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://api.venice.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-05",
-   "last_updated": "2026-09-10",
-   "recommended_api": "chat-completions"
-  },
   "deepseek-v4-1-flash-1017": {
    "id": "deepseek-v4-1-flash-1017",
    "name": "DeepSeek v4.1 Flash (1017)",
@@ -3120,6 +3100,91 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek-v4-1-flash-1214-unrestricted": {
+   "id": "deepseek-v4-1-flash-1214-unrestricted",
+   "name": "DeepSeek V4.1 Flash 1214 Unrestricted",
+   "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.075,
+      "cache": {
+       "read": 0.00375
+      }
+     },
+     "output": {
+      "price": 0.3
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.venice.ai/api/v1",
+     "sdk": {
+      "aisdk": "venice-ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/venice"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://api.venice.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-22",
    "recommended_api": "chat-completions"
   },
   "deepseek-v4-1-flash-uncensored": {
@@ -4416,6 +4481,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-09-02",
    "recommended_api": "chat-completions"
   },
@@ -5026,6 +5092,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-12-18",
    "recommended_api": "chat-completions"
   },
@@ -7899,100 +7966,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-15",
-   "recommended_api": "chat-completions"
-  },
-  "nvidia-nemotron-3-ultra-550b-a55b": {
-   "id": "nvidia-nemotron-3-ultra-550b-a55b",
-   "name": "NVIDIA Nemotron 3 Ultra",
-   "description": "Largest Nemotron 3 model for maximum open-weight reasoning and agent accuracy",
-   "type": "chat",
-   "family": "nemotron-ultra",
-   "canonical_id": "nvidia/nemotron-3-ultra-550b-a55b",
-   "status": "deprecated",
-   "release_date": "2026-06-04",
-   "limit": {
-    "context": 256000,
-    "output": 32768
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "prompt_cache_key": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.5,
-      "cache": {
-       "read": 0.1
-      }
-     },
-     "output": {
-      "price": 2.2
-     }
-    },
-    "web_search": {
-     "price": 10
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.venice.ai/api/v1",
-     "sdk": {
-      "aisdk": "venice-ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/venice"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://api.venice.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-09",
-   "last_updated": "2026-06-04",
    "recommended_api": "chat-completions"
   },
   "obliteratus-kimi-k3-1-pro": {

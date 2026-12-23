@@ -92,6 +92,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -256,6 +257,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -463,6 +465,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -670,6 +673,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -754,6 +758,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -838,6 +843,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -1011,6 +1017,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -1097,6 +1104,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -1193,6 +1201,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [
         "add"
@@ -1385,6 +1394,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -1457,6 +1467,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -1542,6 +1553,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -1624,6 +1636,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -1705,6 +1718,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false

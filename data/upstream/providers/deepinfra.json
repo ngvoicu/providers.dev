@@ -2689,6 +2689,7 @@
       "opencodeai": "@opencode/ai/providers/deepinfra"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -4006,6 +4007,7 @@
       "opencodeai": "@opencode/ai/providers/deepinfra"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -4412,6 +4414,7 @@
       "opencodeai": "@opencode/ai/providers/deepinfra"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -4506,6 +4509,7 @@
       "opencodeai": "@opencode/ai/providers/deepinfra"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -4587,6 +4591,7 @@
       "opencodeai": "@opencode/ai/providers/deepinfra"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -6715,7 +6720,7 @@
         "equals": "flex"
        }
       },
-      "factor": 0.8
+      "factor": 1
      }
     ]
    },
@@ -6913,7 +6918,7 @@
    "release_date": "2026-06-04",
    "limit": {
     "context": 262144,
-    "output": 16384
+    "output": 128000
    },
    "capabilities": {
     "cache": {
@@ -8713,6 +8718,7 @@
       "opencodeai": "@opencode/ai/providers/deepinfra"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -8796,6 +8802,7 @@
       "opencodeai": "@opencode/ai/providers/deepinfra"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -8821,7 +8828,7 @@
    "release_date": "2026-07-30",
    "limit": {
     "context": 524288,
-    "output": 524288
+    "output": 262144
    },
    "capabilities": {
     "cache": {
@@ -8881,6 +8888,7 @@
       "opencodeai": "@opencode/ai/providers/deepinfra"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -9343,6 +9351,7 @@
       "opencodeai": "@opencode/ai/providers/deepinfra"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false

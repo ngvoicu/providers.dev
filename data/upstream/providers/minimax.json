@@ -134,6 +134,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -150,6 +151,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -169,6 +171,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2095,6 +2098,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2111,6 +2115,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2130,6 +2135,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2224,6 +2230,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2240,6 +2247,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2259,6 +2267,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2365,6 +2374,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2381,6 +2391,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2400,6 +2411,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2506,6 +2518,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2522,6 +2535,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2541,6 +2555,7 @@
       "opencodeai": "@opencode/ai/providers/minimax/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"

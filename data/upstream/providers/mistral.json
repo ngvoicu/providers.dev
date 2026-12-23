@@ -499,6 +499,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -616,6 +617,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -724,6 +726,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -832,6 +835,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -940,6 +944,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1048,6 +1053,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1156,6 +1162,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1264,6 +1271,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1382,6 +1390,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1500,6 +1509,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1690,6 +1700,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1808,6 +1819,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1925,6 +1937,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2041,6 +2054,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2158,6 +2172,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2449,6 +2464,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2568,6 +2584,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -3324,6 +3341,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -3440,6 +3458,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -3697,6 +3716,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -3813,6 +3833,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -3925,6 +3946,7 @@
       "opencodeai": "@opencode/ai/providers/mistral"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -3939,7 +3961,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   }

@@ -101,6 +101,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -124,6 +125,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -141,6 +143,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -250,6 +253,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -271,6 +275,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -288,6 +293,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -382,6 +388,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -403,6 +410,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -420,6 +428,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -547,6 +556,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -571,6 +581,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -590,6 +601,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -717,6 +729,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -741,6 +754,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -760,6 +774,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -874,6 +889,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -898,6 +914,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -917,6 +934,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",

@@ -53,7 +53,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     },
     "batch": true
    },
@@ -122,6 +126,8 @@
       "opencodeai": "@opencode/ai/providers/google-vertex/messages"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -191,7 +197,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     },
     "batch": true
    },
@@ -270,6 +280,8 @@
       "opencodeai": "@opencode/ai/providers/google-vertex/messages"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -414,6 +426,7 @@
       "opencodeai": "@opencode/ai/providers/google-vertex/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -476,6 +489,7 @@
     },
     "reasoning": {
      "supported": true,
+     "toggle": true,
      "budget": {
       "min": 1024
      }
@@ -612,7 +626,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     },
     "batch": true
    },
@@ -708,6 +726,8 @@
       "opencodeai": "@opencode/ai/providers/google-vertex/messages"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -771,6 +791,7 @@
     },
     "reasoning": {
      "supported": true,
+     "toggle": true,
      "effort": [
       "low",
       "medium",
@@ -905,6 +926,7 @@
     },
     "reasoning": {
      "supported": true,
+     "toggle": true,
      "effort": [
       "low",
       "medium",
@@ -1040,6 +1062,7 @@
     },
     "reasoning": {
      "supported": true,
+     "toggle": true,
      "effort": [
       "low",
       "medium",
@@ -1173,6 +1196,7 @@
     },
     "reasoning": {
      "supported": true,
+     "toggle": true,
      "effort": [
       "low",
       "medium",
@@ -1248,6 +1272,7 @@
       "opencodeai": "@opencode/ai/providers/google-vertex/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1316,7 +1341,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     },
     "batch": true
    },
@@ -1385,6 +1414,8 @@
       "opencodeai": "@opencode/ai/providers/google-vertex/messages"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1459,7 +1490,8 @@
       "type": "effort",
       "value": "medium"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -1499,6 +1531,16 @@
       "factor": {
        "text": 2
       }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
      }
     ],
     "web_search": {
@@ -1526,6 +1568,8 @@
       "opencodeai": "@opencode/ai/providers/google-vertex/messages"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1595,6 +1639,7 @@
     },
     "reasoning": {
      "supported": true,
+     "toggle": true,
      "effort": [
       "low",
       "medium",
@@ -1670,6 +1715,8 @@
       "opencodeai": "@opencode/ai/providers/google-vertex/messages"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1732,6 +1779,7 @@
     },
     "reasoning": {
      "supported": true,
+     "toggle": true,
      "effort": [
       "low",
       "medium",
@@ -1873,7 +1921,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     },
     "batch": true
    },
@@ -1942,6 +1994,8 @@
       "opencodeai": "@opencode/ai/providers/google-vertex/messages"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2081,6 +2135,8 @@
       "opencodeai": "@opencode/ai/providers/google-vertex/messages"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -4592,6 +4648,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-08-26",
    "recommended_api": "transcriptions"
   },
@@ -4655,6 +4712,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-08-26",
    "recommended_api": "bidi-generate-content"
   },
@@ -5526,6 +5584,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-09-02",
    "recommended_api": "interactions"
   },
@@ -5599,6 +5658,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-09-22",
    "recommended_api": "speech"
   },
@@ -5672,6 +5732,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-09-22",
    "recommended_api": "speech"
   },
@@ -5731,6 +5792,9 @@
      "output": {
       "price": 1
      }
+    },
+    "web_search": {
+     "price": 14
     }
    },
    "modalities": {
@@ -5763,6 +5827,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-09-15",
    "recommended_api": "bidi-generate-content"
   },
@@ -6427,6 +6492,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-12-02",
    "recommended_api": "bidi-generate-content"
   },
@@ -6921,6 +6987,97 @@
    "last_updated": "2026-04-22",
    "recommended_api": "embed-content"
   },
+  "gemini-live-2.5-flash-native-audio": {
+   "id": "gemini-live-2.5-flash-native-audio",
+   "name": "Gemini 2.5 Flash with Gemini Live API",
+   "description": "Gemini 2.5 Flash Live API model with native audio for real-time conversational agents",
+   "type": "realtime",
+   "family": "gemini-live",
+   "canonical_id": "google/gemini-2.5-flash-native-audio-preview-12-2025",
+   "release_date": "2025-12-12",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.5
+     },
+     "output": {
+      "price": 2
+     }
+    },
+    "image": {
+     "input": {
+      "price": 3
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 3
+     },
+     "output": {
+      "price": 12
+     }
+    },
+    "video": {
+     "input": {
+      "price": 3
+     }
+    },
+    "web_search": {
+     "price": 35
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "video",
+     "audio/pcm"
+    ],
+    "output": [
+     "text",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "bidi-generate-content": {
+     "base_url": "wss://${GOOGLE_VERTEX_LOCATION}-aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1.LlmBidiService",
+     "path": "/BidiGenerateContent",
+     "sdk": {
+      "aisdk": "@ai-sdk/google-vertex"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-01",
+   "last_updated": "2025-12-12",
+   "recommended_api": "bidi-generate-content"
+  },
   "gemini-nano-banana-2.1": {
    "id": "gemini-nano-banana-2.1",
    "name": "Nano Banana 2.1",
@@ -7050,6 +7207,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-10-06",
    "recommended_api": "images"
   },
@@ -7189,6 +7347,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-12-08",
    "recommended_api": "images"
   },
@@ -7573,6 +7732,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-12-10",
    "recommended_api": "transcriptions"
   },
@@ -7636,6 +7796,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-12-10",
    "recommended_api": "bidi-generate-content"
   },
@@ -8529,6 +8690,9 @@
        "updates": [],
        "async": false
       }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
      }
     }
    },
@@ -8718,6 +8882,14 @@
        },
        {
         "when": {
+         "resolution": {
+          "equals": "4k"
+         }
+        },
+        "price": 0.3
+       },
+       {
+        "when": {
          "generate_audio": {
           "equals": false
          }
@@ -8734,6 +8906,17 @@
          }
         },
         "price": 0.1
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4k"
+         },
+         "generate_audio": {
+          "equals": false
+         }
+        },
+        "price": 0.25
        }
       ]
      }

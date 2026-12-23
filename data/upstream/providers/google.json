@@ -947,7 +947,7 @@
    "type": "speech",
    "family": "gemini-tts-flash",
    "status": "beta",
-   "release_date": "2025-05-01",
+   "release_date": "2025-05-20",
    "limit": {
     "context": 8192,
     "output": 16384
@@ -995,7 +995,7 @@
    },
    "open_weights": false,
    "knowledge": "2025-01",
-   "last_updated": "2025-05-01",
+   "last_updated": "2025-05-20",
    "recommended_api": "speech"
   },
   "gemini-2.5-pro": {
@@ -1069,6 +1069,14 @@
          }
         },
         "output": 1.8
+       },
+       "audio": {
+        "input": {
+         "price": 1.8,
+         "cache": {
+          "read": 1.8
+         }
+        }
        }
       }
      },
@@ -1087,6 +1095,14 @@
          }
         },
         "output": 0.5
+       },
+       "audio": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        }
        }
       }
      },
@@ -1097,7 +1113,8 @@
        }
       },
       "factor": {
-       "text": 0.5
+       "text": 0.5,
+       "audio": 0.5
       }
      },
      {
@@ -1115,10 +1132,27 @@
          }
         },
         "output": 0.5
+       },
+       "audio": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        }
        }
       }
      }
     ],
+    "audio": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.15,
+       "storage": 1
+      }
+     }
+    },
     "web_search": {
      "price": 14
     }
@@ -1233,7 +1267,7 @@
    "type": "speech",
    "family": "gemini-tts-pro",
    "status": "beta",
-   "release_date": "2025-05-01",
+   "release_date": "2025-05-20",
    "limit": {
     "context": 8192,
     "output": 16384
@@ -1294,7 +1328,7 @@
    },
    "open_weights": false,
    "knowledge": "2025-01",
-   "last_updated": "2025-05-01",
+   "last_updated": "2025-05-20",
    "recommended_api": "speech"
   },
   "gemini-3-flash-preview": {
@@ -2725,23 +2759,120 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
      "input": {
       "price": 1.5,
       "cache": {
-       "read": 0.15
+       "read": 0.15,
+       "storage": 1
       }
      },
      "output": {
-      "price": 9
+      "price": 7.5
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 1.8,
+         "cache": {
+          "read": 1.8
+         }
+        },
+        "output": 1.8
+       },
+       "audio": {
+        "input": {
+         "price": 1.8,
+         "cache": {
+          "read": 1.8
+         }
+        }
+       }
+      }
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.5
+       },
+       "audio": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        }
+       }
+      }
+     },
+     {
+      "when": {
+       "date": {
+        "lt": "2027-01-01"
+       }
+      },
+      "factor": {
+       "text": 0.5,
+       "audio": 0.5
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.5
+       },
+       "audio": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        }
+       }
+      }
+     }
+    ],
     "audio": {
      "input": {
-      "price": 1.5
+      "price": 1.5,
+      "cache": {
+       "read": 0.15,
+       "storage": 1
+      }
      }
     },
     "web_search": {
@@ -3243,6 +3374,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-08-26",
    "recommended_api": "transcriptions"
   },
@@ -3304,6 +3436,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-08-26",
    "recommended_api": "bidi-generate-content"
   },
@@ -3621,7 +3754,8 @@
      "input": {
       "price": 1.5,
       "cache": {
-       "read": 0.15
+       "read": 0.15,
+       "storage": 1
       }
      },
      "output": {
@@ -3721,7 +3855,11 @@
     ],
     "audio": {
      "input": {
-      "price": 1.5
+      "price": 1.5,
+      "cache": {
+       "read": 0.15,
+       "storage": 1
+      }
      }
     },
     "web_search": {
@@ -4094,6 +4232,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-09-02",
    "recommended_api": "interactions"
   },
@@ -4205,6 +4344,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-09-22",
    "recommended_api": "speech"
   },
@@ -4316,6 +4456,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-09-22",
    "recommended_api": "speech"
   },
@@ -4405,6 +4546,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-09-15",
    "recommended_api": "bidi-generate-content"
   },
@@ -4499,6 +4641,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-09-15",
    "recommended_api": "bidi-generate-content"
   },
@@ -4743,6 +4886,7 @@
         "remove",
         "replace"
        ],
+       "search": true,
        "async": false
       }
      }
@@ -5352,6 +5496,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-12-02",
    "recommended_api": "bidi-generate-content"
   },
@@ -5410,6 +5555,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-12-02",
    "recommended_api": "bidi-generate-content"
   },
@@ -6277,6 +6423,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-09-02",
    "recommended_api": "interactions"
   },
@@ -6782,6 +6929,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-12-18",
    "recommended_api": "interactions"
   },
@@ -6907,6 +7055,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-12-16",
    "recommended_api": "bidi-generate-content"
   },
@@ -7003,6 +7152,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-12-16",
    "recommended_api": "live-interactions"
   },
@@ -7123,6 +7273,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-10-06",
    "recommended_api": "images"
   },
@@ -7243,6 +7394,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-12-08",
    "recommended_api": "images"
   },
@@ -8018,6 +8170,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-12-10",
    "recommended_api": "transcriptions"
   },
@@ -8079,6 +8232,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2025-01",
    "last_updated": "2026-12-10",
    "recommended_api": "bidi-generate-content"
   },

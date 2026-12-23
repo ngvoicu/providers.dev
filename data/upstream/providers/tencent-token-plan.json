@@ -94,9 +94,22 @@
           }
          ]
         }
-       ]
+       ],
+       "not": {
+        "date": {
+         "lt": "2026-12-31"
+        }
+       }
       },
       "factor": 2
+     },
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.7
      }
     ]
    },
@@ -221,6 +234,14 @@
        ]
       },
       "factor": 2
+     },
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.3
      }
     ]
    },
@@ -510,6 +531,7 @@
       "opencodeai": "@opencode/ai/providers/openai-compatible"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -699,7 +721,17 @@
      "output": {
       "price": 4.20366391
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.4
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -840,7 +872,17 @@
      "output": {
       "price": 4.20366391
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.4
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -917,7 +959,17 @@
      "output": {
       "price": 0.42036639
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.4
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -999,7 +1051,17 @@
      "output": {
       "price": 4.192057
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.65
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -1032,7 +1094,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },
@@ -1224,7 +1286,17 @@
      "output": {
       "price": 2.694894
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.5
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -1232,7 +1304,11 @@
      "image/jpeg",
      "image/png",
      "image/webp",
-     "image/gif"
+     "image/gif",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime"
     ],
     "output": [
      "text"
@@ -1305,7 +1381,17 @@
      "output": {
       "price": 0.299433
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.88
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -1313,7 +1399,11 @@
      "image/jpeg",
      "image/png",
      "image/webp",
-     "image/gif"
+     "image/gif",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime"
     ],
     "output": [
      "text"
@@ -1381,7 +1471,17 @@
      "output": {
       "price": 4.05353306
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.85
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -1584,7 +1684,17 @@
      "output": {
       "price": 14.971631
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.6
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -1681,7 +1791,17 @@
      "output": {
       "price": 10.180709
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.55
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -2063,7 +2183,17 @@
      "output": {
       "price": 0.598865
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.9
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -2323,7 +2453,17 @@
      "output": {
       "price": 2.996938
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2026-12-31"
+       }
+      },
+      "factor": 0.55
+     }
+    ]
    },
    "modalities": {
     "input": [

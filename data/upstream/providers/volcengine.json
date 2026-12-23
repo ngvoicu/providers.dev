@@ -3012,6 +3012,134 @@
    "last_updated": "2026-12-16",
    "recommended_api": "videos"
   },
+  "doubao-seedance-2-6-flash-261215": {
+   "id": "doubao-seedance-2-6-flash-261215",
+   "name": "Seedance 2.6 Flash",
+   "description": "Faster, lower-cost Seedance 2.6 variant for high-volume 480p–1080p video generation, editing and extension up to 30 seconds from text, image, video and audio references.",
+   "type": "video",
+   "family": "seedance-flash",
+   "canonical_id": "bytedance-seed/seedance-2.6-flash",
+   "release_date": "2026-12-22",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2027-01-15"
+       }
+      },
+      "factor": 0.8
+     }
+    ],
+    "video": {
+     "output": {
+      "price": 4.61856,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         }
+        },
+        "price": 4.1716
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 3.72464
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 2.83073
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 2.53276
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 2.23479
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "image/gif",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "video/quicktime",
+     "audio"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+     "sdk": {
+      "aisdk": "@ai-sdk/bytedance",
+      "opencodeai": "@opencode/ai/providers/volcengine/videos"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-22",
+   "recommended_api": "videos"
+  },
   "glm-5-2-260617": {
    "id": "glm-5-2-260617",
    "name": "GLM-5.2",
@@ -3265,7 +3393,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },

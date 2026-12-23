@@ -122,6 +122,7 @@
       "opencodeai": "@opencode/ai/providers/xai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -142,6 +143,7 @@
       "opencodeai": "@opencode/ai/providers/openai-compatible"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -276,6 +278,7 @@
       "opencodeai": "@opencode/ai/providers/xai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -296,6 +299,7 @@
       "opencodeai": "@opencode/ai/providers/openai-compatible"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -434,6 +438,9 @@
      "sdk": {
       "aisdk": "@ai-sdk/xai",
       "opencodeai": "@opencode/ai/providers/xai"
+     },
+     "capabilities": {
+      "system_updates": true
      }
     }
    },
@@ -568,6 +575,7 @@
       "opencodeai": "@opencode/ai/providers/xai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -588,6 +596,7 @@
       "opencodeai": "@opencode/ai/providers/openai-compatible"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -733,6 +742,7 @@
       "opencodeai": "@opencode/ai/providers/xai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -753,6 +763,7 @@
       "opencodeai": "@opencode/ai/providers/openai-compatible"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -909,6 +920,7 @@
       "opencodeai": "@opencode/ai/providers/xai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -929,6 +941,7 @@
       "opencodeai": "@opencode/ai/providers/openai-compatible"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1085,6 +1098,7 @@
       "opencodeai": "@opencode/ai/providers/xai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1105,6 +1119,7 @@
       "opencodeai": "@opencode/ai/providers/openai-compatible"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",

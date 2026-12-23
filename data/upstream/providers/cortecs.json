@@ -1173,13 +1173,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.24,
+      "price": 0.256,
       "cache": {
-       "read": 0.06
+       "read": 0.064
       }
      },
      "output": {
-      "price": 0.288
+      "price": 0.306
      }
     }
    },
@@ -1223,8 +1223,8 @@
    "canonical_id": "deepseek/deepseek-v4-pro",
    "release_date": "2026-04-24",
    "limit": {
-    "context": 1000000,
-    "output": 384000
+    "context": 1048576,
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -1251,13 +1251,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.633,
+      "price": 1.734,
       "cache": {
-       "read": 0.145
+       "read": 0.153
       }
      },
      "output": {
-      "price": 3.267
+      "price": 3.468
      }
     }
    },
@@ -1302,7 +1302,7 @@
    "release_date": "2026-09-10",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -1326,13 +1326,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.288,
+      "price": 0.306,
       "cache": {
-       "read": 0.072
+       "read": 0.076
       }
      },
      "output": {
-      "price": 1.153
+      "price": 1.223
      }
     }
    },
@@ -1405,13 +1405,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.204,
+      "price": 0.306,
       "cache": {
-       "read": 0.005
+       "read": 0.003
       }
      },
      "output": {
-      "price": 0.612
+      "price": 0.459
      }
     }
    },
@@ -1484,13 +1484,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.153,
+      "price": 0.123,
       "cache": {
        "read": 0.003
       }
      },
      "output": {
-      "price": 0.51
+      "price": 0.511
      }
     }
    },
@@ -1633,13 +1633,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.98,
+      "price": 1.02,
       "cache": {
-       "read": 0.029
+       "read": 0.031
       }
      },
      "output": {
-      "price": 2.943
+      "price": 3.06
      }
     }
    },
@@ -2432,6 +2432,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-09-02",
    "recommended_api": "chat-completions"
   },
@@ -2813,70 +2814,6 @@
    "last_updated": "2026-11-18",
    "recommended_api": "chat-completions"
   },
-  "gemma-3-27b-it": {
-   "id": "gemma-3-27b-it",
-   "name": "Gemma 3 27B IT",
-   "description": "Gemma 3 is a family of lightweight, multimodal models from Google, supporting text and image inputs, multilingual capabilities, and a 131K context window.",
-   "type": "chat",
-   "family": "gemma",
-   "canonical_id": "google/gemma-3-27b-it",
-   "release_date": "2025-03-12",
-   "limit": {
-    "context": 131000,
-    "output": 110000
-   },
-   "capabilities": {
-    "cache": false,
-    "temperature": false,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.095
-     },
-     "output": {
-      "price": 0.287
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.cortecs.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-08",
-   "last_updated": "2025-03-12",
-   "recommended_api": "chat-completions"
-  },
   "gemma-4-26b-a4b-it": {
    "id": "gemma-4-26b-a4b-it",
    "name": "Gemma 4 26B A4B IT",
@@ -3084,79 +3021,6 @@
    "last_updated": "2026-01-19",
    "recommended_api": "chat-completions"
   },
-  "glm-5.2": {
-   "id": "glm-5.2",
-   "name": "GLM-5.2",
-   "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
-   "type": "chat",
-   "family": "glm",
-   "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-16",
-   "limit": {
-    "context": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.425,
-      "cache": {
-       "read": 0.361
-      }
-     },
-     "output": {
-      "price": 4.274
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.cortecs.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-06-16",
-   "recommended_api": "chat-completions"
-  },
   "glm-5.3": {
    "id": "glm-5.3",
    "name": "GLM-5.3",
@@ -3191,13 +3055,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.51,
+      "price": 0.511,
       "cache": {
        "read": 0.153
       }
      },
      "output": {
-      "price": 2.04
+      "price": 2.042
      }
     }
    },
@@ -3370,7 +3234,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },
@@ -5260,71 +5124,6 @@
    "last_updated": "2025-10-29",
    "recommended_api": "chat-completions"
   },
-  "hermes-4-405b": {
-   "id": "hermes-4-405b",
-   "name": "Hermes 4 405B",
-   "description": "Hermes 4 405B is a frontier hybrid-mode reasoning model built on Llama 3.1, optimized for advanced logic, math, coding, and structured output generation.",
-   "type": "chat",
-   "family": "hermes",
-   "canonical_id": "nousresearch/hermes-4-405b",
-   "release_date": "2025-08-26",
-   "limit": {
-    "context": 128000,
-    "output": 128000
-   },
-   "capabilities": {
-    "cache": false,
-    "temperature": false,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.957
-     },
-     "output": {
-      "price": 2.872
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.cortecs.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-08-31",
-   "last_updated": "2025-08-26",
-   "recommended_api": "chat-completions"
-  },
   "hy4-flash": {
    "id": "hy4-flash",
    "name": "Hy4 flash",
@@ -5516,13 +5315,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.727,
+      "price": 0.582,
       "cache": {
        "read": 0.153
       }
      },
      "output": {
-      "price": 3.478
+      "price": 3.483
      }
     }
    },
@@ -5597,13 +5396,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.642,
+      "price": 0.643,
       "cache": {
        "read": 0.153
       }
      },
      "output": {
-      "price": 3.57
+      "price": 3.575
      }
     }
    },
@@ -5655,7 +5454,7 @@
    "canonical_id": "moonshotai/kimi-k3",
    "release_date": "2026-07-16",
    "limit": {
-    "context": 1024000,
+    "context": 1048576,
     "output": 1024000
    },
    "capabilities": {
@@ -5734,7 +5533,7 @@
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,
-    "output": 500000
+    "output": 328000
    },
    "capabilities": {
     "temperature": false,
@@ -5753,13 +5552,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.962,
+      "price": 2.04,
       "cache": {
-       "read": 0.196
+       "read": 0.204
       }
      },
      "output": {
-      "price": 9.809
+      "price": 10.2
      }
     }
    },
@@ -6142,8 +5941,8 @@
    "canonical_id": "minimax/MiniMax-M3",
    "release_date": "2026-06-01",
    "limit": {
-    "context": 1000000,
-    "output": 500000
+    "context": 1048576,
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -6165,13 +5964,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.288,
+      "price": 0.306,
       "cache": {
-       "read": 0.058
+       "read": 0.061
       }
      },
      "output": {
-      "price": 1.153
+      "price": 1.223
      }
     }
    },
@@ -6215,8 +6014,8 @@
    "canonical_id": "minimax/MiniMax-M3.1-Flash",
    "release_date": "2026-10-19",
    "limit": {
-    "context": 1000000,
-    "output": 500000
+    "context": 1048576,
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -6242,13 +6041,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.147,
+      "price": 0.153,
       "cache": {
        "read": 0.015
       }
      },
      "output": {
-      "price": 0.589
+      "price": 0.612
      }
     }
    },
@@ -7107,8 +6906,8 @@
    "canonical_id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
    "release_date": "2026-10-15",
    "limit": {
-    "context": 1000000,
-    "output": 500000
+    "context": 1048576,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -7131,13 +6930,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.196,
+      "price": 0.161,
       "cache": {
-       "read": 0.04
+       "read": 0.021
       }
      },
      "output": {
-      "price": 0.49
+      "price": 0.535
      }
     }
    },
@@ -7542,10 +7341,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.058
+      "price": 0.067
      },
      "output": {
-      "price": 0.23
+      "price": 0.268
      }
     }
    },
@@ -7615,7 +7414,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.055,
+      "price": 0.056,
       "cache": {
        "read": 0.003
       }
@@ -7700,7 +7499,7 @@
       }
      },
      "output": {
-      "price": 1.53
+      "price": 1.532
      }
     }
    },
@@ -7879,7 +7678,7 @@
    "release_date": "2025-07-21",
    "limit": {
     "context": 250000,
-    "output": 8192
+    "output": 16384
    },
    "capabilities": {
     "cache": false,
@@ -8481,7 +8280,7 @@
    "canonical_id": "alibaba/qwen3.6-35b-a3b",
    "release_date": "2026-04-17",
    "limit": {
-    "context": 262000,
+    "context": 256000,
     "output": 64000
    },
    "capabilities": {
@@ -8553,8 +8352,8 @@
    "canonical_id": "alibaba/qwen3.8-27b",
    "release_date": "2026-08-14",
    "limit": {
-    "context": 1000000,
-    "output": 500000
+    "context": 1048576,
+    "output": 1000000
    },
    "capabilities": {
     "temperature": true,
@@ -8584,7 +8383,7 @@
       }
      },
      "output": {
-      "price": 0.408
+      "price": 0.409
      }
     }
    },
@@ -8767,7 +8566,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.055,
+      "price": 0.056,
       "cache": {
        "read": 0.003
       }

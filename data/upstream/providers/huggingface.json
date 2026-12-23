@@ -47,7 +47,7 @@
      "input": {
       "price": 0.9,
       "cache": {
-       "read": 0.03
+       "read": 0.0297
       }
      },
      "output": {
@@ -1340,6 +1340,92 @@
    "last_updated": "2026-10-19",
    "recommended_api": "chat-completions"
   },
+  "Motif-Technologies/Motif-3": {
+   "id": "Motif-Technologies/Motif-3",
+   "name": "Motif 3",
+   "description": "Motif 3 is a large-scale, decoder-only Mixture-of-Experts (MoE) language model with 314 billion total parameters and 13.2 billion parameters activated per token.",
+   "type": "chat",
+   "family": "motif",
+   "canonical_id": "motif-technologies/motif-3",
+   "release_date": "2026-08-07",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.06
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-07",
+   "recommended_api": "chat-completions"
+  },
   "NousResearch/Hermes-4-405B": {
    "id": "NousResearch/Hermes-4-405B",
    "name": "Hermes 4 405B",
@@ -1762,10 +1848,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12
+      "price": 0.17
      },
      "output": {
-      "price": 0.24
+      "price": 0.34
      }
     }
    },
@@ -3385,11 +3471,11 @@
      "input": {
       "price": 0.1,
       "cache": {
-       "read": 0.035
+       "read": 0.045
       }
      },
      "output": {
-      "price": 0.89
+      "price": 0.88
      }
     }
    },
@@ -4094,13 +4180,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.126,
       "cache": {
-       "read": 0.05
+       "read": 0.0027
       }
      },
      "output": {
-      "price": 0.8
+      "price": 0.252
      }
     }
    },
@@ -4188,13 +4274,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.387,
+      "price": 0.3655,
       "cache": {
-       "read": 0.00324
+       "read": 0.00306
       }
      },
      "output": {
-      "price": 0.783
+      "price": 0.7395
      }
     }
    },
@@ -4956,13 +5042,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.888188,
+      "price": 0.79613,
       "cache": {
        "read": 0.2
       }
      },
      "output": {
-      "price": 1.5082
+      "price": 1.5652
      }
     }
    },
@@ -5332,13 +5418,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.035,
+      "price": 0.02,
       "cache": {
-       "read": 0.001
+       "read": 0.018
       }
      },
      "output": {
-      "price": 0.22
+      "price": 0.1
      }
     }
    },
@@ -5456,6 +5542,62 @@
    "knowledge": "2024-04-30",
    "last_updated": "2025-07-09",
    "recommended_api": "chat-completions"
+  },
+  "google/embeddinggemma-2": {
+   "id": "google/embeddinggemma-2",
+   "name": "EmbeddingGemma 2",
+   "description": "Open multimodal embedding model for text, code, images, video and audio",
+   "type": "embedding",
+   "family": "gemma-embedding",
+   "canonical_id": "google/embeddinggemma-2",
+   "release_date": "2026-10-06",
+   "limit": {
+    "context": 8192,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.02
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://router.huggingface.co/deepinfra/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-06",
+   "recommended_api": "embeddings"
   },
   "google/gemma-2-27b-it": {
    "id": "google/gemma-2-27b-it",
@@ -5806,13 +5948,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06375,
+      "price": 0.0455,
       "cache": {
-       "read": 0.031875
+       "read": 0.02275
       }
      },
      "output": {
-      "price": 0.19125
+      "price": 0.221
      }
     }
    },
@@ -7838,13 +7980,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 0.89,
       "cache": {
-       "read": 0.1
+       "read": 0.068
       }
      },
      "output": {
-      "price": 5
+      "price": 4.87
      }
     }
    },
@@ -8826,13 +8968,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0195,
+      "price": 0.035,
       "cache": {
-       "read": 0.001025
+       "read": 0.0015
       }
      },
      "output": {
-      "price": 0.07175
+      "price": 0.1405
      }
     }
    },

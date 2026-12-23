@@ -317,6 +317,7 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "status": "deprecated",
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
@@ -461,7 +462,6 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
-   "status": "beta",
    "release_date": "2026-12-14",
    "limit": {
     "context": 1048576,
@@ -616,6 +616,7 @@
    "type": "chat",
    "family": "gemma",
    "canonical_id": "google/gemma-4-12b-it",
+   "status": "deprecated",
    "release_date": "2026-06-09",
    "limit": {
     "context": 32768,
@@ -795,6 +796,7 @@
    "type": "embedding",
    "family": "harrier-oss",
    "canonical_id": "microsoft/harrier-oss-v1-0.6b",
+   "status": "deprecated",
    "release_date": "2026-03-30",
    "limit": {
     "context": 32768,
@@ -1460,6 +1462,7 @@
    "type": "chat",
    "family": "inkling-mini",
    "canonical_id": "thinkingmachines/inkling-2-mini",
+   "status": "deprecated",
    "release_date": "2026-11-20",
    "limit": {
     "context": 1048576,

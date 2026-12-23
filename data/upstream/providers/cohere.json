@@ -1421,6 +1421,11 @@
      "input": {
       "price": 0.08
      }
+    },
+    "image": {
+     "input": {
+      "price": 0.4
+     }
     }
    },
    "modalities": {
@@ -1477,6 +1482,11 @@
     "text": {
      "input": {
       "price": 0.12
+     }
+    },
+    "image": {
+     "input": {
+      "price": 0.4
      }
     }
    },

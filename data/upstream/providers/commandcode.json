@@ -1144,6 +1144,7 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [
         "add",
@@ -1227,6 +1228,8 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1413,6 +1416,8 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "updates": [
         "add",
@@ -1575,6 +1580,7 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [
         "add",
@@ -1658,6 +1664,8 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "updates": [
         "add",
@@ -1741,6 +1749,8 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1908,6 +1918,7 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -1987,6 +1998,8 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -3282,6 +3295,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-09-02",
    "recommended_api": "chat-completions"
   },

@@ -40,7 +40,7 @@
     "top_k": false,
     "top_p": false,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -52,7 +52,11 @@
       "medium",
       "high",
       "xhigh"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -96,6 +100,7 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -104,7 +109,11 @@
         "tool"
        ],
        "strict": true,
-       "updates": [],
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
        "search": true,
        "async": true
       }
@@ -149,8 +158,8 @@
     "top_k": false,
     "top_p": false,
     "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
+    "system_updates": true,
+    "effort_updates": true,
     "tools": {
      "supported": true
     },
@@ -161,7 +170,11 @@
       "medium",
       "high",
       "xhigh"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -205,13 +218,19 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
         "none"
        ],
        "strict": true,
-       "updates": [],
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
        "search": true,
        "async": true
       }
@@ -256,8 +275,8 @@
     "top_k": false,
     "top_p": false,
     "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
+    "system_updates": true,
+    "effort_updates": true,
     "tools": {
      "supported": true
     },
@@ -268,7 +287,11 @@
       "medium",
       "high",
       "xhigh"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -312,13 +335,19 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
         "none"
        ],
        "strict": true,
-       "updates": [],
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
        "search": true,
        "async": true
       }
@@ -363,8 +392,8 @@
     "top_k": false,
     "top_p": false,
     "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
+    "system_updates": true,
+    "effort_updates": true,
     "tools": {
      "supported": true
     },
@@ -375,7 +404,11 @@
       "medium",
       "high",
       "xhigh"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -419,13 +452,19 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
         "none"
        ],
        "strict": true,
-       "updates": [],
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
        "search": true,
        "async": true
       }
@@ -573,7 +612,7 @@
     "top_p": false,
     "structured_output": true,
     "system_updates": true,
-    "effort_updates": false,
+    "effort_updates": true,
     "tools": {
      "supported": true
     },
@@ -586,7 +625,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -669,6 +712,8 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1052,7 +1097,7 @@
     "top_k": false,
     "top_p": false,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1066,7 +1111,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -1122,6 +1171,7 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1248,6 +1298,8 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1317,7 +1369,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -1373,6 +1429,8 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1440,7 +1498,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -1496,6 +1558,8 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1611,6 +1675,8 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1847,6 +1913,7 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1900,7 +1967,7 @@
     "top_p": false,
     "structured_output": true,
     "system_updates": true,
-    "effort_updates": false,
+    "effort_updates": true,
     "tools": {
      "supported": true
     },
@@ -1912,7 +1979,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -1968,6 +2039,8 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2095,6 +2168,8 @@
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
      },
      "capabilities": {
+      "system_updates": true,
+      "effort_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2338,7 +2413,7 @@
      }
     }
    },
-   "open_weights": true,
+   "open_weights": false,
    "last_updated": "2025-04-15",
    "recommended_api": "embeddings"
   },
@@ -2392,7 +2467,7 @@
      }
     }
    },
-   "open_weights": true,
+   "open_weights": false,
    "last_updated": "2023-11-07",
    "recommended_api": "embeddings"
   },
@@ -2446,7 +2521,7 @@
      }
     }
    },
-   "open_weights": true,
+   "open_weights": false,
    "last_updated": "2023-11-07",
    "recommended_api": "embeddings"
   },
@@ -2615,6 +2690,146 @@
    "open_weights": false,
    "last_updated": "2026-09-30",
    "recommended_api": "embeddings"
+  },
+  "cohere-rerank-v5-fast": {
+   "id": "cohere-rerank-v5-fast",
+   "name": "Rerank 5 Fast",
+   "description": "Low-latency multilingual reranker for high-volume search and agent loops",
+   "type": "reranking",
+   "family": "cohere-rerank-fast",
+   "canonical_id": "cohere/rerank-v5.0-fast",
+   "release_date": "2026-10-21",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.02
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": 1.1
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": 1.2
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "reranking"
+    ]
+   },
+   "api": {
+    "rerank": {
+     "base_url": "https://${AZURE_RESOURCE_NAME}.services.ai.azure.com/providers/cohere/v2",
+     "sdk": {
+      "aisdk": "@ai-sdk/cohere"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-21",
+   "recommended_api": "rerank"
+  },
+  "cohere-rerank-v5-pro": {
+   "id": "cohere-rerank-v5-pro",
+   "name": "Rerank 5 Pro",
+   "description": "Highest-quality multilingual reranker for reasoning-heavy queries and long documents",
+   "type": "reranking",
+   "family": "cohere-rerank-pro",
+   "canonical_id": "cohere/rerank-v5.0-pro",
+   "release_date": "2026-10-21",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": 1.1
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": 1.2
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "reranking"
+    ]
+   },
+   "api": {
+    "rerank": {
+     "base_url": "https://${AZURE_RESOURCE_NAME}.services.ai.azure.com/providers/cohere/v2",
+     "sdk": {
+      "aisdk": "@ai-sdk/cohere"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-21",
+   "recommended_api": "rerank"
   },
   "deepseek-v3.2": {
    "id": "deepseek-v3.2",
@@ -4354,6 +4569,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -4374,6 +4590,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -4488,6 +4705,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -4508,6 +4726,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -4617,6 +4836,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -4637,6 +4857,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -4751,6 +4972,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -4771,6 +4993,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -4885,6 +5108,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -4905,6 +5129,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5025,6 +5250,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5050,6 +5276,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5158,6 +5385,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5269,6 +5497,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5294,6 +5523,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5405,6 +5635,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5430,6 +5661,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5535,6 +5767,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5684,6 +5917,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5709,6 +5943,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5828,6 +6063,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5941,6 +6177,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6050,6 +6287,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6200,6 +6438,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6225,6 +6464,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6342,6 +6582,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6468,6 +6709,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6634,6 +6876,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6660,6 +6903,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6810,6 +7054,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6836,6 +7081,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6983,6 +7229,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7008,6 +7255,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7135,6 +7383,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7311,6 +7560,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7337,6 +7587,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7517,6 +7768,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7547,6 +7799,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7701,6 +7954,16 @@
       "factor": {
        "text": 1.1
       }
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "apac"
+       }
+      },
+      "factor": {
+       "text": 1.2
+      }
      }
     ],
     "web_search": {
@@ -7728,6 +7991,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7758,6 +8022,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7949,6 +8214,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7979,6 +8245,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -8169,6 +8436,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "effort_updates": true,
       "tools": {
        "choice": [
@@ -8200,6 +8468,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -8610,6 +8879,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "effort_updates": true,
       "tools": {
        "choice": [
@@ -8641,6 +8911,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -8820,6 +9091,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "effort_updates": true,
       "tools": {
        "choice": [
@@ -8851,6 +9123,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -9014,6 +9287,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "effort_updates": true,
       "tools": {
        "choice": [
@@ -9045,6 +9319,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -9224,6 +9499,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "effort_updates": true,
       "tools": {
        "choice": [
@@ -9254,6 +9530,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -9432,6 +9709,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "effort_updates": true,
       "tools": {
        "choice": [
@@ -9462,6 +9740,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -9618,6 +9897,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "effort_updates": true,
       "tools": {
        "choice": [
@@ -9659,6 +9939,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -9779,6 +10060,7 @@
       "opencodeai": "@opencode/ai/providers/azure/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -9799,6 +10081,7 @@
       "opencodeai": "@opencode/ai/providers/azure/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -10565,6 +10848,21 @@
     }
    },
    "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "apac"
+        ]
+       }
+      },
+      "factor": {
+       "audio": 1.2
+      }
+     }
+    ],
     "audio": {
      "input": {
       "unit": "minute",
@@ -13399,6 +13697,14 @@
        }
       },
       "factor": 1.1
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "apac"
+       }
+      },
+      "factor": 1.2
      }
     ]
    },
@@ -13464,6 +13770,14 @@
        }
       },
       "factor": 1.1
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "apac"
+       }
+      },
+      "factor": 1.2
      }
     ]
    },

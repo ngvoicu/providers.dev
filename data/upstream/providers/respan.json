@@ -700,10 +700,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.888188
+      "price": 0.80627
      },
      "output": {
-      "price": 1.5082
+      "price": 1.5652
      }
     }
    },
@@ -777,10 +777,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12
+      "price": 0.06
      },
      "output": {
-      "price": 0.48
+      "price": 0.24
      }
     }
    },
@@ -1154,6 +1154,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-09-02",
    "recommended_api": "chat-completions"
   },
@@ -2180,10 +2181,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.26
+      "price": 0.3
      },
      "output": {
-      "price": 6.65
+      "price": 8
      }
     }
    },

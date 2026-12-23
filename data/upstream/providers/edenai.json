@@ -4766,6 +4766,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-09-02",
    "recommended_api": "chat-completions"
   },
@@ -5307,6 +5308,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-12-18",
    "recommended_api": "chat-completions"
   },
@@ -5382,6 +5384,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-10-06",
    "recommended_api": "images"
   },
@@ -5458,6 +5461,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-12-08",
    "recommended_api": "chat-completions"
   },
@@ -6712,7 +6716,7 @@
      "input": {
       "price": 1.3,
       "cache": {
-       "read": 0.14
+       "read": 0.13
       }
      },
      "output": {
@@ -6746,7 +6750,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },
@@ -13074,10 +13078,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.64242
+      "price": 0.6414
      },
      "output": {
-      "price": 3.212101
+      "price": 3.206999
      }
     }
    },
@@ -13325,13 +13329,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.312713,
+      "price": 2.309039,
       "cache": {
-       "read": 0.256968
+       "read": 0.25656
       }
      },
      "output": {
-      "price": 11.563565
+      "price": 11.545196
      }
     }
    },
@@ -14617,13 +14621,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.135,
+      "price": 0.075,
       "cache": {
-       "read": 0.015
+       "read": 0.0075
       }
      },
      "output": {
-      "price": 0.54
+      "price": 0.3
      }
     }
    },
@@ -16906,7 +16910,7 @@
    "canonical_id": "nvidia/nemotron-3-ultra-550b-a55b",
    "release_date": "2026-06-04",
    "limit": {
-    "context": 1048576,
+    "context": 262144,
     "output": 128000
    },
    "capabilities": {
@@ -18173,10 +18177,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.160605
+      "price": 0.16035
      },
      "output": {
-      "price": 0.85656
+      "price": 0.8552
      }
     }
    },
@@ -21336,7 +21340,7 @@
      "input": {
       "price": 1.3,
       "cache": {
-       "read": 0.14
+       "read": 0.13
       }
      },
      "output": {
@@ -21369,7 +21373,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },

@@ -150,7 +150,8 @@
      "capabilities": {
       "tools": {
        "choice": [
-        "auto"
+        "auto",
+        "none"
        ],
        "updates": [],
        "search": true,
@@ -284,7 +285,8 @@
      "capabilities": {
       "tools": {
        "choice": [
-        "auto"
+        "auto",
+        "none"
        ],
        "updates": [],
        "search": true,
@@ -537,7 +539,8 @@
      "capabilities": {
       "tools": {
        "choice": [
-        "auto"
+        "auto",
+        "none"
        ],
        "updates": [],
        "search": true,
@@ -670,7 +673,8 @@
      "capabilities": {
       "tools": {
        "choice": [
-        "auto"
+        "auto",
+        "none"
        ],
        "updates": [],
        "search": true,
@@ -804,7 +808,8 @@
      "capabilities": {
       "tools": {
        "choice": [
-        "auto"
+        "auto",
+        "none"
        ],
        "updates": [],
        "search": true,
@@ -1007,7 +1012,8 @@
      "capabilities": {
       "tools": {
        "choice": [
-        "auto"
+        "auto",
+        "none"
        ],
        "updates": [],
        "search": true,

@@ -913,10 +913,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0011
+      "price": 0.06
      },
      "output": {
-      "price": 0.0011
+      "price": 0.24
      }
     }
    },
@@ -1217,7 +1217,11 @@
       "low",
       "high",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -1253,6 +1257,7 @@
       "opencodeai": "@opencode/ai/providers/cloudflare-workers-ai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1303,7 +1308,11 @@
       "low",
       "high",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -1339,6 +1348,7 @@
       "opencodeai": "@opencode/ai/providers/cloudflare-workers-ai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1443,7 +1453,11 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "toggle": true,
+     "default": {
+      "type": "toggle",
+      "value": true
+     }
     }
    },
    "cost": {
@@ -1551,6 +1565,7 @@
       "opencodeai": "@opencode/ai/providers/cloudflare-workers-ai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -1765,6 +1780,7 @@
       "opencodeai": "@opencode/ai/providers/cloudflare-workers-ai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -1834,6 +1850,7 @@
       "opencodeai": "@opencode/ai/providers/cloudflare-workers-ai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -1903,60 +1920,6 @@
    "open_weights": true,
    "knowledge": "2023-12",
    "last_updated": "2024-07-23",
-   "recommended_api": "chat-completions"
-  },
-  "@cf/mistral/mistral-7b-instruct-v0.2-lora": {
-   "id": "@cf/mistral/mistral-7b-instruct-v0.2-lora",
-   "name": "Mistral 7B Instruct V0.2 Lora",
-   "description": "Mistral model for multilingual chat, reasoning, and tool-assisted workflows",
-   "type": "chat",
-   "family": "mistral",
-   "release_date": "2024-04-01",
-   "limit": {
-    "context": 15000,
-    "output": 15000
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0.0001
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/cloudflare-workers-ai"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2024-04-01",
    "recommended_api": "chat-completions"
   },
   "@cf/mistralai/mistral-small-3.1-24b-instruct": {
@@ -2113,7 +2076,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -2196,7 +2163,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -2413,6 +2384,9 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/cloudflare-workers-ai"
+     },
+     "capabilities": {
+      "system_updates": true
      }
     }
    },
@@ -2505,7 +2479,11 @@
       "low",
       "medium",
       "xhigh"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "xhigh"
+     }
     }
    },
    "cost": {
@@ -2571,6 +2549,9 @@
     "output": 1048576
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -2589,7 +2570,11 @@
       "medium",
       "high",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -2665,7 +2650,11 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "toggle": true,
+     "default": {
+      "type": "toggle",
+      "value": true
+     }
     }
    },
    "cost": {
@@ -2694,6 +2683,7 @@
       "opencodeai": "@opencode/ai/providers/cloudflare-workers-ai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2746,7 +2736,11 @@
       "low",
       "high",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
     }
    },
    "cost": {
@@ -2778,6 +2772,7 @@
       "opencodeai": "@opencode/ai/providers/cloudflare-workers-ai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",

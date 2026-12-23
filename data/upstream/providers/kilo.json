@@ -416,7 +416,7 @@
    "canonical_id": "amazon/ergo-1.0",
    "release_date": "2026-12-01",
    "limit": {
-    "context": 1048568,
+    "context": 1048576,
     "output": 131072
    },
    "capabilities": {
@@ -2514,7 +2514,7 @@
   },
   "anthropic/claude-sonnet-5.6": {
    "id": "anthropic/claude-sonnet-5.6",
-   "name": "Anthropic: Claude Sonnet 5.6",
+   "name": "Anthropic: Claude Sonnet 5.6 (new)",
    "description": "Claude Sonnet 5.6 is Anthropic's Sonnet model for everyday coding and knowledge work, with a 1M-token context window, adaptive thinking with adjustable effort, tool use, structured outputs, and image and PDF input.",
    "type": "chat",
    "family": "claude-sonnet",
@@ -3168,7 +3168,7 @@
    "release_date": "2025-03-13",
    "limit": {
     "context": 256000,
-    "output": 8192
+    "output": 8000
    },
    "capabilities": {
     "temperature": true,
@@ -3498,8 +3498,8 @@
    "canonical_id": "deepseek/deepseek-chat",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 128000,
-    "output": 16000
+    "context": 163840,
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -3904,7 +3904,7 @@
    "release_date": "2025-12-01",
    "limit": {
     "context": 163840,
-    "output": 64000
+    "output": 8000
    },
    "capabilities": {
     "temperature": true,
@@ -4041,7 +4041,7 @@
    "canonical_id": "deepseek/deepseek-v3.2",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 128000,
+    "context": 163842,
     "output": 8000
    },
    "capabilities": {
@@ -4112,7 +4112,7 @@
    "release_date": "2026-04-24",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -4405,7 +4405,7 @@
    "release_date": "2026-08-13",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -4554,7 +4554,7 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -4932,7 +4932,7 @@
    "release_date": "2026-12-14",
    "limit": {
     "context": 1048576,
-    "output": 262144
+    "output": 1048576
    },
    "capabilities": {
     "temperature": true,
@@ -5001,7 +5001,7 @@
   },
   "deepseek/deepseek-v4.1-flash-1214-ultrafast": {
    "id": "deepseek/deepseek-v4.1-flash-1214-ultrafast",
-   "name": "DeepSeek: DeepSeek V4.1 Flash 1214 Ultrafast",
+   "name": "DeepSeek: DeepSeek V4.1 Flash 1214 Ultrafast (new)",
    "description": "DeepSeek V4.1 Flash 1214 Ultrafast serves the December 14, 2026 update of DeepSeek V4.1 Flash on an accelerated serverless endpoint. It supports text and image input, configurable reasoning, tool calling, structured outputs, and automatic prefix caching. Available in public preview.",
    "type": "chat",
    "family": "deepseek",
@@ -5080,7 +5080,7 @@
    "release_date": "2026-12-14",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -5233,8 +5233,8 @@
    "canonical_id": "elorian-labs/glimpse-1.0",
    "release_date": "2026-10-16",
    "limit": {
-    "context": 262144,
-    "output": 256000
+    "context": 220000,
+    "output": 4096
    },
    "capabilities": {
     "temperature": true,
@@ -6060,7 +6060,7 @@
    "canonical_id": "google/gemini-3.1-flash-image",
    "release_date": "2026-05-28",
    "limit": {
-    "context": 65536,
+    "context": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -6211,8 +6211,8 @@
    "canonical_id": "google/gemini-3.1-flash-lite",
    "release_date": "2026-05-07",
    "limit": {
-    "context": 1048576,
-    "output": 65536
+    "context": 1000000,
+    "output": 65000
    },
    "capabilities": {
     "temperature": true,
@@ -6502,8 +6502,8 @@
    "canonical_id": "google/gemini-3.1-pro-preview",
    "release_date": "2026-02-19",
    "limit": {
-    "context": 1048576,
-    "output": 65536
+    "context": 1000000,
+    "output": 64000
    },
    "capabilities": {
     "temperature": true,
@@ -6712,8 +6712,8 @@
    "canonical_id": "google/gemini-3.5-flash",
    "release_date": "2026-05-19",
    "limit": {
-    "context": 1048576,
-    "output": 65536
+    "context": 1000000,
+    "output": 64000
    },
    "capabilities": {
     "temperature": true,
@@ -6818,8 +6818,8 @@
    "canonical_id": "google/gemini-3.5-flash-lite",
    "release_date": "2026-07-21",
    "limit": {
-    "context": 1048576,
-    "output": 65536
+    "context": 1000000,
+    "output": 65000
    },
    "capabilities": {
     "temperature": true,
@@ -6924,8 +6924,8 @@
    "canonical_id": "google/gemini-3.6-flash",
    "release_date": "2026-07-21",
    "limit": {
-    "context": 1048576,
-    "output": 65536
+    "context": 1000000,
+    "output": 64000
    },
    "capabilities": {
     "temperature": true,
@@ -7030,8 +7030,8 @@
    "canonical_id": "google/gemini-3.7-flash",
    "release_date": "2026-08-13",
    "limit": {
-    "context": 1048576,
-    "output": 65536
+    "context": 1000000,
+    "output": 65535
    },
    "capabilities": {
     "temperature": true,
@@ -7135,8 +7135,8 @@
    "canonical_id": "google/gemini-3.8-flash",
    "release_date": "2026-09-02",
    "limit": {
-    "context": 1048576,
-    "output": 65536
+    "context": 1000000,
+    "output": 65535
    },
    "capabilities": {
     "temperature": true,
@@ -7227,6 +7227,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-09-02",
    "recommended_api": "chat-completions"
   },
@@ -7239,8 +7240,8 @@
    "canonical_id": "google/gemini-4-argon",
    "release_date": "2026-10-13",
    "limit": {
-    "context": 1048576,
-    "output": 65536
+    "context": 1000000,
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -7343,8 +7344,8 @@
    "canonical_id": "google/gemini-4-carbon",
    "release_date": "2026-11-10",
    "limit": {
-    "context": 1048576,
-    "output": 65536
+    "context": 1000000,
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -7447,8 +7448,8 @@
    "canonical_id": "google/gemini-4-hydrogen",
    "release_date": "2026-11-12",
    "limit": {
-    "context": 1048576,
-    "output": 65536
+    "context": 1000000,
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -7552,8 +7553,8 @@
    "canonical_id": "google/gemini-4-neon",
    "release_date": "2026-11-18",
    "limit": {
-    "context": 1048576,
-    "output": 65536
+    "context": 1000000,
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -7726,7 +7727,7 @@
   },
   "google/gemini-helium": {
    "id": "google/gemini-helium",
-   "name": "Google: Gemini Helium",
+   "name": "Google: Gemini Helium (new)",
    "description": "Gemini Helium is Google’s successor to Gemini Hydrogen. It accepts text, images, audio, PDFs and video and generates text. It supports reasoning, function calling, JSON Schema outputs and Google Search.",
    "type": "chat",
    "family": "gemini",
@@ -7826,6 +7827,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-12-18",
    "recommended_api": "chat-completions"
   },
@@ -7908,6 +7910,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-10-06",
    "recommended_api": "chat-completions"
   },
@@ -7985,6 +7988,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-12-08",
    "recommended_api": "chat-completions"
   },
@@ -8416,13 +8420,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04,
-      "cache": {
-       "read": 0.02
-      }
+      "price": 0.05
      },
      "output": {
-      "price": 0.05
+      "price": 0.1
      }
     }
    },
@@ -8463,7 +8464,7 @@
    "release_date": "2026-04-02",
    "limit": {
     "context": 262144,
-    "output": 32768
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -8613,7 +8614,7 @@
    "release_date": "2026-04-02",
    "limit": {
     "context": 262144,
-    "output": 16384
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -9143,14 +9144,14 @@
    "canonical_id": "inclusionai/ling-3.0-flash",
    "release_date": "2026-07-23",
    "limit": {
-    "context": 262144,
-    "output": 32768
+    "context": 256000,
+    "output": 32000
    },
    "capabilities": {
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": true,
+    "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -9425,8 +9426,8 @@
    "canonical_id": "inclusionai/ling-3.1-flash",
    "release_date": "2026-09-29",
    "limit": {
-    "context": 1048576,
-    "output": 262144
+    "context": 262144,
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -9779,7 +9780,7 @@
    "release_date": "2026-04-16",
    "limit": {
     "context": 128000,
-    "output": 8192
+    "output": 4096
    },
    "capabilities": {
     "temperature": true,
@@ -10783,13 +10784,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.22,
+      "price": 0.05,
       "cache": {
        "read": 0.025
       }
      },
      "output": {
-      "price": 0.22
+      "price": 0.08
      }
     }
    },
@@ -10889,7 +10890,7 @@
    "release_date": "2024-12-06",
    "limit": {
     "context": 131072,
-    "output": 32768
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -10908,13 +10909,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.72,
+      "price": 0.59,
       "cache": {
        "read": 0.295
       }
      },
      "output": {
-      "price": 0.72
+      "price": 0.79
      }
     }
    },
@@ -10975,13 +10976,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.24,
+      "price": 0.35,
       "cache": {
        "read": 0.17
       }
      },
      "output": {
-      "price": 0.97
+      "price": 1
      }
     }
    },
@@ -11026,8 +11027,8 @@
    "canonical_id": "meta/llama-4-scout-17b-instruct",
    "release_date": "2025-04-05",
    "limit": {
-    "context": 327680,
-    "output": 16384
+    "context": 1310720,
+    "output": 8192
    },
    "capabilities": {
     "temperature": true,
@@ -11046,10 +11047,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.17
+      "price": 0.1
      },
      "output": {
-      "price": 0.66
+      "price": 0.3
      }
     }
    },
@@ -11143,6 +11144,128 @@
    "last_updated": "2025-04-29",
    "recommended_api": "chat-completions"
   },
+  "meta/llama-4-maverick": {
+   "id": "meta/llama-4-maverick",
+   "name": "Meta: Llama 4 Maverick 17B Instruct",
+   "description": "As a general purpose LLM, Llama 4 Maverick contains 17 billion active parameters, 128 experts, and 400 billion total parameters, offering high quality at a lower price compared to Llama 3.3 70B.",
+   "type": "chat",
+   "family": "llama",
+   "release_date": "2025-04-05",
+   "limit": {
+    "context": 128000,
+    "output": 8192
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.24
+     },
+     "output": {
+      "price": 0.97
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-04-05",
+   "recommended_api": "chat-completions"
+  },
+  "meta/llama-4-scout": {
+   "id": "meta/llama-4-scout",
+   "name": "Meta: Llama 4 Scout 17B Instruct",
+   "description": "Llama 4 Scout is the best multimodal model in the world in its class and is more powerful than our Llama 3 models, while fitting in a single H100 GPU. Additionally, Llama 4 Scout supports an industry-leading context window of up to 10M tokens.",
+   "type": "chat",
+   "family": "llama",
+   "release_date": "2025-04-05",
+   "limit": {
+    "context": 131072,
+    "output": 8192
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.17
+     },
+     "output": {
+      "price": 0.66
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-04-05",
+   "recommended_api": "chat-completions"
+  },
   "meta/muse-ember": {
    "id": "meta/muse-ember",
    "name": "Meta: Muse Ember",
@@ -11182,12 +11305,16 @@
      "input": {
       "price": 0.1,
       "cache": {
-       "read": 0.004
+       "read": 0.004,
+       "write": 0.125
       }
      },
      "output": {
       "price": 0.5
      }
+    },
+    "web_search": {
+     "price": 2.5
     }
    },
    "modalities": {
@@ -11393,7 +11520,7 @@
    "release_date": "2026-08-10",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -11997,7 +12124,7 @@
    "release_date": "2026-02-12",
    "limit": {
     "context": 65536,
-    "output": 65536
+    "output": 8192
    },
    "capabilities": {
     "temperature": true,
@@ -12131,8 +12258,8 @@
    "canonical_id": "minimax/MiniMax-M3",
    "release_date": "2026-06-01",
    "limit": {
-    "context": 524288,
-    "output": 512000
+    "context": 1048576,
+    "output": 524288
    },
    "capabilities": {
     "temperature": true,
@@ -12774,7 +12901,7 @@
   },
   "mistralai/mistral-5-flash": {
    "id": "mistralai/mistral-5-flash",
-   "name": "Mistral: Mistral 5 Flash",
+   "name": "Mistral: Mistral 5 Flash (new)",
    "description": "Mistral 5 Flash aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads. It offers a 1M-token context window...",
    "type": "chat",
    "family": "mistral-flash",
@@ -12849,7 +12976,7 @@
   },
   "mistralai/mistral-5-nano": {
    "id": "mistralai/mistral-5-nano",
-   "name": "Mistral: Mistral 5 Nano",
+   "name": "Mistral: Mistral 5 Nano (new)",
    "description": "Mistral 5 Nano aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads in latency-sensitive scenarios. It offers a...",
    "type": "chat",
    "family": "mistral-nano",
@@ -13153,7 +13280,7 @@
    "release_date": "2024-07-18",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -13742,8 +13869,8 @@
    "canonical_id": "moonshotai/kimi-k2.5",
    "release_date": "2026-01-27",
    "limit": {
-    "context": 262144,
-    "output": 262144
+    "context": 256000,
+    "output": 235929
    },
    "capabilities": {
     "temperature": true,
@@ -13898,8 +14025,8 @@
    "canonical_id": "moonshotai/kimi-k2.7-code",
    "release_date": "2026-06-12",
    "limit": {
-    "context": 262144,
-    "output": 262144
+    "context": 256000,
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -14216,7 +14343,7 @@
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 1048575
    },
    "capabilities": {
     "temperature": true,
@@ -14553,8 +14680,8 @@
    "canonical_id": "morph/morph-v3-fast",
    "release_date": "2025-07-07",
    "limit": {
-    "context": 262144,
-    "output": 131072
+    "context": 81920,
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -14610,8 +14737,8 @@
    "canonical_id": "morph/morph-v3-large",
    "release_date": "2025-07-07",
    "limit": {
-    "context": 262144,
-    "output": 131072
+    "context": 81920,
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -14727,7 +14854,7 @@
   },
   "nex-agi/nex-ic": {
    "id": "nex-agi/nex-ic",
-   "name": "Nex AGI: Nex-IC",
+   "name": "Nex AGI: Nex-IC (new)",
    "description": "Nex-IC is a multimodal agentic model from Nex-AGI, built on [DeepSeek-V4.1-Flash-1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) for the semiconductor industry. Engineered to drive circuit simulators and EDA tools in long-horizon workflows, it supports analog circuit...",
    "type": "chat",
    "family": "agi",
@@ -14791,142 +14918,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-17",
-   "recommended_api": "chat-completions"
-  },
-  "nousresearch/hermes-4-405b": {
-   "id": "nousresearch/hermes-4-405b",
-   "name": "Nous: Hermes 4 405B",
-   "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
-   "type": "chat",
-   "family": "hermes",
-   "canonical_id": "nousresearch/hermes-4-405b",
-   "release_date": "2025-08-26",
-   "limit": {
-    "context": 131072,
-    "output": 117964
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1,
-      "cache": {
-       "read": 0.2
-      }
-     },
-     "output": {
-      "price": 3
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-08-31",
-   "last_updated": "2025-08-26",
-   "recommended_api": "chat-completions"
-  },
-  "nvidia/nemotron-3-nano-30b-a3b": {
-   "id": "nvidia/nemotron-3-nano-30b-a3b",
-   "name": "Nemotron 3 Nano 30B A3B",
-   "description": "Small Nemotron 3 MoE for efficient coding, math, and long-context agents",
-   "type": "chat",
-   "family": "nemotron-nano",
-   "canonical_id": "nvidia/nemotron-3-nano-30b-a3b",
-   "release_date": "2025-12-15",
-   "limit": {
-    "context": 262144,
-    "output": 262144
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.06,
-      "cache": {
-       "read": 0.012
-      }
-     },
-     "output": {
-      "price": 0.24
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-06-25",
-   "last_updated": "2025-12-15",
    "recommended_api": "chat-completions"
   },
   "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": {
@@ -15010,7 +15001,7 @@
    "canonical_id": "nvidia/nemotron-3-super-120b-a12b",
    "release_date": "2026-03-11",
    "limit": {
-    "context": 262144,
+    "context": 256000,
     "output": 16384
    },
    "capabilities": {
@@ -15221,7 +15212,7 @@
    "release_date": "2026-08-11",
    "limit": {
     "context": 262144,
-    "output": 262144
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -15292,7 +15283,7 @@
    "release_date": "2026-08-11",
    "limit": {
     "context": 1000000,
-    "output": 65536
+    "output": 65000
    },
    "capabilities": {
     "temperature": true,
@@ -15360,7 +15351,7 @@
    "release_date": "2026-10-15",
    "limit": {
     "context": 1048576,
-    "output": 8192
+    "output": 1048575
    },
    "capabilities": {
     "temperature": true,
@@ -18442,7 +18433,7 @@
    "canonical_id": "openai/gpt-5.5",
    "release_date": "2026-04-23",
    "limit": {
-    "context": 1050000,
+    "context": 1000000,
     "input": 922000,
     "output": 128000
    },
@@ -18608,7 +18599,7 @@
    "canonical_id": "openai/gpt-5.5-pro",
    "release_date": "2026-04-23",
    "limit": {
-    "context": 1050000,
+    "context": 1000000,
     "input": 922000,
     "output": 128000
    },
@@ -21694,7 +21685,7 @@
    "release_date": "2025-08-05",
    "limit": {
     "context": 131072,
-    "output": 131072
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -22293,6 +22284,79 @@
    "last_updated": "2026-10-28",
    "recommended_api": "chat-completions"
   },
+  "particle-ai/particle-1:free": {
+   "id": "particle-ai/particle-1:free",
+   "name": "Particle AI: Particle-1 (free)",
+   "description": "Particle-1 is a token-efficient agentic coding model from Particle AI, post-trained on DeepSeek V4.1 Flash. It is suited for software engineering work such as terminal workflows, codebase changes, and data...",
+   "type": "chat",
+   "family": "particle",
+   "canonical_id": "particle-ai/particle-1",
+   "release_date": "2026-10-28",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-28",
+   "recommended_api": "chat-completions"
+  },
   "particle/particle-1": {
    "id": "particle/particle-1",
    "name": "Particle-1",
@@ -22511,8 +22575,8 @@
    "family": "sonar",
    "release_date": "2025-01-27",
    "limit": {
-    "context": 127072,
-    "output": 114364
+    "context": 127000,
+    "output": 8000
    },
    "capabilities": {
     "temperature": true,
@@ -22819,7 +22883,7 @@
   },
   "prime-intellect/intellect-4": {
    "id": "prime-intellect/intellect-4",
-   "name": "Prime Intellect: INTELLECT-4",
+   "name": "Prime Intellect: INTELLECT-4 (new)",
    "description": "INTELLECT-4 is a 284B-parameter Mixture-of-Experts model (13B active) from Prime Intellect, post-trained from DeepSeek-V4-Flash-Base for long-running agentic work. It is trained as a recursive language model: it acts by writing...",
    "type": "chat",
    "family": "intellect",
@@ -23901,7 +23965,7 @@
    "canonical_id": "alibaba/qwen3-32b",
    "release_date": "2025-04-28",
    "limit": {
-    "context": 40960,
+    "context": 128000,
     "output": 16384
    },
    "capabilities": {
@@ -24035,7 +24099,7 @@
    "release_date": "2025-07-31",
    "limit": {
     "context": 262144,
-    "output": 65536
+    "output": 8192
    },
    "capabilities": {
     "temperature": true,
@@ -24164,8 +24228,8 @@
    "canonical_id": "alibaba/qwen3-coder-next",
    "release_date": "2026-02-03",
    "limit": {
-    "context": 262144,
-    "output": 65536
+    "context": 256000,
+    "output": 235929
    },
    "capabilities": {
     "temperature": true,
@@ -24250,10 +24314,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09,
-      "cache": {
-       "read": 0.07
-      }
+      "price": 0.09
      },
      "output": {
       "price": 1.1
@@ -24589,7 +24650,7 @@
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
-    "output": 81920
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -24750,7 +24811,7 @@
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
-    "output": 131072
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -24773,13 +24834,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.065,
+      "price": 0.15,
       "cache": {
-       "read": 0.0325
+       "read": 0.05
       }
      },
      "output": {
-      "price": 0.75
+      "price": 1
      }
     }
    },
@@ -24832,7 +24893,7 @@
    "release_date": "2026-02-15",
    "limit": {
     "context": 262144,
-    "output": 81920
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -24915,7 +24976,7 @@
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
-    "output": 40960
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -25383,8 +25444,8 @@
    "canonical_id": "alibaba/qwen3.6-27b",
    "release_date": "2026-04-22",
    "limit": {
-    "context": 262144,
-    "output": 32768
+    "context": 256000,
+    "output": 235929
    },
    "capabilities": {
     "temperature": true,
@@ -25712,7 +25773,7 @@
    "release_date": "2026-04-02",
    "limit": {
     "context": 1000000,
-    "output": 65536
+    "output": 64000
    },
    "capabilities": {
     "temperature": true,
@@ -25794,9 +25855,8 @@
    "canonical_id": "alibaba/qwen3.7-flash",
    "release_date": "2026-07-15",
    "limit": {
-    "context": 1000000,
-    "input": 991808,
-    "output": 65536
+    "context": 991000,
+    "output": 64000
    },
    "capabilities": {
     "temperature": true,
@@ -25878,8 +25938,8 @@
    "canonical_id": "alibaba/qwen3.7-max",
    "release_date": "2026-05-21",
    "limit": {
-    "context": 1000000,
-    "output": 131072
+    "context": 991000,
+    "output": 64000
    },
    "capabilities": {
     "cache": {
@@ -25953,7 +26013,7 @@
    "release_date": "2026-06-02",
    "limit": {
     "context": 1000000,
-    "output": 131072
+    "output": 64000
    },
    "capabilities": {
     "cache": {
@@ -26032,7 +26092,7 @@
    "canonical_id": "alibaba/qwen3.8-2.4t-a95b",
    "release_date": "2026-08-12",
    "limit": {
-    "context": 1000000,
+    "context": 262144,
     "output": 131072
    },
    "capabilities": {
@@ -26103,8 +26163,8 @@
    "canonical_id": "alibaba/qwen3.8-27b",
    "release_date": "2026-08-14",
    "limit": {
-    "context": 262144,
-    "output": 131072
+    "context": 1000000,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -26188,7 +26248,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 262144,
-    "output": 65536
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -26271,8 +26331,8 @@
    "canonical_id": "alibaba/qwen3.8-flash",
    "release_date": "2026-08-26",
    "limit": {
-    "context": 1000000,
-    "output": 131072
+    "context": 991000,
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -26431,8 +26491,8 @@
    "canonical_id": "alibaba/qwen3.8-max-0902",
    "release_date": "2026-09-02",
    "limit": {
-    "context": 1000000,
-    "output": 131072
+    "context": 991000,
+    "output": 128000
    },
    "capabilities": {
     "cache": {
@@ -26696,8 +26756,8 @@
    "canonical_id": "alibaba/qwen4-35b-a3b",
    "release_date": "2026-12-04",
    "limit": {
-    "context": 500000,
-    "output": 65536
+    "context": 1048576,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -26780,8 +26840,8 @@
    "canonical_id": "alibaba/qwen4-35b-a3b",
    "release_date": "2026-12-04",
    "limit": {
-    "context": 262144,
-    "output": 262144
+    "context": 1048576,
+    "output": 235929
    },
    "capabilities": {
     "temperature": true,
@@ -27821,7 +27881,7 @@
    "canonical_id": "sakana/sakana-namazu",
    "release_date": "2026-08-03",
    "limit": {
-    "context": 262144,
+    "context": 256000,
     "output": 65536
    },
    "capabilities": {
@@ -28220,9 +28280,9 @@
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
-  "scaledown/toolcall-fast:free": {
-   "id": "scaledown/toolcall-fast:free",
-   "name": "ScaleDown: Toolcall Fast (free)",
+  "scaledown/toolcall-fast": {
+   "id": "scaledown/toolcall-fast",
+   "name": "ScaleDown: Toolcall Fast",
    "description": "Toolcall-Fast is the same Constrained Decoding Model (CDM) as ScaleDown Toolcall, with input capped at 100k tokens so it responds with lower latency. It is constrained to the tools you...",
    "type": "chat",
    "release_date": "2026-12-15",
@@ -28245,7 +28305,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0
+      "price": 0.04
      },
      "output": {
       "price": 0
@@ -28574,7 +28634,7 @@
    "release_date": "2026-09-16",
    "limit": {
     "context": 1000000,
-    "output": 1000000
+    "output": 64000
    },
    "capabilities": {
     "temperature": true,
@@ -28714,10 +28774,11 @@
   },
   "subquadratic/subq-savant-1.5": {
    "id": "subquadratic/subq-savant-1.5",
-   "name": "Subquadratic: SubQ Savant 1.5",
+   "name": "Subquadratic: SubQ Savant 1.5 (new)",
    "description": "SubQ Savant 1.5 is Subquadratic's long-context reasoning model. It reads up to 4,194,304 tokens in one request, always reasons before it answers, and supports tool calling, JSON schema structured outputs, and image input.",
    "type": "chat",
    "family": "subq-savant",
+   "canonical_id": "subquadratic/subq-savant-1.5",
    "release_date": "2026-12-21",
    "limit": {
     "context": 4194304,
@@ -28725,6 +28786,8 @@
    },
    "capabilities": {
     "temperature": false,
+    "top_k": false,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -28759,7 +28822,9 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -28794,8 +28859,8 @@
    "canonical_id": "tencent/hy-mt2-1.8b",
    "release_date": "2026-05-21",
    "limit": {
-    "context": 8192,
-    "output": 4096
+    "context": 8000,
+    "output": 4000
    },
    "capabilities": {
     "temperature": true,
@@ -28851,8 +28916,8 @@
    "canonical_id": "tencent/hy-mt2-30b-a3b",
    "release_date": "2026-05-21",
    "limit": {
-    "context": 8192,
-    "output": 4096
+    "context": 8000,
+    "output": 4000
    },
    "capabilities": {
     "temperature": true,
@@ -28908,8 +28973,8 @@
    "canonical_id": "tencent/hy-mt2-7b",
    "release_date": "2026-05-21",
    "limit": {
-    "context": 8192,
-    "output": 4096
+    "context": 8000,
+    "output": 4000
    },
    "capabilities": {
     "temperature": true,
@@ -29063,13 +29128,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.417,
+      "price": 0.834,
       "cache": {
-       "read": 0.021
+       "read": 0.042
       }
      },
      "output": {
-      "price": 1.2505
+      "price": 2.501
      }
     }
    },
@@ -29113,8 +29178,8 @@
    "canonical_id": "tencent/hy4-flash",
    "release_date": "2026-11-16",
    "limit": {
-    "context": 1048576,
-    "output": 65536
+    "context": 1024000,
+    "output": 64000
    },
    "capabilities": {
     "temperature": true,
@@ -31539,8 +31604,8 @@
    "canonical_id": "zhipuai/glm-4.5-air",
    "release_date": "2025-07-28",
    "limit": {
-    "context": 131072,
-    "output": 98304
+    "context": 128000,
+    "output": 96000
    },
    "capabilities": {
     "temperature": true,
@@ -32042,8 +32107,8 @@
    "canonical_id": "zhipuai/glm-5",
    "release_date": "2026-02-12",
    "limit": {
-    "context": 198000,
-    "output": 128000
+    "context": 202800,
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -32184,8 +32249,8 @@
    "canonical_id": "zhipuai/glm-5.1",
    "release_date": "2026-04-07",
    "limit": {
-    "context": 200000,
-    "output": 128000
+    "context": 204800,
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -32324,8 +32389,8 @@
    "canonical_id": "zhipuai/glm-5.2",
    "release_date": "2026-06-16",
    "limit": {
-    "context": 1048576,
-    "output": 131072
+    "context": 1024000,
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -32759,7 +32824,7 @@
    "canonical_id": "zhipuai/glm-5.3-flashx",
    "release_date": "2026-09-18",
    "limit": {
-    "context": 1048576,
+    "context": 1000000,
     "output": 131072
    },
    "capabilities": {
@@ -32835,7 +32900,7 @@
    "canonical_id": "zhipuai/glm-5.3-flashx-legal",
    "release_date": "2026-11-02",
    "limit": {
-    "context": 1048576,
+    "context": 1000000,
     "output": 131072
    },
    "capabilities": {
@@ -33107,7 +33172,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },
@@ -33120,8 +33185,8 @@
    "canonical_id": "zhipuai/glm-5v-turbo",
    "release_date": "2026-04-02",
    "limit": {
-    "context": 202752,
-    "output": 131072
+    "context": 200000,
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -33598,7 +33663,7 @@
    "release_date": "2026-09-14",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -33668,7 +33733,7 @@
    "release_date": "2026-09-14",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -33737,7 +33802,7 @@
    "release_date": "2026-08-01",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -33805,7 +33870,7 @@
    "family": "gemini",
    "release_date": "2026-11-30",
    "limit": {
-    "context": 1048576,
+    "context": 1000000,
     "output": 943718
    },
    "capabilities": {
@@ -34061,7 +34126,7 @@
    "family": "gemini",
    "release_date": "2026-11-30",
    "limit": {
-    "context": 1048576,
+    "context": 1000000,
     "output": 943718
    },
    "capabilities": {
@@ -34138,7 +34203,7 @@
    "family": "gemini-pro",
    "release_date": "2026-04-27",
    "limit": {
-    "context": 1048576,
+    "context": 1000000,
     "output": 943718
    },
    "capabilities": {
@@ -34396,7 +34461,7 @@
    "release_date": "2026-11-30",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 1048575
    },
    "capabilities": {
     "temperature": true,

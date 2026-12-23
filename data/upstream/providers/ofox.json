@@ -2562,13 +2562,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.315,
       "cache": {
-       "read": 0.006
+       "read": 0.0063
       }
      },
      "output": {
-      "price": 1.2
+      "price": 1.26
      }
     }
    },
@@ -3849,6 +3849,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-09-02",
    "recommended_api": "generate-content"
   },
@@ -4071,6 +4072,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-12-18",
    "recommended_api": "generate-content"
   },
@@ -4281,6 +4283,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2026-03",
    "last_updated": "2026-12-08",
    "recommended_api": "images"
   },
@@ -10357,7 +10360,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },

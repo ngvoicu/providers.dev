@@ -80,6 +80,7 @@
       "opencodeai": "@opencode/ai/providers/cerebras"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",

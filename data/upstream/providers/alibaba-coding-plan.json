@@ -358,6 +358,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -376,6 +377,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -458,6 +460,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -476,6 +479,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -561,6 +565,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -579,6 +584,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",

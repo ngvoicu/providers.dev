@@ -14,7 +14,7 @@
    "cost": {
     "input": 0.9,
     "output": 2.7,
-    "cacheRead": 0.03,
+    "cacheRead": 0.0297,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -325,6 +325,29 @@
       "jpegQuality": 80
      }
     }
+   },
+   "type": "chat"
+  },
+  "Motif-Technologies/Motif-3": {
+   "id": "Motif-Technologies/Motif-3",
+   "name": "Motif 3",
+   "api": "openai-completions",
+   "provider": "huggingface",
+   "baseUrl": "https://router.huggingface.co/v1",
+   "reasoning": true,
+   "input": [
+    "text"
+   ],
+   "cost": {
+    "input": 0.3,
+    "output": 1.2,
+    "cacheRead": 0.06,
+    "cacheWrite": 0
+   },
+   "contextWindow": 262144,
+   "maxTokens": 262144,
+   "compat": {
+    "supportsStrictMode": true
    },
    "type": "chat"
   },
@@ -884,8 +907,8 @@
    ],
    "cost": {
     "input": 0.1,
-    "output": 0.89,
-    "cacheRead": 0.035,
+    "output": 0.88,
+    "cacheRead": 0.045,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -1144,9 +1167,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.25,
-    "output": 0.8,
-    "cacheRead": 0.05,
+    "input": 0.126,
+    "output": 0.252,
+    "cacheRead": 0.0027,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -1187,9 +1210,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.387,
-    "output": 0.783,
-    "cacheRead": 0.00324,
+    "input": 0.3655,
+    "output": 0.7395,
+    "cacheRead": 0.00306,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -1556,9 +1579,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.035,
-    "output": 0.22,
-    "cacheRead": 0.001,
+    "input": 0.04,
+    "output": 0.08,
+    "cacheRead": 0.034,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -1667,9 +1690,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.06375,
-    "output": 0.19125,
-    "cacheRead": 0.031875,
+    "input": 0.0455,
+    "output": 0.221,
+    "cacheRead": 0.02275,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -2753,7 +2776,7 @@
    "cost": {
     "input": 0.06,
     "output": 0.24,
-    "cacheRead": 0.012,
+    "cacheRead": 0.01,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,

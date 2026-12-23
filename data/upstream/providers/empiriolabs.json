@@ -1817,7 +1817,10 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "video/mp4",
+     "video/x-matroska",
+     "video/quicktime"
     ],
     "output": [
      "text"
@@ -1838,7 +1841,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },
