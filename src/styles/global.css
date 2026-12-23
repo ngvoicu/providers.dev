@@ -4171,6 +4171,9 @@
   .wd-card-foot {
     max-width: 60rem;
   }
+  .wd-card-foot a {
+    white-space: nowrap;
+  }
   table.wd-arms .wd-cost {
     min-width: 11rem;
   }

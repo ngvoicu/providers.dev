@@ -117,7 +117,7 @@ export function lifetimeCaveat({ arms, through_provimux: check }: WorkdayRun): s
   const lifetime = (id: string | undefined): number | null => arms.find((arm) => arm.id === id)?.sessions.find(({ session }) => session === "main")?.lifetime_s ?? null;
   const [direct, through] = [lifetime(check?.against), lifetime(check?.arm)];
   if (!direct || !through || direct === through) return "";
-  return `The two also differ in how long the cache lives: ${minutesInWords(direct / 60)} directly, ${minutesInWords(through / 60)} through Provimux. So this comparison does not show the effect of the gateway alone.`;
+  return `The two setups also differ in how long the cache lives: ${minutesInWords(direct / 60)} directly, ${minutesInWords(through / 60)} through Provimux. So this comparison does not show the effect of the gateway alone.`;
 }
 
 /** A bar as long as `value` is of `most`. A drawing: the number stands beside it. */

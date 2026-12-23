@@ -54,7 +54,11 @@ function lead(day: Day, plain: Setup): string {
   const why = share && plain.lifetime !== null
     ? `; ${share} of the difference is that ${PLAIN} paid for the whole conversation again after ${lost.length} of the ${day.pauses.length} pauses, ${lost.every((loss) => loss.expired) ? `once its ${lifetimeName(plain.lifetime)} cache had run out` : "because its cache was gone"}`
     : "";
-  return e(`On ${day.model}, the same working day with Pi, a coding agent, cost ${list(costs)}. Every setup got the same messages at the same times, from a script written in advance${why}.`);
+  // Where the lost caches are not most of it, the other reason that the record shows.
+  const longer = share === "part" && !plain.compactions.length && others.every((setup) => setup.compactions.length)
+    ? ` Another part is that ${PLAIN} never compacted the conversation, which grew to ${thousands(plain.largest)} tokens.`
+    : "";
+  return e(`On ${day.model}, the same working day with Pi, a coding agent, cost ${list(costs)}. Every setup got the same messages at the same times, from a script written in advance${why}.${longer}`);
 }
 
 // ---- why the breaks matter

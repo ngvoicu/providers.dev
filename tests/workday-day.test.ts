@@ -85,7 +85,7 @@ function change(id: string, edit: (arm: WorkdayRun["arms"][number], run: Workday
 /** Run 1's row of the index, as another run's. */
 const row = (run: string, more: Partial<WorkdayBenchmark["index"][number]> = {}): WorkdayBenchmark["index"][number] => ({ ...published.index[0]!, run, ...more });
 /** What each page says beside the result through Provimux where the cache does not live as long in both setups. */
-const CAVEAT = "The two also differ in how long the cache lives";
+const CAVEAT = "The two setups also differ in how long the cache lives";
 /** A minute of the made-up day as its record writes it. */
 const at = (minute: number): string => new Date(Date.parse(named.run.arms[0]!.steps[0]!.sent!) + minute * 60_000).toISOString();
 const DAYS = [
@@ -194,7 +194,7 @@ describe("what the page says of run 1", () => {
 
   it("starts from its costs and from why default Pi paid more", () => {
     expect(text).toContain("On GPT-6.2 Astra, the same working day with Pi, a coding agent, cost $12.74 in its default setup, $8.59 with pi-cached-compaction, $7.39 with pi-cache-keeper and $8.91 with pi-cache-keeper through Provimux.");
-    expect(text).toContain("from a script written in advance; part of the difference is that default Pi paid for the whole conversation again after 2 of the 43 pauses, once its 30-minute cache had run out.");
+    expect(text).toContain("from a script written in advance; part of the difference is that default Pi paid for the whole conversation again after 2 of the 43 pauses, once its 30-minute cache had run out. Another part is that default Pi never compacted the conversation, which grew to 165k tokens.");
     expect(text).toContain("1 Dec 2026, 11:00 to 20:10");
   });
 
@@ -228,6 +228,8 @@ describe("what the page says of a day on Claude", () => {
     expect([plain, keeper, through].map((setup) => setup.name)).toEqual(["Pi (default)", "Pi + pi-cache-keeper", "Pi + pi-cache-keeper, through Provimux"]);
     expect(text).toContain(`On Claude Opus 5.6, the same working day with Pi, a coding agent, cost ${cents(plain.usd)} in its default setup, ${cents(keeper.usd)} with pi-cache-keeper and ${cents(through.usd)} with pi-cache-keeper through Provimux.`);
     expect(text).toContain(`most of the difference is that default Pi paid for the whole conversation again after ${named.lost.A!.length} of the 43 pauses, once its 5-minute cache had run out.`);
+    // Named only beside a cause that is not most of it.
+    expect(text).not.toContain("Another part is");
     expect(plain.refreshes.length).toBeGreaterThan(20);
     expect(words(section(html, "cost", "limits"))).toContain(`${cents(plain.parts.refreshes)} refreshes`);
     expect(text).toContain("Pi sends refreshes by itself on Claude, but only in a long conversation, and for 30 minutes at most.");
