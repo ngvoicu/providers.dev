@@ -373,24 +373,83 @@ rules:
       cache_long: { kind: not_published, text: "OpenRouter's caching guide says nothing of Meta models: no longer lifetime is documented." }
     reason: OpenRouter's caching guide does not name Meta's models.
     evidence: *orGuide
-  # ---- Cache writes above 200,000 tokens on Gemini 3.1 Pro Preview. models.dev gives a cache-write price ($0.375)
-  # below 200,000 tokens and none above. OpenRouter's own list gives these models one cache-write price, which its
-  # override above 200,000 prompt tokens does not change, and its caching guide makes a Gemini cache write the input
-  # price plus five minutes of cache storage, which Google bills at one rate at every prompt size. So the tier above
-  # 200,000 tokens takes the same cache-write price. The rest of the tier stays as models.dev has it.
+  # ---- Cache writes on Gemini. OpenRouter's list, and models.dev after it, give `input_cache_write` as five minutes of
+  # cache storage alone. OpenRouter bills a written token at the input price plus that storage. So each write price below
+  # is the entry's own input price plus the storage OpenRouter lists, in the base rate, in the tier above 200,000 tokens
+  # and in a batch. Neither the tier nor a batch changes the storage. The rest of each price stays as it is.
+  - models: [google/gemini-3-pro-image]
+    set: { cost: { text: { input: { cache: { write: 2.375 } } } } }
+    reason: &orGeminiWrite >-
+      OpenRouter bills a Gemini cache write at the input price plus five minutes of cache storage. Its model list, which
+      models.dev follows, gives the storage alone as the cache-write price. A live check on 2026-12-23 agrees with the
+      sum: a Gemini 3.1 Flash Lite request with 10 output tokens and 25,331 prompt tokens, for which OpenRouter counted
+      12,666 read from the cache and 12,666 written, was billed $0.004553; with the storage alone it would be $0.001387.
+    evidence: &orGeminiWriteSource
+      - &orGeminiWriteGuide
+        kind: documented
+        url: https://openrouter.ai/docs/guides/best-practices/prompt-caching#google-gemini
+        date: "2026-12-23"
+        note: >-
+          Google Gemini, Pricing Changes for Cached Requests: "Cache Writes: Charged at the input token cost plus 5
+          minutes of cache storage, calculated as follows: Cache write cost = Input token price + (Cache storage price
+          × (5 minutes / 60 minutes))".
+      - &orGeminiWriteList
+        kind: listed
+        url: https://openrouter.ai/api/v1/models
+        date: "2026-12-23"
+        note: >-
+          "input_cache_write", in dollars per million tokens: 0.375 for google/gemini-3-pro-image,
+          google/gemini-3.1-pro-preview and google/gemini-3.1-pro-preview-customtools; 0.083333 for
+          google/gemini-3.1-flash-lite, google/gemini-3.1-flash-lite-preview, google/gemini-3.5-flash and
+          google/gemini-3.5-flash-lite; 0.041667 for google/gemini-3.6-flash, google/gemini-3.7-flash and
+          google/gemini-3.8-flash, and the same 0.041667 for the ":batch" version of these three. Each is five minutes
+          of storage, below the model's own input price ("prompt").
+  - models: [google/gemini-3.1-flash-lite, google/gemini-3.1-flash-lite-preview]
+    set: { cost: { text: { input: { cache: { write: 0.333333 } } } } }
+    reason: *orGeminiWrite
+    evidence: *orGeminiWriteSource
+  - models: [google/gemini-3.5-flash]
+    set: { cost: { text: { input: { cache: { write: 1.583333 } } } } }
+    reason: *orGeminiWrite
+    evidence: *orGeminiWriteSource
+  - models: [google/gemini-3.5-flash-lite]
+    set: { cost: { text: { input: { cache: { write: 0.383333 } } } } }
+    reason: *orGeminiWrite
+    evidence: *orGeminiWriteSource
+  # In a batch the input price halves and the storage does not, so no factor gives the write price: it is stated for a
+  # batch, and models.dev's batch multiplier is repeated without its factor for writes (1). Its other factors are the same.
+  - models: [google/gemini-3.6-flash, google/gemini-3.7-flash]
+    set:
+      cost:
+        multipliers:
+          - when: { batch: { equals: true } }
+            factor: { text: { input: { price: 0.5, cache: { read: 0.5 } }, output: 0.5 }, image: 0.5, audio: 0.5 }
+        text:
+          input:
+            cache: { write: 0.791667 }
+            overrides:
+              - { when: { batch: { equals: true } }, cache: { write: 0.416667 } }
+    reason: *orGeminiWrite
+    evidence: *orGeminiWriteSource
+  # The input price is the $0.825 set under "List prices" below, which also states this model's batch prices.
+  - models: [google/gemini-3.8-flash]
+    set: { cost: { text: { input: { cache: { write: 0.866667 } } } } }
+    reason: *orGeminiWrite
+    evidence: *orGeminiWriteSource
+  # models.dev gives the tier above 200,000 tokens no cache-write price. OpenRouter's override for that tier raises the
+  # input price and leaves the storage as it is, and Google bills storage at one rate at every prompt size.
   - models: [google/gemini-3.1-pro-preview, google/gemini-3.1-pro-preview-customtools]
     set:
       cost:
         text:
           input:
+            cache: { write: 2.375 }
             overrides:
-              - { when: { context: { gt: 200000 } }, price: 4, cache: { read: 0.4, write: 0.375 } }
-    reason: >-
-      OpenRouter's model list gives Gemini 3.1 Pro Preview one cache-write price, which its rates above 200,000 prompt
-      tokens leave as it is, and its caching guide prices a Gemini cache write as five minutes of storage on top of
-      the input, a storage rate Google does not change with the prompt size. models.dev gives the tier above 200,000
-      tokens no cache-write price.
+              - { when: { context: { gt: 200000 } }, price: 4, cache: { read: 0.4, write: 4.375 } }
+    reason: *orGeminiWrite
     evidence:
+      - *orGeminiWriteGuide
+      - *orGeminiWriteList
       - kind: listed
         url: https://openrouter.ai/api/v1/models
         date: "2026-11-30"
@@ -399,13 +458,6 @@ rules:
           "0.000000375", and "overrides": [{"min_prompt_tokens": 200000, "prompt": "0.000004", "completion":
           "0.000018", "audio": "0.000004", "input_audio_cache": "0.0000004", "input_cache_read": "0.0000004"}], which
           names no cache-write price.
-      - kind: documented
-        url: https://openrouter.ai/docs/guides/best-practices/prompt-caching#google-gemini
-        date: "2026-11-30"
-        note: >-
-          Google Gemini, Pricing Changes for Cached Requests: "Cache Writes: Charged at the input token cost plus 5
-          minutes of cache storage, calculated as follows: Cache write cost = Input token price + (Cache storage price
-          × (5 minutes / 60 minutes))".
       - kind: documented
         url: https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-pro-preview
         date: "2026-11-30"
@@ -476,6 +528,42 @@ rules:
         note: >-
           Google AI Studio and Google Vertex (global) $0.75 / $3.75 / $0.075; their flex endpoints $0.375 / $1.875;
           priority $1.35 / $6.75 (input / output / cache read per million tokens).
+  # OpenRouter's batch prices for Gemini 3.8 Flash are half of $0.75, not half of the $0.825 list price above, so
+  # models.dev's batch multiplier (0.5) is removed and each batch price is stated.
+  - models: [google/gemini-3.8-flash]
+    set:
+      cost:
+        multipliers: $delete
+        text:
+          input:
+            overrides:
+              - { when: { batch: { equals: true } }, price: 0.375, cache: { read: 0.0375, write: 0.416667 } }
+          output:
+            overrides:
+              - { when: { batch: { equals: true } }, price: 1.875, reasoning: 1.875 }
+        image:
+          input:
+            overrides:
+              - { when: { batch: { equals: true } }, price: 0.375 }
+        audio:
+          input:
+            overrides:
+              - { when: { batch: { equals: true } }, price: 0.375, cache: { read: 0.0375 } }
+    reason: >-
+      OpenRouter's model list prices Gemini 3.8 Flash in a batch at $0.375 input (text, image and audio), $1.875 output
+      and reasoning, and $0.0375 cache read per million tokens, which is not half of its $0.825 list price. A cache
+      write is the batch input price plus five minutes of cache storage, $0.041667. models.dev gives a batch multiplier
+      of 0.5.
+    evidence:
+      - kind: listed
+        url: https://openrouter.ai/api/v1/models
+        date: "2026-12-23"
+        note: >-
+          google/gemini-3.8-flash:batch: "pricing": {"prompt": "0.000000375", "completion": "0.000001875",
+          "image": "0.000000375", "audio": "0.000000375", "input_audio_cache": "0.0000000375", "web_search": "0.014",
+          "internal_reasoning": "0.000001875", "input_cache_read": "0.0000000375", "input_cache_write":
+          "0.0000000416666666666667"}.
+      - *orGeminiWriteGuide
   - models:
       - google/gemini-3.1-flash-tts-preview
       - google/gemini-3.8-flash-lite-tts

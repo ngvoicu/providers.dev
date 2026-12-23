@@ -226,12 +226,12 @@ describe.skipIf(!existsSync(join(published, "bundle")) || !existsSync(built("ent
   const cacheRows = (html: string): string => text(html.slice(html.indexOf('<h2 id="cache">'), html.indexOf("<h3>Cache evaluations</h3>")));
 
   it("reports models.dev price conflicts without assigning the same parts to pi.dev", () => {
-    for (const [ref, parts] of [
-      ["openrouter/google/gemini-3.8-flash", "Input, Output, Cache read, Other rates"],
-      ["vercel/anthropic/claude-fable-5.2", "Other rates"],
+    for (const [ref, parts, pi] of [
+      ["openrouter/google/gemini-3.8-flash", "Input, Output, Cache read, Cache write, Other rates", "Differs from pi.dev on Cache write"],
+      ["vercel/anthropic/claude-fable-5.2", "Other rates", "pi.dev agrees"],
     ] as const) {
       const provenance = text(sectionOf(page(ref), "provenance"));
-      expect(provenance, ref).toContain(`Differs from models.dev on ${parts} · pi.dev agrees`);
+      expect(provenance, ref).toContain(`Differs from models.dev on ${parts} · ${pi}`);
       expect(provenance, ref).not.toContain("Differs from models.dev and pi.dev on");
     }
   });
