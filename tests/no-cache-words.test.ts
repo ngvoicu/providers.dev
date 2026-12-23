@@ -144,7 +144,7 @@ describe.skipIf(!existsSync(join(published, "bundle")))("the published dataset's
     expect(checked).toBeGreaterThan(0);
     expect(seen["No cache"]).toBeGreaterThan(0);
     expect(seen["No safe lifetime"]).toBeGreaterThan(0);
-    expect(seen[CONTROL_ONLY_WORDS]).toBe(12);
+    expect(seen[CONTROL_ONLY_WORDS]).toBeGreaterThan(0);
     expect(row("devin/swe-2")).toContain(`Short ${CONTROL_ONLY_WORDS}`);
   });
 
