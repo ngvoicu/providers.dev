@@ -195,23 +195,44 @@
     },
     "qwen-pricing": {
      "url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing",
+     "read": "2026-12-20",
+     "checked": "2026-12-24",
+     "confirmed": "2026-12-20",
+     "status": "unreadable",
+     "outcome": "unreadable",
      "fetch_url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing.md",
      "final_url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing.md",
      "redirected": false,
-     "read": "2026-12-20",
-     "checked": "2026-12-20",
-     "confirmed": "2026-12-20",
-     "status": "confirmed",
-     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "7b6338087782455ea292deea0ef45d52eb47e6262c01ecfe433817ff2d4bf63d",
+     "content_sha256": "16e93f5fac500292d55dd2af1bc4bf91c09856a599cc9f0bb5d260b1fc5833e8",
      "authored_sha256": "173238fa12123fc4f45ab0d62f1dbcbd4e4b00e656695affdd5143ccab2f13d2",
-     "matched_facts": 7,
+     "matched_facts": 2,
      "total_facts": 7,
      "differences": [],
-     "unreadable": [],
+     "unreadable": [
+      {
+       "target": "qwen4-max#price",
+       "reason": "missing or ambiguous qwen4-max input"
+      },
+      {
+       "target": "qwen4-max#price",
+       "reason": "missing or ambiguous qwen4-max output"
+      },
+      {
+       "target": "qwen4-max#price",
+       "reason": "missing or ambiguous qwen4-max cache_read"
+      },
+      {
+       "target": "qwen4-max#price",
+       "reason": "missing or ambiguous qwen4-max cache_write.5m"
+      },
+      {
+       "target": "qwen4-max#price",
+       "reason": "missing or ambiguous qwen4-max cache_write.1h"
+      }
+     ],
      "warnings": []
     }
    },
@@ -280,8 +301,9 @@
      },
      "price": {
       "page": "qwen-pricing",
-      "status": "confirmed",
-      "confirmed": "2026-12-20"
+      "status": "unreadable",
+      "confirmed": "2026-12-20",
+      "detail": "missing or ambiguous qwen4-max input"
      },
      "cache_short": {
       "page": "ali-cache",
@@ -996,14 +1018,14 @@
     },
     "gemini-decision-2": {
      "url": "https://aistudio.google.com/docs/models/gemini-decision-2",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-decision-2.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-decision-2.md",
+     "redirected": false,
      "read": "2026-12-17",
      "checked": "2026-12-24",
      "confirmed": "2026-12-24",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/gemini-decision-2.md",
-     "final_url": "https://aistudio.google.com/docs/models/gemini-decision-2.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1038,14 +1060,14 @@
     },
     "gemini-live-1": {
      "url": "https://aistudio.google.com/docs/models/gemini-live-1",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-live-1.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-live-1.md",
+     "redirected": false,
      "read": "2026-12-17",
      "checked": "2026-12-24",
      "confirmed": "2026-12-24",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/gemini-live-1.md",
-     "final_url": "https://aistudio.google.com/docs/models/gemini-live-1.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1143,14 +1165,14 @@
     },
     "lyria-4": {
      "url": "https://aistudio.google.com/docs/models/lyria-4",
+     "fetch_url": "https://aistudio.google.com/docs/models/lyria-4.md",
+     "final_url": "https://aistudio.google.com/docs/models/lyria-4.md",
+     "redirected": false,
      "read": "2026-12-17",
      "checked": "2026-12-24",
      "confirmed": "2026-12-24",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/lyria-4.md",
-     "final_url": "https://aistudio.google.com/docs/models/lyria-4.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1478,14 +1500,14 @@
     },
     "meta-prices": {
      "url": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "fetch_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
+     "final_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
+     "redirected": false,
      "read": "2026-12-17",
      "checked": "2026-12-24",
      "confirmed": "2026-12-24",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
-     "final_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",

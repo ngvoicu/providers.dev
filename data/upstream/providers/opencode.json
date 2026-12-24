@@ -17397,9 +17397,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/jpeg",
-     "image/png"
+     "text"
     ],
     "output": [
      "text"

@@ -15253,13 +15253,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.291,
       "cache": {
-       "read": 0.04
+       "read": 0.0388
       }
      },
      "output": {
-      "price": 1.2
+      "price": 1.164
      }
     }
    },

@@ -2529,13 +2529,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2954,
+      "price": 0.15825,
       "cache": {
-       "read": 0.04642
+       "read": 0.01
       }
      },
      "output": {
-      "price": 1.266
+      "price": 0.633
      }
     }
    },
@@ -5585,7 +5585,7 @@
    "release_date": "2024-07-23",
    "limit": {
     "context": 131072,
-    "output": 4096
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -15346,7 +15346,7 @@
    "limit": {
     "context": 1048576,
     "input": 983040,
-    "output": 65536
+    "output": 471859
    },
    "capabilities": {
     "cache": {
@@ -17300,13 +17300,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05275,
+      "price": 0.026375,
       "cache": {
-       "read": 0.03165
+       "read": 0.026375
       }
      },
      "output": {
-      "price": 0.211
+      "price": 0.07385
      }
     }
    },

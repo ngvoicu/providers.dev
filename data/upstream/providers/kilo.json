@@ -10784,13 +10784,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.025
-      }
+      "price": 0.02
      },
      "output": {
-      "price": 0.08
+      "price": 0.04
      }
     }
    },
@@ -14850,7 +14847,7 @@
   },
   "nex-agi/nex-ic": {
    "id": "nex-agi/nex-ic",
-   "name": "Nex AGI: Nex-IC (new)",
+   "name": "Nex AGI: Nex-IC",
    "description": "Nex-IC is a multimodal agentic model from Nex-AGI, built on [DeepSeek-V4.1-Flash-1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) for the semiconductor industry. Engineered to drive circuit simulators and EDA tools in long-horizon workflows, it supports analog circuit...",
    "type": "chat",
    "family": "agi",
@@ -24426,7 +24423,7 @@
    "release_date": "2025-10-04",
    "limit": {
     "context": 262144,
-    "output": 16384
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,

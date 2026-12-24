@@ -1149,7 +1149,7 @@
    "release_date": "2026-07-31",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -1179,7 +1179,7 @@
       }
      },
      "output": {
-      "price": 0.306
+      "price": 0.307
      }
     }
    },
@@ -1405,13 +1405,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.306,
+      "price": 0.307,
       "cache": {
        "read": 0.003
       }
      },
      "output": {
-      "price": 0.459
+      "price": 0.46
      }
     }
    },
@@ -1490,7 +1490,7 @@
       }
      },
      "output": {
-      "price": 0.511
+      "price": 0.512
      }
     }
    },
@@ -2913,10 +2913,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.214
+      "price": 0.225
      },
      "output": {
-      "price": 0.375
+      "price": 0.396
      }
     }
    },
@@ -3055,13 +3055,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.511,
+      "price": 0.512,
       "cache": {
        "read": 0.153
       }
      },
      "output": {
-      "price": 2.042
+      "price": 2.044
      }
     }
    },
@@ -3126,7 +3126,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.102,
+      "price": 0.103,
       "cache": {
        "read": 0.018
       }
@@ -3199,13 +3199,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.373,
+      "price": 1.428,
       "cache": {
-       "read": 0.255
+       "read": 0.265
       }
      },
      "output": {
-      "price": 4.316
+      "price": 4.488
      }
     }
    },
@@ -4995,7 +4995,7 @@
    "release_date": "2025-08-05",
    "limit": {
     "context": 131000,
-    "output": 131000
+    "output": 128000
    },
    "capabilities": {
     "cache": false,
@@ -5201,6 +5201,86 @@
    "last_updated": "2026-11-16",
    "recommended_api": "chat-completions"
   },
+  "hy4.1-flash": {
+   "id": "hy4.1-flash",
+   "name": "Hy4.1 flash",
+   "description": "Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.",
+   "type": "chat",
+   "family": "hy-flash",
+   "canonical_id": "tencent/hy4.1-flash",
+   "release_date": "2026-12-24",
+   "limit": {
+    "context": 1048576,
+    "input": 983040,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.321,
+      "cache": {
+       "read": 0.064
+      }
+     },
+     "output": {
+      "price": 0.642
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.cortecs.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-24",
+   "recommended_api": "chat-completions"
+  },
   "inkling-2-small": {
    "id": "inkling-2-small",
    "name": "Inkling 2 Small",
@@ -5210,7 +5290,7 @@
    "canonical_id": "thinkingmachines/inkling-2-small",
    "release_date": "2026-11-05",
    "limit": {
-    "context": 1048000,
+    "context": 1048576,
     "output": 262144
    },
    "capabilities": {
@@ -5240,13 +5320,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.294,
+      "price": 0.306,
       "cache": {
-       "read": 0.059
+       "read": 0.061
       }
      },
      "output": {
-      "price": 0.983
+      "price": 1.02
      }
     }
    },
@@ -5321,7 +5401,7 @@
       }
      },
      "output": {
-      "price": 3.483
+      "price": 3.486
      }
     }
    },
@@ -5396,13 +5476,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.643,
+      "price": 0.644,
       "cache": {
        "read": 0.153
       }
      },
      "output": {
-      "price": 3.575
+      "price": 3.578
      }
     }
    },
@@ -5479,10 +5559,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.883
+      "price": 3.06,
+      "cache": {
+       "read": 0.306
+      }
      },
      "output": {
-      "price": 14.412
+      "price": 15.3
      }
     }
    },
@@ -6859,13 +6942,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.059,
+      "price": 0.061,
       "cache": {
-       "read": 0.029
+       "read": 0.031
       }
      },
      "output": {
-      "price": 0.235
+      "price": 0.245
      }
     }
    },
@@ -7493,13 +7576,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.147,
+      "price": 0.148,
       "cache": {
        "read": 0.036
       }
      },
      "output": {
-      "price": 1.532
+      "price": 1.534
      }
     }
    },
@@ -7744,7 +7827,7 @@
    "canonical_id": "alibaba/qwen3-30b-a3b-instruct-2507",
    "release_date": "2025-07-28",
    "limit": {
-    "context": 262000,
+    "context": 262144,
     "output": 262000
    },
    "capabilities": {
@@ -7765,10 +7848,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.095
+      "price": 0.102,
+      "cache": {
+       "read": 0.102
+      }
      },
      "output": {
-      "price": 0.287
+      "price": 0.306
      }
     }
    },
@@ -8377,7 +8463,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.102,
+      "price": 0.103,
       "cache": {
        "read": 0.041
       }

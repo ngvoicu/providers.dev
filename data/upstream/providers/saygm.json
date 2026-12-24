@@ -3280,18 +3280,18 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.236,
+      "price": 1.15875,
       "cache": {
-       "read": 0.0618
+       "read": 0.0579375
       }
      },
      "output": {
-      "price": 6.18
+      "price": 5.79375
      }
     },
     "audio": {
      "input": {
-      "price": 1.236
+      "price": 1.15875
      }
     }
    },
@@ -3389,18 +3389,18 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.472,
+      "price": 2.3175,
       "cache": {
-       "read": 0.1236
+       "read": 0.115875
       }
      },
      "output": {
-      "price": 12.36
+      "price": 11.5875
      }
     },
     "audio": {
      "input": {
-      "price": 2.472
+      "price": 2.3175
      }
     }
    },
@@ -3587,15 +3587,15 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.236
+      "price": 1.15875
      },
      "output": {
-      "price": 6.18
+      "price": 5.79375
      }
     },
     "image": {
      "output": {
-      "price": 24.72
+      "price": 23.175
      }
     }
    },

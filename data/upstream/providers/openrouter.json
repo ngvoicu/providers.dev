@@ -1253,8 +1253,13 @@
       },
       "factor": {
        "text": {
-        "input": 0.5,
-        "output": 0.4433333
+        "input": {
+         "price": 0.485,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.4886667
        }
       }
      }
@@ -23595,7 +23600,7 @@
    "release_date": "2024-07-23",
    "limit": {
     "context": 131072,
-    "output": 4096
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -23614,13 +23619,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.025
-      }
+      "price": 0.02
      },
      "output": {
-      "price": 0.08
+      "price": 0.04
      }
     }
    },
