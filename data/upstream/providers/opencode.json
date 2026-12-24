@@ -12788,7 +12788,7 @@
   },
   "hy4-flash-free": {
    "id": "hy4-flash-free",
-   "name": "Hy4 flash Free",
+   "name": "Hy4.1 flash Free",
    "description": "Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.",
    "type": "chat",
    "family": "hy-flash-free",

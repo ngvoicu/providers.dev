@@ -10716,6 +10716,149 @@
    "last_updated": "2026-08-26",
    "recommended_api": "workers-ai-run"
   },
+  "minimax/hailuo-02": {
+   "id": "minimax/hailuo-02",
+   "name": "Hailuo 02",
+   "description": "Video model for 512P to 1080P clips of up to 10 seconds from text, a first-frame image or first and last frames",
+   "type": "video",
+   "family": "hailuo",
+   "canonical_id": "minimax/MiniMax-Hailuo-02",
+   "release_date": "2025-06-18",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.047,
+      "overrides": [
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "512P"
+           }
+          },
+          {
+           "duration": {
+            "equals": 6
+           }
+          }
+         ]
+        },
+        "price": 0.0166666667
+       },
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "512P"
+           }
+          },
+          {
+           "duration": {
+            "equals": 10
+           }
+          }
+         ]
+        },
+        "price": 0.015
+       },
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "768P"
+           }
+          },
+          {
+           "duration": {
+            "equals": 6
+           }
+          }
+         ]
+        },
+        "price": 0.0466666667
+       },
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "768P"
+           }
+          },
+          {
+           "duration": {
+            "equals": 10
+           }
+          }
+         ]
+        },
+        "price": 0.056
+       },
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "1080P"
+           }
+          },
+          {
+           "duration": {
+            "equals": 6
+           }
+          }
+         ]
+        },
+        "price": 0.0816666667
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-06-18",
+   "recommended_api": "workers-ai-run"
+  },
   "minimax/hailuo-2.3": {
    "id": "minimax/hailuo-2.3",
    "name": "Hailuo 2.3",
@@ -15578,6 +15721,53 @@
    },
    "open_weights": false,
    "last_updated": "2026-02-12",
+   "recommended_api": "workers-ai-run"
+  },
+  "pruna/p-image-ideogram": {
+   "id": "pruna/p-image-ideogram",
+   "name": "P-Image-Ideogram",
+   "description": "Text-to-image model built by Pruna AI with Ideogram for typography, structured JSON layouts, and 1K or 2K generation across five thinking modes",
+   "type": "image",
+   "family": "p-image-ideogram",
+   "canonical_id": "pruna/p-image-ideogram",
+   "release_date": "2026-07-30",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-07-30",
    "recommended_api": "workers-ai-run"
   },
   "pruna/z-image-turbo": {
