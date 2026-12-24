@@ -10020,7 +10020,7 @@
     "cacheRead": 0.003,
     "cacheWrite": 0
    },
-   "contextWindow": 1024000,
+   "contextWindow": 262144,
    "maxTokens": 64000,
    "inputLimits": {
     "images": {
@@ -10055,6 +10055,40 @@
    },
    "contextWindow": 1024000,
    "maxTokens": 64000,
+   "type": "chat"
+  },
+  "tencent/hy4.1-flash": {
+   "id": "tencent/hy4.1-flash",
+   "name": "Tencent Hy4.1 Flash",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true
+   },
+   "cost": {
+    "input": 0.07,
+    "output": 0.281,
+    "cacheRead": 0.003,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1024000,
+   "maxTokens": 64000,
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
    "type": "chat"
   },
   "thinkingmachines/inkling-2-mini": {
@@ -10203,6 +10237,40 @@
    },
    "contextWindow": 524288,
    "maxTokens": 131072,
+   "type": "chat"
+  },
+  "vercel/auto": {
+   "id": "vercel/auto",
+   "name": "Auto",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true
+   },
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "contextWindow": 872000,
+   "maxTokens": 128000,
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
    "type": "chat"
   },
   "xiaomi/mimo-v2.6-flash": {

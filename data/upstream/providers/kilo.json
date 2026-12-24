@@ -24426,7 +24426,7 @@
    "release_date": "2025-10-04",
    "limit": {
     "context": 262144,
-    "output": 32768
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -26837,7 +26837,7 @@
    "release_date": "2026-12-04",
    "limit": {
     "context": 1048576,
-    "output": 65536
+    "output": 235929
    },
    "capabilities": {
     "temperature": true,
@@ -29174,7 +29174,7 @@
    "canonical_id": "tencent/hy4-flash",
    "release_date": "2026-11-16",
    "limit": {
-    "context": 1024000,
+    "context": 262144,
     "output": 64000
    },
    "capabilities": {
@@ -29308,6 +29308,73 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-28",
+   "recommended_api": "chat-completions"
+  },
+  "tencent/hy4.1-flash": {
+   "id": "tencent/hy4.1-flash",
+   "name": "Tencent: Hy4.1 flash (new)",
+   "description": "Hy4.1 flash is an open-weight multimodal reasoning model from Tencent, with 12B active parameters, roughly a quarter of the flagship [Hy4](https://openrouter.ai/tencent/hy4). It accepts text and image input, has a 1M-token...",
+   "type": "chat",
+   "release_date": "2026-12-24",
+   "limit": {
+    "context": 1024000,
+    "output": 64000
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.07,
+      "cache": {
+       "read": 0.003
+      }
+     },
+     "output": {
+      "price": 0.281
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-24",
    "recommended_api": "chat-completions"
   },
   "thedrummer/cydonia-24b-v4.1": {

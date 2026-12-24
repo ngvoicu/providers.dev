@@ -11166,7 +11166,7 @@
      "input": {
       "price": 0.238245,
       "cache": {
-       "read": 0.00686
+       "read": 0.0069
       }
      },
      "output": {
@@ -37856,8 +37856,8 @@
    "canonical_id": "tencent/hy4-flash",
    "release_date": "2026-11-16",
    "limit": {
-    "context": 1048576,
-    "input": 1048576,
+    "context": 1000000,
+    "input": 1000000,
     "output": 65536
    },
    "capabilities": {

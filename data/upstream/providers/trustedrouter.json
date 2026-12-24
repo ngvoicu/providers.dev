@@ -2451,13 +2451,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.4642,
+      "price": 0.227458,
       "cache": {
-       "read": 0.01477
+       "read": 0.01
       }
      },
      "output": {
-      "price": 1.3926
+      "price": 0.682374
      }
     }
    },
@@ -2529,13 +2529,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15825,
+      "price": 0.2954,
       "cache": {
-       "read": 0.01
+       "read": 0.04642
       }
      },
      "output": {
-      "price": 0.633
+      "price": 1.266
      }
     }
    },
@@ -2979,13 +2979,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.049585,
+      "price": 0.05275,
       "cache": {
        "read": 0.01
       }
      },
      "output": {
-      "price": 0.18568
+      "price": 0.2532
      }
     }
    },
@@ -3099,81 +3099,6 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-12-14",
-   "recommended_api": "chat-completions"
-  },
-  "deepseek/deepseek-v4.1-flash-fast": {
-   "id": "deepseek/deepseek-v4.1-flash-fast",
-   "name": "DeepSeek V4.1 Flash Fast",
-   "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
-   "type": "chat",
-   "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash",
-   "release_date": "2026-09-10",
-   "limit": {
-    "context": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": false,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.633,
-      "cache": {
-       "read": 0.01477
-      }
-     },
-     "output": {
-      "price": 2.532
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.trustedrouter.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-05",
-   "last_updated": "2026-09-10",
    "recommended_api": "chat-completions"
   },
   "elorian/glimpse": {
@@ -12966,7 +12891,7 @@
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
-    "output": 65536
+    "output": 81920
    },
    "capabilities": {
     "cache": {
@@ -14643,9 +14568,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.302785,
+      "price": 0.2743,
       "cache": {
-       "read": 0.151393
+       "read": 0.0422
       }
      },
      "output": {
@@ -16596,13 +16521,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.45365,
+      "price": 0.408285,
       "cache": {
        "read": 0.01
       }
      },
      "output": {
-      "price": 0.91785
+      "price": 0.826065
      }
     }
    },
@@ -17060,7 +16985,7 @@
    "release_date": "2026-04-07",
    "limit": {
     "context": 204800,
-    "output": 65535
+    "output": 128000
    },
    "capabilities": {
     "cache": {
@@ -17157,83 +17082,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.6541,
+      "price": 0.593438,
       "cache": {
-       "read": 0.1477
+       "read": 0.110775
       }
      },
      "output": {
       "price": 1.5825
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.trustedrouter.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-06-16",
-   "recommended_api": "chat-completions"
-  },
-  "z-ai/glm-5.2-fast": {
-   "id": "z-ai/glm-5.2-fast",
-   "name": "GLM 5.2 Fast",
-   "description": "Efficient GLM model for fast reasoning, coding, and agent workflows",
-   "type": "chat",
-   "family": "glm",
-   "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-16",
-   "limit": {
-    "context": 1048576,
-    "output": 262144
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.2155,
-      "cache": {
-       "read": 0.22155
-      }
-     },
-     "output": {
-      "price": 6.963
      }
     }
    },
