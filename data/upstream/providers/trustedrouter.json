@@ -2985,7 +2985,7 @@
       }
      },
      "output": {
-      "price": 0.190955
+      "price": 0.18568
      }
     }
    },
@@ -17060,7 +17060,7 @@
    "release_date": "2026-04-07",
    "limit": {
     "context": 204800,
-    "output": 128000
+    "output": 65535
    },
    "capabilities": {
     "cache": {
@@ -17445,13 +17445,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.026375,
+      "price": 0.05275,
       "cache": {
-       "read": 0.026375
+       "read": 0.03165
       }
      },
      "output": {
-      "price": 0.07385
+      "price": 0.211
      }
     }
    },
@@ -17673,13 +17673,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.477,
+      "price": 0.7385,
       "cache": {
-       "read": 0.2743
+       "read": 0.15825
       }
      },
      "output": {
-      "price": 4.642
+      "price": 2.321
      }
     }
    },

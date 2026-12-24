@@ -996,14 +996,14 @@
     },
     "gemini-decision-2": {
      "url": "https://aistudio.google.com/docs/models/gemini-decision-2",
+     "read": "2026-12-17",
+     "checked": "2026-12-24",
+     "confirmed": "2026-12-24",
+     "status": "confirmed",
+     "outcome": "confirmed",
      "fetch_url": "https://aistudio.google.com/docs/models/gemini-decision-2.md",
      "final_url": "https://aistudio.google.com/docs/models/gemini-decision-2.md",
      "redirected": false,
-     "read": "2026-12-17",
-     "checked": "2026-12-17",
-     "confirmed": "2026-12-17",
-     "status": "confirmed",
-     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1038,14 +1038,14 @@
     },
     "gemini-live-1": {
      "url": "https://aistudio.google.com/docs/models/gemini-live-1",
+     "read": "2026-12-17",
+     "checked": "2026-12-24",
+     "confirmed": "2026-12-24",
+     "status": "confirmed",
+     "outcome": "confirmed",
      "fetch_url": "https://aistudio.google.com/docs/models/gemini-live-1.md",
      "final_url": "https://aistudio.google.com/docs/models/gemini-live-1.md",
      "redirected": false,
-     "read": "2026-12-17",
-     "checked": "2026-12-17",
-     "confirmed": "2026-12-17",
-     "status": "confirmed",
-     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1143,14 +1143,14 @@
     },
     "lyria-4": {
      "url": "https://aistudio.google.com/docs/models/lyria-4",
+     "read": "2026-12-17",
+     "checked": "2026-12-24",
+     "confirmed": "2026-12-24",
+     "status": "confirmed",
+     "outcome": "confirmed",
      "fetch_url": "https://aistudio.google.com/docs/models/lyria-4.md",
      "final_url": "https://aistudio.google.com/docs/models/lyria-4.md",
      "redirected": false,
-     "read": "2026-12-17",
-     "checked": "2026-12-17",
-     "confirmed": "2026-12-17",
-     "status": "confirmed",
-     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1307,7 +1307,7 @@
      "input_window": {
       "page": "gemini-decision-2",
       "status": "confirmed",
-      "confirmed": "2026-12-17"
+      "confirmed": "2026-12-24"
      },
      "price": {
       "page": "pricing",
@@ -1341,17 +1341,17 @@
      "input_window": {
       "page": "gemini-live-1",
       "status": "confirmed",
-      "confirmed": "2026-12-17"
+      "confirmed": "2026-12-24"
      },
      "max_output": {
       "page": "gemini-live-1",
       "status": "confirmed",
-      "confirmed": "2026-12-17"
+      "confirmed": "2026-12-24"
      },
      "default_effort": {
       "page": "gemini-live-1",
       "status": "confirmed",
-      "confirmed": "2026-12-17"
+      "confirmed": "2026-12-24"
      }
     },
     "gemini-nano-banana-3": {
@@ -1421,12 +1421,12 @@
      "input_window": {
       "page": "lyria-4",
       "status": "confirmed",
-      "confirmed": "2026-12-17"
+      "confirmed": "2026-12-24"
      },
      "max_output": {
       "page": "lyria-4",
       "status": "confirmed",
-      "confirmed": "2026-12-17"
+      "confirmed": "2026-12-24"
      }
     }
    }
@@ -1478,18 +1478,18 @@
     },
     "meta-prices": {
      "url": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "read": "2026-12-17",
+     "checked": "2026-12-24",
+     "confirmed": "2026-12-24",
+     "status": "confirmed",
+     "outcome": "confirmed",
      "fetch_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
      "final_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
      "redirected": false,
-     "read": "2026-12-17",
-     "checked": "2026-12-17",
-     "confirmed": "2026-12-17",
-     "status": "confirmed",
-     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "f8369454882837242cb239c37414bf9291b68123ed88aade0514ee013ae5bcf5",
+     "content_sha256": "11f642daf9ef04309653421f6521a568bebbb8c94c8417196520e02f84cd5867",
      "authored_sha256": "ae1b9c1eda638f5ef3c2bc8cfc4a20f314be9929ef9a9a98fb0b266cd4dfed09",
      "matched_facts": 15,
      "total_facts": 15,
@@ -1513,7 +1513,7 @@
      "price": {
       "page": "meta-prices",
       "status": "confirmed",
-      "confirmed": "2026-12-17"
+      "confirmed": "2026-12-24"
      }
     },
     "muse-ember-1.1": {
@@ -1530,7 +1530,7 @@
      "price": {
       "page": "meta-prices",
       "status": "confirmed",
-      "confirmed": "2026-12-17"
+      "confirmed": "2026-12-24"
      }
     }
    }

@@ -686,13 +686,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3.75,
+      "price": 1.875,
       "cache": {
-       "read": 0.375
+       "read": 0.1875
       }
      },
      "output": {
-      "price": 12.5
+      "price": 6.25
      }
     },
     "web_search": {
@@ -6198,7 +6198,11 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif"
     ],
     "output": [
      "text"

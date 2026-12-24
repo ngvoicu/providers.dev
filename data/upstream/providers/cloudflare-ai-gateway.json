@@ -12901,11 +12901,36 @@
      "input": {
       "price": 5,
       "cache": {
-       "read": 0.5
-      }
+       "read": 0.5,
+       "write": 5
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 10,
+        "cache": {
+         "read": 1,
+         "write": 10
+        }
+       }
+      ]
      },
      "output": {
-      "price": 30
+      "price": 30,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 45
+       }
+      ]
      }
     }
    },

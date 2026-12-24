@@ -4781,7 +4781,7 @@
     "output": 384000
    },
    "capabilities": {
-    "temperature": false,
+    "temperature": true,
     "top_k": true,
     "top_p": true,
     "structured_output": true,
@@ -4803,13 +4803,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.21,
       "cache": {
-       "read": 0.006
+       "read": 0.0021
       }
      },
      "output": {
-      "price": 1.2
+      "price": 1.1
      }
     }
    },
@@ -5105,13 +5105,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.55,
+      "price": 0.21,
       "cache": {
-       "read": 0.077
+       "read": 0.0021
       }
      },
      "output": {
-      "price": 1.4
+      "price": 1.1
      }
     }
    },
@@ -11305,16 +11305,12 @@
      "input": {
       "price": 0.1,
       "cache": {
-       "read": 0.004,
-       "write": 0.125
+       "read": 0.004
       }
      },
      "output": {
       "price": 0.5
      }
-    },
-    "web_search": {
-     "price": 2.5
     }
    },
    "modalities": {
@@ -24430,7 +24426,7 @@
    "release_date": "2025-10-04",
    "limit": {
     "context": 262144,
-    "output": 16384
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -24834,7 +24830,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.14,
       "cache": {
        "read": 0.05
       }
@@ -26841,7 +26837,7 @@
    "release_date": "2026-12-04",
    "limit": {
     "context": 1048576,
-    "output": 235929
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -33686,13 +33682,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.55,
+      "price": 0.21,
       "cache": {
-       "read": 0.077
+       "read": 0.0021
       }
      },
      "output": {
-      "price": 1.4
+      "price": 1.1
      }
     }
    },

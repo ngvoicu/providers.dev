@@ -5985,7 +5985,7 @@
     "video": {
      "output": {
       "unit": "second",
-      "price": 0.195,
+      "price": 0.26,
       "overrides": [
        {
         "when": {
@@ -5996,7 +5996,7 @@
           "equals": "low"
          }
         },
-        "price": 0.2925
+        "price": 0.39
        },
        {
         "when": {
@@ -6005,6 +6005,159 @@
          },
          "quality": {
           "equals": "high"
+         }
+        },
+        "price": 0.28
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4K"
+         },
+         "quality": {
+          "equals": "high"
+         }
+        },
+        "price": 0.41
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         },
+         "quality": {
+          "equals": "low"
+         }
+        },
+        "price": 0.1
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         },
+         "quality": {
+          "equals": "high"
+         }
+        },
+        "price": 0.12
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         },
+         "quality": {
+          "equals": "low"
+         }
+        },
+        "price": 0.2
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         },
+         "quality": {
+          "equals": "high"
+         }
+        },
+        "price": 0.22
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "2K"
+         },
+         "quality": {
+          "equals": "low"
+         },
+         "mode": {
+          "equals": "reference-to-video"
+         }
+        },
+        "price": 0.28
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4K"
+         },
+         "quality": {
+          "equals": "low"
+         },
+         "mode": {
+          "equals": "reference-to-video"
+         }
+        },
+        "price": 0.42
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "2K"
+         },
+         "quality": {
+          "equals": "high"
+         },
+         "mode": {
+          "equals": "reference-to-video"
+         }
+        },
+        "price": 0.3
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4K"
+         },
+         "quality": {
+          "equals": "high"
+         },
+         "mode": {
+          "equals": "reference-to-video"
+         }
+        },
+        "price": 0.44
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         },
+         "quality": {
+          "equals": "low"
+         },
+         "mode": {
+          "equals": "reference-to-video"
+         }
+        },
+        "price": 0.11
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         },
+         "quality": {
+          "equals": "high"
+         },
+         "mode": {
+          "equals": "reference-to-video"
+         }
+        },
+        "price": 0.13
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         },
+         "quality": {
+          "equals": "low"
+         },
+         "mode": {
+          "equals": "reference-to-video"
          }
         },
         "price": 0.21
@@ -6012,159 +6165,6 @@
        {
         "when": {
          "resolution": {
-          "equals": "4K"
-         },
-         "quality": {
-          "equals": "high"
-         }
-        },
-        "price": 0.3075
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "720p"
-         },
-         "quality": {
-          "equals": "low"
-         }
-        },
-        "price": 0.075
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "720p"
-         },
-         "quality": {
-          "equals": "high"
-         }
-        },
-        "price": 0.09
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "1080p"
-         },
-         "quality": {
-          "equals": "low"
-         }
-        },
-        "price": 0.15
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "1080p"
-         },
-         "quality": {
-          "equals": "high"
-         }
-        },
-        "price": 0.165
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "2K"
-         },
-         "quality": {
-          "equals": "low"
-         },
-         "mode": {
-          "equals": "reference-to-video"
-         }
-        },
-        "price": 0.21
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "4K"
-         },
-         "quality": {
-          "equals": "low"
-         },
-         "mode": {
-          "equals": "reference-to-video"
-         }
-        },
-        "price": 0.315
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "2K"
-         },
-         "quality": {
-          "equals": "high"
-         },
-         "mode": {
-          "equals": "reference-to-video"
-         }
-        },
-        "price": 0.225
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "4K"
-         },
-         "quality": {
-          "equals": "high"
-         },
-         "mode": {
-          "equals": "reference-to-video"
-         }
-        },
-        "price": 0.33
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "720p"
-         },
-         "quality": {
-          "equals": "low"
-         },
-         "mode": {
-          "equals": "reference-to-video"
-         }
-        },
-        "price": 0.0825
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "720p"
-         },
-         "quality": {
-          "equals": "high"
-         },
-         "mode": {
-          "equals": "reference-to-video"
-         }
-        },
-        "price": 0.0975
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "1080p"
-         },
-         "quality": {
-          "equals": "low"
-         },
-         "mode": {
-          "equals": "reference-to-video"
-         }
-        },
-        "price": 0.1575
-       },
-       {
-        "when": {
-         "resolution": {
           "equals": "1080p"
          },
          "quality": {
@@ -6174,7 +6174,7 @@
           "equals": "reference-to-video"
          }
         },
-        "price": 0.1725
+        "price": 0.23
        }
       ]
      }
@@ -8620,7 +8620,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.24
+      "price": 0.192
      },
      "output": {
       "price": 0
@@ -11327,7 +11327,7 @@
      "input": {
       "price": 0.2156,
       "cache": {
-       "read": 0.00686
+       "read": 0.0069
       }
      },
      "output": {
@@ -11444,13 +11444,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.78599,
+      "price": 0.89,
       "cache": {
        "read": 0.2
       }
      },
      "output": {
-      "price": 1.5652
+      "price": 1.5016
      }
     }
    },
@@ -12072,7 +12072,7 @@
      "input": {
       "price": 0.098,
       "cache": {
-       "read": 0.00294
+       "read": 0.0029
       }
      },
      "output": {
@@ -12091,7 +12091,7 @@
         "input": {
          "price": 0.35714,
          "cache": {
-          "read": 0.9864
+          "read": 1
          }
         },
         "output": 0.506803
@@ -12186,10 +12186,10 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 65536
    },
    "capabilities": {
-    "temperature": false,
+    "temperature": true,
     "top_k": true,
     "top_p": true,
     "structured_output": true,
@@ -12211,13 +12211,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.21,
       "cache": {
-       "read": 0.006
+       "read": 0.0021
       }
      },
      "output": {
-      "price": 1.2
+      "price": 1.1
      }
     }
    },
@@ -12308,7 +12308,7 @@
    "release_date": "2026-12-14",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -12333,13 +12333,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.02,
+      "price": 0.012,
       "cache": {
-       "read": 0.018
+       "read": 0.01
       }
      },
      "output": {
-      "price": 0.1
+      "price": 0.12
      }
     }
    },
@@ -12429,7 +12429,7 @@
    "release_date": "2026-12-14",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -12454,13 +12454,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.55,
+      "price": 0.21,
       "cache": {
-       "read": 0.077
+       "read": 0.0021
       }
      },
      "output": {
-      "price": 1.4
+      "price": 1.1
      }
     }
    },
@@ -19466,13 +19466,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.06375,
       "cache": {
-       "read": 0.0375
+       "read": 0.031875
       }
      },
      "output": {
-      "price": 0.225
+      "price": 0.19125
      }
     }
    },
@@ -24223,16 +24223,12 @@
      "input": {
       "price": 0.1,
       "cache": {
-       "read": 0.004,
-       "write": 0.125
+       "read": 0.004
       }
      },
      "output": {
       "price": 0.5
      }
-    },
-    "web_search": {
-     "price": 2.5
     }
    },
    "modalities": {
@@ -32311,13 +32307,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.25,
       "cache": {
-       "read": 0.06
+       "read": 0.1
       }
      },
      "output": {
-      "price": 1.2
+      "price": 2
      }
     }
    },
@@ -48363,7 +48359,7 @@
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
-    "output": 65536
+    "output": 81920
    },
    "capabilities": {
     "temperature": true,
@@ -48383,7 +48379,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.14,
       "cache": {
        "read": 0.05
       }
@@ -57021,13 +57017,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.02475,
       "cache": {
-       "read": 0.012
+       "read": 0.01176
       }
      },
      "output": {
-      "price": 0.24
+      "price": 0.099
      }
     }
    },
@@ -60955,7 +60951,7 @@
    "release_date": "2026-04-07",
    "limit": {
     "context": 204800,
-    "output": 65535
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -60975,13 +60971,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.25,
+      "price": 0.966,
       "cache": {
-       "read": 0.2
+       "read": 0.1794
       }
      },
      "output": {
-      "price": 4
+      "price": 3.036
      }
     }
    },
@@ -63104,7 +63100,7 @@
    "release_date": "2026-09-14",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -63127,13 +63123,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.02,
+      "price": 0.012,
       "cache": {
-       "read": 0.018
+       "read": 0.01
       }
      },
      "output": {
-      "price": 0.1
+      "price": 0.12
      }
     }
    },
@@ -63221,7 +63217,7 @@
    "release_date": "2026-09-14",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -63244,13 +63240,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.55,
+      "price": 0.21,
       "cache": {
-       "read": 0.077
+       "read": 0.0021
       }
      },
      "output": {
-      "price": 1.4
+      "price": 1.1
      }
     }
    },

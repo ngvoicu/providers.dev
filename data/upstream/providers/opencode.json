@@ -18980,7 +18980,7 @@
    "type": "chat",
    "family": "subq-savant",
    "canonical_id": "subquadratic/subq-savant-1.4",
-   "status": "beta",
+   "status": "deprecated",
    "release_date": "2026-12-04",
    "limit": {
     "context": 4194304,
