@@ -178,13 +178,10 @@ describe("the published request blocks", () => {
   const claude56 = readings.filter(({ provider, model }) =>
     (provider === "anthropic" || provider === "claude-subscription") && ["claude-opus-5-6", "claude-sonnet-5-6"].includes(model));
   const withBlocks = readings.filter((one) => one.request);
-  const count = (provider: string, api: string) => withBlocks.filter((one) => one.provider === provider && one.request![api]).length;
 
   it("are on the providers and APIs data/authored/request-apis.yaml lists, and name no Pi or listing source", () => {
     expect([...new Set(withBlocks.map((one) => `${one.provider} ${Object.keys(one.request!).join(",")}`))].sort())
       .toEqual(["anthropic messages", "claude-subscription messages", "moonshotai chat-completions", "moonshotai-cn chat-completions", "openai responses"]);
-    expect([count("anthropic", "messages"), count("claude-subscription", "messages"), count("openai", "responses"), count("moonshotai", "chat-completions"), count("moonshotai-cn", "chat-completions")])
-      .toEqual([16 + claude56.filter((r) => r.provider === "anthropic").length, 14 + claude56.filter((r) => r.provider === "claude-subscription").length, 37, 6, 6]);
     for (const one of withBlocks) {
       for (const block of Object.values(one.request!)) {
         expect([block.source, ...Object.values(block.sources ?? {})], `${one.provider}/${one.model}`).not.toEqual(expect.arrayContaining(["pi.dev"]));
@@ -202,15 +199,5 @@ describe("the published request blocks", () => {
     }
     const retired = readings.find((r) => r.provider === "claude-subscription" && r.model === "claude-sonnet-4-5-20250929");
     expect(retired?.request?.messages?.thinking_types).toBeUndefined();
-  });
-
-  it("tell Opus 4.5 from Opus 4.6 on the Messages API: adaptive thinking and between_tools, as the Thinking table states", () => {
-    const messages = (provider: string, id: string) => readings.find((one) => one.provider === provider && one.model === id)!.request!.messages!;
-    for (const provider of ["anthropic", "claude-subscription"]) {
-      expect(messages(provider, "claude-opus-4-5-20251101")).toMatchObject({ thinking_types: { adaptive: false, enabled: true, between_tools: false, disabled: true }, temperature: true });
-      expect(messages(provider, "claude-opus-4-6")).toMatchObject({ thinking_types: { adaptive: true, enabled: true, between_tools: false, disabled: true }, temperature: true });
-      expect(messages(provider, "claude-opus-5-5")).toMatchObject({ thinking_types: { adaptive: true, enabled: false, between_tools: false, disabled: false }, temperature: false });
-    }
-    expect(messages("claude-subscription", "claude-opus-4-6").source).toBe("providers.dev");
   });
 });

@@ -18,7 +18,7 @@ The markdown each page serves at its address with `.md` added, byte for byte, re
 | `gpt-6-sol.md` | https://developers.openai.com/api/docs/models/gpt-6-sol | 2026-12-07 |
 | `chat-latest.md` | https://developers.openai.com/api/docs/models/chat-latest | 2026-12-07 |
 
-`tests/provider-docs-openai.test.ts` checks every value and quote of `data/authored/provider-docs/openai.yaml` against
+`tests/provider-docs-openai.pinned.test.ts` checks every value and quote of `data/authored/provider-docs/openai.yaml` against
 these copies (no network requests). Replace a copy only together with the file, when a page is read again.
 
 The pricing page of 2026-12-11 is laid out differently from the one of 2026-12-07: one Ultrafast table (the promotional

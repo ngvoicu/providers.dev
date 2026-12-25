@@ -1,3 +1,21 @@
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({ test: { include: ["tests/**/*.test.ts"], testTimeout: 30000, setupFiles: ["tests/setup.ts"] } });
+/**
+ * Two buckets, told apart by the file's name alone, so a new test is always in exactly one of them:
+ *
+ * - `invariants`: true of any data an import can bring, or of the code alone. Every run of Publish stops on a failure.
+ * - `pinned` (`*.pinned.test.ts`): what a named model, page or count is today. An import may change it without anything
+ *   being wrong, so a scheduled Publish only warns; a push, a pull request and `npm run check` stop.
+ */
+const PINNED = "tests/**/*.pinned.test.ts";
+
+export default defineConfig({
+  test: {
+    testTimeout: 30000,
+    setupFiles: ["tests/setup.ts"],
+    projects: [
+      { extends: true, test: { name: "invariants", include: ["tests/**/*.test.ts"], exclude: [PINNED] } },
+      { extends: true, test: { name: "pinned", include: [PINNED] } },
+    ],
+  },
+});

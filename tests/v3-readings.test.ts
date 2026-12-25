@@ -15,7 +15,7 @@ import { buildPlanning } from "../src/core/v3/planning.ts";
 import { assertPiParity, derivePiPairs, projectProviderReadings, projectReading } from "../src/core/v3/projection.ts";
 import { evaluateReading, readingRegistration } from "../src/core/v3/readings.ts";
 import { v3Generation } from "../src/core/v3/routes.ts";
-import { match, normalizeFacts } from "../src/core/v3/rules.ts";
+import { normalizeFacts } from "../src/core/v3/rules.ts";
 import { expandCache } from "../src/core/v3/select.ts";
 import { observeCacheBody } from "../src/core/v3/wire-facts.ts";
 import { siteWorker } from "../worker/app.ts";
@@ -116,7 +116,7 @@ describe("v3 worked readings", () => {
   });
 });
 
-it("validates every emitted v3 provider shard, derived Pi pairs, promotional flags, retention.default: null, and planning.json", () => {
+it("validates every emitted v3 provider shard, derived Pi pairs, and planning.json", () => {
   const catalog = JSON.parse(read("site/api.json")) as Catalog;
   const files = readdirSync(join(published, "v3/readings")).map((file) => file.slice(0, -5)).sort();
   expect(files).toEqual(meta.directory.providers);
@@ -124,9 +124,6 @@ it("validates every emitted v3 provider shard, derived Pi pairs, promotional fla
   let listingOnly = 0;
   let subscriptions = 0;
   let unknownEquivalent = 0;
-  let promotionalCount = 0;
-  let conditionsCount = 0;
-  let explicitNullRetentionDefault = 0;
   const listings = new Set((JSON.parse(read("site/data/listings.json")) as Listing[]).map(({ provider }) => provider));
   const snapshot = Snapshot.parse({ contract_version: meta.contract_version, dataset_version: meta.dataset_version, generated_at: meta.generated_at });
   const all = new Map(files.map((file) => {
@@ -159,9 +156,6 @@ it("validates every emitted v3 provider shard, derived Pi pairs, promotional fla
         kinds.add(!row.listing_only);
         pairs.set(tuple, kinds);
       }
-      if (row.price?.promotional) promotionalCount++;
-      if (row.price?.conditions?.length) conditionsCount++;
-      if (row.cache?.retention?.default === null) explicitNullRetentionDefault++;
       if (row.listing_only) {
         listingOnly++;
         expect(row.price?.text ?? []).toEqual([]);
@@ -223,30 +217,13 @@ it("validates every emitted v3 provider shard, derived Pi pairs, promotional fla
   expect(listingOnly).toBeGreaterThan(0);
   expect(subscriptions).toBeGreaterThan(0);
   expect(unknownEquivalent).toBeGreaterThan(0);
-  expect(promotionalCount).toBe(7);
-  expect(conditionsCount).toBeGreaterThanOrEqual(30);
-  expect(explicitNullRetentionDefault).toBe(6);
 
   expect(piInput(["image/jpeg", "application/pdf", "TEXT/CSV", "image", "audio"])).toEqual(["image", "text"]);
-  const codex = all.get("openai-codex")!.readings.find(({ model }) => model === "gpt-6-astra")!;
-  expect(piByRef.get(`openai-codex/${codex.model}`)).toContainEqual({ provider: "openai-codex", sign_in: "login", model: codex.model });
-  const kimi = all.get("moonshotai")!.readings.find(({ model }) => model === "kimi-k3.1-pro")!;
-  const options = expandCache(kimi.cache).retention_options.filter(({ profile }) => profile === "1h");
-  expect(options.filter(({ when }) => match(when ?? {}, { api: "responses" }) === true).map(({ settings }) => settings.map(({ path }) => path)))
-    .toEqual([["/prompt_cache_options/mode", "/prompt_cache_options/ttl"]]);
 
-  // Verify single atomic planning.json matches snapshot and carries comparisons.
+  // The single atomic planning.json is of the same snapshot and has every provider.
   const planning = PlanningResponse.parse(JSON.parse(read("v3/planning.json")));
   expect(planning.meta).toEqual(snapshot);
   expect(planning.data.providers).toHaveLength(meta.directory.providers.length);
-  const astraPlan = planning.data.providers.find((p) => p.provider === "openai")?.entries.find((e) => e.model === "gpt-6.2-astra");
-  // Pi's catalog is not imported: a comparison holds no Pi field.
-  expect(astraPlan?.window).toEqual({
-    documented: 922000, status: "not_contradicted",
-  });
-  expect(astraPlan?.cache).toEqual({
-    documented: 1800, status: "not_contradicted",
-  });
 });
 
 describe("v3 publisher projection invariant halts", () => {

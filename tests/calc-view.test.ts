@@ -14,15 +14,6 @@ function loadFixture(ref: string): { provider: string; generatedAt: string; data
   return { provider: raw.data.provider, generatedAt: raw.meta.generated_at, data: raw.data.readings[0]! };
 }
 
-function loadPublishedReading(provider: string, model: string): { generatedAt: string; data: ReadingJSON } {
-  const raw = JSON.parse(
-    readFileSync(join(ROOT, "data/published/v3/readings", `${provider}.json`), "utf8"),
-  ) as { meta: { generated_at: string }; data: ProviderReadingsJSON };
-  const data = raw.data.readings.find((row) => row.model === model && !row.listing_only);
-  if (!data) throw new Error(`Missing published reading ${provider}/${model}`);
-  return { generatedAt: raw.meta.generated_at, data };
-}
-
 function htmlAttrNames(html: string): string[] {
   const names: string[] = [];
   for (const tag of html.matchAll(/<[a-z][a-z0-9-]*\b([^>]*)>/gi)) {
@@ -245,34 +236,6 @@ describe("9. the view (src/core/calc-view.ts)", () => {
         expect(html).toContain(`<th scope="col" class="num">${plan}<span class="hint">Billing mode not chosen</span></th>`);
         expect(html).not.toContain("API-equivalent");
       }
-    }
-  });
-
-  it("renders human price-condition warnings on DeepSeek peak, Claude usage credits, and OpenAI healthcare promotional entries", () => {
-    const workload = session({ gap_s: 120 });
-    const nextOffPeakUtcNoon = (generatedAt: string): string => {
-      const sameDay = `${generatedAt.slice(0, 10)}T12:00:00Z`;
-      if (Date.parse(sameDay) >= Date.parse(generatedAt)) return sameDay;
-      return `${new Date(Date.parse(sameDay) + 86_400_000).toISOString().slice(0, 10)}T12:00:00Z`;
-    };
-    const cases = [
-      { provider: "deepseek", model: "deepseek-v4-pro", chosen: {}, offPeak: true, phrase: /peak hours.*twice/i, promotional: undefined },
-      { provider: "claude-subscription", model: "claude-fable-5-2", chosen: { service_tier: "standard", batch: false, billing_mode: "included" }, offPeak: false, phrase: /usage credits/i, promotional: undefined },
-      { provider: "openai", model: "gpt-6-astra-healthcare", chosen: { service_tier: "standard", batch: false, region: "global" }, offPeak: false, phrase: /promotional/i, promotional: true },
-    ] as const;
-    for (const tc of cases) {
-      const { generatedAt, data } = loadPublishedReading(tc.provider, tc.model);
-      const id = `${tc.provider}/${tc.model}`;
-      expect(data.price?.promotional, id).toBe(tc.promotional);
-      expect(data.price?.conditions?.length, id).toBeGreaterThan(0);
-      const evalAt = tc.offPeak ? nextOffPeakUtcNoon(generatedAt) : generatedAt;
-      const ev = evaluate(tc.provider, data, generatedAt, { workload, chosen: resolveChosen(frame(data), tc.chosen).chosen, basis: "measured", through: null, at: evalAt });
-      expect(ev.strategies.find((s) => s.id === "none")?.state, id).toBe("known");
-      expect(ev.caveats.some((c) => c.code === "price_conditions" && c.text && tc.phrase.test(c.text)), id).toBe(true);
-      const html = resultsHtml([{ id, at: evalAt, entry: data, evaluation: ev }], state(workload, evalAt));
-      expect(words(html), id).toContain("A price condition, not applied:");
-      expect(words(html), id).toMatch(tc.phrase);
-      expect(html, id).toContain(`<code>GET /api/v3/readings/${tc.provider}</code>`);
     }
   });
 

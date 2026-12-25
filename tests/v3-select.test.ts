@@ -173,8 +173,8 @@ describe("2. one evaluator across every entry of the built publication", () => {
   });
 
   it("agrees with evaluateReading on a client's own through lifetime where a profile has one", () => {
-    const parsed = providerSchema.parse(JSON.parse(readFileSync(join(published, "v3/readings/anthropic.json"), "utf8")));
-    const reading = structuredClone(parsed.data.readings.find((row) => !row.listing_only && row.model === "claude-opus-5-5")!);
+    const { data } = providerSchema.parse(JSON.parse(readFileSync(join(ROOT, "tests/fixtures/calc/entries/anthropic__claude-opus-5-5.json"), "utf8")));
+    const reading = structuredClone(data.readings[0]!);
     for (const profile of Object.values(reading.cache?.profiles ?? {})) {
       if (profile.rely_on_s !== undefined && profile.rely_on_s > 0) {
         profile.through = { "lab-client": { rely_on_s: Math.floor(profile.rely_on_s / 2) } };

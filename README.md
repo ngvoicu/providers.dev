@@ -54,6 +54,8 @@ Other common commands:
 
 - `npm run data` — deterministic offline build of `data/published/` and `worker/generated/` (no network).
 - `npm run check` — runs ESLint (`npm run lint`), TypeScript + Astro checks (`npm run typecheck`), and Vitest (`npm run test`).
+  The tests are in two buckets, told apart by file name (`vitest.config.ts`): `npm run test:invariants` is what must hold
+  for any data, `npm run test:pinned` (`*.pinned.test.ts`) is what a named model or page says today.
 - `npm run structure:update` — updates `structure/api-v3.json` after an intentional `/api/v3` schema change.
 - `npm run compare:readings -- --built` — verifies `/api/v3/readings/{provider}`, `/api/v3/entries`, `examples.json`, and HTML/Markdown page-to-API parity across the built publication.
 - `npm run proof:report` — prints the reliability proof matrix (`0` missing cells target).
@@ -341,7 +343,7 @@ rules:
 `id`, `models`, and `providers_dev` cannot be overridden. Use `exclude: true` to exclude an entry, or
 `exclude: { reason, evidence }` at the top of the file to exclude a provider. An entry's list price is what the
 provider's own price list states (for OpenRouter, its public models list, never one endpoint's price;
-`tests/list-prices.test.ts` checks quoted list prices against overrides).
+`tests/list-prices.pinned.test.ts` checks quoted list prices against overrides).
 
 ### Say why a value is unknown
 
@@ -539,7 +541,9 @@ Edit `src/core/brand.ts` and run `npm run icons` to regenerate `public/favicon.s
   `22:51` UTC), on every push to `main`, and manually on GitHub. Only one run is active at a time. Scheduled runs
   check the deploy gate (`scripts/lib/deploy-gate.ts`) against live `/api/v3/meta` (and live Worker version commit)
   and skip deploying when nothing changed on the same UTC day; the first scheduled run of each UTC day always deploys
-  so stale-evidence badges advance.
+  so stale-evidence badges advance. A push runs every test. A run that imported stops on lint, types and
+  `test:invariants`, and only warns when `test:pinned` fails (the job summary lists the tests): the changed facts go
+  live, and the next push stops until each pinned test is updated or the data corrected.
 - **Forgejo mirror:** `.forgejo/workflows/follow-github.yml` mirrors GitHub `main` hourly without running `Publish` or
   `Check`.
 

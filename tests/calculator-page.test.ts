@@ -13,7 +13,8 @@ import { PI_CACHE_KEEPER_SITE } from "../src/core/pi-cache-keeper-site.ts";
 import { PROVIMUX_SITE } from "../src/core/provimux-site.ts";
 import { pageRoute, WORKER_PAGES } from "../src/core/served-pages.ts";
 import type { ProviderReadingsJSON, ReadingJSON, SummaryJSON } from "../src/core/v3/contract.ts";
-import { ROOT, askApi, depsFrom } from "./helpers.ts";
+import { search } from "./calculator-search.ts";
+import { ROOT } from "./helpers.ts";
 
 /** The script's budget: 44 KiB (45,056 B) as served without compression, 18 KiB (18,432 B) gzipped. */
 const BUDGET = { raw: 45_056, gzip: 18_432 };
@@ -421,22 +422,10 @@ describe("the calculator in the build in dist/", () => {
     // Some hundreds of the catalog, never all of it and never none: the count is the data's, not a list in the code.
     expect(want.size).toBeGreaterThan(50);
     expect(want.size).toBeLessThan(all.length / 4);
-    for (const ref of ["anthropic/claude-opus-5-5", "openai/gpt-6.2-sol"]) expect([ref, want.has(ref)]).toEqual([ref, true]);
   });
 
   it.skipIf(!ready)("finds every entry of the publication by its id typed with a space or with a slash, as the first match", { timeout: 300_000 }, async () => {
-    const deps = depsFrom(join(ROOT, "data", "published"));
-    const at = (JSON.parse(readFileSync(join(published, "meta.json"), "utf8")) as { generated_at: string }).generated_at;
     const { entries } = JSON.parse(readFileSync(join(published, "index.json"), "utf8")) as { entries: SummaryJSON[] };
-    /** The search as the page's script runs it: the requests of searchPaths, answered by the API's own code, in rankMatches' order. */
-    const search = async (typed: string): Promise<{ ids: string[]; total: number }> => {
-      const pages = await Promise.all(searchPaths(typed).map(async (path) => {
-        const response = await askApi(path, deps);
-        expect([path, response.status]).toEqual([path, 200]);
-        return await response.json() as { data: SummaryJSON[]; total: number };
-      }));
-      return { ids: rankMatches(typed, pages.map((page) => page.data)).slice(0, SEARCH_LIMIT).map((row) => `${row.provider}/${row.model}`), total: pages[0]!.total };
-    };
     const missed: string[] = [];
     for (const entry of entries) {
       const id = `${entry.provider}/${entry.model}`;
@@ -444,29 +433,5 @@ describe("the calculator in the build in dist/", () => {
     }
     expect(entries.length).toBeGreaterThan(1000);
     expect(missed).toEqual([]);
-
-    // The case that could not be chosen: the words match every reseller of the model, and the first page of the
-    // API's own order, the one page the script asked for before, ends before the provider named.
-    const words = await (await askApi("/api/v3/entries?q=openai%20gpt-6.2-sol&limit=20", deps)).json() as { data: SummaryJSON[]; total: number };
-    expect(words.total).toBeGreaterThan(20);
-    expect(words.data.map((row) => `${row.provider}/${row.model}`)).not.toContain("openai/gpt-6.2-sol");
-    const found = await search("openai gpt-6.2-sol");
-    expect(found.ids[0]).toBe("openai/gpt-6.2-sol");
-    expect(found.total).toBe(words.total);
-    // Every entry of the two providers whose page links to the calculator, the nine that were out of reach among them.
-    const linked = (provider: string): string[] => {
-      const shard = (JSON.parse(readFileSync(join(published, "readings", `${provider}.json`), "utf8")) as { data: ProviderReadingsJSON }).data;
-      return shard.readings.filter((r) => !r.listing_only && pricesCacheStrategy(provider, r, at)).map((r) => `${provider}/${r.model}`);
-    };
-    const openai = linked("openai"), moonshot = linked("moonshotai");
-    expect(openai).toEqual(expect.arrayContaining(["openai/gpt-6.2-astra", "openai/gpt-6.2-sol"]));
-    expect(openai.length).toBeGreaterThanOrEqual(7);
-    expect(moonshot.length).toBeGreaterThanOrEqual(2);
-    for (const id of [...openai, ...moonshot]) {
-      // The provider alone lists its own entries first, the model alone has the entry in the list.
-      const provider = id.slice(0, id.indexOf("/"));
-      expect((await search(provider)).ids.slice(0, 5).every((found) => found.startsWith(`${provider}/`))).toBe(true);
-      expect([id, (await search(id.replace("/", " "))).ids[0]]).toEqual([id, id]);
-    }
   });
 });

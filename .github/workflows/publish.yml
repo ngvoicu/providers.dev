@@ -126,13 +126,51 @@ jobs:
         continue-on-error: true
         run: npm run openrouter:check
 
-      # When Publish imported fresh upstream data (schedule or workflow_dispatch), upstream may now agree with an
-      # existing override (`redundant-override` notice); keep sync publishes green while push runs, PR checks, and
-      # local `npm run check` still fail on redundant overrides so they get cleaned up.
+      # A push runs every test. A run that imported can only have changed the data, so it stops on what must hold for any
+      # data (vitest.config.ts, "invariants") and warns about the facts pinned to a named model or page ("pinned"), which
+      # an import may change without anything being wrong: they must not hold back every other price. The next push stops
+      # on them until each is looked at. Such a run also accepts an override upstream has caught up with
+      # (`redundant-override`); a push, a pull request and a local `npm run check` do not, so that it gets removed.
       - name: Lint, type-check and test
-        env:
-          ALLOW_REDUNDANT_OVERRIDE: ${{ github.event_name != 'push' && '1' || '' }}
+        if: github.event_name == 'push'
         run: npm run check
+
+      - name: Lint, type-check and test what any import must keep
+        if: github.event_name != 'push'
+        env:
+          ALLOW_REDUNDANT_OVERRIDE: "1"
+        run: npm run lint && npm run typecheck && npm run test:invariants
+
+      - name: Test the pinned facts
+        id: pinned
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: npm run test:pinned -- --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/pinned.json"
+
+      - name: Warn about pinned facts that changed
+        if: steps.pinned.outcome == 'failure'
+        run: |
+          # A file that fails before its tests run has no failed test of its own: it is listed by its name.
+          failed="$(jq -r '.testResults[] | select(.status == "failed") | (.name | sub("^.*/tests/"; "tests/")) as $file
+            | ([.assertionResults[] | select(.status == "failed") | .fullName] | if length == 0 then ["the file itself"] else . end)[]
+            | "- `\($file)`: \(.)"' "$RUNNER_TEMP/pinned.json")" || failed=""
+          if [ -n "$failed" ]; then
+            count="$(printf '%s\n' "$failed" | wc -l | tr -d ' ')"
+            words="$count failed"
+          else
+            words="they did not finish"
+            failed="- The tests did not finish. See the \`Test the pinned facts\` step."
+          fi
+          echo "::warning title=Pinned facts changed::The tests of facts pinned to named models and pages: $words. This run goes on, and the next push to main stops on them. The job summary lists them."
+          {
+            echo "### Pinned facts changed"
+            echo ""
+            echo "The import changed facts that tests pin to a named model or page. Look at each one: update the test, or correct the data. This run goes on; the next push to main stops on them."
+            echo ""
+            printf '%s\n' "$failed"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the new snapshot
         id: keep

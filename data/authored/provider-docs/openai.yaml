@@ -11,7 +11,7 @@
 # Multimodal/audio/image/live/realtime/transcription entries are explicitly listed under `unrecorded` (not text-only
 # token tables; published from models.dev) so any new unlisted openai/* entry still raises `provider-docs-unrecorded`.
 # When a page changes: read it again, change the values and its `read`, and replace its copy in
-# tests/fixtures/provider-docs/openai/, which tests/provider-docs-openai.test.ts checks the file against.
+# tests/fixtures/provider-docs/openai/, which tests/provider-docs-openai.pinned.test.ts checks the file against.
 id: openai-docs
 name: OpenAI's documentation
 providers: [openai]

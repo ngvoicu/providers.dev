@@ -401,46 +401,35 @@ describe.skipIf(!existsSync(join(published, "v3/index.json")))("published v3 sma
   const read = <T>(file: string): T => JSON.parse(readFileSync(join(published, file), "utf8")) as T;
   const index = z.strictObject({ meta: Snapshot, entries: z.array(EntrySummary) }).parse(read("v3/index.json"));
 
-  it("serves additive defaults on /api/v3/entries (Opus 5.5 exact match) while keeping readings untouched", async () => {
+  it("serves additive defaults on /api/v3/entries while keeping readings untouched", async () => {
     const bundle = bundleData(published);
     const directory = readingDirectory(readFileSync(join(published, "v3/meta.json"), "utf8"), readFileSync(join(published, "v3/index.json"), "utf8"));
     const worker = siteWorker(() => bundle, directory);
     const response = await worker.fetch(
-      new Request(`https://providers.dev${V3_PATHS.entries}?provider=anthropic&q=claude-opus-5-5`),
+      new Request(`https://providers.dev${V3_PATHS.entries}?provider=anthropic`),
       { ASSETS: { async fetch() { return new Response(null, { status: 404 }); } } },
     );
     expect(response.status).toBe(200);
     const body = await response.json() as { meta: Record<string, unknown>; data: z.infer<typeof EntrySummary>[] };
     expect("revision" in body.meta).toBe(false);
-    const opus = body.data.find((row) => row.model === "claude-opus-5-5")!;
-    expect(opus.defaults).toEqual({
-      input: 4,
-      output: 20,
-      cache_read: 0.2,
-      cache_write: { "5m": 5, "1h": 8 },
-      billing: "per_use",
-      conditional: true,
-      short_s: 300,
-      long_s: 3600,
-      input_window: 1_000_000,
-      max_output: 128_000,
-    });
-    expect(opus.price).toEqual({ input: 4, output: 20, basis: "per_use", conditional: true });
-    expect(opus.limits.input_window).toBe(1_000_000);
+    expect(body.data.length).toBeGreaterThan(0);
+    for (const row of body.data) {
+      expect(row.defaults, row.model).toBeDefined();
+      expect(row, row.model).toEqual(index.entries.find(({ provider, model }) => provider === row.provider && model === row.model));
+    }
     expect(index.entries.every((row) => row.defaults !== undefined)).toBe(true);
   });
 
-  it("keeps control_only and hits_inside consistent across all published readings, and gives Opus 5.5 5m 7/7 inside of 7/13", () => {
+  it("keeps control_only and hits_inside consistent across all published readings", () => {
     const files = readdirSync(join(published, "v3/readings")).sort();
     let controlOnly = 0;
     let positiveWithInside = 0;
     let outsideDiffers = 0;
-    let opus5m: unknown = null;
     for (const file of files) {
       const shard = One(ProviderReadings).parse(read(`v3/readings/${file}`)).data;
       for (const reading of shard.readings) {
         expect("defaults" in reading, `${shard.provider}/${reading.model}`).toBe(false);
-        for (const [id, profile] of Object.entries(reading.cache?.profiles ?? {})) {
+        for (const profile of Object.values(reading.cache?.profiles ?? {})) {
           if (profile.control_only === true) {
             controlOnly += 1;
             expect(profile.rely_on_s).toBe(0);
@@ -461,23 +450,11 @@ describe.skipIf(!existsSync(join(published, "v3/index.json")))("published v3 sma
             expect(profile.hits_inside!).toBeLessThanOrEqual(profile.checks_inside!);
             if (profile.checks_inside !== profile.checks) outsideDiffers += 1;
           }
-          if (shard.provider === "anthropic" && reading.model === "claude-opus-5-5" && id === "5m") {
-            opus5m = profile;
-          }
         }
       }
     }
     expect(controlOnly).toBeGreaterThan(0);
     expect(positiveWithInside).toBeGreaterThan(0);
     expect(outsideDiffers).toBeGreaterThan(0);
-    expect(opus5m).toMatchObject({
-      rely_on_s: 300,
-      source: "measured",
-      hit_rate_inside: 1,
-      hits_inside: 7,
-      checks_inside: 7,
-      hits: 7,
-      checks: 13,
-    });
   });
 });

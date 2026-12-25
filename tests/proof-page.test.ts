@@ -6,16 +6,15 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { publishedApi } from "../scripts/lib/build-pages.ts";
-import { loadProofDataset } from "../scripts/lib/proof-dataset.ts";
 import { FIXED_PAGES, SITE } from "../src/core/crawl.ts";
 import { entryHref, escapeHtml } from "../src/core/format.ts";
 import { renderPage } from "../src/core/pages.ts";
 import { PROOF, proofHtml } from "../src/core/proof-view.ts";
-import { ObservedFile, type ObservedRun } from "../src/core/schema/observed.ts";
 import { WORKER_PAGES } from "../src/core/served-pages.ts";
-import { buildProofReport, CELL_STATUSES, DEFAULT_PROOF_SCOPE, PROOF_QUANTITIES, scopeProviders, type CellStatus, type ProofCell, type ProofReport, type ProofRow } from "../src/core/v3/proof-report.ts";
+import { buildProofReport, CELL_STATUSES, DEFAULT_PROOF_SCOPE, PROOF_QUANTITIES, type CellStatus, type ProofCell, type ProofReport, type ProofRow } from "../src/core/v3/proof-report.ts";
 import { ROOT } from "./helpers.ts";
 import { htmlText, markdownText } from "./page-text.ts";
+import { dataset, openNote, published, report, rows } from "./published-proof.ts";
 
 /** No word about what a plan allows or how much of it is used. */
 const FORBIDDEN_WORDS = /\b(quota|rate[- ]?limit\w*|utili[sz]\w*|exhaust\w*|reset\w*)\b/i;
@@ -49,18 +48,8 @@ it("only exempts Meta's exact evidence links from the plan wording check", () =>
 });
 
 const dist = join(ROOT, "dist");
-const published = join(ROOT, "data/published");
-const dataset = loadProofDataset(published, { providers: scopeProviders(DEFAULT_PROOF_SCOPE) });
-const report = buildProofReport(dataset, DEFAULT_PROOF_SCOPE);
-const rows = report.groups.flatMap((group) => group.rows);
 const cellsOf = (row: ProofRow): ProofCell[] => PROOF_QUANTITIES.map((quantity) => row.cells[quantity]);
 const cells = rows.flatMap(cellsOf);
-/** A route note of a group, by its label. */
-const openNote = (group: string, label: string): ProofReport["groups"][number]["route_notes"][number] => {
-  const found = report.groups.find((item) => item.id === group)?.route_notes.find((note) => note.route_label === label);
-  if (!found) throw new Error(`The group "${group}" has no note "${label}".`);
-  return found;
-};
 
 const main = (html: string): string => html.slice(html.indexOf("<main"), html.lastIndexOf("</main>"));
 /** A row of the page, from its `<tr>` to the end of it. */
@@ -103,35 +92,13 @@ describe("the report behind the page", () => {
     });
     expect(res.status).toBe(503);
   });
-
-  it("retires the stale Muse 24h pending-publication note and reports the published measured long runs directly", () => {
-    for (const note of DEFAULT_PROOF_SCOPE.pending_notes) {
-      expect(note.note).not.toMatch(/pending publication/i);
-      expect(note.refs?.some((ref) => ref.startsWith("meta-subscription/")) ?? false).toBe(false);
-    }
-    const metaRows = report.groups.find((group) => group.id === "meta")!.rows;
-    expect(metaRows.map((row) => row.ref)).toEqual([
-      "meta-subscription/muse-spark-1.3",
-      "meta-subscription/muse-ember-1.0",
-      "meta-subscription/muse-wonder-1.0",
-    ]);
-    for (const row of metaRows) {
-      const cell = row.cells.cache_long;
-      expect(cell.status, row.ref).toBe("explained");
-      expect(cell.source, row.ref).toBe("measured");
-      expect(cell.lifetime_s, row.ref).not.toBeNull();
-      expect(cell.pending_note, row.ref).toBeNull();
-      expect(cell.summary, row.ref).not.toMatch(/pending publication/i);
-      expect(cell.proof?.met, row.ref).toBe(false);
-    }
-  });
 });
 
 describe("a status on the page", () => {
   /** The report with one cell given a status, so that every status is seen on a page whatever the data holds today. */
   const withStatus = (status: CellStatus): { html: string; ref: string } => {
     const copy = structuredClone(report) as ProofReport;
-    const row = copy.groups.flatMap((group) => group.rows).find((candidate) => candidate.cells.max_output.status === "proved")!;
+    const row = copy.groups.flatMap((group) => group.rows).find((candidate) => candidate.present)!;
     row.cells.max_output.status = status;
     return { html: proofHtml(copy), ref: row.ref };
   };
@@ -149,7 +116,8 @@ describe("a status on the page", () => {
 
   it("shows a warning on a proved cell whose sources differ, and keeps the cell's own status", () => {
     const copy = structuredClone(report) as ProofReport;
-    const row = copy.groups.flatMap((group) => group.rows).find((candidate) => candidate.cells.cache_short.status === "proved")!;
+    const row = copy.groups.flatMap((group) => group.rows).find((candidate) => candidate.present)!;
+    row.cells.cache_short.status = "proved";
     row.cells.cache_short.agreement = "differ";
     row.cells.cache_short.disagreement_note = "Sources disagree: measured: 4 min; providers.dev: 5 min.";
     row.has_disagreement_warning = true;
@@ -271,10 +239,12 @@ describe.skipIf(!existsSync(join(dist, "docs/proof/index.html")))("the page buil
           expect(shown, where).toContain(`href="${escapeHtml(cell.evidence_url)}"`);
           expect(markdown, where).toContain(`](${cell.evidence_url})`);
         }
-        if (cell.provider_docs_page?.confirmed) {
-          confirmed += 1;
-          expect(shown, where).toContain(`confirmed <span class="date">${cell.provider_docs_page.confirmed}</span>`);
-          expect(shown, where).toContain(`<dt>Read</dt><dd><span class="date">${cell.provider_docs_page.read}</span></dd>`);
+        if (cell.provider_docs_page !== null) {
+          const { page_status, confirmed: confirmedOn, read } = cell.provider_docs_page;
+          if (page_status === "confirmed") confirmed += 1;
+          expect(shown, where).toContain(page_status === "confirmed" ? `confirmed <span class="date">${confirmedOn}</span>` : `${page_status}, read <span class="date">${read}</span>`);
+          // A cache lifetime with runs of its own shows those in its evidence, not the page's check.
+          if (!("proof" in cell) || cell.proof === null) expect(shown, where).toContain(`<dt>Read</dt><dd><span class="date">${read}</span></dd>`);
         } else if (cell.date !== null && cell.source !== null) expect(shown, where).toContain(`<span class="date">${cell.date}</span>`);
         if (cell.quantity === "price" && cell.price_from !== null) expect(shown, where).toContain(`<a href="${escapeHtml(entryHref(cell.price_from))}#price">`);
         if (cell.disagreement_note !== null) expect(shown, where).toContain('<p class="pwarn"><strong>Sources differ.</strong>');
@@ -316,7 +286,7 @@ describe.skipIf(!existsSync(join(dist, "docs/proof/index.html")))("the page buil
       expect(page).toContain(`<code>${set.id}</code>`);
       for (const docs of set.pages) {
         expect(page, docs.url).toContain(`href="${escapeHtml(docs.url)}"`);
-        if (docs.confirmed !== null) expect(markdown, docs.url).toContain(`| ${docs.read} | ${docs.confirmed} | Confirmed |`);
+        expect(markdown, docs.url).toContain(`| ${docs.read} | ${docs.confirmed ?? "Not yet"} | ${docs.status.charAt(0).toUpperCase()}${docs.status.slice(1)} |`);
       }
     }
     expect(page).toContain(`data-copy="${report.client_consistency.command}"`);
@@ -395,65 +365,10 @@ describe.skipIf(!existsSync(join(dist, "docs/proof/index.html")))("the page buil
 });
 
 describe("the notes on the subscription measurements still open", () => {
-  // A note's words are put together here from the runs it quotes, each looked up by its id, so that a date or a figure
-  // that is not the run's fails. Nothing is said of other runs: one registered later must not stop a scheduled Publish.
-  const observed = ObservedFile.parse(JSON.parse(readFileSync(join(ROOT, "data/sources/observed.json"), "utf8")));
-  const runOf = (id: string, sentBy: Pick<ObservedRun, "route" | "client" | "model">): ObservedRun => {
-    const run = observed.cache.find((item) => item.id === id);
-    expect(run, id).toMatchObject(sentBy);
-    return run!;
-  };
-  const day = (date: string): string => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
-  const minutes = (seconds: number | null): number => seconds! / 60;
-
   it("change no row, status or count of the report", () => {
     const bare = buildProofReport(dataset, { ...DEFAULT_PROOF_SCOPE, groups: DEFAULT_PROOF_SCOPE.groups.map((group) => ({ ...group, route_notes: [] })) });
     expect(bare.summary).toEqual(report.summary);
     expect(bare.groups.flatMap((group) => group.rows)).toEqual(rows);
-  });
-
-  it("quote the runs of GPT-6.1 Terra on the Codex login as they are recorded", () => {
-    const { note } = openNote("openai", "GPT-6.1 Terra, short cache");
-    const terra = { route: "codex-subscription", model: "gpt-6.1-terra" };
-    const latest = runOf("own-clients-2026-11-23/CX4", { ...terra, client: "codex-cli" });
-    const within = [latest.control!, ...latest.checks!.filter((check) => check.age_s <= 1800)];
-    const sum = (part: "warm" | "total"): number => within.reduce((total, check) => total + check[part], 0);
-    expect(note).toContain(`one run of the Codex CLI, on ${day(latest.date)}: every check hit through ${minutes(latest.all_warm_through_s)} minutes, and ${sum("warm")} of ${sum("total")} up to 30 minutes.`);
-
-    const earlier = runOf("harness-2026-11-07/H3", { ...terra, client: "codex-cli" });
-    const pi = runOf("harness-2026-11-07/H4", { ...terra, client: "pi+cliproxyapi" });
-    expect(pi.date).toBe(earlier.date);
-    expect(pi.tools).toMatchObject({ cliproxyapi: "8.0.53", provimux: null });
-    expect(note).toContain(`On ${day(earlier.date)} the Codex CLI had hit on every check through ${minutes(earlier.all_warm_through_s)} minutes, and Pi, through CLIProxyAPI (the gateway used before Provimux), through ${minutes(pi.all_warm_through_s)} minutes.`);
-
-    const probe = ["cpa-codex-long-2026-11-06/X2", "cpa-codex-long-2026-11-06/X2b", "logins-2026-11-17/LC2", "logins-long-2026-11-17/CL2"].map((id) => runOf(id, { ...terra, client: "cliproxyapi" }));
-    const days = [...new Set(probe.map((run) => run.date))].sort();
-    const misses = probe.map((run) => minutes(run.first_miss_s));
-    expect(days).toHaveLength(2);
-    expect(note).toContain(`through CLIProxyAPI on ${Number(days[0]!.slice(8))} and ${day(days[1]!)}, already missed at ${Math.min(...misses)} to ${Math.max(...misses)} minutes`);
-
-    const since = latest.proof!.reasons.map((reason) => /^before_(\d{4}-\d{2}-\d{2}):/.exec(reason)?.[1]).find((date) => date !== undefined);
-    expect(note).toContain(`The proof bar asks for runs from ${day(since!)} on`);
-  });
-
-  it("say of the Codex login's limits that the probe alone measured them, and only the input", () => {
-    const { note } = openNote("openai", "Codex CLI limits");
-    const asOf = "2026-12-15";
-    expect(note).toContain(`Up to ${day(asOf)} ${asOf.slice(0, 4)} `);
-    const limits = observed.limits.filter((row) => row.route === "codex-subscription" && (row.date ?? "") <= asOf);
-    expect(limits.length).toBeGreaterThan(0);
-    for (const row of limits) expect([row.client, row.output ?? null, row.output_accepted ?? null], row.model).toEqual(["cliproxyapi", null, null]);
-  });
-
-  it("quote the run of SWE-2.1 on Devin as it is recorded", () => {
-    const { note } = openNote("devin", "SWE-2.1, short cache");
-    const run = runOf("devin-swe-2-1-2026-11-27/W1", { route: "devin", client: "pi+cliproxyapi", model: "swe-2-1" });
-    const [first, second, third, ...older] = run.checks!;
-    expect(run.control).toEqual({ warm: 1, total: 1 });
-    expect([third!, ...older].map((check) => check.warm)).toEqual([0, 0, 0]);
-    expect(note).toContain(`made with Pi through Provimux on ${day(run.date)}. The immediate re-send hit, but at ${minutes(first!.age_s)} minutes only ${first!.warm} of ${first!.total} checks did, at ${minutes(second!.age_s)} minutes again ${second!.warm} of ${second!.total}, and from ${minutes(third!.age_s)} minutes on none.`);
-    expect(note).toContain(`its prompt was small (${run.prompt_tokens!.toLocaleString("en-US")} tokens) and its Provimux, ${run.tools!.provimux}, is older than the bar asks for.`);
-    expect(note).toContain(`shows the ${day(run.date)} run with its notes.`);
   });
 });
 

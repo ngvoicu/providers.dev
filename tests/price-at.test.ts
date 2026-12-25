@@ -201,10 +201,10 @@ describe("every charge at the publication time, which dated rule holds, and the 
 });
 // ---- the price by size and by service tier, worked out (API 1.20.0)
 
-/** An imported entry's cost as models.dev gives it in the snapshot (data/upstream), read as the build reads it. */
-const imported = (provider: string, model: string): { cost: JsonObject; pricing: ReturnType<typeof pricingOf> } => {
-  const file = JSON.parse(readFileSync(join(ROOT, "data", "upstream", "providers", `${provider}.json`), "utf8")) as { models: Record<string, JsonObject> };
-  const cost = file.models[model]!.cost as JsonObject;
+const importedCosts = JSON.parse(readFileSync(join(ROOT, "tests/fixtures/imported-costs.json"), "utf8")) as Record<string, JsonObject>;
+/** An imported entry's cost as models.dev gave it on 2026-12-25, read as the build reads it. */
+const imported = (ref: string): { cost: JsonObject; pricing: ReturnType<typeof pricingOf> } => {
+  const cost = importedCosts[ref]!;
   return { cost, pricing: pricingOf({ cost }, "api", null, []) };
 };
 /** A tier as price_at_publication gives it, cache writes by lifetime in seconds. */
@@ -218,9 +218,9 @@ const text = (rates: readonly RateInEffect[]): Record<string, number> =>
 describe("the price in effect by size and by service tier, worked out from the rules (1.20.0)", () => {
   const now = at("2026-12-01T12:00:00Z");
 
-  it("openai/gpt-6.1-sol: Ultra Fast at the multiplier the data publishes, 6 times every text rate, by size too; a web search untouched", () => {
-    const { cost, pricing: record } = imported("openai", "gpt-6.1-sol");
-    // The published multiplier, read from the data: 6, not the 2 of Priority.
+  it("openai/gpt-6.1-sol: Ultra Fast at the multiplier the import states, 6 times every text rate, by size too; a web search untouched", () => {
+    const { cost, pricing: record } = imported("openai/gpt-6.1-sol");
+    // The multiplier the import states: 6, not the 2 of Priority.
     const factors = Object.fromEntries((cost.multipliers as { when: { service_tier?: { equals: string } }; factor: { text: number } }[]).filter((item) => item.when.service_tier).map((item) => [item.when.service_tier!.equals, item.factor.text]));
     expect(factors).toEqual({ priority: 2, ultrafast: 6, flex: 0.5 });
     const price = priceAtPublication(record, now);
@@ -240,7 +240,7 @@ describe("the price in effect by size and by service tier, worked out from the r
   });
 
   it("anthropic/claude-haiku-5-5: a size tier with its cache writes per lifetime, the default write the 5-minute one", () => {
-    const price = priceAtPublication(imported("anthropic", "claude-haiku-5-5").pricing, now);
+    const price = priceAtPublication(imported("anthropic/claude-haiku-5-5").pricing, now);
     expect(price.tiers).toEqual([tier(100000, 0.5, 2.5, 0.05, 0.625, [[300, 0.625], [3600, 1]])]);
     // The US-region multiplier reads the region: no item, and the rules name no service tier.
     expect(price.service_tiers).toEqual([]);
@@ -299,7 +299,7 @@ describe("the price in effect by size and by service tier, worked out from the r
   });
 
   it("a dated change: the base price's next change carries its tiers, and a service tier's own change stays in its item (Bedrock's Ultra Fast, 3 then 6 times)", () => {
-    const record = imported("amazon-bedrock", "global.openai.gpt-6.2-astra").pricing;
+    const record = imported("amazon-bedrock/global.openai.gpt-6.2-astra").pricing;
     const price = priceAtPublication(record, now);
     // The base price has no dated rule: no change, whatever Ultra Fast does.
     expect(price.next_change).toBeNull();

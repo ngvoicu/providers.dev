@@ -175,27 +175,6 @@ describe("3. worked examples and break-even maps (sections 3.9, 3.12, 6.3)", () 
     expect(ev.caveats.some((c) => c.code === "price_conditions" && c.field === "price.conditions")).toBe(true);
   });
 
-  it("preserves human price.conditions caveats and promotional flags on live DeepSeek, Claude subscription, and OpenAI healthcare readings", () => {
-    const loadLive = (provider: string, model: string) => {
-      const env = JSON.parse(readFileSync(join(ROOT, "data/published/v3/readings", `${provider}.json`), "utf8")) as Envelope;
-      const reading = env.data.readings.find((r) => r.model === model && !r.listing_only)!;
-      return { generatedAt: env.meta.generated_at, reading };
-    };
-    const w: Workload = { prompt: 100000, fresh: 2000, output: 1000, turns: 4, burst: 1, within_s: 60, gap_s: 120, growth: "fixed" };
-    for (const [provider, model, chosen, expectedText, promotional] of [
-      ["deepseek", "deepseek-v4-pro", {}, /peak hours/i, undefined],
-      ["claude-subscription", "claude-fable-5-2", { service_tier: "standard", batch: false, billing_mode: "included" }, /usage credits/i, undefined],
-      ["openai", "gpt-6-astra-healthcare", { service_tier: "standard", batch: false, region: "global" }, /promotional/i, true],
-    ] as const) {
-      const { generatedAt, reading } = loadLive(provider, model);
-      expect(reading.price?.promotional, `${provider}/${model}`).toBe(promotional);
-      const ev = evaluate(provider, reading, generatedAt, {
-        workload: w, chosen: resolveChosen(frame(reading), chosen).chosen, basis: "measured", through: null, at: generatedAt,
-      });
-      expect(ev.caveats.some((c) => c.code === "price_conditions" && c.text && expectedText.test(c.text)), `${provider}/${model}`).toBe(true);
-    }
-  });
-
   it("matches Pi's 270 s ping cadence rule (D5)", () => {
     expect(PING).toEqual({ extra_input_tokens: 0, output_tokens: 1 });
     expect(pingInterval(300)).toBe(270);

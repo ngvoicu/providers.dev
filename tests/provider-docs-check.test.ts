@@ -73,7 +73,8 @@ function smallAnthropicDataDir(options: { withClaudeCode?: boolean; checkFile?: 
   mkdirSync(join(dataDir, "authored", "provider-docs"), { recursive: true });
   mkdirSync(join(dataDir, "sources"), { recursive: true });
   copyFileSync(join(ROOT, "data/upstream/meta.json"), join(dataDir, "upstream/meta.json"));
-  copyFileSync(join(ROOT, "data/upstream/providers/anthropic.json"), join(dataDir, "upstream/providers/anthropic.json"));
+  // Three models as models.dev gave them on 2026-12-25: these tests are of the check, whatever a later import brings.
+  copyFileSync(join(ROOT, "tests/fixtures/provider-docs/anthropic-import.json"), join(dataDir, "upstream/providers/anthropic.json"));
   writeFileSync(
     join(dataDir, "upstream/providers/claude-subscription.json"),
     JSON.stringify({

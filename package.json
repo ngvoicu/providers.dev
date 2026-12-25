@@ -25,6 +25,8 @@
     "typecheck": "tsc --noEmit && astro check",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:invariants": "vitest run --project invariants",
+    "test:pinned": "vitest run --project pinned",
     "check": "npm run lint && npm run typecheck && npm run test"
   },
   "devDependencies": {

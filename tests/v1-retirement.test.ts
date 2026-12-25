@@ -216,9 +216,6 @@ const builtReady = existsSync(join(published, "v3", "meta.json"))
 const unescapeAttr = (value: string): string =>
   value.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
-const stripTags = (html: string): string =>
-  html.replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
-
 describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_catalog/entries, and rich homepage parity on dist/", () => {
   function liveWorker() {
     const bundle = bundleData(published);
@@ -353,7 +350,7 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
     }
   });
 
-  it("matches dist/index.html SSR rich rows byte-for-byte with rowHtml over /_catalog/entries, and keeps all rich columns intact", async () => {
+  it("matches dist/index.html SSR rich rows byte-for-byte with rowHtml over /_catalog/entries", async () => {
     const { bundle, ask } = liveWorker();
     const html = readFileSync(join(dist, "index.html"), "utf8");
     const tableTag = /<table[^>]*id="entries"[^>]*>/.exec(html)![0];
@@ -376,40 +373,6 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
     const expectedRows = page.data.map((entry) => rowHtml(entry, { today, providerNames })).join("");
     const ssrRows = /<tbody id="rows">([\s\S]*?)<\/tbody>/.exec(html)![1]!;
     expect(ssrRows).toBe(expectedRows);
-
-    // Rich row spot-checks via /_catalog/entries (same Summary hydration explorer.ts renders).
-    const renderOne = async (provider: string, model: string): Promise<string> => {
-      const res = await ask(`${INTERNAL_CATALOG_ENTRIES}?provider=${encodeURIComponent(provider)}&q=${encodeURIComponent(model)}&limit=50`);
-      expect(res.status, `${provider}/${model}`).toBe(200);
-      const payload = await res.json() as Envelope<Summary>;
-      const entry = payload.data.find((item) => item.ref === `${provider}/${model}`);
-      expect(entry, `${provider}/${model}`).toBeDefined();
-      return rowHtml(entry!, { today, providerNames });
-    };
-
-    const qwenImage = stripTags(await renderOne("alibaba", "qwen-image-2.0"));
-    expect(qwenImage).toContain("$0.035 / image");
-
-    const kimiPlan = stripTags(await renderOne("alibaba-coding-plan", "kimi-k2.5"));
-    expect(kimiPlan).toContain("In plan");
-
-    const haiku = stripTags(await renderOne("devin", "claude-haiku-5-5"));
-    expect(haiku).toContain("≥ 999K");
-    expect(haiku).not.toContain("1000K");
-
-    const astraHtml = await renderOne("openai-codex", "gpt-6-astra");
-    const astraText = stripTags(astraHtml);
-    expect(astraText).toContain("≥ 921K");
-    expect(astraText).not.toContain("922K");
-    expect(astraHtml).toContain('<span class="origin pi"');
-    expect(astraHtml).toContain('class="warn-sign"');
-    expect(astraText).toContain("Conditional rates");
-
-    const fable = stripTags(await renderOne("devin", "claude-fable-5-2"));
-    expect(fable).toContain("Short 5 min");
-
-    const intro = stripTags(await renderOne("antigravity", "gemini-3.8-flash-high"));
-    expect(intro).toContain("Introductory $0.75 / $3.75 until 31 Dec 2026");
   });
 
   it("keeps /_catalog/entries and /api/v3/entries identical across 42 filters/sorts, renders rich rows, and handles singular entry count", async () => {

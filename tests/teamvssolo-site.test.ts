@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { siteRoute } from "../src/core/product-site.ts";
 import type { AssetBinding } from "../src/core/http.ts";
-import { auditWords, boards, checkName, clock, endedWords, isSample, judgedInFull, median, MODEL_ENTRIES, parseResults, roleView, routeWords, runPath, shownRuns, statusWords, TESTS, toolName, usd, whyNotRanked, type Results, type RunRecord } from "../src/core/teamvssolo.ts";
+import { auditWords, boards, checkName, clock, endedWords, isSample, judgedInFull, median, parseResults, roleView, routeWords, runPath, shownRuns, statusWords, TESTS, toolName, usd, whyNotRanked, type Results, type RunRecord } from "../src/core/teamvssolo.ts";
 import { readResults, RESULTS_FILE, teamVsSoloBoards, teamVsSoloResults } from "../src/core/teamvssolo-data.ts";
 import { movedToTeamVsSolo, TEAMVSSOLO, TEAMVSSOLO_PAGE_FAMILIES, TEAMVSSOLO_PAGES, TEAMVSSOLO_SITE } from "../src/core/teamvssolo-site.ts";
 import { siteWorker } from "../worker/app.ts";
@@ -260,12 +260,6 @@ describe("the results file as the pages read it", () => {
     expect(role("claude-sonnet-5-5", "openrouter/claude-sonnet-5-5").entry).toBe("https://providers.dev/entries/openrouter/claude-sonnet-5-5");
     expect(role("provimux/devin/swe-2.1")).toMatchObject({ name: "SWE-2.1", entry: null });
     expect(role("some-new-model")).toMatchObject({ name: "some-new-model", entry: null, gateway: false });
-    // Every entry the site links for a model of the round is in the catalog it imports.
-    for (const entry of MODEL_ENTRIES) {
-      const [provider, model] = entry.split("/") as [string, string];
-      const catalog = JSON.parse(readFileSync(join(ROOT, "data", "upstream", "providers", `${provider}.json`), "utf8")) as { models: Record<string, unknown> };
-      expect([entry, model in catalog.models]).toEqual([entry, true]);
-    }
     expect([usd(38.2), usd(1234.5), clock(40), clock(2880), clock(7500)]).toEqual(["$38.20", "$1,234.50", "40 s", "48 min", "2 h 05 min"]);
   });
 });

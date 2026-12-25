@@ -189,7 +189,7 @@ describe("the warning about pi data missing from the build", () => {
 describe("the warning about Pi providers not matched yet", () => {
   it("follows the warning about pi data, before the check, on the build's output, in fixed text: the data still deploys", () => {
     const build = steps.findIndex((step) => step.name === "Build the dataset and the site");
-    const check = steps.findIndex((step) => step.name === "Lint, type-check and test");
+    const check = steps.findIndex((step) => step.name?.startsWith("Lint, type-check and test"));
     expect(steps[build + 2]).toMatchObject({ name: "Warn about Pi providers not matched yet", if: "steps.build.outputs.pi_unmatched == 'true'" });
     expect(build + 2).toBeLessThan(check);
     expect(steps[build + 2]!.run).toMatch(/^echo "::warning title=Pi providers not matched yet::[^"$`]*"$/);
@@ -297,6 +297,53 @@ describe("the schedule", () => {
   });
 });
 
+describe("the checks before the snapshot is kept", () => {
+  const push = steps.findIndex((step) => step.name === "Lint, type-check and test");
+  const [all, invariants, pinned, warn, next] = steps.slice(push, push + 5);
+
+  it("run every test on a push, strictly", () => {
+    expect(all).toEqual({ name: "Lint, type-check and test", if: "github.event_name == 'push'", run: "npm run check" });
+  });
+
+  it("stop a run that imported on what any data must keep, and only warn about the pinned facts", () => {
+    expect(invariants).toEqual({
+      name: "Lint, type-check and test what any import must keep", if: "github.event_name != 'push'", env: { ALLOW_REDUNDANT_OVERRIDE: "1" },
+      run: "npm run lint && npm run typecheck && npm run test:invariants",
+    });
+    expect(pinned).toMatchObject({ id: "pinned", if: "github.event_name != 'push'", "continue-on-error": true });
+    expect(pinned!.run).toMatch(/^npm run test:pinned -- /);
+    expect(warn!.if).toBe("steps.pinned.outcome == 'failure'");
+    expect(next!.name).toBe("Keep the new snapshot");
+  });
+
+  const warning = (report: object | null) => {
+    const dir = tempDataDir();
+    const summary = join(dir, "summary.md");
+    if (report) writeFileSync(join(dir, "pinned.json"), JSON.stringify(report));
+    const result = spawnSync("bash", ["-e", "-c", warn!.run!], { encoding: "utf8", env: { ...process.env, RUNNER_TEMP: dir, GITHUB_STEP_SUMMARY: summary } });
+    expect(result.status, result.stderr).toBe(0);
+    return { log: result.stdout, summary: readFileSync(summary, "utf8") };
+  };
+
+  it("name every failed test, and a file that failed before its tests, in the job summary", () => {
+    const { log, summary } = warning({ testResults: [
+      { name: "/home/runner/work/site/tests/a.pinned.test.ts", status: "failed", assertionResults: [{ status: "passed", fullName: "a holds" }, { status: "failed", fullName: "a costs $3" }, { status: "failed", fullName: "a ends in May" }] },
+      { name: "/home/runner/work/site/tests/b.pinned.test.ts", status: "failed", assertionResults: [] },
+      { name: "/home/runner/work/site/tests/c.pinned.test.ts", status: "passed", assertionResults: [{ status: "passed", fullName: "c holds" }] },
+    ] });
+    expect(log).toMatch(/^::warning title=Pinned facts changed::[^\n]*: 3 failed\.[^\n]*\n$/);
+    expect(summary).toContain("### Pinned facts changed\n");
+    expect(summary.match(/^- .*$/gm)).toEqual(["- `tests/a.pinned.test.ts`: a costs $3", "- `tests/a.pinned.test.ts`: a ends in May", "- `tests/b.pinned.test.ts`: the file itself"]);
+  });
+
+  it("say so when the tests left no report", () => {
+    const { log, summary } = warning(null);
+    expect(log).toContain("::warning title=Pinned facts changed::");
+    expect(log).toContain("they did not finish");
+    expect(summary).toContain("- The tests did not finish. See the `Test the pinned facts` step.");
+  });
+});
+
 describe("the file count", () => {
   const scripts = (JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> }).scripts;
   const check = (parse(readFileSync(join(ROOT, ".github", "workflows", "check.yml"), "utf8")) as { jobs: { check: { steps: Step[] } } }).jobs.check.steps;
@@ -318,7 +365,7 @@ describe("the file count", () => {
     expect(steps[build]!.run).toBe("npm run build");
     // No continue-on-error: a failed count stops the run.
     expect(steps[build]).not.toHaveProperty("continue-on-error");
-    for (const later of ["Lint, type-check and test", "Keep the new snapshot", "Decide whether to deploy", "Deploy to Cloudflare"]) {
+    for (const later of ["Lint, type-check and test", "Lint, type-check and test what any import must keep", "Keep the new snapshot", "Decide whether to deploy", "Deploy to Cloudflare"]) {
       expect(steps.findIndex((step) => step.name === later), later).toBeGreaterThan(build);
     }
   });
@@ -436,10 +483,8 @@ describe("Publish workflow safety invariants and deploy outcomes", () => {
     const checkRaw = readFileSync(join(ROOT, ".github/workflows/check.yml"), "utf8");
     expect(checkRaw).not.toContain("secrets.");
     expect(checkRaw).not.toContain("wrangler deploy");
-    const publishCheckStep = steps.find((step) => step.name === "Lint, type-check and test")!;
-    expect(publishCheckStep.env?.ALLOW_REDUNDANT_OVERRIDE).toBe("${{ github.event_name != 'push' && '1' || '' }}");
-    const prCheckStep = checkDoc.jobs.check.steps.find((step) => step.name === "Lint, type-check and test")!;
-    expect(prCheckStep.env?.ALLOW_REDUNDANT_OVERRIDE).toBeUndefined();
+    // A pull request runs every test, as a push does, and accepts no redundant override.
+    expect(checkDoc.jobs.check.steps.at(-1)).toEqual({ name: "Lint, type-check and test", run: "npm run check" });
   });
 
   it("emits an explicit warning and distinct summary outcome when Cloudflare deploy credentials are absent (fork-safe)", () => {

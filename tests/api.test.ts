@@ -680,9 +680,10 @@ describe("the contract", () => {
       const refused = measured.flatMap((item) => (item.input_refused === null ? [] : [item.input_refused]));
       const safe = (full.providers_dev as unknown as ModelExtension).safe;
       // max_output is the safe maximum output since 1.4.0; a published limit.output above 0 that no measurement wrote is
-      // models.dev's or providers.dev's statement, and the safe value where nothing was measured.
+      // models.dev's or providers.dev's statement, and the safe value where nothing was measured and no page of the
+      // provider's documentation says otherwise.
       const output = number(limit.output);
-      if (output !== null && output > 0 && !(full.providers_dev as unknown as ModelExtension).limits.from_measurement.includes("output") && safe.max_output.sources.every((item) => item.source !== "measured") && safe.max_output.value !== output) asBefore.push(`${entry.ref} max_output`);
+      if (output !== null && output > 0 && !(full.providers_dev as unknown as ModelExtension).limits.from_measurement.includes("output") && safe.max_output.source !== "provider-docs" && safe.max_output.sources.every((item) => item.source !== "measured") && safe.max_output.value !== output) asBefore.push(`${entry.ref} max_output`);
       if (!isDeepStrictEqual(entry.safe, safe)) asBefore.push(`${entry.ref} safe`);
       const expected = {
         context: number(limit.context), input: number(limit.input), max_output: safe.max_output.value,
