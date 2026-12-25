@@ -72,8 +72,6 @@ function blocksDocumentation(rule: OverrideRule, record: DocsRecord): boolean {
   if (Object.keys(other).length) return true;
   if (!set && !controls) return false;
   if (!set || Object.keys(set).length !== 1) return true;
-  if (record.retain_overrides?.includes("max_output") && record.limits?.max_output === undefined &&
-      !controls && isObject(set.limit) && Object.keys(set.limit).length === 1 && positiveLimit(set.limit.output)) return false;
   const capabilities = set.capabilities;
   const cache = isObject(capabilities) && Object.keys(capabilities).length === 1 && isObject(capabilities.cache) && Object.keys(capabilities.cache).length === 1 ? capabilities.cache : {};
   if (record.retain_overrides?.includes("implicit_ttl") && !record.cache && !controls &&

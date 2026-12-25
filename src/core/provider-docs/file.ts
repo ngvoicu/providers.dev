@@ -127,7 +127,7 @@ const DocsRecord = z.strictObject({
   /** The model's name in the pages' tables. */
   row: z.string().min(1),
   /** Leave these fields entirely to the existing correction while sourcing other, disjoint quantities. */
-  retain_overrides: z.array(z.enum(["max_output", "explicit_cache", "implicit_ttl"])).min(1).optional(),
+  retain_overrides: z.array(z.enum(["explicit_cache", "implicit_ttl"])).min(1).optional(),
   limits: z
     .strictObject({
       page: pageId,
@@ -300,8 +300,7 @@ export const ProviderDocsFile = z
           ctx.addIssue({ code: "custom", path: at("retention"), message: "Quote the explicit cache's conditional default on its source page." });
         }
       }
-      if (record.retain_overrides?.includes("max_output") && record.limits?.max_output !== undefined ||
-          record.retain_overrides?.some((field) => field !== "max_output") && record.cache !== undefined) {
+      if (record.retain_overrides && record.cache !== undefined) {
         ctx.addIssue({ code: "custom", path: at("retain_overrides"), message: "A retained override must be left out of the documentation record." });
       }
       if (record.cache) {

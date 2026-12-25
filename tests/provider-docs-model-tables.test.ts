@@ -235,6 +235,17 @@ describe("published rates, controls and plan references", () => {
     }
     expect(result.issues.filter((issue) => issue.target.startsWith("meta/") && ["provider-docs-not-applied", "unknown-reason-unused", "redundant-override"].includes(issue.code))).toEqual([]);
   });
+  it.each([
+    ["states another field of the automatic cache", { set: { capabilities: { cache: { implicit: { ttl: null, min_tokens: 1024 } } } } }],
+    ["states a lifetime", { set: { capabilities: { cache: { implicit: { ttl: ["1h"] } } } } }],
+    ["also carries a request control", { request_controls: override("meta").rules.find((rule) => rule.request_controls)!.request_controls }],
+  ])("blocks Ember's documentation when the correction it keeps beside it %s", (_, change) => {
+    const meta = override("meta");
+    Object.assign(meta.rules.find((rule) => rule.set)!, change);
+    const result = resolve({ ...input, overrides: [OverrideFile.parse(meta), ...overrides.slice(1)] });
+    expect(result.issues.filter((issue) => issue.code === "provider-docs-not-applied").map((issue) => issue.target)).toEqual(expect.arrayContaining(["meta/" + ember, "meta/muse-ember-1.1"]));
+    expect(ext(result.catalog.meta!.models[ember]!).safe.price.source).toBe("models.dev");
+  });
   it.each([max, small])("prices explicit writes only for %s on every endpoint", (id) => {
     const e = entry("alibaba", id);
     const retention = e.controls["cache.retention"];

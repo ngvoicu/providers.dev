@@ -217,9 +217,7 @@ describe("Gemini docs beside hand corrections", () => {
       expect(entry.safe.cache_short.value).toBeNull();
       expect(entry.safe.cache_long.value).toBeNull();
     }
-    // Google's 65,536 either way: from our correction until models.dev states it too.
-    const carbonSource = upstream.models[carbon]!.limit?.output === 65536 ? "models.dev" : "providers.dev";
-    expect(model(carbon).safe.max_output).toMatchObject({ source: carbonSource, value: 65536 });
+    expect(model(carbon).safe.max_output).toMatchObject({ source: "provider-docs", value: 65536 });
     expect(model("gemini-4-live-translate").safe.max_output).toMatchObject({ source: "models.dev", value: 16384 });
     expect(model("gemini-decision-1").safe.max_output).toMatchObject({ source: "models.dev", value: 1 });
     expect(model("gemini-decision-2").safe.input_window).toMatchObject({ source: "provider-docs", value: 262144 });
@@ -246,13 +244,13 @@ describe("Gemini docs beside hand corrections", () => {
     delete noException.models[carbon]!.retain_overrides;
     blocked(noException);
     const overlap = structuredClone(file);
-    overlap.models[carbon]!.limits!.max_output = 100;
+    overlap.models[carbon]!.cache = { page: "caching" };
     expect(ProviderDocsFile.safeParse(overlap).success).toBe(false);
     blocked(overlap);
     for (const extra of [
       { set: { release_date: "2026-09-10" } },
       { set: { capabilities: { cache: { explicit: false, implicit: { min_tokens: 100 } } } } },
-      { set: { limit: { output: 65536, context: 12345 } } },
+      { set: { limit: { output: 65536 } } },
       { pricing: { coverage: "unknown", billing: "unknown", reference_ref: null, rule_order: null, rules: null, unparsed: [], evidence: [] } },
     ]) {
       const correction = { models: [carbon], reason: "A second correction.", evidence: overrides.rules[0]!.evidence, ...extra };

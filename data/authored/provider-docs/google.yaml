@@ -58,15 +58,16 @@ pages:
     read: "2026-12-12"
 
 models:
-  # The hand correction supplies Carbon's synchronous output cap. Guard its quote below.
+  # Carbon's output cap is the synchronous one. The quote below guards its condition (more with long decode).
   # Explicit caches and retention controls stay disabled by overrides/google.yaml. The implicit cache
   # has no guaranteed lifetime today. The upcoming write charge is conditional on both date and Batch.
   gemini-4-carbon:
     row: Gemini Carbon
-    retain_overrides: [max_output, explicit_cache]
+    retain_overrides: [explicit_cache]
     limits:
       page: gemini-4-carbon
       context_window: 1048576
+      max_output: 65536
     price:
       page: pricing
       rows:
