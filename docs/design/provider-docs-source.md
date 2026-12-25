@@ -519,12 +519,14 @@ its evidence. `unknown` explains a blank. Neither blocks the provider's document
 a value, or a note shares its rule with a correction, that correction still wins. The September 3 release date
 on `openai/gpt-6-astra` still blocks its documentation record, including the price used by subscriptions.
 
-A documentation record can explicitly leave two fields to hand corrections using `retain_overrides`.
+A documentation record can explicitly leave three fields to hand corrections using `retain_overrides`.
 
 - `max_output` retains a positive `set.limit.output` on its own. Google Carbon keeps its synchronous cap of
   65,536 tokens, and a quote guards the cap on the model page.
 - `explicit_cache` retains `set.capabilities.cache.explicit: false` paired with the unsupported
   `cache.retention` control. Implicit caching has no guaranteed lifetime today.
+- `implicit_ttl` retains `set.capabilities.cache.implicit.ttl: null` on its own. Meta states no lifetime for its
+  automatic cache, whatever models.dev lists.
 
 The file cannot supply the retained field. Any additional correction still blocks the record. The resolver
 checks each named rule as written before applying any live-page withdrawal.

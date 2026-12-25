@@ -65,7 +65,7 @@ export interface EntrySources {
 
 // Price conditions and explanations for blanks annotate the value selected below. A correction still
 // blocks the whole record, even if it restates the import or shares a rule with an annotation. The
-// only exceptions are explicitly retained fields that this record does not supply (Gemini 4).
+// only exceptions are explicitly retained fields that this record does not supply (Gemini 4, Muse Ember).
 function blocksDocumentation(rule: OverrideRule, record: DocsRecord): boolean {
   const { models: _models, reason: _reason, evidence: _evidence, price_conditions: _notes, promotional: _promotional, unknown: _unknown,
     set, request_controls: controls, ...other } = rule;
@@ -75,9 +75,11 @@ function blocksDocumentation(rule: OverrideRule, record: DocsRecord): boolean {
   if (record.retain_overrides?.includes("max_output") && record.limits?.max_output === undefined &&
       !controls && isObject(set.limit) && Object.keys(set.limit).length === 1 && positiveLimit(set.limit.output)) return false;
   const capabilities = set.capabilities;
+  const cache = isObject(capabilities) && Object.keys(capabilities).length === 1 && isObject(capabilities.cache) && Object.keys(capabilities.cache).length === 1 ? capabilities.cache : {};
+  if (record.retain_overrides?.includes("implicit_ttl") && !record.cache && !controls &&
+      isObject(cache.implicit) && Object.keys(cache.implicit).length === 1 && cache.implicit.ttl === null) return false;
   return !(record.retain_overrides?.includes("explicit_cache") && !record.cache &&
-    isObject(capabilities) && Object.keys(capabilities).length === 1 &&
-    isObject(capabilities.cache) && Object.keys(capabilities.cache).length === 1 && capabilities.cache.explicit === false &&
+    cache.explicit === false &&
     controls?.length === 1 && controls[0]!.id === "cache.retention" && controls[0]!.support === "unsupported");
 }
 

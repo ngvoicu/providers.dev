@@ -8,6 +8,7 @@ pages:
 models:
   muse-ember-1.0:
     row: muse-ember-1.0
+    retain_overrides: [implicit_ttl]
     retention: { page: meta-cache, endpoints: [/v1/responses], hints: { short: in_memory, long: "24h" }, default: in_memory }
     limits: { page: meta-ember, context_window: 1048576, max_output: 524288 }
     price:
@@ -18,6 +19,7 @@ models:
       web_search_per_1000: 2.50
   muse-ember-1.1:
     row: muse-ember-1.1
+    retain_overrides: [implicit_ttl]
     retention: { page: meta-cache, endpoints: [/v1/responses], hints: { short: in_memory, long: "24h" }, default: in_memory }
     limits: { page: meta-ember, context_window: 1048576, max_output: 524288 }
     price:

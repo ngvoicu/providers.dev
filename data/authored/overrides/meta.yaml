@@ -43,6 +43,24 @@ rules:
         default: { value: in_memory }
         conditions: []
         evidence: *source
+  # ---- The 24 hours models.dev gives as the automatic cache's lifetime. They are the ceiling of the retention a request
+  # can ask for, declared above, and no lifetime of the default in-memory cache.
+  - models: [muse-ember-1.0, muse-ember-1.1, muse-spark-1.1, muse-spark-1.2, muse-spark-1.3, muse-wonder-1.0]
+    set:
+      capabilities:
+        cache: { implicit: { ttl: null } }
+    reason: >-
+      Meta states no lifetime for its automatic cache. By default a cached prefix is evicted under memory pressure or
+      after inactivity, and the "24h" a request can ask for is a hint that keeps it for up to 24 hours.
+    evidence:
+      - kind: documented
+        url: https://dev.meta.ai/docs/prompt-caching#cache-retention
+        date: "2026-12-25"
+        note: >-
+          "By default a cached prefix lives in memory and is evicted under pressure or after inactivity." "24h":
+          "Request extended retention, keeping the cached prefix active for longer, up to 24 hours."
+          "prompt_cache_retention is a hint, not a guarantee. Actual retention is managed server-side based on available
+          resources, and the server may evict entries early under load."
   # ---- Why Muse Ember 1.0's cache lifetimes are blank: Meta states no duration for either retention.
   - models: [muse-ember-1.0]
     unknown:

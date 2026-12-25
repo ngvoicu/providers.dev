@@ -220,6 +220,21 @@ describe("published rates, controls and plan references", () => {
     expect(catalog.meta!.models["muse-video-2.0"]).toBeDefined();
     expect(issues.filter((issue) => issue.target.startsWith("meta/") && (issue.code === "provider-docs-unrecorded" || issue.code === "provider-docs-unrecorded-orphan"))).toEqual([]);
   });
+  it("takes no lifetime for Meta's automatic cache from a 24h in models.dev, and keeps Ember's documentation beside that correction", () => {
+    const stated = structuredClone(upstream);
+    const corrected = override("meta").rules.find((rule) => rule.set)!.models!;
+    for (const id of corrected) stated.meta!.models[id]!.capabilities = { cache: { implicit: { ttl: ["24h"] } } };
+    const result = resolve({ ...input, upstream: stated });
+    for (const id of corrected) {
+      const { safe } = ext(result.catalog.meta!.models[id]!);
+      expect([safe.cache_short.value, safe.cache_long.value], id).toEqual([null, null]);
+    }
+    for (const id of [ember, "muse-ember-1.1"]) {
+      const { safe } = ext(result.catalog.meta!.models[id]!);
+      expect([safe.price.source, safe.max_output.source], id).toEqual(["provider-docs", "provider-docs"]);
+    }
+    expect(result.issues.filter((issue) => issue.target.startsWith("meta/") && ["provider-docs-not-applied", "unknown-reason-unused", "redundant-override"].includes(issue.code))).toEqual([]);
+  });
   it.each([max, small])("prices explicit writes only for %s on every endpoint", (id) => {
     const e = entry("alibaba", id);
     const retention = e.controls["cache.retention"];
