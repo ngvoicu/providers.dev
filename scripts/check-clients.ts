@@ -304,7 +304,7 @@ async function main(): Promise<number> {
             "A 0 agrees with unknown only in the six numbers of the model pi-provimux registers in Pi (Pi needs a number); its estimate and every pi-cache-keeper value are compared as they are, null apart from 0 and []. Lists compare as sets. The model's levels are Pi's (none, minimal, low, medium, high, xhigh, max), none where the levels are unknown; its kinds of input are piInput's.",
           ]),
       ...(management
-        ? ["cache_management of /api/v3/entries: each entry's four answers against the clients' own code (scripts/lib/clients-check/cache-management.ts). Pi's models are those of this checkout's data/pi/providers, so run it on the publication this checkout builds."]
+        ? ["cache_management of /api/v3/entries: each entry's four answers against the clients' own code (scripts/lib/clients-check/cache-management.ts). Asked = an entry a request of the clients leads to. Not reached = none does (directly: no model of Pi's catalog on a format the extension sends, or only one that several entries may answer; through Provimux: no account of the gateway that is expected to answer with it), and the site must say false there. Pi's models are those of this checkout's data/pi/providers, so run it on the publication this checkout builds."]
         : []),
       `Provimux names: "${NO_EXPECTED}" and "${NOT_LISTED}" are listed without failing the run; "not held" fails.`,
       ...(gateway?.protocol === "protocol 3"

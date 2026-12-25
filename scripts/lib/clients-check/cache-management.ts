@@ -14,8 +14,8 @@
 // a summary. An entry several models reach is managed where one of them is.
 //
 // In the parent: the entries that differ, and the releases and limits the rules name against the checkouts and the
-// gateway that were read (managementReport). An entry of a provider the gateway lists no account of is not compared
-// through Provimux where the site says neither action works; where the site says one does, it differs.
+// gateway that were read (managementReport). An entry no request of the clients leads to counts as not reached: it is
+// managed by neither action, so it differs only where the site says one works.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -66,9 +66,14 @@ export interface ClientManagement {
 }
 
 interface Client { code: Exports; catalog: unknown }
+/** What the extension reads of a request before it decides: the values it shows, and the lifetime the request carries. */
+interface Shown { values: { rely_on_source: unknown; lifetime_s: number | null; window: number | null }; carried: unknown; claudeBlock: unknown }
 interface Keeper extends Client { limits: Limits; fetchApis: ReadonlySet<string>; piAi: string; thinkingLevel: string; at: string }
 
-/** The sessions the actions are asked for: next to a boundary of its price tiers a request is refused, so one size does not do. */
+/**
+ * The sessions the actions are asked for, those the model's window holds: next to a boundary of its price tiers a
+ * request is refused, so one size does not do. Where the window holds none of them, the session that fills it is asked.
+ */
 const SESSIONS = [140_000, 250_000, 500_000];
 const GATEWAY = "http://127.0.0.1:1";
 const NOT_A_CREDENTIAL = "check-clients-not-a-credential";
@@ -145,17 +150,28 @@ interface Sent {
 const either = (a: CacheActionsJSON, b: CacheActionsJSON): CacheActionsJSON =>
   ({ keep_warm: a.keep_warm || b.keep_warm, compact_before_expiry: a.compact_before_expiry || b.compact_before_expiry });
 
-/** The two timed actions of a request on its route, as the extension decides them: whether each works for a session. */
-const actionsOf = (keeper: Keeper, sent: Sent): CacheActionsJSON =>
-  SESSIONS.map((size) => actionsAt(keeper, sent, size)).reduce(either);
-
-function actionsAt({ code, catalog, limits, at }: Keeper, { route, api, billingMode, payload, gateway, marker }: Sent, size: number): CacheActionsJSON {
+function shownAt({ code, catalog, at }: Keeper, { route, api, billingMode, payload }: Sent, size: number): Shown {
   const carried = code.carriedLifetime!(catalog, route, payload, api) ?? null;
   const claudeBlock = code.claudeBlockFromPayload!(api, payload);
-  const shown = code.shownValues!(catalog, route, {
+  const values = code.shownValues!(catalog, route, {
     input_tokens: size, lifetime: carried, service_tier: null, at, api, billing_mode: billingMode, ...(claudeBlock ? { claude_block: claudeBlock } : {}),
-  }) as { rely_on_source: unknown; lifetime_s: number | null };
-  if (!shown.lifetime_s || !code.isCheckedSource!(shown.rely_on_source)) return NEITHER;
+  }) as Shown["values"];
+  return { values, carried, claudeBlock };
+}
+
+/** The two timed actions of a request on its route, as the extension decides them: whether each works for a session its window holds. */
+function actionsOf(keeper: Keeper, sent: Sent): CacheActionsJSON {
+  const { window } = shownAt(keeper, sent, SESSIONS[0]!).values;
+  if (!window) return NEITHER;
+  const sizes = SESSIONS.filter((size) => size <= window);
+  return (sizes.length > 0 ? sizes : [window]).map((size) => actionsAt(keeper, sent, size)).reduce(either);
+}
+
+function actionsAt(keeper: Keeper, sent: Sent, size: number): CacheActionsJSON {
+  const { code, catalog, limits, at } = keeper;
+  const { route, api, billingMode, payload, gateway, marker } = sent;
+  const { values, carried, claudeBlock } = shownAt(keeper, sent, size);
+  if (!values.lifetime_s || !code.isCheckedSource!(values.rely_on_source)) return NEITHER;
   const ask = (kind: "refresh" | "summary") => code.mayDispatch!({
     kind, timed: true, modelDataOn: true, data: catalog, route, marker: marker ?? null, ...(gateway ? { gateway } : {}), size, carried,
     evidence: undefined, serviceTier: null, at, api, billingMode, ...(claudeBlock ? { claudeBlock } : {}),
@@ -166,7 +182,7 @@ function actionsAt({ code, catalog, limits, at }: Keeper, { route, api, billingM
     (code.summaryBudget!({ contextWindow: window, maxTokens: max_output }, limits.compacted_session_tokens) as number | undefined) ?? 0;
   return {
     keep_warm: refresh.ok
-      && shown.lifetime_s >= limits.refreshed_lifetime_s
+      && values.lifetime_s >= limits.refreshed_lifetime_s
       && (payload === undefined || code.whyNotReplayable!(payload) === undefined)
       && (code.missCostOf!(refresh.quote) as number) > 0
       && (code.refreshLimitOf!(refresh.quote) as number) >= 1,
@@ -186,7 +202,7 @@ async function directManagement(keeper: Keeper, meta: V3Answers["meta"], piProvi
       // On Azure the extension sends nothing until its `azureRegions` setting names the deployment's region.
       if (!keeper.fetchApis.has(api) || api === "azure-openai-responses") continue;
       for (const kind of ["pi_key", "pi_login"] as const) {
-        // Pi sends a ChatGPT sign-in's requests over the Codex format, whatever format the catalog gives the model.
+        // A ChatGPT sign-in's request carries no output limit and no cache options, and may be answered by either of two entries.
         if (kind === "pi_login" && way.pi_provider === "openai") continue;
         const route = { kind, pi_provider: way.pi_provider, pi_model: model.id, ...(model.baseUrl ? { base_url: model.baseUrl } : {}) };
         const { entries, incomplete } = keeper.code.resolvePiReadings!(keeper.catalog, route) as { entries: Array<{ provider: string; model: string }>; incomplete: boolean };
@@ -292,10 +308,12 @@ export async function clientManagement(clients: { keeper: Client; provimux: Clie
 // ---- in the parent
 
 export interface ManagementDifference { entry: string; way: Way; action: keyof CacheActionsJSON; expected: boolean; got: boolean }
+/** One way over all entries: those a request of the clients leads to and the others, and those each action works on, by the clients' code. */
+export type ManagementCounts = Record<"asked" | "not_reached" | keyof CacheActionsJSON, number>;
 export interface ManagementReport {
   entries: number;
-  /** The entries each action works on, by the clients' code; null where the way was not asked. */
-  managed: Record<Way, Record<keyof CacheActionsJSON, number> | null>;
+  /** Null where the way was not asked at all. */
+  ways: Record<Way, ManagementCounts | null>;
   differences: ManagementDifference[];
   /** What does not agree besides: a release or a limit the rules name, or a way on which nothing is managed at all. */
   problems: string[];
@@ -303,29 +321,30 @@ export interface ManagementReport {
 
 const ACTIONS = ["keep_warm", "compact_before_expiry"] as const;
 
-/** The published `cache_management` against the clients' answers. The gateway's version is null where its answer states none. */
+/** The published `cache_management` against the clients' answers. The gateway's version is null where its answer states none, which fails. */
 export function managementReport(published: { meta: V3Answers["meta"]; entries: readonly SummaryJSON[] }, client: ClientManagement, gatewayVersion: string | null): ManagementReport {
-  const report: ManagementReport = { entries: published.entries.length, managed: { direct: null, provimux: null }, differences: [], problems: [] };
+  const report: ManagementReport = { entries: published.entries.length, ways: { direct: null, provimux: null }, differences: [], problems: [] };
   for (const way of ["direct", "provimux"] as const) {
     const answers = client[way];
     if (!answers) continue;
-    const managed = { keep_warm: 0, compact_before_expiry: 0 };
-    report.managed[way] = managed;
+    const counts: ManagementCounts = { asked: 0, not_reached: 0, keep_warm: 0, compact_before_expiry: 0 };
+    report.ways[way] = counts;
     for (const { provider, model, cache_management } of published.entries) {
       const entry = `${provider}/${model}`;
+      counts[entry in answers ? "asked" : "not_reached"] += 1;
       const got = answers[entry] ?? NEITHER;
       for (const action of ACTIONS) {
         const expected = cache_management.pi_cache_keeper[way][action];
-        if (got[action]) managed[action] += 1;
+        if (got[action]) counts[action] += 1;
         if (got[action] !== expected) report.differences.push({ entry, way, action, expected, got: got[action] });
       }
     }
-    if (managed.keep_warm + managed.compact_before_expiry === 0) report.problems.push(`${way}: the clients manage no entry at all`);
+    if (counts.keep_warm + counts.compact_before_expiry === 0) report.problems.push(`${way}: the clients manage no entry at all`);
   }
   const named = published.meta.cache_management.pi_cache_keeper;
-  const read = { ...client.releases, provimux: gatewayVersion };
-  for (const release of ["pi", "extension", "provimux"] as const) {
-    if (read[release] !== null && read[release] !== named[release]) report.problems.push(`${release}: /api/v3/meta names ${named[release]}, this run read ${read[release]}`);
+  const read = { ...client.releases, ...(client.provimux ? { provimux: gatewayVersion ?? "a gateway of unknown version" } : {}) };
+  for (const [release, version] of Object.entries(read) as Array<[keyof typeof named, string]>) {
+    if (version !== named[release]) report.problems.push(`${release}: /api/v3/meta names ${named[release]}, this run read ${version}`);
   }
   for (const limit of Object.keys(KEEPER_LIMITS) as Array<keyof Limits>) {
     if (client.limits[limit] !== KEEPER_LIMITS[limit]) report.problems.push(`${limit}: the rules hold ${KEEPER_LIMITS[limit]}, pi-cache-keeper ${client.limits[limit]}`);

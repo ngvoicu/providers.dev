@@ -149,13 +149,16 @@ function piLines(pi: PiHeader | undefined): string[] {
 /** The cache_management lines of the header: what the clients manage, and everything that differs. */
 function managementLines(management: ManagementReport | null | undefined): string[] {
   if (!management) return [];
-  const { entries, managed, differences, problems } = management;
+  const { entries, ways, differences, problems } = management;
   const way = (name: "direct" | "provimux") => {
-    const counts = managed[name];
-    return counts ? `${name} keep_warm ${counts.keep_warm}, compact_before_expiry ${counts.compact_before_expiry}` : `${name} not compared (no protocol-3 list)`;
+    const counts = ways[name];
+    return counts
+      ? `${name}: ${counts.asked} asked, ${counts.not_reached} not reached; keep_warm ${counts.keep_warm}, compact_before_expiry ${counts.compact_before_expiry}`
+      : `${name}: not compared (no protocol-3 list)`;
   };
   return [
-    `cache_management ${differences.length + problems.length > 0 ? "FAILS" : "agrees"}: ${entries} entries, ${differences.length} differences · managed by the clients: ${way("direct")} · ${way("provimux")}`,
+    `cache_management ${differences.length + problems.length > 0 ? "FAILS" : "agrees"}: ${entries} entries, ${differences.length} differences`,
+    ...(["direct", "provimux"] as const).map((name) => `                 ${way(name)}`),
     ...problems.map((problem) => `                 ${problem}`),
     ...differences.map(({ entry, way, action, expected, got }) => `                 ${entry} · ${way}.${action}: providers.dev ${expected}, the clients ${got}`),
   ];

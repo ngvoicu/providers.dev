@@ -170,8 +170,19 @@ describe("through Provimux, with one standard account", () => {
     for (const provider of ["acme", "xai", "moonshotai-cn"]) expect(through(provider, made()), provider).toEqual(NEITHER);
   });
 
-  it("holds a refresh to a Moonshot account, but no summary", () => {
-    expect(through("moonshotai", made({ api: "chat-completions" }))).toEqual(WARM);
+  it("holds a refresh to a Moonshot account, but no summary, and only on the 5 minutes a request gets by default", () => {
+    const kimi = (retention_s: number | undefined, retention: object | undefined) => made({
+      api: "chat-completions",
+      more: { cache: { support: "yes", short_profile: "5m", profiles: { "5m": { rely_on_s: 300, retention_s, source: "measured", date: "2026-12-01" } }, retention } as ReadingJSON["cache"] },
+    });
+    const options = [{ profile: "5m", settings: [] }];
+    expect(through("moonshotai", kimi(300, { options }))).toEqual(WARM);
+    // The provider's own word on the lifetime is missing, or another one than was relied on.
+    expect(through("moonshotai", kimi(undefined, { options }))).toEqual(NEITHER);
+    expect(through("moonshotai", kimi(600, { options }))).toEqual(NEITHER);
+    // Nothing says which lifetime a request gets that asks for none.
+    expect(through("moonshotai", kimi(300, { default: null, options }))).toEqual(NEITHER);
+    expect(through("moonshotai", kimi(300, undefined))).toEqual(NEITHER);
   });
 
   it("reads the 1-hour lifetime Provimux adds to a Claude login, not the one the login has without it", () => {
@@ -300,10 +311,16 @@ describe("the report of check:clients", () => {
 
   it("agrees where the clients do what is published, by the releases that are named", () => {
     expect(managementReport(published, client(), provimux)).toEqual({
-      entries: 2, managed: { direct: { keep_warm: 1, compact_before_expiry: 1 }, provimux: { keep_warm: 1, compact_before_expiry: 0 } }, differences: [], problems: [],
+      entries: 2,
+      ways: {
+        direct: { asked: 1, not_reached: 1, keep_warm: 1, compact_before_expiry: 1 },
+        provimux: { asked: 1, not_reached: 1, keep_warm: 1, compact_before_expiry: 0 },
+      },
+      differences: [],
+      problems: [],
     });
-    // No list of a gateway: that way is not compared, and no version of it is known.
-    expect(managementReport(published, client({ provimux: null }), null)).toMatchObject({ managed: { provimux: null }, differences: [], problems: [] });
+    // No list of a gateway: that way is not compared, and neither is its version.
+    expect(managementReport(published, client({ provimux: null }), null)).toMatchObject({ ways: { provimux: null }, differences: [], problems: [] });
   });
 
   it("names each action that differs, in either direction", () => {
@@ -311,6 +328,10 @@ describe("the report of check:clients", () => {
       { entry: "p/a", way: "direct", action: "compact_before_expiry", expected: true, got: false },
       { entry: "p/b", way: "direct", action: "compact_before_expiry", expected: false, got: true },
     ]);
+  });
+
+  it("fails on a gateway whose version is not known", () => {
+    expect(managementReport(published, client(), null).problems).toEqual([`provimux: /api/v3/meta names ${provimux}, this run read a gateway of unknown version`]);
   });
 
   it("fails on another release, another limit, or clients that manage nothing", () => {

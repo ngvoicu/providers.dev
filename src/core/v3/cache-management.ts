@@ -45,8 +45,8 @@ interface Sending {
   client?: string;
   /** Provimux translates the request to Chat Completions: it asks for no cache lifetime, and must be billed per use. */
   translated?: true;
-  /** The one cache profile a refresh is allowed on. */
-  profile?: string;
+  /** The one lifetime a refresh is allowed on, and only where a request that asks for none gets it. */
+  default_lifetime?: { profile: string; retention_s: number };
   /** The request thinks on a token budget, which a refresh of one output token cannot carry. */
   thinksOnBudget: boolean;
 }
@@ -58,10 +58,11 @@ function actionsOf(reading: ReadingJSON, sending: Sending, generatedAt: string):
   const facts = { at: generatedAt, batch: false, input_tokens: SESSION_TOKENS, service_tier: "standard", api, region, cache_hint, billing_mode };
   const cache = expandCache(reading.cache);
   const profile = select(cache.regimes, facts);
-  if (profile === null || (sending.profile !== undefined && profile !== sending.profile)) return NEITHER;
-  if (!CHECKED_SOURCES.includes(cache.profiles[profile]?.source)) return NEITHER;
+  if (profile === null || !CHECKED_SOURCES.includes(cache.profiles[profile]?.source)) return NEITHER;
 
-  const { rely_on_s: lifetime, limits, billing, price } = evaluateReading(reading, facts, generatedAt, client);
+  const { rely_on_s: lifetime, retention_s, limits, billing, price } = evaluateReading(reading, facts, generatedAt, client);
+  const only = sending.default_lifetime;
+  if (only && (profile !== only.profile || cache.retention_default !== only.profile || retention_s !== only.retention_s)) return NEITHER;
   const [input, output, read, listedWrite] = price;
   if (!lifetime || !limits.input_window || !limits.max_output || input == null || output == null || read == null) return NEITHER;
   // Only Anthropic Messages reports what a request wrote: on any other API an entry without a write price bills a write as input.
@@ -140,7 +141,10 @@ function piThinksOnBudget(model: PiModelRoute): boolean {
 const mayTime = (provider: string, reading: ReadingJSON): boolean =>
   provider !== "openrouter" || (publishesWritePrice(reading) && !/^~?google\//.test(reading.model));
 
-/** The actions through one Pi provider's sign-in. ChatGPT's sign-in to Pi's `openai` provider leaves over Codex. */
+/**
+ * The actions through one Pi provider's sign-in. ChatGPT's sign-in to Pi's `openai` provider uses the Responses API of
+ * api.openai.com, where Pi leaves out the output limit and the cache options: the extension leaves its cache to Pi.
+ */
 function directActions(provider: string, reading: ReadingJSON, pair: PairJSON, model: PiModelRoute | undefined, generatedAt: string): CacheActionsJSON {
   const api = model && DIRECT_APIS[model.api];
   if (!api || !mayTime(provider, reading) || (pair.sign_in === "login" && pair.provider === "openai")) return NEITHER;
@@ -160,7 +164,7 @@ const PROVIMUX_SENDINGS: Readonly<Record<string, Omit<Sending, "client" | "think
   // Provimux adds the 1-hour lifetime to a Claude login's requests.
   "claude-subscription": { api: "messages", cache_hint: "1h", billing_mode: "included" },
   google: { api: "generate-content", region: "global" },
-  moonshotai: { api: "chat-completions", translated: true, profile: "5m" },
+  moonshotai: { api: "chat-completions", translated: true, default_lifetime: { profile: "5m", retention_s: 300 } },
   openai: { api: "responses", region: "global" },
   "openai-codex": { api: "responses" },
   openrouter: { api: "chat-completions", translated: true },
