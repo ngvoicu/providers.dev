@@ -299,18 +299,22 @@ describe("the schedule", () => {
 
 describe("the checks before the snapshot is kept", () => {
   const push = steps.findIndex((step) => step.name === "Lint, type-check and test");
-  const [all, invariants, pinned, warn, next] = steps.slice(push, push + 5);
+  const [all, invariants, code, pinned, warn, next] = steps.slice(push, push + 6);
 
   it("run every test on a push, strictly", () => {
     expect(all).toEqual({ name: "Lint, type-check and test", if: "github.event_name == 'push'", run: "npm run check" });
   });
 
-  it("stop a run that imported on what any data must keep, and only warn about the pinned facts", () => {
+  it("stop a run that imported on what any data must keep, and on the pinned facts unless the code is the live site's", () => {
     expect(invariants).toEqual({
       name: "Lint, type-check and test what any import must keep", if: "github.event_name != 'push'", env: { ALLOW_REDUNDANT_OVERRIDE: "1" },
       run: "npm run lint && npm run typecheck && npm run test:invariants",
     });
-    expect(pinned).toMatchObject({ id: "pinned", if: "github.event_name != 'push'", "continue-on-error": true });
+    expect(code).toEqual({
+      name: "Compare the code with the live site", id: "code", if: "github.event_name != 'push'", run: "node scripts/pinned-gate.ts",
+      env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}", CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" },
+    });
+    expect(pinned).toMatchObject({ id: "pinned", if: "github.event_name != 'push'", "continue-on-error": "${{ steps.code.outputs.warn_only == 'true' }}" });
     expect(pinned!.run).toMatch(/^npm run test:pinned -- /);
     expect(warn!.if).toBe("steps.pinned.outcome == 'failure'");
     expect(next!.name).toBe("Keep the new snapshot");
@@ -327,20 +331,95 @@ describe("the checks before the snapshot is kept", () => {
 
   it("name every failed test, and a file that failed before its tests, in the job summary", () => {
     const { log, summary } = warning({ testResults: [
-      { name: "/home/runner/work/site/tests/a.pinned.test.ts", status: "failed", assertionResults: [{ status: "passed", fullName: "a holds" }, { status: "failed", fullName: "a costs $3" }, { status: "failed", fullName: "a ends in May" }] },
+      { name: "/home/runner/work/site/tests/a.pinned.test.ts", status: "failed", assertionResults: [{ status: "passed", fullName: "a holds" }, { status: "failed", fullName: "a costs $3" }, { status: "failed", fullName: "a ends\n  in May" }] },
       { name: "/home/runner/work/site/tests/b.pinned.test.ts", status: "failed", assertionResults: [] },
       { name: "/home/runner/work/site/tests/c.pinned.test.ts", status: "passed", assertionResults: [{ status: "passed", fullName: "c holds" }] },
     ] });
-    expect(log).toMatch(/^::warning title=Pinned facts changed::[^\n]*: 3 failed\.[^\n]*\n$/);
-    expect(summary).toContain("### Pinned facts changed\n");
+    expect(log).toMatch(/^::warning title=Pinned facts no longer hold::[^\n]*: 3 failed\.[^\n]*\n$/);
+    expect(summary).toContain("### Pinned facts no longer hold\n");
     expect(summary.match(/^- .*$/gm)).toEqual(["- `tests/a.pinned.test.ts`: a costs $3", "- `tests/a.pinned.test.ts`: a ends in May", "- `tests/b.pinned.test.ts`: the file itself"]);
   });
 
   it("say so when the tests left no report", () => {
     const { log, summary } = warning(null);
-    expect(log).toContain("::warning title=Pinned facts changed::");
+    expect(log).toContain("::warning title=Pinned facts no longer hold::");
     expect(log).toContain("they did not finish");
     expect(summary).toContain("- The tests did not finish. See the `Test the pinned facts` step.");
+  });
+});
+
+describe("whether a pinned test that fails only warns (scripts/pinned-gate.ts)", () => {
+  /** A checkout like checkout(true), with one source file: the commit the live site was deployed from. */
+  const live = () => {
+    const dir = checkout(true);
+    return { dir, commit: commit(dir, "src/page.ts") };
+  };
+  const commit = (dir: string, ...paths: string[]): string => {
+    for (const path of paths) write(dir, path, `${git(dir, "rev-parse", "HEAD")}\n`);
+    git(dir, "add", "-A");
+    git(dir, "commit", "-q", "-m", paths.join(", "));
+    git(dir, "push", "-q", "origin", "main");
+    return git(dir, "rev-parse", "HEAD").trim();
+  };
+
+  /** The gate in a new checkout of main as the job has it, HEAD alone; `message` is the live Worker version's, null where wrangler fails. */
+  const gate = (dir: string, message: string | null) => {
+    const root = tempDataDir();
+    const job = join(root, "job");
+    execFileSync("git", ["clone", "-q", "--depth=1", `file://${join(dir, "..", "remote.git")}`, job]);
+    expect(git(job, "rev-list", "--count", "HEAD").trim()).toBe("1");
+    // What the import wrote is not committed yet.
+    write(job, "data/upstream/providers/a.json", '{"imported":true}\n');
+    const npx = join(root, "npx");
+    writeFileSync(npx, message === null ? "#!/bin/sh\nexit 1\n" : [
+      "#!/bin/sh",
+      'if [ "$2" = "deployments" ]; then echo \'{"versions":[{"version_id":"v1","percentage":100}]}\';',
+      `else echo '${JSON.stringify({ annotations: { "workers/message": message } })}'; fi`,
+    ].join("\n"));
+    chmodSync(npx, 0o755);
+    const output = join(root, "output");
+    const result = spawnSync(process.execPath, [join(ROOT, "scripts/pinned-gate.ts")], {
+      cwd: job, encoding: "utf8",
+      env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", PATH: `${root}:${process.env.PATH ?? ""}`, GITHUB_ACTIONS: "true", GITHUB_OUTPUT: output },
+    });
+    expect(result.status, result.stderr).toBe(0);
+    return { log: result.stdout, output: readFileSync(output, "utf8") };
+  };
+
+  it("yes where main is the live commit, or differs from it only in what the snapshot step commits", () => {
+    const { dir, commit: deployed } = live();
+    expect(gate(dir, `commit ${deployed}`)).toEqual({ log: expect.stringMatching(/^A pinned test that fails only warns: /), output: "warn_only=true\n" });
+    const imported = [...keep.matchAll(/git add (data\/[^\n;]*)/g)].flatMap((match) => match[1]!.split(" "));
+    expect(imported).toEqual(["data/upstream", "data/sources", "data/sync-status.json", "data/pi"]);
+    for (const path of imported) {
+      commit(dir, path.endsWith(".json") ? path : `${path}/new.json`);
+      expect(gate(dir, `commit ${deployed}`).output, path).toBe("warn_only=true\n");
+    }
+  });
+
+  it("no where anything else differs, also under a later import: such a push may have failed and never been deployed", () => {
+    for (const path of ["src/page.ts", "tests/a.pinned.test.ts", "data/authored/overrides/a.yaml", "data/sources.ts", "README.md"]) {
+      const { dir, commit: deployed } = live();
+      commit(dir, path);
+      commit(dir, "data/upstream/providers/a.json");
+      const { log, output } = gate(dir, `commit ${deployed}`);
+      expect(output, path).toBe("warn_only=false\n");
+      expect(log).toContain("::notice title=The pinned facts must hold in this run::A pinned test that fails stops this run: ");
+      expect(log).toContain(`differs from the live site's commit ${deployed.slice(0, 7)} (${path})`);
+    }
+    // A file moved into the imported data left the code.
+    const { dir, commit: deployed } = live();
+    git(dir, "mv", "src/page.ts", "data/sources/page.ts");
+    commit(dir, "data/sources/listed.json", "src/new.ts");
+    expect(gate(dir, `commit ${deployed}`)).toEqual({ log: expect.stringContaining("(src/new.ts and 1 more)"), output: "warn_only=false\n" });
+  });
+
+  it("no where the live commit is not known, or origin does not have it", () => {
+    const { dir } = live();
+    for (const message of [null, "deployed by hand"]) {
+      expect(gate(dir, message)).toEqual({ log: expect.stringContaining("the commit of the live site is not known"), output: "warn_only=false\n" });
+    }
+    expect(gate(dir, `commit ${"f".repeat(40)}`)).toEqual({ log: expect.stringContaining("the live site's commit fffffff could not be compared"), output: "warn_only=false\n" });
   });
 });
 

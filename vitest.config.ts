@@ -5,7 +5,8 @@ import { defineConfig } from "vitest/config";
  *
  * - `invariants`: true of any data an import can bring, or of the code alone. Every run of Publish stops on a failure.
  * - `pinned` (`*.pinned.test.ts`): what a named model, page or count is today. An import may change it without anything
- *   being wrong, so a scheduled Publish only warns; a push, a pull request and `npm run check` stop.
+ *   being wrong, so a scheduled Publish of the live site's code only warns (scripts/pinned-gate.ts); a push, a pull
+ *   request and `npm run check` stop.
  */
 const PINNED = "tests/**/*.pinned.test.ts";
 

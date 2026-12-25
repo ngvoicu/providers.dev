@@ -126,11 +126,13 @@ jobs:
         continue-on-error: true
         run: npm run openrouter:check
 
-      # A push runs every test. A run that imported can only have changed the data, so it stops on what must hold for any
-      # data (vitest.config.ts, "invariants") and warns about the facts pinned to a named model or page ("pinned"), which
-      # an import may change without anything being wrong: they must not hold back every other price. The next push stops
-      # on them until each is looked at. Such a run also accepts an override upstream has caught up with
-      # (`redundant-override`); a push, a pull request and a local `npm run check` do not, so that it gets removed.
+      # A push runs every test. A run that imported stops on what must hold for any data (vitest.config.ts, "invariants").
+      # It only warns about the facts pinned to a named model or page ("pinned") where nothing but imported data differs
+      # from the live site's commit (scripts/pinned-gate.ts): an import may change them without anything being wrong, and
+      # they must not hold back every other price. The next push stops on them until each is looked at. Any other main may
+      # be a push that failed on them and was not deployed, so they stop the run, as they do where the live commit is not
+      # known. A run that imported also accepts an override upstream has caught up with (`redundant-override`); a push, a
+      # pull request and a local `npm run check` do not, so that it gets removed.
       - name: Lint, type-check and test
         if: github.event_name == 'push'
         run: npm run check
@@ -141,20 +143,29 @@ jobs:
           ALLOW_REDUNDANT_OVERRIDE: "1"
         run: npm run lint && npm run typecheck && npm run test:invariants
 
+      - name: Compare the code with the live site
+        id: code
+        if: github.event_name != 'push'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/pinned-gate.ts
+
       - name: Test the pinned facts
         id: pinned
         if: github.event_name != 'push'
-        continue-on-error: true
+        continue-on-error: ${{ steps.code.outputs.warn_only == 'true' }}
         timeout-minutes: 8
         run: npm run test:pinned -- --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/pinned.json"
 
-      - name: Warn about pinned facts that changed
+      - name: Warn about pinned facts that no longer hold
         if: steps.pinned.outcome == 'failure'
         run: |
-          # A file that fails before its tests run has no failed test of its own: it is listed by its name.
+          # One line per failed test, whatever its name holds. A file that fails before its tests run has no failed test of
+          # its own: it is listed by its name.
           failed="$(jq -r '.testResults[] | select(.status == "failed") | (.name | sub("^.*/tests/"; "tests/")) as $file
             | ([.assertionResults[] | select(.status == "failed") | .fullName] | if length == 0 then ["the file itself"] else . end)[]
-            | "- `\($file)`: \(.)"' "$RUNNER_TEMP/pinned.json")" || failed=""
+            | "- `\($file)`: \(gsub("\\s+"; " "))"' "$RUNNER_TEMP/pinned.json")" || failed=""
           if [ -n "$failed" ]; then
             count="$(printf '%s\n' "$failed" | wc -l | tr -d ' ')"
             words="$count failed"
@@ -162,11 +173,11 @@ jobs:
             words="they did not finish"
             failed="- The tests did not finish. See the \`Test the pinned facts\` step."
           fi
-          echo "::warning title=Pinned facts changed::The tests of facts pinned to named models and pages: $words. This run goes on, and the next push to main stops on them. The job summary lists them."
+          echo "::warning title=Pinned facts no longer hold::The tests of facts pinned to named models and pages: $words. This run goes on, and the next push to main stops on them. The job summary lists them."
           {
-            echo "### Pinned facts changed"
+            echo "### Pinned facts no longer hold"
             echo ""
-            echo "The import changed facts that tests pin to a named model or page. Look at each one: update the test, or correct the data. This run goes on; the next push to main stops on them."
+            echo "These tests pin facts to a named model or page. The code is the live site's, so an import or a date changed a fact that no longer holds, in this run or an earlier one. Look at each one: update the test, or correct the data. This run goes on; the next push to main stops on them."
             echo ""
             printf '%s\n' "$failed"
             echo ""

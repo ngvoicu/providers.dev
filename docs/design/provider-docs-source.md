@@ -533,4 +533,4 @@ The Google checker reads model and paid-tier tables from AI Studio's Markdown pa
 separately, including the search and cache-read charges. The non-batch write schedule requires quotes from
 both pricing and caching. The compiler applies the dated input override before tier multipliers and copies
 the same input rules to audio when billed at the token rate. The saved fixtures and drift tests are in
-`tests/fixtures/provider-docs/google/` and `tests/provider-docs-google.test.ts`.
+`tests/fixtures/provider-docs/google/` and `tests/provider-docs-google.pinned.test.ts`.

@@ -6,7 +6,8 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import type { PromotionNote } from "../src/core/introductory.ts";
 import { readJsonIfExists } from "./lib/files.ts";
-import { commitOfMessage, datasetOf, deployDecision, generatedAtOf, liveImportsOf, shouldReadLiveState, verifyBuiltCommit, type GateInput } from "./lib/deploy-gate.ts";
+import { datasetOf, deployDecision, generatedAtOf, liveImportsOf, shouldReadLiveState, verifyBuiltCommit, type GateInput } from "./lib/deploy-gate.ts";
+import { readLiveCommit } from "./lib/live-commit.ts";
 
 const env = process.env;
 
@@ -74,21 +75,9 @@ try {
 const today = new Date().toISOString().slice(0, 10);
 const input: GateInput = { event: env.EVENT ?? "", syncOutcome: env.SYNC_OUTCOME ?? "", parts, committed, built, liveCommit: null, liveImports: null, builtDataset, liveDataset: null, liveGeneratedAt: null, promotionNotes, today };
 
-const wrangler = (...args: string[]): unknown => JSON.parse(execFileSync("npx", ["wrangler", ...args, "--json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 60_000 }));
-
 // Only a run that could skip reads the live state.
 if (shouldReadLiveState(input)) {
-  try {
-    const status = wrangler("deployments", "status") as { versions?: { version_id: string; percentage: number }[] };
-    const versions = status.versions ?? [];
-    // One version serves everything: its message names the commit it was built from.
-    if (versions.length === 1) {
-      const version = wrangler("versions", "view", versions[0]!.version_id) as { annotations?: Record<string, unknown> };
-      input.liveCommit = commitOfMessage(version.annotations?.["workers/message"]);
-    }
-  } catch (error) {
-    console.log(`The live Worker version could not be read: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
-  }
+  input.liveCommit = readLiveCommit();
   try {
     const response = await fetch(env.SITE_META_URL ?? "https://providers.dev/api/v3/meta", { signal: AbortSignal.timeout(20_000) });
     if (response.ok) {

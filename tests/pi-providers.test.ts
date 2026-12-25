@@ -1,50 +1,34 @@
 // meta.directory.pi_routes of /api/v3/meta: which providers.dev provider each of Pi's
 // providers is, from data/authored/pi-providers.yaml. A Pi provider is published exactly when the file has a line for it,
 // and no route changes with Pi's catalog, which gives the base URLs and model counts and is read for warnings only.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parse as parseYaml, stringify } from "yaml";
+import { stringify } from "yaml";
 import { describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { PiProviderSchema } from "../src/core/contract.ts";
-import { piProviderFacts } from "../src/core/pi.ts";
 import { piProviders, type PiProvidersInput } from "../src/core/pi-providers.ts";
-import { storedPi } from "../scripts/lib/pi-sync.ts";
-import { AuthoredProvider, PiProvidersFile, type PiProvidersFile as PiProvidersFileType } from "../src/core/schema.ts";
+import { PiProvidersFile, type PiProvidersFile as PiProvidersFileType } from "../src/core/schema.ts";
 import { Meta as V3Meta } from "../src/core/v3/contract.ts";
 import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
-
-const DATA = join(ROOT, "data");
-const yaml = (path: string): unknown => parseYaml(readFileSync(path, "utf8"));
-
-/** The repository's file and Pi snapshot, and a catalog of every provider models.dev or providers.dev has. */
-function repository(): PiProvidersInput {
-  const stored = storedPi(DATA);
-  if (stored.state !== "usable") throw new Error("the repository's Pi snapshot does not read");
-  const upstream = readdirSync(join(DATA, "upstream", "providers")).filter((name) => name.endsWith(".json")).map((name) => name.slice(0, -".json".length));
-  const added = readdirSync(join(DATA, "authored", "providers")).filter((name) => name.endsWith(".yaml")).map((name) => AuthoredProvider.parse(yaml(join(DATA, "authored", "providers", name))).id);
-  return { facts: piProviderFacts(stored.catalog), file: PiProvidersFile.parse(yaml(join(DATA, "authored", "pi-providers.yaml"))), catalog: new Set([...upstream, ...added]) };
-}
+import { repositoryPiProviders } from "./repository-pi-providers.ts";
 
 describe("the repository's Pi providers", () => {
-  const input = repository();
-  const { providers, issues } = piProviders(input);
+  const input = repositoryPiProviders();
+  const { providers } = piProviders(input);
 
-  it("publishes one route per line of the file, in Pi's id order, every one reviewed, a line for each of Pi's providers, with no warning", () => {
+  it("publishes one route per line of the file, in Pi's id order, every one reviewed, whatever Pi's catalog has", () => {
     expect(providers.map((provider) => provider.pi_provider)).toEqual(Object.keys(input.file!.providers).sort());
-    expect(providers.map((provider) => provider.pi_provider)).toEqual(input.facts!.map((fact) => fact.pi_provider));
-    expect(providers).toHaveLength(44);
-    expect(issues).toEqual([]);
+    const inPi = new Map(input.facts!.map((fact) => [fact.pi_provider, fact.models]));
     for (const provider of providers) {
       expect(provider.reviewed).toBe(true);
-      expect(provider.models, provider.pi_provider).not.toBeNull();
+      expect(provider.models, provider.pi_provider).toBe(inPi.get(provider.pi_provider) ?? null);
     }
   });
 
   it("gives the same routes without Pi's catalog: only the base URLs and model counts come from it", () => {
     const without = piProviders({ ...input, facts: null });
-    expect(without.issues).toEqual([]);
     expect(without.providers.map(({ pi_provider, reviewed, api_key, login }) => ({ pi_provider, reviewed, api_key, login })))
       .toEqual(providers.map(({ pi_provider, reviewed, api_key, login }) => ({ pi_provider, reviewed, api_key, login })));
     for (const provider of without.providers) expect(provider).toMatchObject({ base_urls: [], models: null });
@@ -63,21 +47,6 @@ describe("the repository's Pi providers", () => {
         }
       }
     }
-  });
-
-  it("writes the eight pairings Pi's ids do not give as authored lines", () => {
-    const route = (id: string) => providers.find((provider) => provider.pi_provider === id)!.api_key;
-    expect(Object.fromEntries(["fireworks", "together", "vercel-ai-gateway", "kimi-coding", "zai-coding-cn", "ant-ling", "qwen-token-plan", "qwen-token-plan-cn"]
-      .map((id) => [id, [route(id)?.match, route(id)?.providers]]))).toEqual({
-      fireworks: ["authored", ["fireworks-ai"]],
-      together: ["authored", ["togetherai"]],
-      "vercel-ai-gateway": ["authored", ["vercel"]],
-      "kimi-coding": ["authored", ["kimi-code-plan-cn"]],
-      "zai-coding-cn": ["authored", ["zhipuai-coding-plan"]],
-      "ant-ling": ["authored", ["bailing"]],
-      "qwen-token-plan": ["authored", ["alibaba-token-plan"]],
-      "qwen-token-plan-cn": ["authored", ["alibaba-token-plan-cn"]],
-    });
   });
 });
 

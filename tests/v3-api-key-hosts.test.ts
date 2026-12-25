@@ -45,26 +45,6 @@ const EXPECTED_GOLDEN_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["openrouter.ai", "openrouter"],
 ];
 
-/** All 16 observed shared host collisions across the catalog that must never be assigned as a generic API-key host. */
-const OBSERVED_SHARED_COLLISIONS = [
-  "api.anthropic.com",
-  "127.0.0.1",
-  "api.cloudflare.com",
-  "generativelanguage.googleapis.com",
-  "api.llmgateway.io",
-  "api.minimax.cn",
-  "api.minimax.io",
-  "opencode.ai",
-  "api.perplexity.ai",
-  "api.stepfun.ai",
-  "api.stepfun.com",
-  "tokenhub.tencentmaas.com",
-  "api.code.umans.ai",
-  "ark.cn-beijing.volces.com",
-  "api.z.ai",
-  "open.bigmodel.cn",
-] as const;
-
 describe("1. ProviderHeader and Meta strict schema validation for api_key_hosts", () => {
   const baseHeader = { id: "togetherai", name: "Together AI", access: "api" as const, entry_count: 22 };
   const baseMeta = () => ({
@@ -232,7 +212,7 @@ describe("2. Pre-normalization raw origin validation & cross-catalog collision d
     }
   });
 
-  it("detects all 16 observed shared host collisions in the repo catalog and fails closed on conflict, protected host, or lost evidence", () => {
+  it("fails closed on every shared host of the repo catalog, and on a conflict, protected host, or lost evidence", () => {
     const upstream = loadUpstream(DATA)!.catalog;
     const catalog = JSON.parse(readFileSync(join(PUBLISHED, "site/api.json"), "utf8")) as Catalog;
     const before = {
@@ -253,22 +233,22 @@ describe("2. Pre-normalization raw origin validation & cross-catalog collision d
     const directoryProviders = new Set(Object.keys(catalog));
 
     const ownership = collectCrossCatalogHostOwners({ upstream, before, catalog });
-    for (const sharedHost of OBSERVED_SHARED_COLLISIONS) {
-      const owners = ownership.allOwners.get(sharedHost);
-      expect(owners && owners.size >= 2, `expected collision on ${sharedHost}, got ${JSON.stringify([...(owners ?? [])])}`).toBe(true);
+    // Assigning a host two providers share fails closed for each of them.
+    const shared = [...ownership.allOwners].filter(([host, owners]) => owners.size >= 2 && isPublicApiKeyHost(host));
+    expect(shared.length).toBeGreaterThan(0);
+    for (const [host, owners] of shared) {
+      for (const owner of owners) {
+        const collision = resolveApiKeyHosts({
+          assignments: ApiKeyHostsFile.parse({ [owner]: { hosts: [{ host, reason: "test collision" }] } }),
+          upstream,
+          before,
+          catalog,
+          directoryProviders,
+        });
+        expect(collision.hosts.size, `${owner}: ${host}`).toBe(0);
+        expect(collision.errors, `${owner}: ${host}`).toHaveLength(1);
+      }
     }
-    expect([...ownership.allOwners.get("api.z.ai")!]).toEqual(expect.arrayContaining(["zai", "zai-coding-plan"]));
-    expect([...ownership.allOwners.get("generativelanguage.googleapis.com")!]).toEqual(expect.arrayContaining(["google", "google-ai-ultra"]));
-
-    // Assigning a shared collision (api.z.ai) fails closed.
-    const zaiCollision = resolveApiKeyHosts({
-      assignments: ApiKeyHostsFile.parse({ zai: { hosts: [{ host: "api.z.ai", reason: "test collision" }] } }),
-      upstream,
-      before,
-      catalog,
-      directoryProviders,
-    });
-    expect(zaiCollision.errors.some((e) => e.includes("api.z.ai") && e.includes("conflicts"))).toBe(true);
 
     // Assigning a native protected host (generativelanguage.googleapis.com) fails closed.
     const googleNative = resolveApiKeyHosts({

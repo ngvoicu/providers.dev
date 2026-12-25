@@ -570,8 +570,10 @@ Edit `src/core/brand.ts` and run `npm run icons` to regenerate `public/favicon.s
   check the deploy gate (`scripts/lib/deploy-gate.ts`) against live `/api/v3/meta` (and live Worker version commit)
   and skip deploying when nothing changed on the same UTC day; the first scheduled run of each UTC day always deploys
   so stale-evidence badges advance. A push runs every test. A run that imported stops on lint, types and
-  `test:invariants`, and only warns when `test:pinned` fails (the job summary lists the tests): the changed facts go
-  live, and the next push stops until each pinned test is updated or the data corrected.
+  `test:invariants`. When `test:pinned` fails, it only warns (the job summary lists the tests) if nothing but imported
+  data differs between `main` and the live site's commit (`scripts/pinned-gate.ts`): the changed facts go live, and the
+  next push stops until each pinned test is updated or the data corrected. Otherwise, or when the live commit is not
+  known, it stops, so a push that failed on a pinned test does not go live with a later scheduled run.
 - **Forgejo mirror:** `.forgejo/workflows/follow-github.yml` mirrors GitHub `main` hourly without running `Publish` or
   `Check`.
 
