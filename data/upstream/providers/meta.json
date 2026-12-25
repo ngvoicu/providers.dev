@@ -20,7 +20,11 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": true
+     "implicit": {
+      "ttl": [
+       "24h"
+      ]
+     }
     },
     "temperature": true,
     "top_k": false,
@@ -178,7 +182,11 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": true
+     "implicit": {
+      "ttl": [
+       "24h"
+      ]
+     }
     },
     "temperature": true,
     "top_k": false,
@@ -433,7 +441,11 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": true
+     "implicit": {
+      "ttl": [
+       "24h"
+      ]
+     }
     },
     "temperature": true,
     "top_k": false,
@@ -567,7 +579,11 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": true
+     "implicit": {
+      "ttl": [
+       "24h"
+      ]
+     }
     },
     "temperature": true,
     "top_k": false,
@@ -701,7 +717,11 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": true
+     "implicit": {
+      "ttl": [
+       "24h"
+      ]
+     }
     },
     "temperature": true,
     "top_k": false,
@@ -905,7 +925,11 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": true
+     "implicit": {
+      "ttl": [
+       "24h"
+      ]
+     }
     },
     "temperature": true,
     "top_k": false,

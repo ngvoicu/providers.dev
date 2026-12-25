@@ -5231,79 +5231,11 @@
    "cost": {
     "input": 0.95,
     "output": 4,
-    "cacheRead": 0.16,
-    "cacheWrite": 0
-   },
-   "contextWindow": 262000,
-   "maxTokens": 262000,
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   },
-   "type": "chat"
-  },
-  "moonshotai/kimi-k2.7-code": {
-   "id": "moonshotai/kimi-k2.7-code",
-   "name": "Kimi K2.7 Code",
-   "api": "anthropic-messages",
-   "baseUrl": "https://ai-gateway.vercel.sh",
-   "provider": "vercel-ai-gateway",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "compat": {
-    "allowEmptySignature": true
-   },
-   "cost": {
-    "input": 0.95,
-    "output": 4,
     "cacheRead": 0.19,
     "cacheWrite": 0
    },
-   "contextWindow": 256000,
-   "maxTokens": 32768,
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   },
-   "type": "chat"
-  },
-  "moonshotai/kimi-k2.7-code-highspeed": {
-   "id": "moonshotai/kimi-k2.7-code-highspeed",
-   "name": "Kimi K2.7 Code High Speed",
-   "api": "anthropic-messages",
-   "baseUrl": "https://ai-gateway.vercel.sh",
-   "provider": "vercel-ai-gateway",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "compat": {
-    "allowEmptySignature": true
-   },
-   "cost": {
-    "input": 1.9,
-    "output": 8,
-    "cacheRead": 0.38,
-    "cacheWrite": 0
-   },
    "contextWindow": 262144,
-   "maxTokens": 32768,
+   "maxTokens": 262144,
    "inputLimits": {
     "images": {
      "resize": {

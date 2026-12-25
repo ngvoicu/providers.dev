@@ -8538,6 +8538,91 @@
    "last_updated": "2026-11-16",
    "recommended_api": "chat-completions"
   },
+  "tencent/Hy4.1-flash": {
+   "id": "tencent/Hy4.1-flash",
+   "name": "Hy4.1 flash",
+   "description": "Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.",
+   "type": "chat",
+   "family": "hy-flash",
+   "canonical_id": "tencent/hy4.1-flash",
+   "release_date": "2026-12-24",
+   "limit": {
+    "context": 1048576,
+    "input": 983040,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "prompt_cache_key": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "none"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.056,
+      "cache": {
+       "read": 0.0024
+      }
+     },
+     "output": {
+      "price": 0.2248
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepinfra",
+      "opencodeai": "@opencode/ai/providers/deepinfra"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-24",
+   "recommended_api": "chat-completions"
+  },
   "thenlper/gte-base": {
    "id": "thenlper/gte-base",
    "name": "GTE Base",
@@ -8816,92 +8901,6 @@
    "open_weights": true,
    "knowledge": "2026-09",
    "last_updated": "2026-11-12",
-   "recommended_api": "chat-completions"
-  },
-  "thinkingmachines/Inkling-Small": {
-   "id": "thinkingmachines/Inkling-Small",
-   "name": "Inkling Small",
-   "description": "Multimodal MoE reasoning model (276B total, 12B active) for text, image, and audio",
-   "type": "chat",
-   "family": "inkling-small",
-   "canonical_id": "thinkingmachines/inkling-small",
-   "release_date": "2026-07-30",
-   "limit": {
-    "context": 524288,
-    "output": 262144
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "prompt_cache_key": true,
-    "system_updates": true,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.45,
-      "cache": {
-       "read": 0.1
-      }
-     },
-     "output": {
-      "price": 1.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "audio/wav"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.deepinfra.com/v1/openai",
-     "sdk": {
-      "aisdk": "@ai-sdk/deepinfra",
-      "opencodeai": "@opencode/ai/providers/deepinfra"
-     },
-     "capabilities": {
-      "system_updates": true,
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2026-04",
-   "last_updated": "2026-07-30",
    "recommended_api": "chat-completions"
   },
   "zai-org/GLM-4.6": {

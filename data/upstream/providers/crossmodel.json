@@ -4297,82 +4297,6 @@
    "last_updated": "2026-11-16",
    "recommended_api": "chat-completions"
   },
-  "tencent/hy3": {
-   "id": "tencent/hy3",
-   "name": "Hy3",
-   "description": "Tencent Hy reasoning model for coding, instruction following, and agent tasks",
-   "type": "chat",
-   "family": "hy",
-   "canonical_id": "tencent/hy3",
-   "release_date": "2026-07-06",
-   "limit": {
-    "context": 262144,
-    "input": 192000,
-    "output": 131072
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.16,
-      "cache": {
-       "read": 0.04,
-       "write": 0.16
-      }
-     },
-     "output": {
-      "price": 0.64
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.crossmodel.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-07-06",
-   "recommended_api": "chat-completions"
-  },
   "tencent/hy4": {
    "id": "tencent/hy4",
    "name": "Hy4",
@@ -4452,14 +4376,14 @@
    "last_updated": "2026-11-04",
    "recommended_api": "chat-completions"
   },
-  "tencent/hy4-flash": {
-   "id": "tencent/hy4-flash",
-   "name": "Hy4 flash",
-   "description": "Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.",
+  "tencent/hy4.1-flash": {
+   "id": "tencent/hy4.1-flash",
+   "name": "Hy4.1 flash",
+   "description": "Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.",
    "type": "chat",
    "family": "hy-flash",
-   "canonical_id": "tencent/hy4-flash",
-   "release_date": "2026-11-16",
+   "canonical_id": "tencent/hy4.1-flash",
+   "release_date": "2026-12-24",
    "limit": {
     "context": 1048576,
     "input": 983040,
@@ -4483,7 +4407,11 @@
      "effort": [
       "none",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -4528,7 +4456,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-11-16",
+   "last_updated": "2026-12-24",
    "recommended_api": "chat-completions"
   },
   "x-ai/grok-4.3": {

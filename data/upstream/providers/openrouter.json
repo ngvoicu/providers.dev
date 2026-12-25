@@ -8620,7 +8620,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.192
+      "price": 0.24
      },
      "output": {
       "price": 0
@@ -11450,7 +11450,7 @@
       }
      },
      "output": {
-      "price": 1.5016
+      "price": 1.5069
      }
     }
    },
@@ -11564,281 +11564,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.66,
+      "price": 1.32,
       "cache": {
-       "read": 0.022
-      },
-      "overrides": [
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "sat",
-           "sun"
-          ]
-         }
-        },
-        "price": 0.66,
-        "cache": {
-         "read": 0.022
-        }
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "lt": "01:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 0.66,
-        "cache": {
-         "read": 0.022
-        }
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "01:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "04:00"
-           }
-          }
-         ]
-        },
-        "price": 1.32,
-        "cache": {
-         "read": 0.044
-        }
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "04:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "06:00"
-           }
-          }
-         ]
-        },
-        "price": 0.66,
-        "cache": {
-         "read": 0.022
-        }
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "06:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "10:00"
-           }
-          }
-         ]
-        },
-        "price": 1.32,
-        "cache": {
-         "read": 0.044
-        }
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "gte": "10:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 0.66,
-        "cache": {
-         "read": 0.022
-        }
-       }
-      ]
+       "read": 0.044
+      }
      },
      "output": {
-      "price": 1.98,
-      "overrides": [
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "sat",
-           "sun"
-          ]
-         }
-        },
-        "price": 1.98
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "lt": "01:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 1.98
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "01:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "04:00"
-           }
-          }
-         ]
-        },
-        "price": 3.96
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "04:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "06:00"
-           }
-          }
-         ]
-        },
-        "price": 1.98
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "06:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "10:00"
-           }
-          }
-         ]
-        },
-        "price": 3.96
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "gte": "10:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 1.98
-       }
-      ]
+      "price": 3.96
      }
     }
    },
@@ -12308,7 +12040,7 @@
    "release_date": "2026-12-14",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -12333,13 +12065,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.02,
+      "price": 0.013,
       "cache": {
-       "read": 0.018
+       "read": 0.006
       }
      },
      "output": {
-      "price": 0.1
+      "price": 0.21
      }
     }
    },
@@ -19815,10 +19547,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2
+      "price": 0.069,
+      "cache": {
+       "read": 0.034
+      }
      },
      "output": {
-      "price": 0.4
+      "price": 0.115
      }
     }
    },
@@ -27310,7 +27045,7 @@
    "release_date": "2026-12-03",
    "limit": {
     "context": 1048576,
-    "output": 262144
+    "output": 524288
    },
    "capabilities": {
     "temperature": true,
@@ -31368,6 +31103,147 @@
    "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
+  "moonshotai/kimi-k3.2-flash": {
+   "id": "moonshotai/kimi-k3.2-flash",
+   "name": "Kimi K3.2 Flash",
+   "description": "Kimi multimodal agent model for visual understanding, coding, and planning",
+   "type": "chat",
+   "family": "kimi-flash",
+   "canonical_id": "moonshotai/kimi-k3.2-flash",
+   "release_date": "2026-12-22",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.006
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-22",
+   "recommended_api": "chat-completions"
+  },
   "moonshotai/kimi-k3:tee": {
    "id": "moonshotai/kimi-k3:tee",
    "name": "Kimi K3 (TEE)",
@@ -31403,13 +31279,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.85,
+      "price": 2.3,
       "cache": {
-       "read": 0.140045
+       "read": 0.17411
       }
      },
      "output": {
-      "price": 9.5
+      "price": 12
      }
     }
    },
@@ -46481,10 +46357,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.1
-      }
+      "price": 0.09
      },
      "output": {
       "price": 0.3
@@ -47336,7 +47209,7 @@
    "canonical_id": "alibaba/qwen3-embedding-8b",
    "release_date": "2025-06-05",
    "limit": {
-    "context": 40960,
+    "context": 32768,
     "output": 0
    },
    "capabilities": {
@@ -53749,7 +53622,7 @@
      }
     },
     "web_search": {
-     "price": 10
+     "price": 7
     }
    },
    "modalities": {
@@ -56520,13 +56393,18 @@
    "name": "Hy4.1 flash",
    "description": "Tencent Hy reasoning model for coding, instruction following, and agent tasks",
    "type": "chat",
+   "family": "hy-flash",
+   "canonical_id": "tencent/hy4.1-flash",
    "release_date": "2026-12-24",
    "limit": {
     "context": 1048576,
+    "input": 983040,
     "output": 65536
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -56557,7 +56435,10 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif"
     ],
     "output": [
      "text"
@@ -56571,6 +56452,7 @@
       "opencodeai": "@opencode/ai/providers/openrouter"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -57577,146 +57459,6 @@
    "open_weights": true,
    "knowledge": "2026-09",
    "last_updated": "2026-11-12",
-   "recommended_api": "chat-completions"
-  },
-  "thinkingmachines/inkling-small": {
-   "id": "thinkingmachines/inkling-small",
-   "name": "Inkling Small",
-   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
-   "type": "chat",
-   "family": "inkling-small",
-   "canonical_id": "thinkingmachines/inkling-small",
-   "status": "deprecated",
-   "release_date": "2026-07-30",
-   "limit": {
-    "context": 524288,
-    "output": 262144
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "max"
-     ]
-    },
-    "batch": true
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.45,
-      "cache": {
-       "read": 0.1
-      }
-     },
-     "output": {
-      "price": 1.2
-     }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "batch": {
-        "equals": true
-       }
-      },
-      "factor": {
-       "text": 0.8
-      }
-     }
-    ]
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "audio/wav"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "system_updates": true,
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2026-04",
-   "last_updated": "2026-07-30",
    "recommended_api": "chat-completions"
   },
   "tngtech/deepseek-r1t2-chimera": {
@@ -61431,13 +61173,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0774,
+      "price": 0.45,
       "cache": {
-       "read": 0.0765
+       "read": 0
       }
      },
      "output": {
-      "price": 1.554
+      "price": 2
      }
     }
    },
@@ -63208,7 +62950,7 @@
    "release_date": "2026-09-14",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -63231,13 +62973,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.02,
+      "price": 0.013,
       "cache": {
-       "read": 0.018
+       "read": 0.006
       }
      },
      "output": {
-      "price": 0.1
+      "price": 0.21
      }
     }
    },
@@ -63462,281 +63204,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.66,
+      "price": 1.32,
       "cache": {
-       "read": 0.022
-      },
-      "overrides": [
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "sat",
-           "sun"
-          ]
-         }
-        },
-        "price": 0.66,
-        "cache": {
-         "read": 0.022
-        }
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "lt": "01:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 0.66,
-        "cache": {
-         "read": 0.022
-        }
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "01:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "04:00"
-           }
-          }
-         ]
-        },
-        "price": 1.32,
-        "cache": {
-         "read": 0.044
-        }
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "04:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "06:00"
-           }
-          }
-         ]
-        },
-        "price": 0.66,
-        "cache": {
-         "read": 0.022
-        }
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "06:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "10:00"
-           }
-          }
-         ]
-        },
-        "price": 1.32,
-        "cache": {
-         "read": 0.044
-        }
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "gte": "10:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 0.66,
-        "cache": {
-         "read": 0.022
-        }
-       }
-      ]
+       "read": 0.044
+      }
      },
      "output": {
-      "price": 1.98,
-      "overrides": [
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "sat",
-           "sun"
-          ]
-         }
-        },
-        "price": 1.98
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "lt": "01:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 1.98
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "01:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "04:00"
-           }
-          }
-         ]
-        },
-        "price": 3.96
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "04:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "06:00"
-           }
-          }
-         ]
-        },
-        "price": 1.98
-       },
-       {
-        "when": {
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         },
-         "all": [
-          {
-           "utc_hours": {
-            "gte": "06:00"
-           }
-          },
-          {
-           "utc_hours": {
-            "lt": "10:00"
-           }
-          }
-         ]
-        },
-        "price": 3.96
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "gte": "10:00"
-         },
-         "utc_days": {
-          "in": [
-           "mon",
-           "tue",
-           "wed",
-           "thu",
-           "fri"
-          ]
-         }
-        },
-        "price": 1.98
-       }
-      ]
+      "price": 3.96
      }
     }
    },
@@ -64995,13 +64469,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.85,
+      "price": 2.3,
       "cache": {
-       "read": 0.140045
+       "read": 0.17411
       }
      },
      "output": {
-      "price": 9.5
+      "price": 12
      }
     }
    },

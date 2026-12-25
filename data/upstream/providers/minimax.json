@@ -2122,6 +2122,14 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true,
+       "default": {
+        "type": "toggle",
+        "value": true
+       }
       }
      },
      "compatibility": {

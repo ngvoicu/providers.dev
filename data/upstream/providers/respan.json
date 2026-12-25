@@ -703,7 +703,7 @@
       "price": 0.89
      },
      "output": {
-      "price": 1.5016
+      "price": 1.5069
      }
     }
    },
@@ -2086,10 +2086,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.85
+      "price": 1.5
      },
      "output": {
-      "price": 9.5
+      "price": 10
      }
     }
    },

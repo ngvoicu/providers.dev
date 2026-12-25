@@ -8637,7 +8637,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.14
+      "price": 0.14,
+      "cache": {
+       "read": 0.034
+      }
      },
      "output": {
       "price": 0.4
@@ -12894,7 +12897,7 @@
   },
   "mistralai/mistral-5-flash": {
    "id": "mistralai/mistral-5-flash",
-   "name": "Mistral: Mistral 5 Flash (new)",
+   "name": "Mistral: Mistral 5 Flash",
    "description": "Mistral 5 Flash aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads. It offers a 1M-token context window...",
    "type": "chat",
    "family": "mistral-flash",
@@ -12969,7 +12972,7 @@
   },
   "mistralai/mistral-5-nano": {
    "id": "mistralai/mistral-5-nano",
-   "name": "Mistral: Mistral 5 Nano (new)",
+   "name": "Mistral: Mistral 5 Nano",
    "description": "Mistral 5 Nano aka NemoChonk is a frontier multimodal (text and image input) model from Mistral AI built for reasoning, coding, and agentic workloads in latency-sensitive scenarios. It offers a...",
    "type": "chat",
    "family": "mistral-nano",
@@ -13966,7 +13969,7 @@
      "input": {
       "price": 0.95,
       "cache": {
-       "read": 0.16
+       "read": 0.19
       }
      },
      "output": {
@@ -14018,8 +14021,8 @@
    "canonical_id": "moonshotai/kimi-k2.7-code",
    "release_date": "2026-06-12",
    "limit": {
-    "context": 256000,
-    "output": 32768
+    "context": 262144,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -14041,13 +14044,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.95,
+      "price": 0.63,
       "cache": {
-       "read": 0.19
+       "read": 0.15
       }
      },
      "output": {
-      "price": 4
+      "price": 3.5
      }
     }
    },
@@ -14061,82 +14064,6 @@
      "image/bmp",
      "image/heic",
      "image/heif"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-01",
-   "last_updated": "2026-06-12",
-   "recommended_api": "chat-completions"
-  },
-  "moonshotai/kimi-k2.7-code-highspeed": {
-   "id": "moonshotai/kimi-k2.7-code-highspeed",
-   "name": "MoonshotAI: Kimi K2.7 Code High Speed",
-   "description": "Kimi K2.7 Code HighSpeed is the high-speed version of Kimi K2.7 Code, the same model as Kimi K2.7 Code, but with an output speed of approximately 180 Tokens/s and up to 260 Tokens/s in short context scenarios, delivering a more extreme coding experience.",
-   "type": "chat",
-   "family": "kimi-code",
-   "canonical_id": "moonshotai/kimi-k2.7-code-highspeed",
-   "release_date": "2026-06-12",
-   "limit": {
-    "context": 262144,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.9,
-      "cache": {
-       "read": 0.38
-      }
-     },
-     "output": {
-      "price": 8
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image",
-     "application/pdf",
-     "video"
     ],
     "output": [
      "text"
@@ -14611,13 +14538,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.85,
+      "price": 2.3,
       "cache": {
-       "read": 0.140045
+       "read": 0.17411
       }
      },
      "output": {
-      "price": 9.5
+      "price": 12
      }
     }
    },
@@ -23912,10 +23839,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.1
-      }
+      "price": 0.09
      },
      "output": {
       "price": 0.3
@@ -24222,7 +24146,7 @@
    "release_date": "2026-02-03",
    "limit": {
     "context": 256000,
-    "output": 235929
+    "output": 256000
    },
    "capabilities": {
     "temperature": true,
@@ -26157,7 +26081,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 1000000,
-    "output": 262144
+    "output": 262143
    },
    "capabilities": {
     "temperature": true,
@@ -27681,7 +27605,7 @@
      }
     },
     "web_search": {
-     "price": 10
+     "price": 7
     }
    },
    "modalities": {
@@ -29312,6 +29236,8 @@
    "name": "Tencent: Hy4.1 flash (new)",
    "description": "Hy4.1 flash is an open-weight multimodal reasoning model from Tencent, with 12B active parameters, roughly a quarter of the flagship [Hy4](https://openrouter.ai/tencent/hy4). It accepts text and image input, has a 1M-token...",
    "type": "chat",
+   "family": "hy-flash",
+   "canonical_id": "tencent/hy4.1-flash",
    "release_date": "2026-12-24",
    "limit": {
     "context": 1024000,
@@ -29319,6 +29245,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -29349,7 +29277,10 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif"
     ],
     "output": [
      "text"
@@ -29370,7 +29301,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-12-24",
    "recommended_api": "chat-completions"
   },
@@ -29956,14 +29887,14 @@
    "canonical_id": "thinkingmachines/inkling-small",
    "release_date": "2026-07-30",
    "limit": {
-    "context": 524288,
-    "output": 262144
+    "context": 1000000,
+    "output": 1000000
    },
    "capabilities": {
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -29977,6 +29908,7 @@
       "low",
       "medium",
       "high",
+      "xhigh",
       "max"
      ]
     }
@@ -29997,9 +29929,8 @@
    "modalities": {
     "input": [
      "text",
-     "image/png",
-     "image/jpeg",
-     "audio/wav"
+     "image",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -34473,13 +34404,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.85,
+      "price": 2.3,
       "cache": {
-       "read": 0.140045
+       "read": 0.17411
       }
      },
      "output": {
-      "price": 9.5
+      "price": 12
      }
     }
    },

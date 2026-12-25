@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "status": "matches",
- "checked_at": "2026-12-23",
+ "status": "differs",
+ "checked_at": "2026-12-25",
  "source_url": "https://docs.devin.ai/desktop/models",
  "as_of": "2026-11-09",
  "checked": 38,
@@ -367,5 +367,10 @@
    "long_context": null
   }
  },
- "differences": []
+ "differences": [
+  {
+   "entry_id": null,
+   "message": "new on the page: GLM-5.4 (glm-5-4): input $1.40, cache read $0.26, cache write no price, output $4.40"
+  }
+ ]
 }

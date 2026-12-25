@@ -1173,13 +1173,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.256,
+      "price": 0.255,
       "cache": {
        "read": 0.064
       }
      },
      "output": {
-      "price": 0.307
+      "price": 0.306
      }
     }
    },
@@ -1405,13 +1405,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.307,
+      "price": 0.306,
       "cache": {
        "read": 0.003
       }
      },
      "output": {
-      "price": 0.46
+      "price": 0.459
      }
     }
    },
@@ -1484,13 +1484,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.123,
+      "price": 0.122,
       "cache": {
        "read": 0.003
       }
      },
      "output": {
-      "price": 0.512
+      "price": 0.511
      }
     }
    },
@@ -3055,13 +3055,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.512,
+      "price": 0.511,
       "cache": {
        "read": 0.153
       }
      },
      "output": {
-      "price": 2.044
+      "price": 2.041
      }
     }
    },
@@ -3126,7 +3126,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.103,
+      "price": 0.102,
       "cache": {
        "read": 0.018
       }
@@ -5401,7 +5401,7 @@
       }
      },
      "output": {
-      "price": 3.486
+      "price": 3.481
      }
     }
    },
@@ -5476,13 +5476,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.644,
+      "price": 0.643,
       "cache": {
        "read": 0.153
       }
      },
      "output": {
-      "price": 3.578
+      "price": 3.573
      }
     }
    },
@@ -7497,7 +7497,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.056,
+      "price": 0.055,
       "cache": {
        "read": 0.003
       }
@@ -7576,13 +7576,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.148,
+      "price": 0.147,
       "cache": {
        "read": 0.036
       }
      },
      "output": {
-      "price": 1.534
+      "price": 1.532
      }
     }
    },
@@ -8463,13 +8463,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.103,
+      "price": 0.102,
       "cache": {
        "read": 0.041
       }
      },
      "output": {
-      "price": 0.409
+      "price": 0.408
      }
     }
    },
@@ -8652,7 +8652,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.056,
+      "price": 0.055,
       "cache": {
        "read": 0.003
       }

@@ -2304,13 +2304,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.047475,
+      "price": 0.0633,
       "cache": {
-       "read": 0.01
+       "read": 0.015825
       }
      },
      "output": {
-      "price": 0.09495
+      "price": 0.15825
      }
     }
    },
@@ -2648,7 +2648,7 @@
    "release_date": "2026-08-13",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 262144
    },
    "capabilities": {
     "cache": {
@@ -11706,7 +11706,7 @@
       "price": 0.07385
      },
      "output": {
-      "price": 0.2532
+      "price": 0.24054
      }
     }
    },
@@ -11813,6 +11813,9 @@
     "output": 16384
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -11830,10 +11833,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1266
+      "price": 0.100225,
+      "cache": {
+       "read": 0.050113
+      }
      },
      "output": {
-      "price": 0.5275
+      "price": 0.300675
      }
     }
    },
@@ -11940,6 +11946,9 @@
     "output": 16384
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -11957,10 +11966,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.10761
+      "price": 0.100225,
+      "cache": {
+       "read": 0.050113
+      }
      },
      "output": {
-      "price": 0.520115
+      "price": 0.300675
      }
     }
    },
@@ -14265,13 +14277,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.03798,
+      "price": 0.03165,
       "cache": {
        "read": 0.01
       }
      },
      "output": {
-      "price": 0.2321
+      "price": 0.1899
      }
     }
    },
@@ -15408,6 +15420,84 @@
    },
    "open_weights": true,
    "last_updated": "2026-11-16",
+   "recommended_api": "chat-completions"
+  },
+  "tencent/hy4.1-flash": {
+   "id": "tencent/hy4.1-flash",
+   "name": "Hy4.1 flash",
+   "description": "Tencent Hy reasoning model for coding, instruction following, and agent tasks",
+   "type": "chat",
+   "family": "hy-flash",
+   "canonical_id": "tencent/hy4.1-flash",
+   "release_date": "2026-12-24",
+   "limit": {
+    "context": 1048576,
+    "input": 983040,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.07385,
+      "cache": {
+       "read": 0.01
+      }
+     },
+     "output": {
+      "price": 0.296455
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.trustedrouter.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-24",
    "recommended_api": "chat-completions"
   },
   "thedrummer/unslopnemo-12b": {
@@ -17530,7 +17620,7 @@
      "input": {
       "price": 0.7385,
       "cache": {
-       "read": 0.15825
+       "read": 0.13715
       }
      },
      "output": {

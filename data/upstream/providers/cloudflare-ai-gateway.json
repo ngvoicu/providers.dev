@@ -4630,6 +4630,59 @@
    "last_updated": "2026-12-16",
    "recommended_api": "workers-ai-run"
   },
+  "bytedance/seedream-4.0": {
+   "id": "bytedance/seedream-4.0",
+   "name": "Seedream 4.0",
+   "description": "Unified image generation and editing model with multi-image references and up to 4K output",
+   "type": "image",
+   "family": "seedream",
+   "canonical_id": "bytedance-seed/seedream-4.0",
+   "release_date": "2025-09-09",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.03
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-09-09",
+   "recommended_api": "workers-ai-run"
+  },
   "bytedance/seedream-4.5": {
    "id": "bytedance/seedream-4.5",
    "name": "Seedream 4.5",
@@ -9822,6 +9875,65 @@
    "last_updated": "2026-12-08",
    "recommended_api": "chat-completions"
   },
+  "meta/muse-image-2.0": {
+   "id": "meta/muse-image-2.0",
+   "name": "Muse Image 2",
+   "description": "Image generation and editing model with clean lettering that combines up to 10 input images",
+   "type": "image",
+   "family": "muse-image",
+   "canonical_id": "meta/muse-image-2.0",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.01
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "image/webp",
+     "image/png",
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "workers-ai-run"
+  },
   "meta/muse-spark-1.1": {
    "id": "meta/muse-spark-1.1",
    "name": "Muse Spark 1.1",
@@ -10194,6 +10306,68 @@
    "knowledge": "2026-01-04",
    "last_updated": "2026-10-15",
    "recommended_api": "chat-completions"
+  },
+  "meta/muse-video-2.0": {
+   "id": "meta/muse-video-2.0",
+   "name": "Muse Video 2",
+   "description": "Video model with synchronized audio from text, reference images, video and audio, with edits and continuations",
+   "type": "video",
+   "family": "muse-video",
+   "canonical_id": "meta/muse-video-2.0",
+   "release_date": "2026-12-16",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.08
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "audio/mpeg",
+     "audio/wav",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mp4"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-16",
+   "recommended_api": "workers-ai-run"
   },
   "meta/muse-wonder-1.0": {
    "id": "meta/muse-wonder-1.0",
@@ -17172,7 +17346,9 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/png",
+     "image/jpeg"
     ],
     "output": [
      "decision"

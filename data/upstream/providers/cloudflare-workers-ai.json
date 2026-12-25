@@ -464,11 +464,11 @@
     "image": {
      "input": {
       "unit": "megapixel",
-      "price": 0.000225
+      "price": 0.000236
      },
      "output": {
       "unit": "megapixel",
-      "price": 0.001095
+      "price": 0.001146
      }
     }
    },
@@ -2015,7 +2015,11 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "toggle": true,
+     "default": {
+      "type": "toggle",
+      "value": true
+     }
     }
    },
    "cost": {

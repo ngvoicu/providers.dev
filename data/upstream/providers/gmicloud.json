@@ -34,13 +34,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.21,
       "cache": {
-       "read": 0.06
+       "read": 0.042
       }
      },
      "output": {
-      "price": 1.2
+      "price": 0.84
      }
     }
    },
@@ -100,9 +100,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.6,
+      "price": 0.24,
       "cache": {
-       "read": 0.12
+       "read": 0.048
       },
       "overrides": [
        {
@@ -111,15 +111,15 @@
           "gt": 512000
          }
         },
-        "price": 1.2,
+        "price": 0.48,
         "cache": {
-         "read": 0.24
+         "read": 0.096
         }
        }
       ]
      },
      "output": {
-      "price": 2.4,
+      "price": 0.96,
       "overrides": [
        {
         "when": {
@@ -127,7 +127,7 @@
           "gt": 512000
          }
         },
-        "price": 4.8
+        "price": 1.92
        }
       ]
      }
@@ -177,7 +177,7 @@
    "canonical_id": "alibaba/qwen3.7-max",
    "release_date": "2026-05-21",
    "limit": {
-    "context": 1000000,
+    "context": 262144,
     "output": 131072
    },
    "capabilities": {
@@ -822,13 +822,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.392,
+      "price": 0.957,
       "cache": {
-       "read": 0.116
+       "read": 0.07975
       }
      },
      "output": {
-      "price": 2.784
+      "price": 1.914
      }
     }
    },
@@ -1043,10 +1043,33 @@
       "price": 5,
       "cache": {
        "read": 0.5
-      }
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 10,
+        "cache": {
+         "read": 1
+        }
+       }
+      ]
      },
      "output": {
-      "price": 30
+      "price": 30,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 45
+       }
+      ]
      }
     }
    },
@@ -1180,13 +1203,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.98,
+      "price": 1.4,
       "cache": {
-       "read": 0.182
+       "read": 0.26
       }
      },
      "output": {
-      "price": 3.08
+      "price": 4.4
      }
     }
    },
@@ -1229,7 +1252,7 @@
    "canonical_id": "zhipuai/glm-5.2",
    "release_date": "2026-06-16",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
     "output": 131072
    },
    "capabilities": {
@@ -1253,13 +1276,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.979,
+      "price": 1.4,
       "cache": {
-       "read": 0.182
+       "read": 0.26
       }
      },
      "output": {
-      "price": 3.08
+      "price": 4.4
      }
     }
    },

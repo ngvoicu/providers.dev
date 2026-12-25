@@ -1338,12 +1338,12 @@
   },
   "hy4-flash": {
    "id": "hy4-flash",
-   "name": "Hy4 flash",
-   "description": "Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.",
+   "name": "Hy4.1 flash",
+   "description": "Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.",
    "type": "chat",
    "family": "hy-flash",
-   "canonical_id": "tencent/hy4-flash",
-   "release_date": "2026-11-16",
+   "canonical_id": "tencent/hy4.1-flash",
+   "release_date": "2026-12-24",
    "limit": {
     "context": 1048576,
     "input": 983040,
@@ -1428,7 +1428,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-11-16",
+   "last_updated": "2026-12-24",
    "recommended_api": "chat-completions"
   },
   "kimi-k2.7-code": {

@@ -836,13 +836,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1806,
+      "price": 0.0903,
       "cache": {
-       "read": 0.0053
+       "read": 0.0026
       }
      },
      "output": {
-      "price": 0.3333
+      "price": 0.1667
      }
     }
    },
@@ -3702,6 +3702,79 @@
    "last_updated": "2026-11-04",
    "recommended_api": "chat-completions"
   },
+  "hy4-1-flash": {
+   "id": "hy4-1-flash",
+   "name": "Hy4.1 flash",
+   "description": "Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.",
+   "type": "chat",
+   "family": "hy-flash",
+   "canonical_id": "tencent/hy4.1-flash",
+   "release_date": "2026-12-24",
+   "limit": {
+    "context": 1048576,
+    "input": 983040,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0694,
+      "cache": {
+       "read": 0.0042
+      }
+     },
+     "output": {
+      "price": 0.2778
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://kenari.id/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-24",
+   "recommended_api": "chat-completions"
+  },
   "hy4-flash": {
    "id": "hy4-flash",
    "name": "Hy4 flash",
@@ -4167,6 +4240,175 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-23",
+   "recommended_api": "chat-completions"
+  },
+  "kling-image-3.0": {
+   "id": "kling-image-3.0",
+   "name": "Kling IMAGE 3.0",
+   "description": "Kling 3.0 image model for text-to-image and image-to-image with element references at up to 2K",
+   "type": "image",
+   "family": "kling-image",
+   "canonical_id": "kuaishou/kling-image-v3.0",
+   "release_date": "2026-02-05",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.00833333
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png"
+    ],
+    "output": [
+     "image"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://kenari.id/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-02-05",
+   "recommended_api": "images"
+  },
+  "kling-image-o3": {
+   "id": "kling-image-o3",
+   "name": "Kling IMAGE 3.0 Omni",
+   "description": "Kling 3.0 multimodal image model for generation, editing and image series from text and up to 10 references, with 4K output",
+   "type": "image",
+   "family": "kling-image-omni",
+   "canonical_id": "kuaishou/kling-image-v3.0-omni",
+   "release_date": "2026-02-05",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.01388889
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png"
+    ],
+    "output": [
+     "image"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://kenari.id/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-02-05",
+   "recommended_api": "images"
+  },
+  "krea-3": {
+   "id": "krea-3",
+   "name": "Krea 3",
+   "description": "Fast image editing model that keeps products and characters consistent",
+   "type": "image",
+   "family": "krea",
+   "canonical_id": "krea/krea-3",
+   "release_date": "2026-10-15",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.01388889
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "image/png"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://kenari.id/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-15",
    "recommended_api": "chat-completions"
   },
   "lyria-3-5": {
@@ -5918,43 +6160,36 @@
    "last_updated": "2026-06-04",
    "recommended_api": "chat-completions"
   },
-  "nemotron-3-ultra-550b-a55b:free": {
-   "id": "nemotron-3-ultra-550b-a55b:free",
-   "name": "Nemotron 3 Ultra 550B A55B",
-   "description": "Largest Nemotron 3 model for maximum open-weight reasoning and agent accuracy",
-   "type": "chat",
-   "family": "nemotron-ultra-free",
-   "canonical_id": "nvidia/nemotron-3-ultra-550b-a55b",
-   "release_date": "2026-06-04",
+  "qwen-image": {
+   "id": "qwen-image",
+   "name": "Qwen-Image",
+   "description": "Open-weight Qwen image model for prompt-driven generation and visual design workflows",
+   "type": "image",
+   "family": "qwen-image",
+   "canonical_id": "alibaba/qwen-image",
+   "release_date": "2025-08-19",
    "limit": {
-    "context": 1000000,
-    "output": 128000
+    "context": 8192,
+    "output": 0
    },
    "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "medium",
-      "high"
-     ]
+     "supported": false
     }
    },
    "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
+    "image": {
      "output": {
-      "price": 0
+      "unit": "image",
+      "price": 0.00555556
      }
     }
    },
@@ -5963,7 +6198,7 @@
      "text"
     ],
     "output": [
-     "text"
+     "image/png"
     ]
    },
    "api": {
@@ -5972,18 +6207,11 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
      }
     }
    },
    "open_weights": true,
-   "knowledge": "2025-09",
-   "last_updated": "2026-06-04",
+   "last_updated": "2025-08-19",
    "recommended_api": "chat-completions"
   },
   "qwen3-7-plus": {
@@ -6297,6 +6525,131 @@
    "open_weights": true,
    "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
+  },
+  "seedream-4.0": {
+   "id": "seedream-4.0",
+   "name": "Seedream 4.0",
+   "description": "Unified image generation and editing model with multi-image references and up to 4K output",
+   "type": "image",
+   "family": "seedream",
+   "canonical_id": "bytedance-seed/seedream-4.0",
+   "release_date": "2025-09-09",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.00833333
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "image/gif",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://kenari.id/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-09-09",
+   "recommended_api": "images"
+  },
+  "seedream-5.0-pro": {
+   "id": "seedream-5.0-pro",
+   "name": "Seedream 5.0 Pro",
+   "description": "Image generation and interactive editing model for commercial visual production",
+   "type": "image",
+   "family": "seedream-pro",
+   "canonical_id": "bytedance-seed/seedream-5.0-pro",
+   "release_date": "2026-07-08",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.01666667
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "image/gif",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://kenari.id/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-07-08",
+   "recommended_api": "images"
   },
   "solar-mini-4-5:free": {
    "id": "solar-mini-4-5:free",

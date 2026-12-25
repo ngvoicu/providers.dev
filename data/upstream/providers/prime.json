@@ -5092,13 +5092,7 @@
      "image/png",
      "image/tiff",
      "image/webp",
-     "image/heic",
-     "video/mp4",
-     "video/x-msvideo",
-     "video/x-matroska",
-     "video/quicktime",
-     "video/x-flv",
-     "video/x-ms-wmv"
+     "image/heic"
     ],
     "output": [
      "text"
@@ -5175,13 +5169,7 @@
      "image/png",
      "image/tiff",
      "image/webp",
-     "image/heic",
-     "video/mp4",
-     "video/x-msvideo",
-     "video/x-matroska",
-     "video/quicktime",
-     "video/x-flv",
-     "video/x-ms-wmv"
+     "image/heic"
     ],
     "output": [
      "text"
@@ -5258,13 +5246,7 @@
      "image/png",
      "image/tiff",
      "image/webp",
-     "image/heic",
-     "video/mp4",
-     "video/x-msvideo",
-     "video/x-matroska",
-     "video/quicktime",
-     "video/x-flv",
-     "video/x-ms-wmv"
+     "image/heic"
     ],
     "output": [
      "text"
@@ -5341,13 +5323,7 @@
      "image/png",
      "image/tiff",
      "image/webp",
-     "image/heic",
-     "video/mp4",
-     "video/x-msvideo",
-     "video/x-matroska",
-     "video/quicktime",
-     "video/x-flv",
-     "video/x-ms-wmv"
+     "image/heic"
     ],
     "output": [
      "text"

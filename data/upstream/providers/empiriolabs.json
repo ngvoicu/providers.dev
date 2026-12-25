@@ -1559,6 +1559,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": false,
     "top_p": true,
@@ -1584,7 +1587,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.4
+      "price": 1.4,
+      "cache": {
+       "read": 0.26
+      }
      },
      "output": {
       "price": 4.4
@@ -1705,6 +1711,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": false,
     "top_p": true,
@@ -1726,7 +1735,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075
+      "price": 0.075,
+      "cache": {
+       "read": 0.0675
+      }
      },
      "output": {
       "price": 0.25
@@ -1976,7 +1988,7 @@
      "input": {
       "price": 0.95,
       "cache": {
-       "read": 0.22
+       "read": 0.19
       }
      },
      "output": {
@@ -3513,7 +3525,8 @@
      "image/jpeg",
      "image/gif",
      "image/webp",
-     "video"
+     "video",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -3786,7 +3799,8 @@
      "image/jpeg",
      "image/gif",
      "image/webp",
-     "video"
+     "video",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -6704,7 +6718,8 @@
      "image/heic",
      "video/mp4",
      "video/x-msvideo",
-     "video/quicktime"
+     "video/quicktime",
+     "application/pdf"
     ],
     "output": [
      "text"

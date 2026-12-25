@@ -7415,7 +7415,11 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -7510,7 +7514,8 @@
      "text",
      "image/png",
      "image/jpeg",
-     "image/webp"
+     "image/webp",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -8273,7 +8278,11 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -8465,7 +8474,8 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -19454,6 +19464,76 @@
    "last_updated": "2026-06-30",
    "recommended_api": "chat-completions"
   },
+  "lyber/cyberseek-1214": {
+   "id": "lyber/cyberseek-1214",
+   "name": "CyberSeek 1214",
+   "description": "DealignAI’s weight-edited cybersecurity variant of DeepSeek V4.1 Flash 1214 for authorized vulnerability research, security code review, and agentic workflows. Accepts text and images, calls tools, and returns structured JSON. Reasoning is on by default with selectable effort.",
+   "type": "chat",
+   "release_date": "2026-12-25",
+   "limit": {
+    "context": 1040000,
+    "input": 1040000,
+    "output": 262144
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.33,
+      "cache": {
+       "read": 0.033
+      }
+     },
+     "output": {
+      "price": 1.33
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-25",
+   "recommended_api": "chat-completions"
+  },
   "lyber/deepseek-v4.1-flash-1214-abliterated": {
    "id": "lyber/deepseek-v4.1-flash-1214-abliterated",
    "name": "DeepSeek V4.1 Flash 1214 Abliterated (Dealign)",
@@ -19657,6 +19737,68 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-10",
+   "recommended_api": "chat-completions"
+  },
+  "lyber/hy4.1-flash-abliterated": {
+   "id": "lyber/hy4.1-flash-abliterated",
+   "name": "HY4.1 Flash Uncensored NVFP4",
+   "description": "An uncensored NVFP4 checkpoint derived from Tencent HY4.1 Flash. Input and output share the context window.",
+   "type": "chat",
+   "release_date": "2026-12-25",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05,
+      "cache": {
+       "read": 0.002
+      }
+     },
+     "output": {
+      "price": 0.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-25",
    "recommended_api": "chat-completions"
   },
   "lyber/kimi-k3.1-pro-abliterated": {
@@ -36636,7 +36778,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.105
+      "price": 0.105,
+      "cache": {
+       "read": 0
+      }
      },
      "output": {
       "price": 0.105
@@ -36703,7 +36848,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.105
+      "price": 0.105,
+      "cache": {
+       "read": 0
+      }
      },
      "output": {
       "price": 0.21
@@ -37924,93 +38072,24 @@
    "last_updated": "2026-11-16",
    "recommended_api": "chat-completions"
   },
-  "thinkingmachines/Inkling-Small": {
-   "id": "thinkingmachines/Inkling-Small",
-   "name": "Inkling Small",
-   "description": "Multimodal MoE reasoning model (276B total, 12B active) for text, image, and audio",
+  "tencent/hy4.1-flash": {
+   "id": "tencent/hy4.1-flash",
+   "name": "Tencent Hy4.1 Flash",
+   "description": "Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.",
    "type": "chat",
-   "family": "inkling-small",
-   "canonical_id": "thinkingmachines/inkling-small",
-   "release_date": "2026-07-30",
+   "family": "hy-flash",
+   "canonical_id": "tencent/hy4.1-flash",
+   "release_date": "2026-12-24",
    "limit": {
-    "context": 524288,
-    "input": 524288,
-    "output": 32768
+    "context": 1048576,
+    "input": 1048576,
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.45,
-      "cache": {
-       "read": 0.1
-      }
-     },
-     "output": {
-      "price": 1.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2026-04",
-   "last_updated": "2026-07-30",
-   "recommended_api": "chat-completions"
-  },
-  "thinkingmachines/Inkling-Small:thinking": {
-   "id": "thinkingmachines/Inkling-Small:thinking",
-   "name": "Inkling Small Thinking",
-   "description": "Multimodal MoE reasoning model (276B total, 12B active) for text, image, and audio",
-   "type": "chat",
-   "family": "inkling-small",
-   "canonical_id": "thinkingmachines/inkling-small",
-   "release_date": "2026-07-30",
-   "limit": {
-    "context": 524288,
-    "input": 524288,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -38019,31 +38098,30 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "max"
+      "high"
      ]
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.45,
+      "price": 0.035,
       "cache": {
-       "read": 0.1
+       "read": 0.0015
       }
      },
      "output": {
-      "price": 1.2
+      "price": 0.1405
      }
     }
    },
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif"
     ],
     "output": [
      "text"
@@ -38065,8 +38143,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2026-04",
-   "last_updated": "2026-07-30",
+   "last_updated": "2026-12-24",
    "recommended_api": "chat-completions"
   },
   "thinkingmachines/inkling": {
@@ -38371,6 +38448,75 @@
    "open_weights": true,
    "knowledge": "2026-04",
    "last_updated": "2026-07-15",
+   "recommended_api": "chat-completions"
+  },
+  "uncensoredlabs/mistral-5-nano-abliterated": {
+   "id": "uncensoredlabs/mistral-5-nano-abliterated",
+   "name": "Mistral 5 Nano Abliterated",
+   "description": "A variant of Mistral 5 Nano tuned to reduce refusals. It reads text and images, calls tools, and supports low, high, or max reasoning effort.",
+   "type": "chat",
+   "family": "mistral",
+   "release_date": "2026-12-24",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.06,
+      "cache": {
+       "read": 0.006
+      }
+     },
+     "output": {
+      "price": 0.24
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-24",
    "recommended_api": "chat-completions"
   },
   "universal-summarizer": {
@@ -42532,6 +42678,75 @@
    },
    "open_weights": true,
    "last_updated": "2026-11-23",
+   "recommended_api": "chat-completions"
+  },
+  "z-ai/glm-5.4-abliterated": {
+   "id": "z-ai/glm-5.4-abliterated",
+   "name": "GLM 5.4 Abliterated",
+   "description": "A weight-edited version of Z.ai’s GLM 5.4 designed to reduce refusals, with a 1,048,576-token context window.",
+   "type": "chat",
+   "family": "glm",
+   "release_date": "2026-12-24",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.156
+      }
+     },
+     "output": {
+      "price": 2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-24",
    "recommended_api": "chat-completions"
   },
   "z-ai/glm-5.4:thinking": {
