@@ -47,11 +47,11 @@
      "input": {
       "price": 0.9,
       "cache": {
-       "read": 0.0297
+       "read": 0.03
       }
      },
      "output": {
-      "price": 2.7
+      "price": 2.1
      }
     }
    },
@@ -1774,10 +1774,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.17
+      "price": 0.12
      },
      "output": {
-      "price": 0.34
+      "price": 0.24
      }
     }
    },
@@ -9781,13 +9781,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.4,
+      "price": 0.0774,
       "cache": {
-       "read": 0.03
+       "read": 0.0765
       }
      },
      "output": {
-      "price": 0.8
+      "price": 1.554
      }
     }
    },

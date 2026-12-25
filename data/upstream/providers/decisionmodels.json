@@ -9,7 +9,7 @@
   "reax-1.5": {
    "id": "reax-1.5",
    "name": "REAX 1.5",
-   "description": "Open decision model hosted on Decision Models' EU tier for up to three typed noul, choice or score questions per text request, answered together with probabilities",
+   "description": "Open decision model hosted on Decision Models' EU tier for up to three typed noul, choice or score questions per request about text and one optional image, answered together with probabilities",
    "type": "decision",
    "release_date": "2026-12-15",
    "limit": {
@@ -31,7 +31,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.041
+      "price": 0.041,
+      "overrides": [
+       {
+        "when": {
+         "input_images": {
+          "gt": 0
+         }
+        },
+        "price": 0.285
+       }
+      ]
      },
      "output": {
       "price": 0
@@ -40,7 +50,10 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
     ],
     "output": [
      "decision"
@@ -52,6 +65,9 @@
      "sdk": {
       "aisdk": "@ai-sdk/typesafe-ai",
       "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     },
+     "compatibility": {
+      "media_input": "root"
      }
     }
    },
@@ -87,6 +103,61 @@
     "text": {
      "input": {
       "price": 0.032
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.decisionmodels.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-02",
+   "recommended_api": "systemone"
+  },
+  "s1-fast-tee": {
+   "id": "s1-fast-tee",
+   "name": "s1-fast-tee",
+   "description": "TEE variant of s1-fast for short text decisions: one typed noul, choice or score question per request, answered with probabilities from attested hardware in the EU",
+   "type": "decision",
+   "family": "blink",
+   "canonical_id": "pixilabai/blink-v0.3-26b-a4b",
+   "release_date": "2026-10-02",
+   "limit": {
+    "context": 16192
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.051
      },
      "output": {
       "price": 0

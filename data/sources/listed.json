@@ -2,7 +2,7 @@
  "schema": 1,
  "providers": {
   "claude-subscription": {
-   "date": "2026-12-24",
+   "date": "2026-12-25",
    "client": "provimux",
    "models": [
     {
@@ -337,7 +337,7 @@
    ]
   },
   "devin": {
-   "date": "2026-12-24",
+   "date": "2026-12-25",
    "client": "provimux",
    "models": [
     {
@@ -970,6 +970,24 @@
      "input_modalities": [
       "text",
       "image"
+     ],
+     "output_modalities": [
+      "text"
+     ],
+     "reasoning": {
+      "levels": [
+       "low",
+       "high",
+       "max"
+      ]
+     }
+    },
+    {
+     "id": "glm-5-4",
+     "context_window": 1048576,
+     "max_output": 128000,
+     "input_modalities": [
+      "text"
      ],
      "output_modalities": [
       "text"
@@ -1619,7 +1637,7 @@
    ]
   },
   "openai-codex": {
-   "date": "2026-12-24",
+   "date": "2026-12-25",
    "client": "provimux",
    "models": [
     {

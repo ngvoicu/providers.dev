@@ -7727,7 +7727,7 @@
   },
   "google/gemini-helium": {
    "id": "google/gemini-helium",
-   "name": "Google: Gemini Helium (new)",
+   "name": "Google: Gemini Helium",
    "description": "Gemini Helium is Google’s successor to Gemini Hydrogen. It accepts text, images, audio, PDFs and video and generates text. It supports reasoning, function calling, JSON Schema outputs and Google Search.",
    "type": "chat",
    "family": "gemini",
@@ -14501,6 +14501,96 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-23",
+   "recommended_api": "chat-completions"
+  },
+  "moonshotai/kimi-k3.2-flash": {
+   "id": "moonshotai/kimi-k3.2-flash",
+   "name": "MoonshotAI: Kimi K3.2 Flash (new)",
+   "description": "Kimi K3.2 Flash is a fast, cost-efficient multimodal reasoning model from Moonshot AI, and the first Flash tier in the Kimi family. It is suited for high-volume and latency-sensitive work...",
+   "type": "chat",
+   "family": "kimi-flash",
+   "canonical_id": "moonshotai/kimi-k3.2-flash",
+   "release_date": "2026-12-22",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.006,
+       "write": 0.3
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-22",
    "recommended_api": "chat-completions"
   },
   "moonshotai/kimi-k3:tee": {
@@ -24146,7 +24236,7 @@
    "release_date": "2026-02-03",
    "limit": {
     "context": 256000,
-    "output": 256000
+    "output": 235929
    },
    "capabilities": {
     "temperature": true,
@@ -25305,6 +25395,7 @@
      "input": {
       "price": 0.3,
       "cache": {
+       "read": 0.03,
        "write": 0.375
       }
      },
@@ -25633,6 +25724,7 @@
      "input": {
       "price": 0.1875,
       "cache": {
+       "read": 0.01875,
        "write": 0.234375
       }
      },
@@ -26757,8 +26849,8 @@
    "canonical_id": "alibaba/qwen4-35b-a3b",
    "release_date": "2026-12-04",
    "limit": {
-    "context": 1048576,
-    "output": 235929
+    "context": 262144,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,

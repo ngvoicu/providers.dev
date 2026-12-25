@@ -474,6 +474,101 @@
    "last_updated": "2026-11-12",
    "recommended_api": "chat-completions"
   },
+  "oathbreaker-glm-5.4": {
+   "id": "oathbreaker-glm-5.4",
+   "name": "Oathbreaker GLM-5.4 Abliterated",
+   "description": "GLM-5.4 Abliterated served through Oathbreaker's OpenAI-compatible Chat Completions API",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-12-23",
+   "limit": {
+    "context": 1048576,
+    "output": 32768,
+    "request_bytes": 6291456,
+    "image": {
+     "max_per_request": 64,
+     "max_bytes": 4194304,
+     "max_width": 16384,
+     "max_height": 16384
+    }
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": false,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 3,
+      "cache": {
+       "read": 0.3
+      }
+     },
+     "output": {
+      "price": 4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://oathbreaker.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-23",
+   "recommended_api": "chat-completions"
+  },
   "oathbreaker-kimi-k3.1-pro": {
    "id": "oathbreaker-kimi-k3.1-pro",
    "name": "Oathbreaker Kimi K3.1 Pro Abliterated",

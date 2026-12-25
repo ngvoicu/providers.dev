@@ -195,14 +195,14 @@
     },
     "qwen-pricing": {
      "url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing",
+     "fetch_url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing.md",
+     "final_url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing.md",
+     "redirected": false,
      "read": "2026-12-20",
      "checked": "2026-12-24",
      "confirmed": "2026-12-20",
      "status": "unreadable",
      "outcome": "unreadable",
-     "fetch_url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing.md",
-     "final_url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -892,21 +892,21 @@
     },
     "gemini-4-carbon": {
      "url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+     "read": "2026-12-12",
+     "checked": "2026-12-25",
+     "confirmed": "2026-12-25",
+     "status": "confirmed",
+     "outcome": "confirmed",
      "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-carbon.md",
      "final_url": "https://aistudio.google.com/docs/models/gemini-4-carbon.md",
      "redirected": false,
-     "read": "2026-12-12",
-     "checked": "2026-12-20",
-     "confirmed": "2026-12-20",
-     "status": "confirmed",
-     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
      "content_sha256": "8fd4a1daab7abda7419b296d9a4b5c2b119bcca509b42e3caeeff58d9234c4d6",
-     "authored_sha256": "731014aa7aeecb6fb8ff71b837341ebb6994f2141e1d42fa790f9694f7f46313",
-     "matched_facts": 2,
-     "total_facts": 2,
+     "authored_sha256": "76152accccddadb9e333295f02980f87921026de64f75addbd8b0fbef2c7a69b",
+     "matched_facts": 3,
+     "total_facts": 3,
      "differences": [],
      "unreadable": [],
      "warnings": []
@@ -1232,7 +1232,12 @@
      "input_window": {
       "page": "gemini-4-carbon",
       "status": "confirmed",
-      "confirmed": "2026-12-20"
+      "confirmed": "2026-12-25"
+     },
+     "max_output": {
+      "page": "gemini-4-carbon",
+      "status": "confirmed",
+      "confirmed": "2026-12-25"
      },
      "price": {
       "page": "pricing",
