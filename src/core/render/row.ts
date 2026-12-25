@@ -5,6 +5,7 @@ import { entryHref, escapeHtml as e, introductoryWords, ORIGIN_LABEL, ORIGIN_TIT
 import { ratesAt, visibleIntroductory, visiblePricingRules } from "../price-at.ts";
 import { withheldOnPurpose } from "../safe.ts";
 import { warnId, wholePriceWarning } from "../safe-view.ts";
+import { cacheManagementCell } from "./cache-management.ts";
 import { UNKNOWN, DASH, IN_PLAN, ACCESS_LABEL, copyButton, dateTag, importedChangedTitle, piMark, ageText, listValue, lifetimeCell, level, said, type CacheAges, columnsOf, inColumn, type RetentionSetting, retentionWord, retentionSaid, LISTED_PRICE, OWN_PRICE, ownPrice, FREE, leadingRate, meterLabel, rateHtml } from "./words.ts";
 
 /** One mark per source, dated from that entry's source record rather than the catalog import. */
@@ -44,6 +45,8 @@ export interface RowOptions {
   today: Today;
   /** Leave the provider column out (on a provider's own page). */
   hideProvider?: boolean;
+  /** Add the Cache management column (the catalog's table, which hides it until it is asked for). */
+  cacheManagement?: boolean;
   providerNames?: Record<string, string>;
   /**
    * What a provider's page adds to a row from the provider's listing, by entry ref: `note`, lines under the model's id
@@ -69,11 +72,11 @@ function limitCell(entry: Pick<Summary, "ref" | "safe">, quantity: "input_window
 }
 
 /** The column names of the entry table. Where the table is stacked, each cell repeats its column's name. */
-export const COLUMN = { provider: "Provider", input_window: "Context window", max_output: "Max output", price: "Price in / out", released: "Released", lifetime: "Cache lifetime", source: "Source" } as const;
+export const COLUMN = { provider: "Provider", input_window: "Context window", max_output: "Max output", price: "Price in / out", released: "Released", lifetime: "Cache lifetime", cache_management: "Cache management", source: "Source" } as const;
 
 const WARNED = ` A warning sign marks a value whose sources do not all agree: it opens each source's value.`;
 
-export function tableHead(options: { hideProvider?: boolean; sortable?: boolean; sort?: string; order?: string }): string {
+export function tableHead(options: { hideProvider?: boolean; cacheManagement?: boolean; sortable?: boolean; sort?: string; order?: string }): string {
   const column = (key: string | null, label: string, title: string, className = ""): string => {
     const current = key && options.sort === key ? ` aria-sort="${options.order === "desc" ? "descending" : "ascending"}"` : "";
     const inner =
@@ -89,7 +92,8 @@ ${column("input_window", COLUMN.input_window, `The most input one request can ca
 ${column("max_output", COLUMN.max_output, `The most tokens one response can hold (safe.max_output). A maximum, not a default.${WARNED}`, "num")}
 ${column("price_in", COLUMN.price, `Price in US dollars per million tokens, input then output: rows show the base or list price (with any active introductory price underneath), and sorting follows /api/v3/entries effective rates at publication (including active introductory rates and UTC peak/off-peak windows; entries withheld for unsupported conditions sort last). Conditional rates marks an entry whose price changes with context size, service tier, region, date or the time of day: open the entry for those. A subscription is not billed per token within its plan's included usage: it shows the API list price of the same model, marked API price, or In plan where the catalog has no API entry of that model.${WARNED}`, "num mid-only")}
 ${column("release_date", COLUMN.released, "When the model was released, as models.dev records it. It is the model's date: the same at every provider.", "wide-only")}
-${column(null, COLUMN.lifetime, `How long a cached prompt can be relied on (safe.cache_short, safe.cache_long): short, what a request gets without asking for a lifetime; long, what it gets when it asks for a longer one. No cache: a source states that the entry does not cache. No safe lifetime: evaluations found no time at all that can be relied on.${WARNED}`, "life-col")}
+${column(null, COLUMN.lifetime, `How long a cached prompt can be relied on (safe.cache_short, safe.cache_long): short, what a request gets without asking for a lifetime; long, what it gets when it asks for a longer one. No cache: a source states that the entry does not cache. No safe lifetime: evaluations found no time at all that can be relied on.${WARNED}`, "life-col")}${options.cacheManagement ? `
+${column(null, COLUMN.cache_management, "Where pi-cache-keeper can keep this entry's cache warm and compact before it expires, once you turn it on, on a cache lifetime that was checked: direct from Pi, through Provimux.", "cache-management-col")}` : ""}
 ${column("verified", COLUMN.source, "Where the entry comes from, with the date each source's record of this entry last changed.")}
 </tr>`;
 }
@@ -107,7 +111,8 @@ ${options.hideProvider ? "" : `<td class="provider-col" data-label="${COLUMN.pro
 <td class="num" data-label="${COLUMN.max_output}">${limitCell(entry, "max_output", `${href}#limits`, options.today, listed)}</td>
 <td class="num mid-only" data-label="${COLUMN.price}">${priceCell(entry, priceDisplayTime(options.today), wholePriceWarning(entry.safe.price, warnId(entry.ref, "price"), options.today))}</td>
 <td class="wide-only" data-label="${COLUMN.released}">${entry.release_date ? `<span class="muted date">${e(entry.release_date)}</span>` : UNKNOWN}</td>
-<td class="life-col" data-label="${COLUMN.lifetime}">${lifetimeCell(entry, href, options.today)}</td>
+<td class="life-col" data-label="${COLUMN.lifetime}">${lifetimeCell(entry, href, options.today)}</td>${options.cacheManagement ? `
+<td class="cache-management-col" data-label="${COLUMN.cache_management}">${cacheManagementCell(entry.cache_management)}</td>` : ""}
 <td class="nowrap source-col" data-label="${COLUMN.source}">${sourcesHtml(entry, options, false, listed?.source)}</td>
 </tr>`;
 }

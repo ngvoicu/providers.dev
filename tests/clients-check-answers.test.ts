@@ -7,6 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
+import { NO_CACHE_MANAGEMENT } from "../src/core/cache-management.ts";
+import { PI_CACHE_KEEPER_RELEASES } from "../src/core/v3/cache-management.ts";
 import { EntrySummary, Examples, Meta, ProviderHeader, type ProviderReadingsJSON, type ReadingJSON, type SummaryJSON } from "../src/core/v3/contract.ts";
 import {
   datasetFromV3,
@@ -77,6 +79,7 @@ const summaryOf = (provider: string, one: ReadingJSON): SummaryJSON =>
     changed: { "models.dev": null, "providers.dev": null, "pi.dev": null },
     source_conflicts: [],
     client_drift: [],
+    cache_management: NO_CACHE_MANAGEMENT,
   });
 const ENTRIES = SHARDS.flatMap((shard) => shard.readings.filter((one) => !one.listing_only).map((one) => summaryOf(shard.provider, one)));
 const HEADERS = IDS.filter((id) => ENTRIES.some((one) => one.provider === id)).map((id) =>
@@ -97,6 +100,7 @@ const metaOf = (snapshot: Snap, providers: string[] = IDS): z.infer<typeof Meta>
     },
     directory: { providers, pi_routes: PI_ROUTES },
     providers: HEADERS,
+    cache_management: { pi_cache_keeper: PI_CACHE_KEEPER_RELEASES },
   });
 
 const json = (value: unknown): string => JSON.stringify(value);

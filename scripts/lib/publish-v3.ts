@@ -3,10 +3,12 @@ import { join } from "node:path";
 import type { Index } from "../../src/core/entries.ts";
 import type { PromotionNote } from "../../src/core/introductory.ts";
 import type { Listing } from "../../src/core/listings.ts";
+import type { PiModelRoute } from "../../src/core/pi.ts";
 import type { PiProvider } from "../../src/core/pi-providers.ts";
 import { ext, type Catalog, type IntroductoryFold, type Meta, type UpstreamCatalog } from "../../src/core/schema.ts";
-import { One, ProviderReadings, type ProviderReadingsJSON, type RequestFactsJSON } from "../../src/core/v3/contract.ts";
-import type { WithheldJSON } from "../../src/core/v3/internal-contract.ts";
+import { cacheManagementOf } from "../../src/core/v3/cache-management.ts";
+import { One, ProviderReadings, type CacheManagementJSON, type ProviderReadingsJSON, type RequestFactsJSON } from "../../src/core/v3/contract.ts";
+import type { InternalEntryJSON, WithheldJSON } from "../../src/core/v3/internal-contract.ts";
 import { entryBuilder, matchingListing, providerHeader, summarizeEntry } from "../../src/core/v3/entries.ts";
 import { buildMeta } from "../../src/core/v3/meta.ts";
 import { buildPlanning } from "../../src/core/v3/planning.ts";
@@ -20,6 +22,7 @@ export const WITHHELD_FILE = "withheld.json";
 /** Build-only file mapping superseded cache evaluation run ids to their replacements for `/docs/proof/`. */
 export const REPLACED_BY_FILE = "replaced-by.json";
 
+/** Write the v3 publication. Returns the `cache_management` of each entry, for the summaries the website reads. */
 export function writeV3Snapshot(
   directory: string,
   catalog: Catalog,
@@ -27,6 +30,7 @@ export function writeV3Snapshot(
   meta: Meta,
   listings: readonly Listing[],
   pi: readonly PiProvider[],
+  piModelRoutes: readonly PiModelRoute[],
   upstream: UpstreamCatalog,
   request: ReadonlyMap<string, Record<string, RequestFactsJSON>>,
   promotionNotes: readonly PromotionNote[] = [],
@@ -34,7 +38,7 @@ export function writeV3Snapshot(
   introductoryFolds: readonly IntroductoryFold[] = [],
   promotionalRefs?: ReadonlySet<string>,
   apiKeyHosts?: ReadonlyMap<string, readonly string[]>,
-): void {
+): Map<string, CacheManagementJSON> {
   const snapshot = { contract_version: 3 as const, dataset_version: meta.dataset_version, generated_at: meta.generated_at };
   const publish = entryBuilder(catalog, snapshot, upstream, introductoryFolds, promotionalRefs);
   const listingsByProvider = new Map(listings.map((item) => [item.provider, item]));
@@ -42,7 +46,7 @@ export function writeV3Snapshot(
   mkdirSync(join(directory, "readings"), { recursive: true });
 
   const providers = Object.values(catalog).map((provider) => providerHeader(provider, apiKeyHosts?.get(provider.id)));
-  const entries = [];
+  const entries: InternalEntryJSON[] = [];
   const withheld: Record<string, WithheldJSON[]> = {};
   const providerIds = [...new Set([...Object.keys(catalog), ...listings.map(({ provider }) => provider)])].sort();
   const internalReadings: InternalProviderReading[] = [];
@@ -64,7 +68,7 @@ export function writeV3Snapshot(
       if (data.pricing.rates.withheld.length > 0) {
         withheld[`${id}/${model.id}`] = data.pricing.rates.withheld;
       }
-      entries.push(summarizeEntry(data, snapshot.generated_at));
+      entries.push(data);
     }
     internalReadings.push(buildReadings(id, built, listing, offers));
   }
@@ -93,6 +97,8 @@ export function writeV3Snapshot(
   const projected: ProviderReadingsJSON[] = internalReadings.map(projectProviderReadings);
   // Halt loudly if v3 derived Pi pairs ever diverge from build-time addPiPairs.
   assertPiParity(internalReadings, projected, direct.directory.pi_routes);
+  const cacheManagement = cacheManagementOf(projected, direct.directory.pi_routes, piModelRoutes, snapshot.generated_at);
+  const summaries = entries.map((entry) => summarizeEntry(entry, snapshot.generated_at, cacheManagement.get(`${entry.provider}/${entry.model}`)!));
 
   const response = One(ProviderReadings);
   for (const data of projected) {
@@ -105,9 +111,10 @@ export function writeV3Snapshot(
 
   // Build-only artifacts (never copied to dist/data/v3/**):
   write(["meta.json"], direct);
-  write(["index.json"], { meta: snapshot, entries });
+  write(["index.json"], { meta: snapshot, entries: summaries });
   write([WITHHELD_FILE], withheld);
   write(["promotion-notes.json"], promotionNotes);
   write([CACHE_REASONS_FILE], cacheReasonsOf(index));
   write([REPLACED_BY_FILE], Object.fromEntries(replacedBy ?? []));
+  return cacheManagement;
 }

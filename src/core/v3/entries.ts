@@ -6,7 +6,7 @@ import { kinds, type Listing, type ListingModel, type ListingSource } from "../l
 import { isObject, type JsonObject } from "../merge.ts";
 import { ext, type Catalog, type IntroductoryFold, type ModelExtension, type PublishedModel, type UpstreamCatalog } from "../schema.ts";
 import { cacheOf, projectControl } from "./cache.ts";
-import { EntrySummary, ProviderHeader, type EntryDefaultsJSON, type Predicate, type Snapshot, type SummaryJSON } from "./contract.ts";
+import { EntrySummary, ProviderHeader, type CacheManagementJSON, type EntryDefaultsJSON, type Predicate, type Snapshot, type SummaryJSON } from "./contract.ts";
 import {
   Evaluations,
   Evidence,
@@ -248,7 +248,7 @@ export function entryBuilder(
   };
 }
 
-export function summarizeEntry(entry: InternalEntryJSON, generatedAt: string): SummaryJSON {
+export function summarizeEntry(entry: InternalEntryJSON, generatedAt: string, cache_management: CacheManagementJSON): SummaryJSON {
   const { provider, model, name, canonical_id, type, release_date, access, family, status, origin, limits,
     limit_notes, recommended_api, evaluation_count, verified, changed, source_conflicts, client_drift } = entry;
   const { rates, billing } = entry.pricing;
@@ -297,7 +297,7 @@ export function summarizeEntry(entry: InternalEntryJSON, generatedAt: string): S
       conditional,
     },
     defaults,
-    evaluation_count, verified, changed, source_conflicts, client_drift,
+    evaluation_count, verified, changed, source_conflicts, client_drift, cache_management,
   });
 }
 

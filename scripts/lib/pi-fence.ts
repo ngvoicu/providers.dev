@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { MetaSchema, PiBlockSchema, PiStatementsSchema } from "../../src/core/contract.ts";
-import { piPart, type PiBlock, type PiEntryFacts, type PiList, type PiProviderFacts, type PiSummary } from "../../src/core/pi.ts";
+import { piPart, type PiBlock, type PiEntryFacts, type PiList, type PiModelRoute, type PiProviderFacts, type PiSummary } from "../../src/core/pi.ts";
 import { piStatements, type PiStatements } from "../../src/core/safe.ts";
 import { ChangedLedger } from "../../src/core/changed.ts";
 import type { CatalogBefore } from "../../src/core/resolve.ts";
@@ -38,6 +38,8 @@ export interface PiOfBuild {
   lists: { date: string | null; lists: PiList[] };
   /** Each provider of Pi's catalog, for /api/v1/pi-providers. null = no pi data. */
   providers: PiProviderFacts[] | null;
+  /** How Pi reaches each of its models, for cache_management. Empty = no pi data. */
+  model_routes: PiModelRoute[];
   state: "published" | "published_without_blocks" | "none" | "turned_away";
 }
 
@@ -60,6 +62,17 @@ const PiData = z.strictObject({
   report: z.string(),
   // Each provider of pi's catalog, once: plain facts for /api/v1/pi-providers.
   providers: z.array(z.strictObject({ pi_provider: z.string().min(1), base_urls: z.array(z.string().min(1)), models: z.int().min(0) })),
+  // How Pi reaches each of its models: plain facts for cache_management.
+  model_routes: z.array(z.strictObject({
+    pi_provider: z.string().min(1),
+    model: z.string().min(1),
+    api: z.string().min(1),
+    base_url: z.string(),
+    reasoning: z.boolean(),
+    adaptive_thinking: z.boolean(),
+    mid_conversation_effort: z.boolean(),
+    thinking_format: z.string().nullable(),
+  })),
   // pi's lists for the listings: plain facts, each provider once.
   lists: z.array(
     z.strictObject({
@@ -140,6 +153,7 @@ export function piOfBuild(input: PiOfBuildInput): PiOfBuild {
         counts: { entries_with_block: totals.matched_id + totals.matched_alias, left_out_models: totals.left_out, unmatched_models: totals.unmatched },
         blocks: part.blocks.map(({ ref, block }) => ({ ref, block, changed: changed?.entries[block.ref]?.changed ?? snapshotDay })),
         providers: part.providers,
+        model_routes: part.model_routes,
         lists: part.lists.map((list) => ({
           ...list,
           changed: changed?.providers[list.pi_provider]?.changed ?? snapshotDay,
@@ -191,7 +205,7 @@ export function piOfBuild(input: PiOfBuildInput): PiOfBuild {
   }
 
   const state: PiOfBuild["state"] = turnedAway ? "turned_away" : !data ? "none" : data.blocks.length === 0 ? "published_without_blocks" : "published";
-  if (!data) return { entries: new Map(), meta: { ...noPiMeta(), sync }, issues, report: null, lists: { date: null, lists: [] }, providers: null, state };
+  if (!data) return { entries: new Map(), meta: { ...noPiMeta(), sync }, issues, report: null, lists: { date: null, lists: [] }, providers: null, model_routes: [], state };
   const entries = new Map<string, { block: PiBlock; summary: PiSummary; statements: PiStatements; changed: string }>();
   for (const { ref, block, changed } of data.blocks) entries.set(ref, { block, summary: { ref: block.ref, api: block.api, match: block.match, difference_count: block.differences.length }, statements: statements.get(ref)!, changed });
   return {
@@ -201,6 +215,7 @@ export function piOfBuild(input: PiOfBuildInput): PiOfBuild {
     report: data.report,
     lists: { date: data.snapshot.fetched_at.slice(0, 10), lists: data.lists },
     providers: data.providers,
+    model_routes: data.model_routes,
     state,
   };
 }

@@ -26,12 +26,13 @@ function rowOptionsFor(published: string): RowOptions {
   return {
     today,
     providerNames,
+    cacheManagement: true,
   };
 }
 
 describe("catalogRow and trimmed Worker summaries.bin", () => {
-  it("has strictly the 17 fields read by rowHtml and keeps fixture rows byte-identical with untouched data/published/", async () => {
-    expect(CATALOG_ROW_FIELDS).toHaveLength(17);
+  it("has strictly the 18 fields read by rowHtml and keeps fixture rows byte-identical with untouched data/published/", async () => {
+    expect(CATALOG_ROW_FIELDS).toHaveLength(18);
     const dataDir = tempDataDir();
     await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
     writeAuthored(dataDir);
@@ -64,7 +65,7 @@ describe("catalogRow and trimmed Worker summaries.bin", () => {
       const fromSlab = JSON.parse(decoder.decode(placed.summary(catalog.rows[i]!.bundleRow))) as CatalogRow;
       expect(fromSlab).toEqual(direct);
       expect(Object.keys(fromSlab).every((key) => allowedFields.has(key)), whole.ref).toBe(true);
-      expect(Object.keys(fromSlab)).toHaveLength(17);
+      expect(Object.keys(fromSlab)).toHaveLength(18);
       expect(rowHtml(fromSlab, options), whole.ref).toBe(rowHtml(whole, options));
       expect(rowHtml(fromSlab, { ...options, hideProvider: true }), `${whole.ref} hideProvider`).toBe(rowHtml(whole, { ...options, hideProvider: true }));
     }
@@ -88,7 +89,7 @@ describe("catalogRow and trimmed Worker summaries.bin", () => {
       for (let i = 0; i < summaries.length; i++) {
         const whole = summaries[i]!;
         const trimmed = JSON.parse(decoder.decode(placed.summary(catalog.rows[i]!.bundleRow))) as CatalogRow;
-        expect(Object.keys(trimmed).length, whole.ref).toBe(17);
+        expect(Object.keys(trimmed).length, whole.ref).toBe(18);
         if (rowHtml(trimmed, options) !== rowHtml(whole, options)) mismatches++;
       }
       expect(mismatches).toBe(0);

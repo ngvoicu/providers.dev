@@ -2,6 +2,7 @@ import type { z } from "zod";
 import type { Listing } from "../listings.ts";
 import type { PiProvider } from "../pi-providers.ts";
 import type { Meta as PublishedMeta } from "../schema.ts";
+import { PI_CACHE_KEEPER_RELEASES } from "./cache-management.ts";
 import { Meta, type ProviderHeader } from "./contract.ts";
 
 export function buildMeta(
@@ -69,5 +70,6 @@ export function buildMeta(
       })),
     },
     providers: [...providerHeaders].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+    cache_management: { pi_cache_keeper: PI_CACHE_KEEPER_RELEASES },
   });
 }

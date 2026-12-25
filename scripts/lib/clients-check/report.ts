@@ -3,6 +3,7 @@
 // guessed first. The same as data with --json.
 import { cellText, COLUMN_LABELS, COLUMNS, FAILING, KINDS, NOT_LISTED, type Cell, type Column, type Field, type Kind } from "./compare.ts";
 import type { V3Snapshot } from "./answers.ts";
+import type { ManagementReport } from "./cache-management.ts";
 import type { PiColumn, PiCoverage } from "./pi-columns.ts";
 import type { AddsNullSummary, ColumnState, RowCounts, UnroutedSummary } from "./provimux-names.ts";
 import { GROUP_LABELS, GROUPS, type Group } from "./routes.ts";
@@ -68,6 +69,8 @@ export interface Report {
     run_at: string;
     /** The Pi columns; absent in a report made before they were checked. */
     pi?: PiHeader;
+    /** cache_management against the clients; null where they were not asked, absent in a report made before it was. */
+    management?: ManagementReport | null;
   };
   /** Per group: routes, cases, and per column the number of differences that fail the run (null where the column does not read the group). */
   table: Record<Group, { routes: number; cases: number; columns: Record<Column, number | null> }>;
@@ -143,6 +146,21 @@ function piLines(pi: PiHeader | undefined): string[] {
   return lines;
 }
 
+/** The cache_management lines of the header: what the clients manage, and everything that differs. */
+function managementLines(management: ManagementReport | null | undefined): string[] {
+  if (!management) return [];
+  const { entries, managed, differences, problems } = management;
+  const way = (name: "direct" | "provimux") => {
+    const counts = managed[name];
+    return counts ? `${name} keep_warm ${counts.keep_warm}, compact_before_expiry ${counts.compact_before_expiry}` : `${name} not compared (no protocol-3 list)`;
+  };
+  return [
+    `cache_management ${differences.length + problems.length > 0 ? "FAILS" : "agrees"}: ${entries} entries, ${differences.length} differences · managed by the clients: ${way("direct")} · ${way("provimux")}`,
+    ...problems.map((problem) => `                 ${problem}`),
+    ...differences.map(({ entry, way, action, expected, got }) => `                 ${entry} · ${way}.${action}: providers.dev ${expected}, the clients ${got}`),
+  ];
+}
+
 export function reportText(report: Report, casesOf: Map<string, number>): string {
   const h = report.header;
   const ex = h.examples_sha256;
@@ -170,6 +188,7 @@ export function reportText(report: Report, casesOf: Map<string, number>): string
     ...unrouted.map((line) => `                ${line}`),
     `                ${addsLine}`,
     ...piLines(h.pi).map((line) => `                ${line}`),
+    ...managementLines(h.management).map((line) => `                ${line}`),
     `                run ${h.run_at}`,
     "",
     `${pad("", 22)}${padStart("routes", 8)}${padStart("cases", 8)}${COLUMNS.map((column) => padStart(COLUMN_LABELS[column], 18)).join("")}`,

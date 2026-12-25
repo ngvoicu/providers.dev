@@ -1030,6 +1030,26 @@
   .mid-only {
     display: none;
   }
+  /* Cache management: only where the visitor asked for the column, or filters by it */
+  table.entries:not(.show-cache-management) .cache-management-col {
+    display: none;
+  }
+  table.entries thead th.cache-management-col {
+    white-space: normal;
+  }
+  .cache-management-col .works {
+    white-space: nowrap;
+  }
+  .tick {
+    color: var(--measured);
+    font-weight: 600;
+  }
+  .column-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--muted);
+  }
   @media (min-width: 1024px) {
     th.mid-only,
     td.mid-only {
@@ -2617,6 +2637,9 @@
     }
     table.entries.stack-tablet > tbody > tr > .source-col {
       flex: 2 1 12rem;
+    }
+    table.entries.stack-tablet > tbody > tr > .cache-management-col:empty {
+      display: none;
     }
     /* A model with no entry has no price: the card leaves the dash out (the line over the rows says so) */
     table.models.stack-tablet > tbody > tr.listed-only > .no-price {

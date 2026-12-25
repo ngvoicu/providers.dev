@@ -456,6 +456,21 @@
           }
         },
         {
+          "name": "cache_management",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "any",
+              "keep_warm",
+              "compact_before_expiry",
+              "direct",
+              "provimux"
+            ]
+          }
+        },
+        {
           "name": "sort",
           "in": "query",
           "required": false,
@@ -1345,6 +1360,38 @@
         ],
         "additionalProperties": false
       },
+      "CacheManagementReleases": {
+        "type": "object",
+        "properties": {
+          "pi_cache_keeper": {
+            "type": "object",
+            "properties": {
+              "pi": {
+                "type": "string",
+                "minLength": 1
+              },
+              "extension": {
+                "type": "string",
+                "minLength": 1
+              },
+              "provimux": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "pi",
+              "extension",
+              "provimux"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "pi_cache_keeper"
+        ],
+        "additionalProperties": false
+      },
       "Meta": {
         "type": "object",
         "properties": {
@@ -1375,6 +1422,9 @@
             "items": {
               "$ref": "#/components/schemas/ProviderHeader"
             }
+          },
+          "cache_management": {
+            "$ref": "#/components/schemas/CacheManagementReleases"
           }
         },
         "required": [
@@ -1384,7 +1434,8 @@
           "counts",
           "sources",
           "directory",
-          "providers"
+          "providers",
+          "cache_management"
         ],
         "additionalProperties": false
       },
@@ -1604,6 +1655,47 @@
         },
         "additionalProperties": false
       },
+      "CacheActions": {
+        "type": "object",
+        "properties": {
+          "keep_warm": {
+            "type": "boolean"
+          },
+          "compact_before_expiry": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "keep_warm",
+          "compact_before_expiry"
+        ],
+        "additionalProperties": false
+      },
+      "CacheManagement": {
+        "type": "object",
+        "properties": {
+          "pi_cache_keeper": {
+            "type": "object",
+            "properties": {
+              "direct": {
+                "$ref": "#/components/schemas/CacheActions"
+              },
+              "provimux": {
+                "$ref": "#/components/schemas/CacheActions"
+              }
+            },
+            "required": [
+              "direct",
+              "provimux"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "pi_cache_keeper"
+        ],
+        "additionalProperties": false
+      },
       "EntrySummary": {
         "type": "object",
         "properties": {
@@ -1817,6 +1909,9 @@
                 "price"
               ]
             }
+          },
+          "cache_management": {
+            "$ref": "#/components/schemas/CacheManagement"
           }
         },
         "required": [
@@ -1839,7 +1934,8 @@
           "verified",
           "changed",
           "source_conflicts",
-          "client_drift"
+          "client_drift",
+          "cache_management"
         ],
         "additionalProperties": false
       },

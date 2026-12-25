@@ -39,7 +39,7 @@ describe("prompt caching on an entry page", () => {
   /** The page without the origin of each value (its line in a tile, its Source cell in a row). */
   const bare = (html: string): string => html.replace(/<div class="origin-line[^"]*"[^>]*>[\s\S]*?<\/div>/g, "").replace(/<td class="origin-cell[\s\S]*?<\/td>/g, "");
   /** The two rows of the topic's table, as text, with their Source cells. */
-  const sourced = (html: string): string => text(section(html).slice(0, section(html).indexOf("<h3>Cache evaluations</h3>")));
+  const sourced = (html: string): string => text(section(html).slice(0, section(html).indexOf("<h3>Cache management</h3>")));
   /** The two rows of the topic's table, as text, the values alone. */
   const rows = (html: string): string => sourced(bare(html));
   /** The rows of the table of evaluations: one item or one profile, its cells as text. */

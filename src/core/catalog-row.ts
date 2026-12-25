@@ -1,4 +1,4 @@
-// The 17 top-level fields of a Summary that `rowHtml` reads to draw a row of the homepage's table
+// The 18 top-level fields of a Summary that `rowHtml` reads to draw a row of the homepage's table
 // (docs/design/worker-bundle-reduction.md, sections 4 and 6.2). Trimming `worker/generated/summaries.bin`
 // to `CatalogRow` drops ~17.6 MiB of unread fields while keeping `data/published/bundle/` untouched.
 import type { Summary } from "./entries.ts";
@@ -21,11 +21,12 @@ export const CATALOG_ROW_FIELDS = [
   "pi",
   "pricing",
   "safe",
+  "cache_management",
 ] as const satisfies readonly (keyof Summary)[];
 
 export type CatalogRow = Pick<Summary, (typeof CATALOG_ROW_FIELDS)[number]>;
 
-/** Keep strictly the 17 fields `rowHtml` reads. */
+/** Keep strictly the 18 fields `rowHtml` reads. */
 export function catalogRow(summary: Summary): CatalogRow {
   const {
     ref,
@@ -45,6 +46,7 @@ export function catalogRow(summary: Summary): CatalogRow {
     pi,
     pricing,
     safe,
+    cache_management,
   } = summary;
   return {
     ref,
@@ -64,5 +66,6 @@ export function catalogRow(summary: Summary): CatalogRow {
     pi,
     pricing,
     safe,
+    cache_management,
   };
 }

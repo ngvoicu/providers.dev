@@ -30,7 +30,10 @@ const today: Today = {
   docs: table.dataset.docs ? (JSON.parse(table.dataset.docs) as Today["docs"]) : [],
 };
 
-const FIELDS = ["q", "provider", "access", "type", "cache", "cache_mode", "lifetime_basis", "origin", "min_input_window", "min_output", "max_age_months", "evaluated", "disagree"] as const;
+const FIELDS = ["q", "provider", "access", "type", "cache", "cache_mode", "lifetime_basis", "origin", "min_input_window", "min_output", "max_age_months", "evaluated", "cache_management", "disagree"] as const;
+const cacheManagementToggle = document.getElementById("show-cache-management") as HTMLInputElement;
+/** The visitor's own choice to see the Cache management column, kept in their browser. */
+const CACHE_MANAGEMENT_KEY = "providers-dev:show-cache-management";
 /** The options this script added to a list, for a value of a shared link that the list does not offer. */
 const fromLink = new WeakSet<HTMLOptionElement>();
 
@@ -138,7 +141,8 @@ async function render(): Promise<void> {
   apiLink.href = api;
   apiLink.textContent = api;
   apiCopy.dataset.copy = api;
-  head.innerHTML = tableHead({ sortable: true, sort: query.sort, order: query.order });
+  showCacheManagement();
+  head.innerHTML = tableHead({ cacheManagement: true, sortable: true, sort: query.sort, order: query.order });
   const sort = control("sort");
   const order = control("order");
   if (sort) sort.value = query.sort;
@@ -159,7 +163,7 @@ async function render(): Promise<void> {
       location.reload();
       return;
     }
-    rows.innerHTML = result.data.map((entry) => rowHtml(entry, { today, providerNames })).join("");
+    rows.innerHTML = result.data.map((entry) => rowHtml(entry, { today, cacheManagement: true, providerNames })).join("");
     count.textContent = `${exact(result.total)} ${result.total === 1 ? "entry" : "entries"}`;
     page.textContent = `Page ${Math.floor(result.offset / result.limit) + 1} of ${exact(Math.max(1, Math.ceil(result.total / result.limit)))}`;
     const linkTo = (link: HTMLAnchorElement, offset: number | null): void => {
@@ -180,6 +184,31 @@ async function render(): Promise<void> {
     if (active === request) table.removeAttribute("aria-busy");
   }
 }
+
+/** Storage can be refused: the column then keeps to this page. */
+function storedCacheManagement(): boolean {
+  try {
+    return localStorage.getItem(CACHE_MANAGEMENT_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+let cacheManagementChosen = storedCacheManagement();
+/** The column shows where the visitor asked for it, and in any view filtered by it. */
+function showCacheManagement(): void {
+  const filtered = query.cache_management !== undefined;
+  cacheManagementToggle.disabled = filtered;
+  cacheManagementToggle.checked = filtered || cacheManagementChosen;
+  table.classList.toggle("show-cache-management", cacheManagementToggle.checked);
+}
+cacheManagementToggle.addEventListener("change", () => {
+  cacheManagementChosen = cacheManagementToggle.checked;
+  try {
+    localStorage.setItem(CACHE_MANAGEMENT_KEY, String(cacheManagementChosen));
+  } catch { /* the choice holds until the page is left */ }
+  showCacheManagement();
+});
 
 function update(): void {
   readForm();
@@ -243,6 +272,7 @@ document.addEventListener("keydown", (event) => {
 document.getElementById("retry")?.addEventListener("click", () => { void render(); });
 window.addEventListener("popstate", () => { query = readUrl(); fillForm(); void render(); });
 fillForm();
+showCacheManagement();
 // The page is page one of the catalog in the site's order, whatever its address. An address that asks for another view
 // (a shared link, a filter, a sort, a later page) is shown from the API, as a change of a filter is; the plain address
 // needs no second fetch.

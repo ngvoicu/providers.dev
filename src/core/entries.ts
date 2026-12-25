@@ -1,6 +1,7 @@
 // The flat view of the catalog: one summary per provider-model entry.
 // The website tables, /api/v1/entries and the compact index all use these summaries, built once by buildIndex().
 import type { Effort } from "./effort.ts";
+import { NO_CACHE_MANAGEMENT } from "./cache-management.ts";
 import { cacheFacts, type CacheLifetimeRecord, type CacheMode, type CacheRetention, type CacheSupport, type Support } from "./cache.ts";
 import { positiveLimit, type InputWindow } from "./limits.ts";
 import { isObject, type JsonObject } from "./merge.ts";
@@ -8,6 +9,7 @@ import type { PiSummary } from "./pi.ts";
 import type { SafePrice, SafeValues } from "./safe.ts";
 import type { Pricing, RequestControls } from "./policy-contract.ts";
 import { priceAt, priceAtPublication, type PriceAtPublication } from "./price-at.ts";
+import type { CacheManagementJSON } from "./v3/contract.ts";
 import { NS, type Access, type ApiTwin, type ApiTwinUnknown, type Catalog, type ModelExtension, type ProviderExtension, type SourceDates } from "./schema.ts";
 
 export { cacheFacts, durationSeconds } from "./cache.ts";
@@ -87,6 +89,8 @@ export interface Summary {
   shard: number;
   /** The pi block of the entry in short. Null = pi's catalog does not list the entry. */
   pi: PiSummary | null;
+  /** Whether pi-cache-keeper keeps the entry's cache warm or compacts before it expires: the same as in /api/v3/entries. */
+  cache_management: CacheManagementJSON;
 }
 
 export interface ProviderSummary {
@@ -224,6 +228,8 @@ export function summarize(providerId: string, model: JsonObject, shard: number, 
     shard,
     // The pi block in short: null here, always. The build writes it from the checked block (scripts/lib/pi-fence.ts).
     pi: null,
+    // Worked out with the v3 readings (src/core/v3/cache-management.ts); the build writes it (scripts/lib/publish/stage.ts).
+    cache_management: NO_CACHE_MANAGEMENT,
   };
 }
 

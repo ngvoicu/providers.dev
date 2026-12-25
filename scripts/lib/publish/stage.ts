@@ -8,6 +8,7 @@ import { BUNDLE_FILES, bundleParts } from "../../../src/core/bundle.ts";
 import { shardsOf, type Index } from "../../../src/core/entries.ts";
 import type { PromotionNote } from "../../../src/core/introductory.ts";
 import type { Listing } from "../../../src/core/listings.ts";
+import type { PiModelRoute } from "../../../src/core/pi.ts";
 import type { PiProvider } from "../../../src/core/pi-providers.ts";
 import { facets, listCorrections, listEvaluations } from "../../../src/core/resources.ts";
 import type { Catalog, IntroductoryFold, Issue, Meta, ObservedFile, UpstreamCatalog } from "../../../src/core/schema.ts";
@@ -134,6 +135,7 @@ export function stageAndPublishSnapshot(params: {
   issues: Issue[];
   listings: Listing[];
   piProviderList: PiProvider[];
+  piModelRoutes: readonly PiModelRoute[];
   workday: WorkdayPublication;
   upstreamCatalog: UpstreamCatalog;
   requestBlocks: ReadonlyMap<string, Record<string, RequestFactsJSON>>;
@@ -154,6 +156,7 @@ export function stageAndPublishSnapshot(params: {
     issues,
     listings,
     piProviderList,
+    piModelRoutes,
     workday,
     upstreamCatalog,
     requestBlocks,
@@ -171,17 +174,16 @@ export function stageAndPublishSnapshot(params: {
   try {
     writePrivateReports(next, piReport, issues);
     meta = buildMeta(issues);
-    writeSnapshot(next, catalog, index, meta, listings, workday, rootDir);
-    verifySnapshot(next, index);
     const replacedBy = new Map((observed?.cache ?? []).flatMap((run) => (typeof run.replaced_by === "string" && run.replaced_by.length > 0 ? [[run.id, run.replaced_by] as const] : [])));
     if (v3) {
-      writeV3Snapshot(
+      const cacheManagement = writeV3Snapshot(
         join(next, "v3"),
         catalog,
         index,
         meta,
         listings,
         piProviderList,
+        piModelRoutes,
         upstreamCatalog,
         requestBlocks,
         promotionNotes,
@@ -190,7 +192,10 @@ export function stageAndPublishSnapshot(params: {
         promotionalRefs,
         apiKeyHosts,
       );
+      for (const summary of index.entries) summary.cache_management = cacheManagement.get(summary.ref)!;
     }
+    writeSnapshot(next, catalog, index, meta, listings, workday, rootDir);
+    verifySnapshot(next, index);
     const examples = join(dataDir, "examples/examples.json");
     if (v3 && existsSync(examples)) copyFileSync(examples, join(next, "v3/examples.json"));
   } catch (error) {

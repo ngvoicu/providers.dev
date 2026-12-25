@@ -91,6 +91,7 @@ export function publish(input: PublishOptions): PublishReport {
     issues,
     listings: facts.listings,
     piProviderList: facts.piProviderList,
+    piModelRoutes: pi.model_routes,
     workday: facts.workday,
     upstreamCatalog: inputs.upstream.catalog,
     requestBlocks: facts.requestBlocks,

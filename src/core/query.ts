@@ -1,5 +1,6 @@
 // One query language for the entry list. The website's URL, /api/v1/entries and the tests all go through
 // parseQuery() and runQuery(), so a filter means the same thing everywhere.
+import { CACHE_MANAGEMENT_FILTERS, managesCache, type CacheManagementFilter } from "./cache-management.ts";
 import type { Summary } from "./entries.ts";
 
 /**
@@ -10,17 +11,17 @@ import type { Summary } from "./entries.ts";
 export type QueryRow = Pick<Summary,
   "ref" | "provider" | "model" | "name" | "family" | "canonical_id" | "type" | "access" | "origin" | "cache" |
   "cache_modes" | "context" | "max_output" | "evaluation_count" | "release_date" | "price_in" | "price_out" |
-  "verified" | "changed" | "shard"> & {
+  "verified" | "changed" | "shard" | "cache_management"> & {
   cache_lifetime: { short: Pick<Summary["cache_lifetime"]["short"], "basis" | "safe_s">; long: Pick<Summary["cache_lifetime"]["long"], "basis" | "safe_s"> };
   safe: { input_window: Pick<Summary["safe"]["input_window"], "value">; differing: Summary["safe"]["differing"] };
 };
 
 /** The row of a summary: what runQuery reads of it, and nothing more. */
 export function queryRow(summary: Summary): QueryRow {
-  const { ref, provider, model, name, family, canonical_id, type, access, origin, cache, cache_modes, context, max_output, evaluation_count, release_date, price_in, price_out, verified, changed, shard } = summary;
+  const { ref, provider, model, name, family, canonical_id, type, access, origin, cache, cache_modes, context, max_output, evaluation_count, release_date, price_in, price_out, verified, changed, shard, cache_management } = summary;
   const life = summary.cache_lifetime;
   return {
-    ref, provider, model, name, family, canonical_id, type, access, origin, cache, cache_modes, context, max_output, evaluation_count, release_date, price_in, price_out, verified, changed, shard,
+    ref, provider, model, name, family, canonical_id, type, access, origin, cache, cache_modes, context, max_output, evaluation_count, release_date, price_in, price_out, verified, changed, shard, cache_management,
     cache_lifetime: { short: { basis: life.short.basis, safe_s: life.short.safe_s }, long: { basis: life.long.basis, safe_s: life.long.safe_s } },
     safe: { input_window: { value: summary.safe.input_window.value }, differing: summary.safe.differing },
   };
@@ -60,6 +61,7 @@ export interface Query {
   max_age_months?: number;
   evaluated?: boolean;
   disagree?: boolean;
+  cache_management?: CacheManagementFilter;
   sort: SortKey;
   order: SortOrder;
   limit: number;
@@ -91,6 +93,7 @@ export const PARAMS: ParamDoc<keyof Query & string>[] = [
   { name: "max_age_months", kind: "integer", description: `Only models released in the last N months, counted back from today (UTC), 1 to ${MAX_AGE_MONTHS}. A release date given only to the month counts when that month is in range. Entries with an unknown release date do not match.` },
   { name: "evaluated", kind: "boolean", description: "true = only entries with providers.dev cache evaluations; false = only entries without." },
   { name: "disagree", kind: "boolean", description: "true = only entries where the sources of at least one safe value contradict each other (safe.differing is not empty: the website shows a warning); false = only the others. Since 1.4.0." },
+  { name: "cache_management", kind: "enum", values: Object.keys(CACHE_MANAGEMENT_FILTERS), description: "Entries whose cache pi-cache-keeper manages once you enable the feature (cache_management of the row). any = any action, any way; keep_warm or compact_before_expiry = that action, any way; direct = either action through Pi's own provider; provimux = either action through Provimux." },
   { name: "sort", kind: "enum", values: SORT_KEYS, description: "Sort key. changed is the newest non-null date among changed.models.dev, changed.providers.dev and changed.pi.dev; verified is the newest providers.dev evidence date. cache_short and cache_long sort by the safe cache lifetime in seconds, cache_lifetime.short.safe_s and cache_lifetime.long.safe_s; 0 is a value. input_window sorts by the safe input window, safe.input_window.value; max_output by the safe maximum output; context by limit.context. Ties are broken by provider id, then model id. Entries with no value for the key (null) come last in either order." },
   { name: "order", kind: "enum", values: ["asc", "desc"], description: "Sort direction." },
   { name: "limit", kind: "integer", description: `Entries per page, 1 to ${MAX_LIMIT}. Default ${DEFAULT_LIMIT}.` },
@@ -252,6 +255,7 @@ function matches(entry: QueryRow, query: Query, words: string[], releasedSince: 
   if (query.min_input_window !== undefined && !(entry.safe.input_window.value !== null && entry.safe.input_window.value >= query.min_input_window)) return false;
   if (query.evaluated !== undefined && query.evaluated !== entry.evaluation_count > 0) return false;
   if (query.disagree !== undefined && query.disagree !== entry.safe.differing.length > 0) return false;
+  if (query.cache_management !== undefined && !managesCache(entry.cache_management, query.cache_management)) return false;
   if (words.length > 0) {
     const haystack = `${entry.provider} ${entry.model} ${entry.name} ${entry.family ?? ""} ${entry.canonical_id ?? ""}`.toLowerCase();
     if (!words.every((word) => haystack.includes(word))) return false;

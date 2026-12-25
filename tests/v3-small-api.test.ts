@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
+import { NO_CACHE_MANAGEMENT } from "../src/core/cache-management.ts";
 import { cacheResult } from "../src/core/cache.ts";
 import { isControlOnlyPool, poolValue } from "../src/core/pooled.ts";
 import { usedBySection } from "../src/core/render/used-by.ts";
@@ -151,7 +152,7 @@ describe("additive defaults in /api/v3/entries", () => {
         max_output: { source: null, date: null, at_least: false, reason: null },
       },
     });
-    const summary = summarizeEntry(entry, GENERATED_AT);
+    const summary = summarizeEntry(entry, GENERATED_AT, NO_CACHE_MANAGEMENT);
     expect(summary.defaults).toEqual({
       input: 4,
       output: 20,
@@ -180,7 +181,7 @@ describe("additive defaults in /api/v3/entries", () => {
         promotional: false,
       },
       cache: { support: "no", short_profile: "short", long_profile: "long", profiles: {}, regimes: [] },
-    }), GENERATED_AT);
+    }), GENERATED_AT, NO_CACHE_MANAGEMENT);
     expect(noText.defaults).toEqual({
       billing: "included",
       short_s: 0,
@@ -209,7 +210,7 @@ describe("additive defaults in /api/v3/entries", () => {
         conditions: [],
         promotional: false,
       },
-    }), GENERATED_AT);
+    }), GENERATED_AT, NO_CACHE_MANAGEMENT);
     expect(alibaba.defaults).toMatchObject({
       input: 1,
       output: 3,

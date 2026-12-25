@@ -230,7 +230,7 @@ describe("API response boundary", () => {
   it("has a control in the catalog's form for each filter a visitor sets, and carries the site's order", async () => {
     const html = (await (await page("/")).text()).match(/<form id="filters"[\s\S]*?<\/form>/)?.[0] ?? "";
     const names = [...html.matchAll(/<(?:input|select)\b[^>]*\bname="([^"]+)"/g)].map((match) => match[1]);
-    expect(names).toEqual(["q", "provider", "access", "type", "cache", "cache_mode", "lifetime_basis", "origin", "evaluated", "min_input_window", "min_output", "max_age_months", "disagree", "sort", "order", "limit"]);
+    expect(names).toEqual(["q", "provider", "access", "type", "cache", "cache_mode", "lifetime_basis", "origin", "evaluated", "min_input_window", "min_output", "max_age_months", "cache_management", "disagree", "sort", "order", "limit"]);
   });
 
   // The page a build writes is the site's own view; a view with a filter is the same function over that query.
@@ -272,6 +272,22 @@ describe("API response boundary", () => {
     expect(reversed.total).toBe(both.total);
     expect(both.total).toBeGreaterThan(0);
     expect(both.total).toBeLessThan((await catalog(SITE_DEFAULT)).total);
+  });
+
+  it("hides the Cache management column until it is asked for, and shows it in every view filtered by it", async () => {
+    const plain = (await catalog(SITE_DEFAULT)).html;
+    expect(plain).toContain('<table class="entries stack-tablet" id="entries"');
+    expect(plain).toContain('<label class="column-toggle"><input type="checkbox" id="show-cache-management" autocomplete="off">Cache management column</label>');
+    // The control only shows a column: it is no part of the form, whose controls filter.
+    expect(plain.indexOf('id="show-cache-management"')).toBeGreaterThan(plain.indexOf("</form>"));
+    expect(plain.split('class="cache-management-col"')).toHaveLength(plain.split("<tr>").length);
+
+    const filtered = await catalog("cache_management=any");
+    expect(filtered.api).toBe("/api/v3/entries?cache_management=any");
+    expect(filtered.html).toContain('<table class="entries stack-tablet show-cache-management" id="entries"');
+    expect(filtered.html).toContain('id="show-cache-management" autocomplete="off" checked disabled>');
+    expect(filtered.html).toContain('<option value="any" selected>Supported</option>');
+    expect((await api("/api/v3/entries?cache_management=yes")).status).toBe(400);
   });
 
   it("shows a shared link's one lifetime basis as its own option, and keeps it in the JSON link and the pages", async () => {
@@ -514,8 +530,10 @@ describe("the home page's script", () => {
   const element = () => {
     const attributes = new Map<string, string>();
     const listeners = new Map<string, Listener[]>();
-    return {
-      dataset: {} as Record<string, string>, hidden: false, innerHTML: "", textContent: "", value: "",
+    const made = {
+      dataset: {} as Record<string, string>, hidden: false, innerHTML: "", textContent: "", value: "", checked: false, disabled: false,
+      classes: new Set<string>(),
+      classList: { toggle(name: string, on: boolean): void { if (on) made.classes.add(name); else made.classes.delete(name); } },
       elements: { namedItem: (_name: string): unknown => null },
       // A link's address is its href attribute, as in a browser.
       get href(): string { return attributes.get("href") ?? ""; },
@@ -528,6 +546,7 @@ describe("the home page's script", () => {
       reset: () => undefined,
       querySelector: () => null, focus: () => undefined, scrollIntoView: () => undefined,
     };
+    return made;
   };
   /** An option of a list of the stand-in form. */
   class Choice {
@@ -577,11 +596,15 @@ describe("the home page's script", () => {
     click: (id: string) => Promise<void>;
     /** Presses the form's "Clear filters". */
     clear: () => Promise<void>;
+    /** Ticks or unticks "Cache management column". */
+    tick: (on: boolean) => Promise<void>;
     view: () => View;
   }
   /** What the page shows at one moment; `values` and `options` are the form's, by the name of a control. */
-  interface View { fetched: string[]; rows: string; count: string; address: string; apiHref: string; apiText: string; apiCopy: string; next: string; prev: string; empty: boolean; values: Record<string, string>; options: Record<string, [string, string][]> }
-  const open = async (search: string, act?: (stage: Stage) => Promise<void>): Promise<View> => {
+  interface View { fetched: string[]; rows: string; count: string; address: string; apiHref: string; apiText: string; apiCopy: string; next: string; prev: string; empty: boolean; column: { shown: boolean; ticked: boolean; fixed: boolean }; values: Record<string, string>; options: Record<string, [string, string][]> }
+  /** A browser that refuses its storage. */
+  const NO_STORAGE: Pick<Storage, "getItem" | "setItem"> = { getItem: () => { throw new Error("refused"); }, setItem: () => { throw new Error("refused"); } };
+  const open = async (search: string, act?: (stage: Stage) => Promise<void>, storage = NO_STORAGE): Promise<View> => {
     const elements = new Map<string, ReturnType<typeof element>>();
     const byId = (id: string) => elements.get(id) ?? elements.set(id, element()).get(id)!;
     Object.assign(byId("entries").dataset, { now: "2026-11-14", staleAfterDays: "90", version: deps.meta.dataset_version, publication: deps.meta.generated_at, pi: JSON.stringify(deps.meta.pi), docs: JSON.stringify(deps.meta.provider_docs.map((set) => ({ name: set.name, pages: set.pages.map((p) => ({ url: p.url })) }))) });
@@ -595,6 +618,7 @@ describe("the home page's script", () => {
     const settle = async (): Promise<void> => { for (let i = 0; i < 20; i++) await new Promise((done) => setTimeout(done, 0)); };
     const view = (): View => ({
       fetched: [...fetched], rows: byId("rows").innerHTML, count: byId("count").textContent, address, apiHref: byId("api-link").href, apiText: byId("api-link").textContent, apiCopy: byId("api-copy").dataset.copy ?? "",
+      column: { shown: byId("entries").classes.has("show-cache-management"), ticked: byId("show-cache-management").checked, fixed: byId("show-cache-management").disabled },
       next: byId("next").href, prev: byId("prev").href, empty: !byId("empty").hidden,
       values: Object.fromEntries([...controls].map(([name, { field }]) => [name, field.value])),
       options: Object.fromEntries([...controls].flatMap(([name, { field }]) => (field instanceof List ? [[name, field.options.map((option): [string, string] => [option.value, option.text])]] : []))),
@@ -606,6 +630,7 @@ describe("the home page's script", () => {
       location: { search, pathname: "/", reload: () => { throw new Error("reloaded"); } },
       history: { replaceState: (_: unknown, __: string, to: string) => { address = to; } },
       fetch: async (path: string) => { fetched.push(path); return api(path); },
+      localStorage: storage,
       HTMLSelectElement: List,
       Option: Choice,
     };
@@ -618,6 +643,7 @@ describe("the home page's script", () => {
         choose: async (name, value) => { controls.get(name)!.field.value = value; form.fire("input"); await settle(); },
         click: async (id) => { byId(id).fire("click"); await settle(); },
         clear: async () => { form.reset(); await settle(); },
+        tick: async (on) => { byId("show-cache-management").checked = on; byId("show-cache-management").fire("change"); await settle(); },
         view,
       });
     } finally {
@@ -660,6 +686,36 @@ describe("the home page's script", () => {
 
   const HAS_DATA: [string, string][] = [["", "Any"], [LIFETIME_KNOWN, "Has data"]];
   const SITE = "sort=verified&order=desc";
+
+  it("keeps the Cache management column hidden until the visitor asks for it, and remembers the choice", async () => {
+    const kept = new Map<string, string>();
+    const storage = { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) };
+    const HIDDEN = { shown: false, ticked: false, fixed: false };
+    const SHOWN = { shown: true, ticked: true, fixed: false };
+    expect((await open("", undefined, storage)).column).toEqual(HIDDEN);
+    const asked = await open("", ({ tick }) => tick(true), storage);
+    expect(asked.column).toEqual(SHOWN);
+    // The rows of the page already have the column: nothing is asked for again, and the address says nothing of it.
+    expect([asked.fetched, asked.address]).toEqual([[], "/"]);
+    expect((await open("?provider=provider-02", undefined, storage)).column).toEqual(SHOWN);
+    expect((await open("", ({ tick }) => tick(false), storage)).column).toEqual(HIDDEN);
+    expect((await open("", undefined, storage)).column).toEqual(HIDDEN);
+    // A browser that refuses storage still shows it, for as long as the page is open.
+    expect((await open("", ({ tick }) => tick(true))).column).toEqual(SHOWN);
+  });
+
+  it("shows the Cache management column while the view is filtered by it, whatever was chosen, and then as before", async () => {
+    const views: View["column"][] = [];
+    const last = await open("?cache_management=any", async ({ choose, view }) => {
+      views.push(view().column);
+      await choose("cache_management", "");
+      views.push(view().column);
+      await choose("cache_management", "direct");
+    });
+    expect(views).toEqual([{ shown: true, ticked: true, fixed: true }, { shown: false, ticked: false, fixed: false }]);
+    expect(last.column).toEqual({ shown: true, ticked: true, fixed: true });
+    expect([last.address, last.apiHref]).toEqual(["?cache_management=direct", expect.stringContaining("/api/v3/entries?cache_management=direct")]);
+  });
 
   it("filters the whole catalog by Cache lifetime through lifetime_basis, on its own and with Caching and Evaluated", async () => {
     let chosen: View, narrowed: View, widened: View;

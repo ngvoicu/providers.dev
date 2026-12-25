@@ -645,11 +645,42 @@ export function piProviderFacts(pi: PiCatalog): PiProviderFacts[] {
   });
 }
 
+/** How Pi sends a request to one of its models: what `cache_management` reads of Pi (src/core/v3/cache-management.ts). */
+export interface PiModelRoute {
+  pi_provider: string;
+  model: string;
+  api: string;
+  base_url: string;
+  reasoning: boolean;
+  /** compat.forceAdaptiveThinking: the model's thinking is asked for by effort, never by a token budget. */
+  adaptive_thinking: boolean;
+  /** compat.supportsMidConvoEffort */
+  mid_conversation_effort: boolean;
+  /** compat.thinkingFormat */
+  thinking_format: string | null;
+}
+
+/** The route of every model of Pi's catalog, whether an entry is matched to it or not. */
+export function piModelRoutes(pi: PiCatalog): PiModelRoute[] {
+  return Object.entries(pi).flatMap(([pi_provider, models]) => Object.entries(models).map(([model, { api, baseUrl, reasoning, compat }]) => ({
+    pi_provider,
+    model,
+    api,
+    base_url: baseUrl,
+    reasoning,
+    adaptive_thinking: compat?.forceAdaptiveThinking === true,
+    mid_conversation_effort: compat?.supportsMidConvoEffort === true,
+    thinking_format: typeof compat?.thinkingFormat === "string" ? compat.thinkingFormat : null,
+  })));
+}
+
 export interface PiPart {
   /** One per pi model whose entry is published. `ref` is the entry's, provider/model of the catalog. */
   blocks: { ref: string; block: PiBlock }[];
   /** Each provider of Pi's catalog. */
   providers: PiProviderFacts[];
+  /** How Pi reaches each of its models. */
+  model_routes: PiModelRoute[];
   /** pi's list of each catalog provider a pi provider belongs to. */
   lists: PiList[];
   report: PiReport;
@@ -676,5 +707,5 @@ export function piPart(input: PiPartInput): PiPart {
     blocks.push({ ref, block: piBlock(assignment.piProvider, assignment.model, assignment.match, entry) });
   }
   const report = piReport(input.pi, matching, (assignment) => published.has(assignment), (ref) => ruledOut.get(ref) ?? "override");
-  return { blocks, providers: piProviderFacts(input.pi), lists: piLists(input.pi, matching), report, issues: matching.issues };
+  return { blocks, providers: piProviderFacts(input.pi), model_routes: piModelRoutes(input.pi), lists: piLists(input.pi, matching), report, issues: matching.issues };
 }

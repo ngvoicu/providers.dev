@@ -11,6 +11,7 @@
 // - pi-provimux, on a gateway's route only: combineRoute (its nullable estimate), piCostOf (model-prices.ts) and
 //   toPiModel (model-map.ts), the functions the model it registers in Pi is made with; each account a protocol-3
 //   forecast its parseAccountForecast accepts, of a made-up account marker, all at one priority.
+// On a full run, both are asked what `cache_management` of /api/v3/entries states (cache-management.ts).
 // A checkout without one of these functions, or a value of the wrong shape, stops the run (a setup error).
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire, registerHooks } from "node:module";
@@ -18,6 +19,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type TypeScript from "typescript";
 import { loadV3Answers, type V3Answers, type V3Snapshot } from "./answers.ts";
+import { clientManagement, MANAGEMENT_MODULES, type ClientManagement, type ManagementInput } from "./cache-management.ts";
 import type { Cell } from "./compare.ts";
 import { appliesTo, caseKey, checkCells, SetupError, type CaseResult, type Cells, type PiCase } from "./pi-columns.ts";
 import { factsOf, GATEWAY_CLIENT, type PiRequest } from "./pi-expected.ts";
@@ -29,6 +31,8 @@ export interface Job {
   piProvimux: string;
   piCacheKeeper: string;
   cases: PiCase[];
+  /** What `cache_management` is compared with; null on a run that does not compare it. */
+  management: Omit<ManagementInput, "piCacheKeeper"> | null;
   out: string;
 }
 
@@ -36,6 +40,7 @@ export interface Job {
 export interface JobResult {
   results: CaseResult[];
   catalogs: Record<"pi_provimux" | "pi_cache_keeper", { snapshot: V3Snapshot; providers: number }>;
+  management: ClientManagement | null;
 }
 
 /** The files each checkout is read through, and the functions each must export. */
@@ -317,8 +322,12 @@ export async function runJob(job: Job): Promise<JobResult> {
       pi_cache_keeper: checkCells("pi_cache_keeper", keeperCells(keeper.shownValues!, keeperCatalog, one), key),
     };
   });
+  const management = job.management && await clientManagement({
+    keeper: { code: { ...keeper, ...await importClient(job.piCacheKeeper, MANAGEMENT_MODULES.pi_cache_keeper) }, catalog: keeperCatalog },
+    provimux: { code: { ...pp, ...await importClient(job.piProvimux, MANAGEMENT_MODULES.pi_provimux) }, catalog: ppCatalog },
+  }, v3.meta, { ...job.management, piCacheKeeper: job.piCacheKeeper });
   const providers = v3.meta.directory.providers.length;
-  return { results, catalogs: { pi_provimux: { snapshot: job.snapshot, providers }, pi_cache_keeper: { snapshot: job.snapshot, providers } } };
+  return { results, management, catalogs: { pi_provimux: { snapshot: job.snapshot, providers }, pi_cache_keeper: { snapshot: job.snapshot, providers } } };
 }
 
 async function main(): Promise<void> {

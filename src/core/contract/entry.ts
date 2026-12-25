@@ -12,6 +12,7 @@ import { date, SourceDatesSchema, EvidenceSchema, ProvenanceSchema } from "./com
 import { CacheEvaluationSchema, CacheLifetimeRecordSchema, EntryCacheSchema } from "./cache.ts";
 import { MeasuredLimitSchema, windowBound, tokens, InputWindowSchema, PriceTierSchema, SafePriceSchema, SafeValuesSchema } from "./values.ts";
 import { PiBlockSchema, PiSummarySchema } from "./pi.ts";
+import { CacheManagement } from "../v3/contract.ts";
 
 // ---- deprecated mirrors of a subscription entry's reference price (added in 1.18.0, deprecated in the same release)
 const DEPRECATED = "Deprecated: the same as the entry's reference price (billing reference, price_from); clients read those; removed in v2.";
@@ -200,6 +201,7 @@ export const EntrySummarySchema = z
     changed: SourceDatesSchema,
     shard: z.int().min(0).describe("Which file under /data/entries/<provider>/ holds the full entry."),
     pi: PiSummarySchema.nullable().describe("The Pi block of the entry in short: providers_dev.pi of the full entry. Null = Pi's catalog does not list the entry. Since 1.2.0."),
+    cache_management: CacheManagement,
   })
   .describe("One provider-model entry in short: what the lists return and what the tables of the website show. Every summary has every field; a value no source gives is null.") satisfies z.ZodType<Summary>;
 

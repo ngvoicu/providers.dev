@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { SUBSCRIPTION_DISCLAIMER, evaluate, frame, resolveChosen } from "../src/core/calc.ts";
 import { DEFAULT_BASIS, DEFAULT_WORKLOAD, PRESETS, SEARCH_LIMIT, rankMatches, searchPaths, searchWords } from "../src/core/calc-url.ts";
 import { CALCULATOR, CALCULATOR_DESCRIPTION, CALCULATOR_TITLE, calculatorPage, pricesCacheStrategy } from "../src/core/calculator-page.ts";
+import { NO_CACHE_MANAGEMENT } from "../src/core/cache-management.ts";
 import { FIXED_PAGES } from "../src/core/crawl.ts";
 import { calculatorHref, entryHref } from "../src/core/format.ts";
 import { PI_CACHE_KEEPER_SITE } from "../src/core/pi-cache-keeper-site.ts";
@@ -185,6 +186,7 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
       changed: { "models.dev": "2026-12-01", "providers.dev": null, "pi.dev": null },
       source_conflicts: [],
       client_drift: [],
+      cache_management: NO_CACHE_MANAGEMENT,
     });
 
     type Listener = (event: unknown) => void;

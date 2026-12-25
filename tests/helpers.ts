@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { stringify } from "yaml";
 import type { z } from "zod";
+import { NO_CACHE_MANAGEMENT } from "../src/core/cache-management.ts";
 import { handleApi } from "../src/core/api.ts";
 import type { ApiData } from "../src/core/http.ts";
 import { modelsFor } from "../src/core/resources.ts";
@@ -185,7 +186,7 @@ export function summaryOf(more: Partial<Summary> = {}): Summary {
     cache: "unknown", cache_modes: [], cache_mode_support: { implicit: "unknown", explicit: "unknown" },
     cache_retention: "unknown", cache_lifetime: emptyCacheLifetime(), evaluation_count: 0,
     price_in: null, price_out: null, price_from: null, price_at_publication: { rates: [], date_rules: [], next_change: null, tiers: [], service_tiers: [] }, api_twin: null, api_twin_unknown_reason: null, counted_price: null, pricing: pricingOf({}, "api", null, []), request_controls: controlsOf({}, NO_CACHE.retention, []), effort: { ...NO_EFFORT, apis: [] },
-    measured_input_accepted: null, measured_input_refused: null, measured_limit_count: 0, overridden_fields: [], verified: null, changed: { "models.dev": null, "providers.dev": null, "pi.dev": null }, shard: 0, pi: null,
+    measured_input_accepted: null, measured_input_refused: null, measured_limit_count: 0, overridden_fields: [], verified: null, changed: { "models.dev": null, "providers.dev": null, "pi.dev": null }, shard: 0, pi: null, cache_management: NO_CACHE_MANAGEMENT,
     ...more,
   };
 }

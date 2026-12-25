@@ -19,7 +19,9 @@ import {
   ProviderDetailSchema,
 } from "../src/core/contract.ts";
 import { emptyCacheLifetime, lifetimeSeconds } from "../src/core/cache.ts";
+import { NO_CACHE_MANAGEMENT } from "../src/core/cache-management.ts";
 import { summarize, type Summary } from "../src/core/entries.ts";
+import type { SummaryJSON } from "../src/core/v3/contract.ts";
 import { entryHref } from "../src/core/format.ts";
 import { isObject } from "../src/core/merge.ts";
 import { MARK } from "../src/core/page-shell.ts";
@@ -131,7 +133,7 @@ describe("GET /api/v1/entries", () => {
     expect(Object.keys(deps.index.entries[0]!)).toEqual([
       "ref", "provider", "model", "name", "type", "family", "canonical_id", "status", "release_date", "access", "origin", "context", "input", "max_output", "input_window", "safe",
       "cache", "cache_modes", "cache_mode_support", "cache_retention", "cache_lifetime", "evaluation_count",
-      "price_in", "price_out", "price_from", "price_at_publication", "api_twin", "api_twin_unknown_reason", "counted_price", "pricing", "request_controls", "effort", "measured_input_accepted", "measured_input_refused", "measured_limit_count", "overridden_fields", "verified", "changed", "shard", "pi",
+      "price_in", "price_out", "price_from", "price_at_publication", "api_twin", "api_twin_unknown_reason", "counted_price", "pricing", "request_controls", "effort", "measured_input_accepted", "measured_input_refused", "measured_limit_count", "overridden_fields", "verified", "changed", "shard", "pi", "cache_management",
     ]);
     // No other key of a summary depends on the lifetime record.
     const exported = JSON.parse(readFileSync(join(published, "site", "api.json"), "utf8")) as Catalog;
@@ -956,13 +958,16 @@ describe("one dataset for the website and the API", () => {
     // The index is the one the API answers from: the bundle's summaries are its own, in the default order.
     expect(browserIndex).toEqual(local.index);
     expect(summariesOf(local)).toEqual([...local.index.entries].sort((a, b) => (a.provider < b.provider ? -1 : a.provider > b.provider ? 1 : a.model < b.model ? -1 : a.model > b.model ? 1 : 0)));
+    const v3 = join(dir, "v3", "index.json");
+    const managed = existsSync(v3) ? new Map((JSON.parse(readFileSync(v3, "utf8")) as { entries: SummaryJSON[] }).entries.map((row) => [`${row.provider}/${row.model}`, row.cache_management])) : null;
     // Every summary is exactly what the compatibility export says about that entry.
     const refs = new Set<string>();
     for (const entry of local.index.entries) {
       refs.add(entry.ref);
       const model = exported[entry.provider]!.models[entry.model]!;
-      // summarize() writes pi null; the build writes the block in short from the entry's checked block.
-      expect({ ...summarize(entry.provider, model, entry.shard, local.index.generated_at), pi: piShort(ext(model).pi) }).toEqual(entry);
+      // summarize() writes pi null and that no cache is managed; the build writes the block in short from the entry's
+      // checked block, and the answers of the v3 rules (tests/v3-cache-management.test.ts), as /api/v3/entries has them.
+      expect({ ...summarize(entry.provider, model, entry.shard, local.index.generated_at), pi: piShort(ext(model).pi), cache_management: managed?.get(entry.ref) ?? NO_CACHE_MANAGEMENT }).toEqual(entry);
     }
     const total = Object.values(exported).reduce((sum, provider) => sum + Object.keys(provider.models).length, 0);
     expect(refs.size).toBe(total);

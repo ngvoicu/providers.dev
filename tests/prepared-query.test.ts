@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ENTRY_QUERIES } from "../scripts/lib/api-ledger.ts";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
+import { NO_CACHE_MANAGEMENT } from "../src/core/cache-management.ts";
 import { rankMatches, searchPaths } from "../src/core/calc-url.ts";
 import { LIFETIME_KNOWN } from "../src/core/catalog-filters.ts";
 import { prepare, runPrepared } from "../src/core/prepared-query.ts";
@@ -34,6 +35,7 @@ function makeRow(over: Partial<QueryRow> & { provider: string; model: string }):
     changed: over.changed ?? { "models.dev": null, "providers.dev": null, "pi.dev": null },
     shard: over.shard ?? 0,
     cache_lifetime: over.cache_lifetime ?? { short: { basis: "none", safe_s: null }, long: { basis: "none", safe_s: null } },
+    cache_management: over.cache_management ?? NO_CACHE_MANAGEMENT,
     safe: over.safe ?? { input_window: { value: null }, differing: [] },
   };
 }

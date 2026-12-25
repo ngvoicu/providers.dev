@@ -115,9 +115,12 @@ describe("the scratch gateway", () => {
       const login = JSON.parse(text) as Record<string, string>;
       expect(`${login.type}.json`).toBe(name);
       expect(login.proxy_url).toBe(sink);
-      expect(login.access_token).toBe("check-clients-not-a-credential");
+      expect(login.access_token).toMatch(/^check-clients-(sk-ant-oat-)?not-a-credential$/);
       expect(login.expired).toBe("2099-01-01T00:00:00Z");
     }
+    // What Provimux knows a Claude login and a ChatGPT workspace by; without them it adds no lifetime and pins nothing.
+    expect(JSON.parse(logins["claude.json"]!)).toMatchObject({ access_token: expect.stringContaining("sk-ant-oat") as string });
+    expect(JSON.parse(logins["codex.json"]!)).toHaveProperty("account_id");
     const keys = scratchKeys(sink, { deepseek: ["deepseek-chat"], google: ["gemini-x"] });
     const credentials = [...keys.matchAll(/api-key: "([^"]+)"/g)].map((one) => one[1]);
     const proxies = [...keys.matchAll(/proxy-url: "([^"]+)"/g)].map((one) => one[1]);

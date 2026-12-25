@@ -146,6 +146,7 @@ function browseIndex(index: V3Index, data: BundleData): Catalog {
       price_in: summary.price.input,
       price_out: summary.price.output,
       safe: { differing: summary.source_conflicts, input_window: { value: summary.limits.input_window } },
+      cache_management: summary.cache_management,
     };
   });
   return { rows, prepared: prepare(rows), byRef: new Map(rows.map((row) => [row.ref, row])) };

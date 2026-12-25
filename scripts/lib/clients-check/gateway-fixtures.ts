@@ -21,12 +21,15 @@ export const TOGETHER_ALIAS_BASE_URL = "https://api.together.ai/v1";
  * file of a login's type, or a key in the configuration (`api-keys`) with its base URL. `choice`: Provimux's routing
  * leaves a choice on it (the variant, the effort, the route's id, the base URL or the route by alias is decided per
  * request), so it states no expected entry (D2; Provimux's answered-by.md 4.1). `vendorList`: a login whose models come
- * only from the vendor's own list, which a scratch gateway never fetches, so it lists none here.
+ * only from the vendor's own list, which a scratch gateway never fetches, so it lists none here. `loginFields`: what of
+ * a signed-in login's file Provimux reads the account by, made up too: it takes a Claude login (and adds the 1-hour
+ * cache lifetime to its requests) by its token's prefix, and pins a refresh or a summary to a ChatGPT login only where
+ * its workspace is known.
  */
-export interface ScratchAccount { row: { provider: string; kind: "oauth" | "apikey" }; login?: string; key?: { group: string; base?: string; compat?: boolean }; choice?: true; vendorList?: true }
+export interface ScratchAccount { row: { provider: string; kind: "oauth" | "apikey" }; login?: string; loginFields?: Record<string, string>; key?: { group: string; base?: string; compat?: boolean }; choice?: true; vendorList?: true }
 export const SCRATCH_ACCOUNTS: Record<string, ScratchAccount> = {
-  "claude-subscription": { row: { provider: "claude", kind: "oauth" }, login: "claude" },
-  "openai-codex": { row: { provider: "codex", kind: "oauth" }, login: "codex" },
+  "claude-subscription": { row: { provider: "claude", kind: "oauth" }, login: "claude", loginFields: { access_token: "check-clients-sk-ant-oat-not-a-credential" } },
+  "openai-codex": { row: { provider: "codex", kind: "oauth" }, login: "codex", loginFields: { account_id: "check-clients-not-a-workspace" } },
   "github-copilot": { row: { provider: "copilot", kind: "oauth" }, login: "copilot", choice: true, vendorList: true },
   antigravity: { row: { provider: "antigravity", kind: "oauth" }, login: "antigravity", choice: true, vendorList: true },
   devin: { row: { provider: "devin", kind: "oauth" }, login: "devin", choice: true },
@@ -109,7 +112,7 @@ export function scratchLogins(sink: string, accounts: Readonly<Record<string, Sc
   const files: Record<string, string> = {};
   for (const account of Object.values(accounts)) {
     if (!account.login) continue;
-    files[`${account.login}.json`] = `${JSON.stringify({ type: account.login, email: `check-clients-${account.login}@example.invalid`, access_token: NOT_A_CREDENTIAL, refresh_token: NOT_A_CREDENTIAL, expired: "2099-01-01T00:00:00Z", proxy_url: sink })}\n`;
+    files[`${account.login}.json`] = `${JSON.stringify({ type: account.login, email: `check-clients-${account.login}@example.invalid`, access_token: NOT_A_CREDENTIAL, refresh_token: NOT_A_CREDENTIAL, expired: "2099-01-01T00:00:00Z", proxy_url: sink, ...account.loginFields })}\n`;
   }
   return files;
 }

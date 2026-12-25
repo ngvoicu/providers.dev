@@ -8,6 +8,9 @@
 // piCostOf and toPiModel on a gateway's routes. Both are compared with providers.dev's own expectation
 // (scripts/lib/clients-check/pi-expected.ts); a missing function, case, column or field fails the run (exit 2), and so
 // does a full run that compares no positive value in a column. --only states which cases each column compared.
+// A full run also asks both clients, for every entry, what `cache_management` of /api/v3/entries states
+// (scripts/lib/clients-check/cache-management.ts): a difference fails the run, and so does a release or a limit the
+// published rules name that is not the one of the checkouts and the gateway given.
 // Sends no model request, reads no credential, never touches ~/.pi, and refuses ports 8317 and 8787.
 // Not part of `npm run check` or Publish: run by hand.
 //
@@ -31,6 +34,7 @@ import {
   verifiedSnapshot,
   type V3Answers,
 } from "./lib/clients-check/answers.ts";
+import { managementReport, type ClientManagement } from "./lib/clients-check/cache-management.ts";
 import { CLIENT_MODULES, type Job, type JobResult } from "./lib/clients-check/client-runner.ts";
 import { COLUMNS, FAILING, NO_EXPECTED, NOT_LISTED, type Column } from "./lib/clients-check/compare.ts";
 import { SCRATCH_ACCOUNTS, scratchAccountsWithTogetherAlias, TOGETHER_ALIAS_BASE_URL, TOGETHER_PRIMARY_BASE_URL } from "./lib/clients-check/gateway-fixtures.ts";
@@ -216,6 +220,7 @@ async function main(): Promise<number> {
 
   let results: CaseResult[] | null = null;
   let catalogs: JobResult["catalogs"] | null = null;
+  let management: ClientManagement | null = null;
   if (!headerOnly) {
     // The clients' job folder: this run's own, removed however the job ends (a failed process, a result that cannot be
     // read), never anything else of TMPDIR, nor --out.
@@ -229,6 +234,9 @@ async function main(): Promise<number> {
         piProvimux: resolve(args["pi-provimux"]),
         piCacheKeeper: resolve(args["pi-cache-keeper"]),
         cases,
+        management: args.only
+          ? null
+          : { piProviders: join(ROOT, "data", "pi", "providers"), gatewayList: gateway?.protocol === "protocol 3" ? gateway.served as Record<string, unknown> : null },
         out: join(scratch, "result.json"),
       };
       writeFileSync(join(scratch, "job.json"), JSON.stringify(job));
@@ -241,6 +249,7 @@ async function main(): Promise<number> {
       const raw = JSON.parse(readFileSync(job.out, "utf8")) as JobResult;
       results = readResults(cases, raw);
       catalogs = raw.catalogs;
+      management = raw.management;
     } finally {
       rmSync(scratch, { recursive: true, force: true });
     }
@@ -269,6 +278,7 @@ async function main(): Promise<number> {
       adds_null: addsNull,
       run_at: new Date().toISOString(),
       pi: { scope: args.only ?? null, columns: { pi_provimux: { ...coverage.pi_provimux, problems: [] }, pi_cache_keeper: { ...coverage.pi_cache_keeper, problems: [] } }, synthetic: syntheticSummary(cases), tracked: [], catalogs: null },
+      management: management && managementReport(v3, management, gateway?.gateway.version ?? null),
     },
     table: Object.fromEntries(
       GROUPS.map((group) => [
@@ -293,6 +303,9 @@ async function main(): Promise<number> {
             "providers.dev's value: each candidate evaluated by src/core/v3/readings.ts evaluateReading with its own account's adds and billing mode; one candidate keeps every meter it states; several (R8) give the smallest limit and lifetime, the whole card of the dearest (none where an input is unknown), agreed scalars and shared list items; a candidate nothing is known of leaves every value unknown. Never a client's code.",
             "A 0 agrees with unknown only in the six numbers of the model pi-provimux registers in Pi (Pi needs a number); its estimate and every pi-cache-keeper value are compared as they are, null apart from 0 and []. Lists compare as sets. The model's levels are Pi's (none, minimal, low, medium, high, xhigh, max), none where the levels are unknown; its kinds of input are piInput's.",
           ]),
+      ...(management
+        ? ["cache_management of /api/v3/entries: each entry's four answers against the clients' own code (scripts/lib/clients-check/cache-management.ts). Pi's models are those of this checkout's data/pi/providers, so run it on the publication this checkout builds."]
+        : []),
       `Provimux names: "${NO_EXPECTED}" and "${NOT_LISTED}" are listed without failing the run; "not held" fails.`,
       ...(gateway?.protocol === "protocol 3"
         ? ["Provimux names reads gateway protocol 3 (GET /v1/models with X-Provimux-Protocol: 3): per account, the forecast's answered entries, else its expected one, and what it adds. A forecast that is null (withheld) or cannot be read is never taken for an entry: it is missing. billing_mode is not compared."]
@@ -390,8 +403,9 @@ async function main(): Promise<number> {
   if (args.json) writeFileSync(resolve(args.json), `${JSON.stringify(report, null, 2)}\n`);
   process.stdout.write(`${text.split("\n").slice(0, 60).join("\n")}\n`);
   log(`\nThe report: ${join(out, "report.txt")} (and report.json); the v3 answers it read: ${join(out, "providers.dev")}.`);
+  const managementFails = report.header.management != null && report.header.management.differences.length + report.header.management.problems.length > 0;
   const checksumMismatch = [checksums.provimux, checksums.pi_provimux, checksums.pi_cache_keeper].some((sha) => sha !== null && sha !== checksums.site);
-  return report.differences.some((one) => FAILING.has(one.kind)) || checksumMismatch || column.fails || piProblems.length > 0 ? 1 : 0;
+  return report.differences.some((one) => FAILING.has(one.kind)) || checksumMismatch || column.fails || piProblems.length > 0 || managementFails ? 1 : 0;
 }
 
 main().then(

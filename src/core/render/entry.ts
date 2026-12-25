@@ -13,6 +13,7 @@ import { priceSection } from "./price.ts";
 import { evaluationsTable } from "./evaluations.ts";
 import { requestControlTable, clientDefaultLines, measuredLimitRows, cacheDocumented } from "./controls.ts";
 import { piSection } from "./pi.ts";
+import { cacheManagementTable } from "./cache-management.ts";
 import { usedBySection, type UsedBy } from "./used-by.ts";
 
 function tile(label: string, value: string, foot: string, small = false): string {
@@ -214,6 +215,8 @@ export function entryHtml(view: EntryView): string {
   <h2 id="cache">Prompt caching</h2>
   ${valueTable("Lifetime", row("cache_short") + row("cache_long"))}${view.calculator ? `
   <p class="hint"><a href="${e(calculatorHref(summary.ref))}">Estimate cache cost</a></p>` : ""}
+  <h3>Cache management</h3>
+  ${cacheManagementTable(summary.cache_management)}
   <h3>Cache evaluations</h3>
   ${evaluationsTable(cache, { short: safe.cache_short, long: safe.cache_long }, summary.access, today, cache_ages_s)}
   <h3>Cache modes</h3>

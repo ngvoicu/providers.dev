@@ -22,6 +22,7 @@ import {
   Reading,
   Snapshot,
 } from "../src/core/v3/contract.ts";
+import { PI_CACHE_KEEPER_RELEASES } from "../src/core/v3/cache-management.ts";
 import { openapi } from "../src/core/v3/openapi.ts";
 import { ApiKeyHostsFile, type Catalog } from "../src/core/schema.ts";
 import { publish } from "../scripts/lib/publish.ts";
@@ -96,6 +97,7 @@ describe("1. ProviderHeader and Meta strict schema validation for api_key_hosts"
       { id: "deepseek", name: "DeepSeek", access: "api" as const, entry_count: 2, api_key_hosts: ["api.deepseek.com"] },
       { ...baseHeader, api_key_hosts: ["api.together.ai", "api.together.xyz"] },
     ],
+    cache_management: { pi_cache_keeper: PI_CACHE_KEEPER_RELEASES },
   });
 
   it("accepts omitted api_key_hosts and valid sorted unique public lowercase hosts on access:'api'", () => {

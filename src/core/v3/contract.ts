@@ -74,6 +74,21 @@ export const EntryDefaults = O({
 );
 export type EntryDefaultsJSON = z.infer<typeof EntryDefaults>;
 
+export const CacheActions = O({
+  keep_warm: z.boolean().describe("The cache is refreshed before it expires while the session is idle."),
+  compact_before_expiry: z.boolean().describe("The session is compacted before its cache expires."),
+});
+export type CacheActionsJSON = z.infer<typeof CacheActions>;
+export const CacheManagement = O({
+  pi_cache_keeper: O({
+    direct: CacheActions.describe("Through Pi's own provider for this entry."),
+    provimux: CacheActions.describe("Through Pi, pi-provimux and Provimux, with a single standard account."),
+  }),
+}).describe(
+  "Whether an extension manages this entry's prompt cache. true: the published release (cache_management of /api/v3/meta) works once you enable the feature, with all other settings at defaults (and for Provimux, a single standard account), backed by a checked cache lifetime (measured, provider-docs or providers.dev, never one imported from models.dev or pi.dev). false: it does not, or providers.dev cannot tell.",
+);
+export type CacheManagementJSON = z.infer<typeof CacheManagement>;
+
 export const EntrySummary = O({
   ...Identity,
   family: Str,
@@ -88,6 +103,7 @@ export const EntrySummary = O({
   verified: Day.nullable(),
   changed: SourceDates,
   ...Flags,
+  cache_management: CacheManagement,
 });
 export type SummaryJSON = z.infer<typeof EntrySummary>;
 
@@ -154,12 +170,16 @@ export const MetaSources = O({
   workday: SourceHealth,
   provider_docs: SourceHealth,
 });
+export const CacheManagementReleases = O({
+  pi_cache_keeper: O({ pi: S, extension: S, provimux: S }),
+}).describe("The releases cache_management of every /api/v3/entries row speaks of: pi-cache-keeper (extension) on this version of Pi, and Provimux where the entry is reached through it.");
 export const Meta = O({
   ...Snapshot.shape,
   counts: MetaCounts,
   sources: MetaSources,
   directory: Directory,
   providers: z.array(ProviderHeader),
+  cache_management: CacheManagementReleases,
 }).superRefine((meta, ctx) => {
   const directorySet = new Set(meta.directory.providers);
   const seenProviders = new Set<string>();

@@ -15,6 +15,7 @@ import { isDeepStrictEqual, parseArgs } from "node:util";
 import type { z } from "zod";
 import { forecastClaudeBlock, observeClaudeAnswer, settleClaudeWrite } from "../src/core/v3/claude.ts";
 import { AnsweredAttempt, type EntryDefaultsJSON, type ExampleCase, type ProviderReadingsJSON, type ReadingJSON } from "../src/core/v3/contract.ts";
+import { provimuxActions } from "../src/core/v3/cache-management.ts";
 import { derivePiPairs } from "../src/core/v3/projection.ts";
 import { evaluateReading } from "../src/core/v3/readings.ts";
 import { normalizeFacts } from "../src/core/v3/rules.ts";
@@ -217,6 +218,10 @@ async function main(): Promise<number> {
     if (longS !== null) expectedDefaults.long_s = longS;
     if (reading.limits?.input_window) expectedDefaults.input_window = reading.limits.input_window.value;
     if (reading.limits?.max_output) expectedDefaults.max_output = reading.limits.max_output.value;
+    // What pi-cache-keeper does direct also depends on Pi's catalog, which the API does not publish: only that a true
+    // has a Pi pair is checked here, the rest by check:clients.
+    const { direct, provimux } = summary.cache_management.pi_cache_keeper;
+    const paired = (piPairs.get(ref)?.length ?? 0) > 0;
     const checks: Array<[string, unknown, unknown]> = [
       ["access", summary.access, evaluated.access],
       ["recommended_api", summary.recommended_api, evaluated.recommended_api],
@@ -227,6 +232,8 @@ async function main(): Promise<number> {
       ["price.basis", summary.price.basis, basis],
       ["price.conditional", summary.price.conditional, conditional],
       ["defaults", summary.defaults, expectedDefaults],
+      ["cache_management.direct", direct, { keep_warm: paired && direct.keep_warm, compact_before_expiry: paired && direct.compact_before_expiry }],
+      ["cache_management.provimux", provimux, provimuxActions(summary.provider, reading, answers.meta.generated_at)],
     ];
     for (const [field, expected, got] of checks) {
       if (!isDeepStrictEqual(expected, got)) push({ scope: "entries", target: ref, field, expected, got });

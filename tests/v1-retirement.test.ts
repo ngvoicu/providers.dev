@@ -370,12 +370,12 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
     const response = await ask(`${INTERNAL_CATALOG_ENTRIES}?${SITE_DEFAULT}`);
     expect(response.status).toBe(200);
     const page = await response.json() as Envelope<Summary>;
-    const expectedRows = page.data.map((entry) => rowHtml(entry, { today, providerNames })).join("");
+    const expectedRows = page.data.map((entry) => rowHtml(entry, { today, cacheManagement: true, providerNames })).join("");
     const ssrRows = /<tbody id="rows">([\s\S]*?)<\/tbody>/.exec(html)![1]!;
     expect(ssrRows).toBe(expectedRows);
   });
 
-  it("keeps /_catalog/entries and /api/v3/entries identical across 42 filters/sorts, renders rich rows, and handles singular entry count", async () => {
+  it("keeps /_catalog/entries and /api/v3/entries identical across 44 filters/sorts, renders rich rows, and handles singular entry count", async () => {
     const { bundle, ask } = liveWorker();
     const makeEl = () => {
       const attributes = new Map<string, string>();
@@ -386,6 +386,9 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
         textContent: "",
         href: "",
         value: "",
+        checked: false,
+        disabled: false,
+        classList: { toggle: () => undefined },
         elements: { namedItem: () => null },
         setAttribute: (name: string, value: string) => void attributes.set(name, value),
         removeAttribute: (name: string) => void attributes.delete(name),
@@ -458,6 +461,8 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
       "?min_input_window=200000",
       "?min_output=64000",
       "?max_age_months=6",
+      "?cache_management=any",
+      "?cache_management=provimux&max_age_months=6",
       "?q=gpt",
       "?provider=openai&cache=yes&sort=price_in&order=asc&limit=20",
       "?disagree=true&evaluated=true&sort=verified&order=desc",

@@ -155,13 +155,13 @@ const settings: { name: string; value: string; text: string }[] = [
 /** Where it works, from the package's docs/reference.md#providers. Three questions a row answers apart: cached compaction, the countdown and its clock, compacting before expiry. */
 const providers: { name: string; cached: string; countdown: string; early: string }[] = [
   { name: "Anthropic API", cached: "Yes", countdown: '5m (1h on <code>"long"</code>)', early: "Yes, on Pi's own adapter, where the cache write matches the lifetime in force" },
-  { name: "Claude on opencode-go", cached: "Yes", countdown: '5m (1h on <code>"long"</code>)', early: "Yes, on Pi's own adapter, where the cache write matches the lifetime in force" },
+  { name: "Claude on opencode-go", cached: "Yes", countdown: '5m (1h on <code>"long"</code>)', early: "Only where providers.dev publishes a lifetime, on Pi's own adapter, where the cache write matches it" },
   { name: "Claude via pi-claude-bridge", cached: "No, Pi's own: the extension can't check a request there at the moment it is sent", countdown: "1 hour", early: "Pi's own" },
   { name: "GPT-5.6, GPT-6 and Daybreak on <code>openai</code>", cached: "Yes", countdown: 'Published lifetime of the tier in force (<code>"short"</code>: 30m; <code>"long"</code>: 12h on GPT-6). Direct API-key replies with OpenAI\'s 30m/12h split and served tier get corrected write-cost estimates.', early: "Yes, on the published lifetime when the last answer used the cache" },
-  { name: "GPT-5.6 Luna and GPT-6 Luna on opencode-go", cached: "Yes", countdown: "After you set a flag in <code>models.json</code>", early: "Yes, on the published lifetime after setting the flag" },
-  { name: "Kimi K3 on <code>moonshotai</code> and <code>moonshotai-cn</code>", cached: "Yes", countdown: "5 minutes or 1 hour", early: "Yes, on the published lifetime when the last answer used the cache" },
-  { name: "Azure OpenAI Responses, Mistral, and other Responses / Chat Completions APIs", cached: "Yes", countdown: "With a published lifetime from providers.dev", early: "Yes, on the published lifetime when the last answer used the cache" },
-  { name: "Google (Gemini API, Vertex AI, Interactions)", cached: "Yes", countdown: "When a published lifetime and cache use are known", early: "Yes, on the published lifetime when the last answer used the cache" },
+  { name: "GPT-5.6 Luna and GPT-6 Luna on opencode-go", cached: "Yes", countdown: "After you set a flag in <code>models.json</code>", early: "Only where providers.dev publishes a lifetime, after setting the flag" },
+  { name: "Kimi K3 on <code>moonshotai</code> and <code>moonshotai-cn</code>", cached: "Yes", countdown: "5 minutes or 1 hour, imported", early: "Only on an imported lifetime, marked <code>(imported)</code>, until providers.dev has a checked one" },
+  { name: "Azure OpenAI Responses, Mistral, and other Responses / Chat Completions APIs", cached: "Yes", countdown: "With a published lifetime from providers.dev", early: "Only where providers.dev publishes a lifetime, when the last answer used the cache" },
+  { name: "Google (Gemini API, Vertex AI, Interactions)", cached: "Yes", countdown: "When a published lifetime and cache use are known", early: "Only where providers.dev publishes a lifetime and every price, when the last answer used the cache" },
   { name: "<code>openai-codex</code> (ChatGPT sign-in)", cached: 'Yes, strictly when an ordinary turn proved explicit <code>transport: "sse"</code> on <code>chatgpt.com</code>; WebSocket, <code>auto</code> and omitted transport stay Pi\'s own', countdown: "With the lifetime providers.dev has for the model", early: 'Yes, on forced SSE when explicit <code>transport: "sse"</code> was proved; otherwise Pi\'s own' },
   { name: "Through Provimux", cached: "With pi-provimux 105.1.8 or later (<code>provimux:bridge:v5</code>) and Provimux 8.1.25-pmx.4 or later (8.1.33-pmx.2 latest) for guarded <code>keeper-pin</code> on Claude Messages, OpenAI Responses, Codex HTTP SSE, and native Gemini API-key GenerateContent summaries (Provimux 8.1.33-pmx.1+); until then Pi's own", countdown: "With the lifetime providers.dev has for the entry that answered (from the gateway's V3 readings mirror); when the gateway reports <code>adds: null</code>, there is no countdown and no paid action", early: "With pi-provimux 105.1.8 or later and Provimux 8.1.25-pmx.4 or later, on pinned Claude Messages, OpenAI Responses, and Codex HTTP SSE routes" },
   { name: "Bedrock, <code>pi-messages</code>, and others", cached: "No, Pi's usual summarizer runs", countdown: "When lifetime and cache use are known", early: "Pi's own" },
@@ -668,6 +668,9 @@ const providers: { name: string; cached: string; countdown: string; early: strin
           </tbody>
         </table>
       </div>
+      <p class="pck-providers-note">
+        Which models qualify today, on a checked cache lifetime and at default settings: <a href="https://providers.dev/?cache_management=any">the providers.dev catalog, filtered to them</a>.
+      </p>
       <p class="hint pck-providers-note">
         <a href={`${docs}/reference.md#providers`}>Each provider in detail</a>, with the flag opencode-go's GPT models need. Through a gateway, the figures shown for the last answer can
         differ from the countdown, which follows the configured model. Whose model data is looked up is under <a href="#works-with">Works with</a>.

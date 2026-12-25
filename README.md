@@ -153,8 +153,8 @@ All non-example responses also carry `X-Dataset-Version`, `X-Dataset-Generated-A
 
 | Route | Returns |
 |---|---|
-| `GET /api/v3/meta` | Publication snapshot (`contract_version: 3`, `dataset_version`, `generated_at`), catalog `counts`, per-source health (`sources`), readable `directory` (`providers` and `pi_routes`), and `providers` headers (including `api_key_hosts`) |
-| `GET /api/v3/entries` | Paginated, filterable, sortable `EntrySummary` rows (`limit` default `50`, max `200`, `next_offset` cursor). Each row carries `price`, `limits`, `cache`, sparse `defaults` quote, `changed`, `source_conflicts`, and `client_drift` |
+| `GET /api/v3/meta` | Publication snapshot (`contract_version: 3`, `dataset_version`, `generated_at`), catalog `counts`, per-source health (`sources`), readable `directory` (`providers` and `pi_routes`), `providers` headers (including `api_key_hosts`), and the releases `cache_management` speaks of |
+| `GET /api/v3/entries` | Paginated, filterable, sortable `EntrySummary` rows (`limit` default `50`, max `200`, `next_offset` cursor). Each row carries `price`, `limits`, `cache`, sparse `defaults` quote, `changed`, `source_conflicts`, `client_drift`, and `cache_management` |
 | `GET /api/v3/readings/{provider}` | Complete domain-first client contract for one provider in vendor listing order (catalog entries plus `listing_only: true` models): limits, modalities, effort, APIs, service tiers, decision-table pricing, prompt caching, and checked `request` wire facts |
 | `GET /api/v3/planning` | Single atomic planning document across all catalog entries and provider listings (used by groundtruth's `plan.py` and `weekly.py`) |
 | `GET /api/v3/examples.json` | Pinned worked conformance cases and expected evaluations (independent snapshot for offline client test suites) |
@@ -180,6 +180,7 @@ curl -fsS 'https://providers.dev/api/v3/entries?provider=anthropic&q=claude-opus
 curl -fsS 'https://providers.dev/api/v3/entries?access=subscription&min_input_window=400000&sort=input_window&order=desc'
 curl -fsS 'https://providers.dev/api/v3/entries?disagree=true&provider=openrouter'
 curl -fsS 'https://providers.dev/api/v3/entries?lifetime_basis=measured&sort=cache_long&order=desc'
+curl -fsS 'https://providers.dev/api/v3/entries?max_age_months=3&cache_management=any'
 
 # Fetch one provider's full client contract (including listing-only models)
 curl -fsS https://providers.dev/api/v3/readings/anthropic
@@ -245,6 +246,31 @@ For example, `anthropic/claude-opus-5-5` publishes:
 Browse `defaults` are a preview for the standard request; paid routing, tiered/batch/fast/regional/timed pricing, and
 retention controls always evaluate the full decision tables in `/api/v3/readings/{provider}`.
 
+### Entry `cache_management` (`/api/v3/entries`)
+
+Each row states whether [`pi-cache-keeper`](https://pi-cache-keeper.providers.dev/) manages the entry's prompt cache, as
+four booleans:
+
+```json
+{
+  "pi_cache_keeper": {
+    "direct": { "keep_warm": true, "compact_before_expiry": true },
+    "provimux": { "keep_warm": true, "compact_before_expiry": true }
+  }
+}
+```
+
+- **`true`** means that the action works once you enable the feature, with all other settings at defaults (and for
+  Provimux, a single standard account), backed by a checked cache lifetime (`measured`, `provider-docs` or
+  `providers.dev`). A lifetime imported from `models.dev` or `pi.dev` never counts, although the extension itself also acts
+  on one. **`false`** means that it does not, or that the build cannot tell.
+- `direct` is Pi's own provider for the entry; `provimux` is Pi, `pi-provimux` and Provimux.
+- `cache_management` of `/api/v3/meta` names the releases this is true of (`pi`, `extension`, `provimux`), once.
+- The filter `cache_management` takes `any`, `keep_warm`, `compact_before_expiry`, `direct` or `provimux`. The catalog
+  has the same filter, and a column that is hidden until you ask for it.
+- The rules are in `src/core/v3/cache-management.ts` and read only what the build has. `npm run check:clients` compares
+  them with the clients' own code; run it after a release of any of the three, and before changing the releases named.
+
 ### Decision tables, prompt caching, and measured evidence (`/api/v3/readings/{provider}`)
 
 - **Ordered decision tables (`{ when, value }`).** `price.text`, each meter in `price.other`, `price.billing`, and
@@ -309,7 +335,9 @@ npm run check:clients -- [--published <v3 folder> | --dataset <save> | --api <ur
   gateway answer.
 - A full run checks **Provimux names** (gateway protocol 3 via `GET /v1/models` with `X-Provimux-Protocol: 3`,
   including `adds: null` counts), **pi-provimux** (`combineRoute`, `piCostOf`, `toPiModel`), and **pi-cache-keeper**
-  (`shownValues`) inside an isolated subprocess with network requests disabled.
+  (`shownValues`) inside an isolated subprocess with network requests disabled. Without `--only` it also compares
+  **`cache_management`** of every entry with the clients' own code, direct and through the gateway, and the releases and
+  limits its rules name with the checkouts and the gateway. A difference there fails the run.
 - Offline save/replay uses `snapshot.json` (recording dataset identity and SHA-256 per file):
 
 ```sh

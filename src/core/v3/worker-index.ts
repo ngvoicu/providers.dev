@@ -150,6 +150,7 @@ export function decodeWorkerIndex(index: WorkerIndex): Catalog {
         input_window: { value: summary.limits.input_window },
         differing: summary.source_conflicts,
       },
+      cache_management: summary.cache_management,
       summary,
       bundleRow: null as unknown as QueryRow,
       at,

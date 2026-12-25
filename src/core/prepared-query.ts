@@ -2,6 +2,7 @@
 // builds the lowercased haystack and every sort key's ascending and descending index order once at isolate
 // startup, so each request filters in a single pass with zero sorting and zero per-entry string allocations.
 // `runQuery` in src/core/query.ts remains the reference implementation for the build and tests.
+import { managesCache } from "./cache-management.ts";
 import { monthsBefore, SORT_KEYS, utcToday, type Query, type QueryResult, type QueryRow, type SortKey, type SortOrder } from "./query.ts";
 
 export interface Prepared<Row extends QueryRow> {
@@ -194,6 +195,7 @@ export function runPrepared<Row extends QueryRow>(prepared: Prepared<Row>, query
     min_input_window: minInputWindow,
     evaluated,
     disagree,
+    cache_management: cacheManagement,
     limit,
     offset,
   } = query;
@@ -225,7 +227,8 @@ export function runPrepared<Row extends QueryRow>(prepared: Prepared<Row>, query
     || minOutput !== undefined
     || minInputWindow !== undefined
     || evaluated !== undefined
-    || disagree !== undefined;
+    || disagree !== undefined
+    || cacheManagement !== undefined;
 
   // Single-provider query sorted by `provider` (both asc and desc keep model ascending inside one provider).
   const singleRange = singleProvider !== undefined && query.sort === "provider" ? ranges?.get(singleProvider) : undefined;
@@ -288,6 +291,7 @@ export function runPrepared<Row extends QueryRow>(prepared: Prepared<Row>, query
     if (minInputWindow !== undefined && !(entry.safe.input_window.value !== null && entry.safe.input_window.value >= minInputWindow)) continue;
     if (evaluated !== undefined && evaluated !== (entry.evaluation_count > 0)) continue;
     if (disagree !== undefined && disagree !== (entry.safe.differing.length > 0)) continue;
+    if (cacheManagement !== undefined && !managesCache(entry.cache_management, cacheManagement)) continue;
     if (hasWords && !matchesWords(haystack[idx]!, words)) continue;
     if (total >= offset && total < end) data.push(entry);
     total++;
