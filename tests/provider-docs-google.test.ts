@@ -217,7 +217,9 @@ describe("Gemini docs beside hand corrections", () => {
       expect(entry.safe.cache_short.value).toBeNull();
       expect(entry.safe.cache_long.value).toBeNull();
     }
-    expect(model(carbon).safe.max_output).toMatchObject({ source: "providers.dev", value: 65536 });
+    // Google's 65,536 either way: from our correction until models.dev states it too.
+    const carbonSource = upstream.models[carbon]!.limit?.output === 65536 ? "models.dev" : "providers.dev";
+    expect(model(carbon).safe.max_output).toMatchObject({ source: carbonSource, value: 65536 });
     expect(model("gemini-4-live-translate").safe.max_output).toMatchObject({ source: "models.dev", value: 16384 });
     expect(model("gemini-decision-1").safe.max_output).toMatchObject({ source: "models.dev", value: 1 });
     expect(model("gemini-decision-2").safe.input_window).toMatchObject({ source: "provider-docs", value: 262144 });
