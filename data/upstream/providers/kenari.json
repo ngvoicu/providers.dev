@@ -6526,6 +6526,155 @@
    "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   },
+  "seedance-2.0-fast": {
+   "id": "seedance-2.0-fast",
+   "name": "Seedance 2.0 Fast",
+   "description": "Faster, lower-cost Seedance 2.0 variant for text, image, video and audio references with synchronized sound.",
+   "type": "video",
+   "family": "seedance",
+   "canonical_id": "bytedance-seed/seedance-2.0-fast",
+   "release_date": "2026-02-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.04166667,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         }
+        },
+        "price": 0.08333333
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "image/gif",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "audio"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://kenari.id/v1",
+     "path": "/videos/generations",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-02-12",
+   "recommended_api": "videos"
+  },
+  "seedance-2.0-mini": {
+   "id": "seedance-2.0-mini",
+   "name": "Seedance 2.0 Mini",
+   "description": "Lower-cost, faster Seedance 2.0 audio-video model at 480p and 720p",
+   "type": "video",
+   "family": "seedance-mini",
+   "canonical_id": "bytedance-seed/seedance-2.0-mini",
+   "release_date": "2026-06-15",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.02222222,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         }
+        },
+        "price": 0.05
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "image/gif",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://kenari.id/v1",
+     "path": "/videos/generations",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-06-15",
+   "recommended_api": "videos"
+  },
   "seedream-4.0": {
    "id": "seedream-4.0",
    "name": "Seedream 4.0",
