@@ -477,7 +477,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2026-05",
+   "knowledge": "2026-06",
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
@@ -547,7 +547,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2026-05",
+   "knowledge": "2026-06",
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
@@ -13330,6 +13330,73 @@
    "last_updated": "2024-07-18",
    "recommended_api": "chat-completions"
   },
+  "mistralai/mistral-nemo:tee": {
+   "id": "mistralai/mistral-nemo:tee",
+   "name": "Mistral: Mistral Nemo (TEE)",
+   "description": "A 12B parameter model with a 128k token context length built by Mistral in collaboration with NVIDIA. The model is multilingual, supporting English, French, German, Spanish, Italian, Portuguese, Chinese, Japanese,...",
+   "type": "chat",
+   "family": "mistral-nemo",
+   "canonical_id": "mistral/mistral-nemo",
+   "release_date": "2024-07-18",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.03,
+      "cache": {
+       "read": 0.015
+      }
+     },
+     "output": {
+      "price": 0.03
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-07",
+   "last_updated": "2024-07-18",
+   "recommended_api": "chat-completions"
+  },
   "mistralai/mistral-small": {
    "id": "mistralai/mistral-small",
    "name": "Mistral: Mistral Small",
@@ -14428,7 +14495,7 @@
     "output": 1048576
    },
    "capabilities": {
-    "temperature": false,
+    "temperature": true,
     "top_k": false,
     "top_p": false,
     "structured_output": true,
@@ -14450,13 +14517,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 2,
       "cache": {
-       "read": 0.4
+       "read": 0.2
       }
      },
      "output": {
-      "price": 20
+      "price": 10
      }
     }
    },
@@ -23963,6 +24030,72 @@
    "last_updated": "2025-07-28",
    "recommended_api": "chat-completions"
   },
+  "qwen/qwen3-30b-a3b-instruct-2507:tee": {
+   "id": "qwen/qwen3-30b-a3b-instruct-2507:tee",
+   "name": "Qwen: Qwen3 30B A3B Instruct 2507 (TEE)",
+   "description": "Qwen3-30B-A3B-Instruct-2507 is a 30.5B-parameter mixture-of-experts language model from Qwen, with 3.3B active parameters per inference. It operates in non-thinking mode and is designed for high-quality instruction following, multilingual understanding, and...",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3-30b-a3b-instruct-2507",
+   "release_date": "2025-07-28",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1,
+      "cache": {
+       "read": 0.05
+      }
+     },
+     "output": {
+      "price": 0.32
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-07-28",
+   "recommended_api": "chat-completions"
+  },
   "qwen/qwen3-32b": {
    "id": "qwen/qwen3-32b",
    "name": "Qwen3 32B",
@@ -24292,6 +24425,72 @@
    "last_updated": "2026-02-03",
    "recommended_api": "chat-completions"
   },
+  "qwen/qwen3-coder-next:tee": {
+   "id": "qwen/qwen3-coder-next:tee",
+   "name": "Qwen: Qwen3 Coder Next (TEE)",
+   "description": "Qwen3-Coder-Next is an open-weight causal language model optimized for coding agents and local development workflows. It uses a sparse MoE design with 80B total parameters and only 3B activated per...",
+   "type": "chat",
+   "family": "qwen-coder",
+   "canonical_id": "alibaba/qwen3-coder-next",
+   "release_date": "2026-02-03",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.11,
+      "cache": {
+       "read": 0.0495
+      }
+     },
+     "output": {
+      "price": 0.8
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-02-03",
+   "recommended_api": "chat-completions"
+  },
   "qwen/qwen3-next-80b-a3b-instruct": {
    "id": "qwen/qwen3-next-80b-a3b-instruct",
    "name": "Qwen3-Next 80B-A3B Instruct",
@@ -24437,7 +24636,7 @@
    "release_date": "2025-10-04",
    "limit": {
     "context": 262144,
-    "output": 32768
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -24472,6 +24671,73 @@
      "image/tiff",
      "image/webp",
      "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-10-04",
+   "recommended_api": "chat-completions"
+  },
+  "qwen/qwen3-vl-30b-a3b-instruct:tee": {
+   "id": "qwen/qwen3-vl-30b-a3b-instruct:tee",
+   "name": "Qwen: Qwen3 VL 30B A3B Instruct (TEE)",
+   "description": "Qwen3-VL-30B-A3B-Instruct is a multimodal model that unifies strong text generation with visual understanding for images and videos. Its Instruct variant optimizes instruction-following for general multimodal tasks. It excels in perception...",
+   "type": "chat",
+   "family": "qwen-vl",
+   "canonical_id": "alibaba/qwen3-vl-30b-a3b-instruct",
+   "release_date": "2025-10-04",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.17,
+      "cache": {
+       "read": 0.085
+      }
+     },
+     "output": {
+      "price": 0.65
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
     ],
     "output": [
      "text"
@@ -34693,7 +34959,7 @@
     "output": 943718
    },
    "capabilities": {
-    "temperature": false,
+    "temperature": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -34713,13 +34979,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 2,
       "cache": {
-       "read": 0.4
+       "read": 0.2
       }
      },
      "output": {
-      "price": 20
+      "price": 10
      }
     }
    },

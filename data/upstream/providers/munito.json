@@ -93,7 +93,7 @@
    "type": "chat",
    "family": "molmo",
    "canonical_id": "allenai/molmo3-4b",
-   "status": "beta",
+   "status": "deprecated",
    "release_date": "2026-11-24",
    "limit": {
     "context": 12800,
@@ -1325,7 +1325,7 @@
    "type": "chat",
    "family": "qwen",
    "canonical_id": "alibaba/qwen4-35b-a3b",
-   "status": "beta",
+   "status": "deprecated",
    "release_date": "2026-12-04",
    "limit": {
     "context": 1048576,
@@ -1579,7 +1579,7 @@
    "type": "chat",
    "family": "mechvl",
    "canonical_id": "xiaofengalg/mechvl-4b-rl",
-   "status": "beta",
+   "status": "deprecated",
    "release_date": "2026-06-25",
    "limit": {
     "context": 16384,

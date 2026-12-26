@@ -2463,7 +2463,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2026-05",
+   "knowledge": "2026-06",
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
@@ -3167,6 +3167,84 @@
    "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
   },
+  "TEE/hy4.1-flash": {
+   "id": "TEE/hy4.1-flash",
+   "name": "Tencent Hy4.1 Flash TEE",
+   "description": "Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.",
+   "type": "chat",
+   "family": "hy-flash",
+   "canonical_id": "tencent/hy4.1-flash",
+   "release_date": "2026-12-24",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.015
+      }
+     },
+     "output": {
+      "price": 0.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-24",
+   "recommended_api": "chat-completions"
+  },
   "TEE/inkling-2-small": {
    "id": "TEE/inkling-2-small",
    "name": "Inkling 2 Small TEE",
@@ -3520,6 +3598,204 @@
    "open_weights": true,
    "knowledge": "2023-12",
    "last_updated": "2024-12-06",
+   "recommended_api": "chat-completions"
+  },
+  "TEE/mistral-nemo-instruct-2407": {
+   "id": "TEE/mistral-nemo-instruct-2407",
+   "name": "Mistral Nemo Instruct 2407 TEE",
+   "description": "Mistral Nemo Instruct 2407 (12B, FP4) running inside a hardware confidential-compute enclave (TEE) with a 131,072-token context window. It is a text-only instruct model supporting tool calls, parallel tool calls, structured output, and prompt caching. Requests require verified hardware attestation and an approved enclave measurement.",
+   "type": "chat",
+   "family": "mistral-nemo",
+   "release_date": "2026-12-26",
+   "limit": {
+    "context": 131072,
+    "input": 131072,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.03,
+      "cache": {
+       "read": 0.015
+      }
+     },
+     "output": {
+      "price": 0.03
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-26",
+   "recommended_api": "chat-completions"
+  },
+  "TEE/qwen3-coder-next": {
+   "id": "TEE/qwen3-coder-next",
+   "name": "Qwen3 Coder Next TEE",
+   "description": "Open-weight Qwen coding model for agents, repository edits, and multi-turn tool use",
+   "type": "chat",
+   "family": "qwen-coder",
+   "canonical_id": "alibaba/qwen3-coder-next",
+   "release_date": "2026-02-03",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.11,
+      "cache": {
+       "read": 0.0495
+      }
+     },
+     "output": {
+      "price": 0.8
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-02-03",
+   "recommended_api": "chat-completions"
+  },
+  "TEE/qwen3-vl-30b-a3b-instruct": {
+   "id": "TEE/qwen3-vl-30b-a3b-instruct",
+   "name": "Qwen3 VL 30B A3B Instruct TEE",
+   "description": "Open vision-language MoE model for image and video understanding, documents, and visual agents",
+   "type": "chat",
+   "family": "qwen-vl",
+   "canonical_id": "alibaba/qwen3-vl-30b-a3b-instruct",
+   "release_date": "2025-10-04",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.17,
+      "cache": {
+       "read": 0.085
+      }
+     },
+     "output": {
+      "price": 0.65
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-10-04",
    "recommended_api": "chat-completions"
   },
   "TEE/qwen3.6-27b": {
@@ -5019,7 +5295,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2026-05",
+   "knowledge": "2026-06",
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
@@ -13636,74 +13912,6 @@
    "last_updated": "2025-11-20",
    "recommended_api": "chat-completions"
   },
-  "gemma-4-12b-it": {
-   "id": "gemma-4-12b-it",
-   "name": "Gemma 4 12B Instruct",
-   "description": "Compact Gemma 4 instruction model for open, self-hosted chat and reasoning",
-   "type": "chat",
-   "family": "gemma",
-   "canonical_id": "google/gemma-4-12b-it",
-   "release_date": "2026-06-09",
-   "limit": {
-    "context": 32768,
-    "input": 32768,
-    "output": 29491
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.025
-      }
-     },
-     "output": {
-      "price": 0.25
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-01",
-   "last_updated": "2026-06-09",
-   "recommended_api": "chat-completions"
-  },
   "gemma-4-26b-a4b-it-chimerax": {
    "id": "gemma-4-26b-a4b-it-chimerax",
    "name": "Chimera X",
@@ -18883,15 +19091,20 @@
   "inclusionai/ling-3.3-flash": {
    "id": "inclusionai/ling-3.3-flash",
    "name": "Ling 3.3 Flash",
-   "description": "Ling 3.3 Flash is inclusionAI's hybrid reasoning model for long-context conversations, coding, and agent workflows. It accepts text and images across a shared 262,144-token context window. Thinking is enabled by default and can be turned off in settings.",
+   "description": "Native multimodal hybrid-linear MoE model with 564B total and 25B active parameters for scientific reasoning, coding, document understanding, and agent workflows",
    "type": "chat",
-   "release_date": "2026-12-25",
+   "family": "ling-flash",
+   "canonical_id": "inclusionai/ling-3.3-flash",
+   "release_date": "2026-12-26",
    "limit": {
     "context": 262144,
     "input": 262144,
     "output": 262144
    },
    "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -18946,7 +19159,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-12-25",
+   "last_updated": "2026-12-26",
    "recommended_api": "chat-completions"
   },
   "inclusionai/lingsante-3.1-air-vl": {
@@ -25665,6 +25878,75 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-15",
+   "recommended_api": "chat-completions"
+  },
+  "obliteratus/glm-5.4-obliterated": {
+   "id": "obliteratus/glm-5.4-obliterated",
+   "name": "Obliteratus GLM 5.4 Obliterated",
+   "description": "Obliteratus GLM 5.4 Obliterated (OBLITERATUS/GLM-5.4-OBLITERATED, FP8) is an abliterated variant of Z.ai's GLM 5.4 with a 262,144-token context window and up to 131,072 output tokens. It supports text and inline image vision (up to 2 images), always-on reasoning with low, high, or max effort, tool calling, parallel tool calls, JSON object output, and prompt caching. Separate checkpoint from z-ai/glm-5.4-abliterated.",
+   "type": "chat",
+   "family": "glm",
+   "release_date": "2026-12-26",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.2,
+      "cache": {
+       "read": 0.16
+      }
+     },
+     "output": {
+      "price": 2.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-26",
    "recommended_api": "chat-completions"
   },
   "obliteratus/kimi-k3.1-pro-obliterated": {
@@ -38183,13 +38465,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.066,
+      "price": 0.14,
       "cache": {
-       "read": 0.029
+       "read": 0.035
       }
      },
      "output": {
-      "price": 0.26
+      "price": 0.58
      }
     }
    },
@@ -43116,6 +43398,77 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-24",
+   "recommended_api": "chat-completions"
+  },
+  "z-ai/glm-5.4-uncensored:free": {
+   "id": "z-ai/glm-5.4-uncensored:free",
+   "name": "GLM 5.4 Uncensored (Free)",
+   "description": "An uncensored variant of Z.ai's GLM 5.4, free for a limited time. The promotion is expected to last about a day from December 26. Offers a 1,048,576-token context window, up to 131,072 output tokens, image input, always-on reasoning with low to max effort, tool calling, parallel tools, structured output, and prompt caching. Requests pin the :free version and automatically stop if free pricing ends. Does not support zero data retention, EU routing, or Private Mode.",
+   "type": "chat",
+   "family": "glm",
+   "release_date": "2026-12-26",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0,
+      "cache": {
+       "read": 0
+      }
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-26",
    "recommended_api": "chat-completions"
   },
   "z-ai/glm-5.4:thinking": {

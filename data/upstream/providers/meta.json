@@ -160,6 +160,20 @@
        "updates": [],
        "search": true,
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+       ],
+       "default": {
+        "type": "effort",
+        "value": "max"
+       }
       }
      }
     }
@@ -299,6 +313,20 @@
        "updates": [],
        "search": true,
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+       ],
+       "default": {
+        "type": "effort",
+        "value": "max"
+       }
       }
      }
     }
@@ -557,6 +585,19 @@
        "updates": [],
        "search": true,
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ],
+       "default": {
+        "type": "effort",
+        "value": "high"
+       }
       }
      }
     }
@@ -695,6 +736,19 @@
        "updates": [],
        "search": true,
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ],
+       "default": {
+        "type": "effort",
+        "value": "high"
+       }
       }
      }
     }
@@ -834,6 +888,20 @@
        "updates": [],
        "search": true,
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+       ],
+       "default": {
+        "type": "effort",
+        "value": "high"
+       }
       }
      }
     }
@@ -1042,6 +1110,20 @@
        "updates": [],
        "search": true,
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+       ],
+       "default": {
+        "type": "effort",
+        "value": "max"
+       }
       }
      }
     }

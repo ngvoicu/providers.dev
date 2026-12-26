@@ -1253,13 +1253,8 @@
       },
       "factor": {
        "text": {
-        "input": {
-         "price": 0.485,
-         "cache": {
-          "read": 0.5
-         }
-        },
-        "output": 0.4886667
+        "input": 0.5,
+        "output": 0.4286667
        }
       }
      }
@@ -1336,7 +1331,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2026-05",
+   "knowledge": "2026-06",
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
@@ -1447,7 +1442,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2026-05",
+   "knowledge": "2026-06",
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
@@ -28598,6 +28593,117 @@
    "last_updated": "2024-07-18",
    "recommended_api": "chat-completions"
   },
+  "mistralai/mistral-nemo:tee": {
+   "id": "mistralai/mistral-nemo:tee",
+   "name": "Mistral Nemo (TEE)",
+   "description": "Mistral model for multilingual chat, reasoning, and tool-assisted workflows",
+   "type": "chat",
+   "family": "mistral-nemo",
+   "canonical_id": "mistral/mistral-nemo",
+   "release_date": "2024-07-18",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.03,
+      "cache": {
+       "read": 0.015
+      }
+     },
+     "output": {
+      "price": 0.03
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-07",
+   "last_updated": "2024-07-18",
+   "recommended_api": "chat-completions"
+  },
   "mistralai/mistral-small-24b-instruct-2501": {
    "id": "mistralai/mistral-small-24b-instruct-2501",
    "name": "Mistral Small 3",
@@ -31002,10 +31108,10 @@
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 65535
    },
    "capabilities": {
-    "temperature": false,
+    "temperature": true,
     "top_k": false,
     "top_p": false,
     "structured_output": true,
@@ -31027,13 +31133,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 2,
       "cache": {
-       "read": 0.4
+       "read": 0.2
       }
      },
      "output": {
-      "price": 20
+      "price": 10
      }
     }
    },
@@ -32513,61 +32619,6 @@
    "last_updated": "2026-12-15",
    "recommended_api": "systemone"
   },
-  "nvidia/nemotron-3.5-decision-8b:free": {
-   "id": "nvidia/nemotron-3.5-decision-8b:free",
-   "name": "Nemotron 3.5 Decision 8B (free)",
-   "description": "Compact open decision model that returns choices, yes/no probabilities and rubric scores for routing, triage and agent gating",
-   "type": "decision",
-   "family": "nemotron-decision",
-   "canonical_id": "nvidia/nemotron-3.5-decision-8b",
-   "release_date": "2026-12-15",
-   "limit": {
-    "context": 131072
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "decision"
-    ]
-   },
-   "api": {
-    "systemone": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/typesafe-ai",
-      "opencodeai": "@opencode/ai/providers/openrouter/decisions"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-12-15",
-   "recommended_api": "systemone"
-  },
   "nvidia/nemotron-3.5-embed-1b": {
    "id": "nvidia/nemotron-3.5-embed-1b",
    "name": "Nemotron 3.5 Embed 1B",
@@ -32597,61 +32648,6 @@
     "text": {
      "input": {
       "price": 0.015
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg"
-    ],
-    "output": [
-     "embedding"
-    ]
-   },
-   "api": {
-    "embeddings": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter/embeddings"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-20",
-   "recommended_api": "embeddings"
-  },
-  "nvidia/nemotron-3.5-embed-1b:free": {
-   "id": "nvidia/nemotron-3.5-embed-1b:free",
-   "name": "Nemotron 3.5 Embed 1B (free)",
-   "description": "Multimodal multilingual embedding model for text and document-image retrieval",
-   "type": "embedding",
-   "family": "nemotron-embed-free",
-   "canonical_id": "nvidia/nemotron-3.5-embed-1b",
-   "release_date": "2026-10-20",
-   "limit": {
-    "context": 32768,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
      }
     }
    },
@@ -32985,60 +32981,6 @@
     "text": {
      "input": {
       "price": 0.05
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg"
-    ],
-    "output": [
-     "reranking"
-    ]
-   },
-   "api": {
-    "rerank": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/cohere"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-20",
-   "recommended_api": "rerank"
-  },
-  "nvidia/nemotron-3.5-rerank-8b:free": {
-   "id": "nvidia/nemotron-3.5-rerank-8b:free",
-   "name": "Nemotron 3.5 Rerank 8B (free)",
-   "description": "Multimodal reranking model that scores text or document-image passages against a query",
-   "type": "reranking",
-   "family": "nemotron-rerank",
-   "canonical_id": "nvidia/nemotron-3.5-rerank-8b",
-   "release_date": "2026-10-20",
-   "limit": {
-    "context": 32768,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
      }
     }
    },
@@ -46456,6 +46398,117 @@
    "last_updated": "2025-07-28",
    "recommended_api": "chat-completions"
   },
+  "qwen/qwen3-30b-a3b-instruct-2507:tee": {
+   "id": "qwen/qwen3-30b-a3b-instruct-2507:tee",
+   "name": "Qwen3 30B A3B Instruct 2507 (TEE)",
+   "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3-30b-a3b-instruct-2507",
+   "release_date": "2025-07-28",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1,
+      "cache": {
+       "read": 0.05
+      }
+     },
+     "output": {
+      "price": 0.32
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-07-28",
+   "recommended_api": "chat-completions"
+  },
   "qwen/qwen3-32b": {
    "id": "qwen/qwen3-32b",
    "name": "Qwen3 32B",
@@ -47168,6 +47221,117 @@
    "last_updated": "2026-02-03",
    "recommended_api": "chat-completions"
   },
+  "qwen/qwen3-coder-next:tee": {
+   "id": "qwen/qwen3-coder-next:tee",
+   "name": "Qwen3 Coder Next (TEE)",
+   "description": "Qwen coding model for software agents, repository edits, and code reasoning",
+   "type": "chat",
+   "family": "qwen-coder",
+   "canonical_id": "alibaba/qwen3-coder-next",
+   "release_date": "2026-02-03",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.11,
+      "cache": {
+       "read": 0.0495
+      }
+     },
+     "output": {
+      "price": 0.8
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-02-03",
+   "recommended_api": "chat-completions"
+  },
   "qwen/qwen3-embedding-4b": {
    "id": "qwen/qwen3-embedding-4b",
    "name": "Qwen3 Embedding 4B",
@@ -47694,6 +47858,117 @@
      "image/jpeg",
      "image/png",
      "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-10-04",
+   "recommended_api": "chat-completions"
+  },
+  "qwen/qwen3-vl-30b-a3b-instruct:tee": {
+   "id": "qwen/qwen3-vl-30b-a3b-instruct:tee",
+   "name": "Qwen3 VL 30B A3B Instruct (TEE)",
+   "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
+   "type": "chat",
+   "family": "qwen-vl",
+   "canonical_id": "alibaba/qwen3-vl-30b-a3b-instruct",
+   "release_date": "2025-10-04",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.17,
+      "cache": {
+       "read": 0.085
+      }
+     },
+     "output": {
+      "price": 0.65
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
     ],
     "output": [
      "text"
@@ -64810,10 +65085,10 @@
    "release_date": "2026-11-30",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 65535
    },
    "capabilities": {
-    "temperature": false,
+    "temperature": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -64833,13 +65108,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 2,
       "cache": {
-       "read": 0.4
+       "read": 0.2
       }
      },
      "output": {
-      "price": 20
+      "price": 10
      }
     }
    },

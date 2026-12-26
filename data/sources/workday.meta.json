@@ -1,7 +1,7 @@
 {
  "source": "https://raw.githubusercontent.com/ngvoicu/groundtruth/main/workday.json",
- "fetched_at": "2026-12-23T17:07:57.274Z",
- "checked_at": "2026-12-26T16:40:59.330Z",
- "etag": "W/\"3214dbc1cd04a06465345a09548b67d27824505a2619a40a217f88a81c7b55e4\"",
- "sha256": "34998203033ae1fb89f5f772bcc1ce1060e16f83a1c0245422ced5ffb09dcba0"
+ "fetched_at": "2026-12-26T20:16:14.015Z",
+ "checked_at": "2026-12-26T20:16:14.015Z",
+ "etag": "W/\"5b8dffd61f57fdfba908dd75d19c1393bac05312635b55789d8e572fac2d06a7\"",
+ "sha256": "062526245d9c464b990094904705d5f670a76747412328fb1f1e2054a3f6de01"
 }

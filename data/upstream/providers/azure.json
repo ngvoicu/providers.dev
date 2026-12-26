@@ -9860,15 +9860,24 @@
      {
       "when": {
        "region": {
+        "equals": "us"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "region": {
         "in": [
-         "us",
          "eu",
          "apac"
         ]
        }
       },
       "factor": {
-       "text": 1.1
+       "text": 1.2
       }
      }
     ],

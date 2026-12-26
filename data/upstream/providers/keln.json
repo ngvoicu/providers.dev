@@ -36,7 +36,7 @@
      "input": {
       "price": 1,
       "cache": {
-       "read": 0.036
+       "read": 0.0345
       }
      },
      "output": {
@@ -68,7 +68,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2026-05",
+   "knowledge": "2026-06",
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
@@ -108,7 +108,7 @@
      "input": {
       "price": 1.32,
       "cache": {
-       "read": 0.15
+       "read": 0.115
       }
      },
      "output": {
@@ -177,13 +177,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.1,
       "cache": {
-       "read": 0.01
+       "read": 0.0075
       }
      },
      "output": {
-      "price": 1.2
+      "price": 0.5
      }
     }
    },
@@ -324,13 +324,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.14,
       "cache": {
-       "read": 0.15
+       "read": 0.14
       }
      },
      "output": {
-      "price": 0.46
+      "price": 0.4
      }
     }
    },
@@ -403,7 +403,7 @@
      "input": {
       "price": 0.15,
       "cache": {
-       "read": 0.018
+       "read": 0.0173
       }
      },
      "output": {
@@ -473,7 +473,7 @@
      "input": {
       "price": 2,
       "cache": {
-       "read": 0.24
+       "read": 0.23
       }
      },
      "output": {
@@ -548,13 +548,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.8,
+      "price": 0.6,
       "cache": {
-       "read": 0.14
+       "read": 0.138
       }
      },
      "output": {
-      "price": 3
+      "price": 2.4
      }
     }
    },
@@ -619,13 +619,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.07,
       "cache": {
-       "read": 0.1
+       "read": 0.0575
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.3
      }
     }
    },
@@ -693,7 +693,7 @@
      "input": {
       "price": 0.06,
       "cache": {
-       "read": 0.0036
+       "read": 0.0035
       }
      },
      "output": {
@@ -769,7 +769,7 @@
      "input": {
       "price": 0.15,
       "cache": {
-       "read": 0.05
+       "read": 0.0345
       }
      },
      "output": {
@@ -841,7 +841,7 @@
      "input": {
       "price": 1.4,
       "cache": {
-       "read": 0.3
+       "read": 0.299
       }
      },
      "output": {

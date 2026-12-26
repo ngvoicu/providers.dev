@@ -95,7 +95,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2026-05",
+   "knowledge": "2026-06",
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
@@ -3307,10 +3307,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.45,
-      "cache": {
-       "read": 0.1
-      }
+      "price": 0.32
      },
      "output": {
       "price": 3.2
@@ -4578,7 +4575,7 @@
    "canonical_id": "deepseek/deepseek-v3.2",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 163840,
+    "context": 131072,
     "output": 65536
    },
    "capabilities": {
@@ -4601,13 +4598,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.26,
+      "price": 0.63,
       "cache": {
-       "read": 0.13
+       "read": 0.07
       }
      },
      "output": {
-      "price": 0.38
+      "price": 1.12
      }
     }
    },
@@ -7909,13 +7906,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.66,
+      "price": 0.65,
       "cache": {
-       "read": 0.059
+       "read": 0.081
       }
      },
      "output": {
-      "price": 4.01
+      "price": 4.234
      }
     }
    },
@@ -9784,13 +9781,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0774,
+      "price": 0.4,
       "cache": {
-       "read": 0.0765
+       "read": 0.03
       }
      },
      "output": {
-      "price": 1.554
+      "price": 0.8
      }
     }
    },
