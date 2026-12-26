@@ -25120,8 +25120,8 @@
    "canonical_id": "nvidia/nemotron-3-ultra-550b-a55b",
    "release_date": "2026-06-04",
    "limit": {
-    "context": 512288,
-    "input": 512288,
+    "context": 1000000,
+    "input": 1000000,
     "output": 65536
    },
    "capabilities": {

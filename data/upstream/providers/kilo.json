@@ -4333,7 +4333,7 @@
    "release_date": "2026-04-24",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -8639,7 +8639,7 @@
      "input": {
       "price": 0.14,
       "cache": {
-       "read": 0.044
+       "read": 0.034
       }
      },
      "output": {
@@ -22893,7 +22893,7 @@
   },
   "prime-intellect/intellect-4": {
    "id": "prime-intellect/intellect-4",
-   "name": "Prime Intellect: INTELLECT-4 (new)",
+   "name": "Prime Intellect: INTELLECT-4",
    "description": "INTELLECT-4 is a 284B-parameter Mixture-of-Experts model (13B active) from Prime Intellect, post-trained from DeepSeek-V4-Flash-Base for long-running agentic work. It is trained as a recursive language model: it acts by writing...",
    "type": "chat",
    "family": "intellect",
@@ -26849,8 +26849,8 @@
    "canonical_id": "alibaba/qwen4-35b-a3b",
    "release_date": "2026-12-04",
    "limit": {
-    "context": 262144,
-    "output": 262144
+    "context": 1048576,
+    "output": 235929
    },
    "capabilities": {
     "temperature": true,
@@ -29363,6 +29363,81 @@
      },
      "output": {
       "price": 0.281
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-24",
+   "recommended_api": "chat-completions"
+  },
+  "tencent/hy4.1-flash:tee": {
+   "id": "tencent/hy4.1-flash:tee",
+   "name": "Tencent: Hy4.1 flash (TEE)",
+   "description": "Hy4.1 flash is an open-weight multimodal reasoning model from Tencent, with 12B active parameters, roughly a quarter of the flagship [Hy4](https://openrouter.ai/tencent/hy4). It accepts text and image input, has a 1M-token...",
+   "type": "chat",
+   "family": "hy-flash",
+   "canonical_id": "tencent/hy4.1-flash",
+   "release_date": "2026-12-24",
+   "limit": {
+    "context": 1048576,
+    "input": 983040,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.015
+      }
+     },
+     "output": {
+      "price": 0.6
      }
     }
    },
@@ -32190,7 +32265,7 @@
    "canonical_id": "zhipuai/glm-5",
    "release_date": "2026-02-12",
    "limit": {
-    "context": 202752,
+    "context": 202800,
     "output": 131072
    },
    "capabilities": {
@@ -32332,7 +32407,7 @@
    "canonical_id": "zhipuai/glm-5.1",
    "release_date": "2026-04-07",
    "limit": {
-    "context": 202752,
+    "context": 204800,
     "output": 131072
    },
    "capabilities": {
