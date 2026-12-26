@@ -12979,7 +12979,7 @@
    "release_date": "2026-02-15",
    "limit": {
     "context": 262144,
-    "output": 81920
+    "output": 65536
    },
    "capabilities": {
     "cache": {
@@ -15122,6 +15122,158 @@
    },
    "open_weights": true,
    "last_updated": "2026-09-20",
+   "recommended_api": "chat-completions"
+  },
+  "subquadratic/subq-savant-1.4": {
+   "id": "subquadratic/subq-savant-1.4",
+   "name": "SubQ Savant 1.4",
+   "description": "Subquadratic's long-context reasoning model that reads up to 4M tokens in one request, with tool calling, structured outputs, and image and PDF input",
+   "type": "chat",
+   "family": "subq-savant",
+   "canonical_id": "subquadratic/subq-savant-1.4",
+   "status": "beta",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 4000000,
+    "output": 4000000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05275,
+      "cache": {
+       "read": 0.01
+      }
+     },
+     "output": {
+      "price": 0.26375
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.trustedrouter.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
+   "recommended_api": "chat-completions"
+  },
+  "subquadratic/subq-savant-1.5": {
+   "id": "subquadratic/subq-savant-1.5",
+   "name": "SubQ Savant 1.5",
+   "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
+   "type": "chat",
+   "family": "subq-savant",
+   "canonical_id": "subquadratic/subq-savant-1.5",
+   "release_date": "2026-12-21",
+   "limit": {
+    "context": 4000000,
+    "output": 4000000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05275,
+      "cache": {
+       "read": 0.01
+      }
+     },
+     "output": {
+      "price": 0.26375
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.trustedrouter.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-21",
    "recommended_api": "chat-completions"
   },
   "tencent/hy3": {

@@ -4333,7 +4333,7 @@
    "release_date": "2026-04-24",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
