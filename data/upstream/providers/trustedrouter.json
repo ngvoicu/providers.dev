@@ -2803,7 +2803,7 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 384000
    },
    "capabilities": {
     "cache": {
@@ -12012,7 +12012,7 @@
    "canonical_id": "alibaba/qwen3-8b",
    "release_date": "2025-04-29",
    "limit": {
-    "context": 41000,
+    "context": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -15459,13 +15459,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07385,
+      "price": 0.05908,
       "cache": {
        "read": 0.01
       }
      },
      "output": {
-      "price": 0.296455
+      "price": 0.237375
      }
     }
    },

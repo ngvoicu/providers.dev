@@ -17068,13 +17068,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.05625,
       "cache": {
-       "read": 0.0375
+       "read": 0.028125
       }
      },
      "output": {
-      "price": 0.225
+      "price": 0.16875
      }
     }
    },
@@ -24208,7 +24208,7 @@
    "limit": {
     "context": 1048576,
     "input": 1048576,
-    "output": 1048576
+    "output": 943718
    },
    "capabilities": {
     "temperature": false,

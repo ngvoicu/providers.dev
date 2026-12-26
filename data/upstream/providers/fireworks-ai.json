@@ -1326,7 +1326,17 @@
      "output": {
       "price": 0.281
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": 1.25
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -1388,7 +1398,16 @@
    },
    "open_weights": true,
    "last_updated": "2026-12-24",
-   "recommended_api": "chat-completions"
+   "recommended_api": "chat-completions",
+   "experimental": {
+    "modes": {
+     "priority": {
+      "body": {
+       "service_tier": "priority"
+      }
+     }
+    }
+   }
   },
   "accounts/fireworks/models/inkling-2-mini": {
    "id": "accounts/fireworks/models/inkling-2-mini",
