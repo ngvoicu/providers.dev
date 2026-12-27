@@ -73,6 +73,219 @@
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
+  "Qwen/Qwen3-30B-A3B-Instruct-2507-TEE": {
+   "id": "Qwen/Qwen3-30B-A3B-Instruct-2507-TEE",
+   "name": "Qwen3 30B A3B Instruct 2507 TEE",
+   "description": "Updated compact Qwen3 MoE instruct model for multilingual chat, coding, and tool use",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3-30b-a3b-instruct-2507",
+   "release_date": "2025-07-28",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1,
+      "cache": {
+       "read": 0.05
+      }
+     },
+     "output": {
+      "price": 0.32
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://llm.chutes.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-07-28",
+   "recommended_api": "chat-completions"
+  },
+  "Qwen/Qwen3-Coder-Next-TEE": {
+   "id": "Qwen/Qwen3-Coder-Next-TEE",
+   "name": "Qwen3 Coder Next TEE",
+   "description": "Open-weight Qwen coding model for agents, repository edits, and multi-turn tool use",
+   "type": "chat",
+   "family": "qwen-coder",
+   "canonical_id": "alibaba/qwen3-coder-next",
+   "release_date": "2026-02-03",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.11,
+      "cache": {
+       "read": 0.0495
+      }
+     },
+     "output": {
+      "price": 0.8
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://llm.chutes.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-02-03",
+   "recommended_api": "chat-completions"
+  },
+  "Qwen/Qwen3-VL-30B-A3B-Instruct-TEE": {
+   "id": "Qwen/Qwen3-VL-30B-A3B-Instruct-TEE",
+   "name": "Qwen3 VL 30B A3B Instruct TEE",
+   "description": "Open vision-language MoE model for image and video understanding, documents, and visual agents",
+   "type": "chat",
+   "family": "qwen-vl",
+   "canonical_id": "alibaba/qwen3-vl-30b-a3b-instruct",
+   "release_date": "2025-10-04",
+   "limit": {
+    "context": 262144,
+    "output": 16384
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.17,
+      "cache": {
+       "read": 0.085
+      }
+     },
+     "output": {
+      "price": 0.65
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://llm.chutes.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-10-04",
+   "recommended_api": "chat-completions"
+  },
   "Qwen/Qwen3.5-27B-TEE": {
    "id": "Qwen/Qwen3.5-27B-TEE",
    "name": "Qwen3.5 27B TEE",
@@ -882,6 +1095,80 @@
    "last_updated": "2026-08-26",
    "recommended_api": "chat-completions"
   },
+  "deepseek-ai/DeepSeek-V3.2-TEE": {
+   "id": "deepseek-ai/DeepSeek-V3.2-TEE",
+   "name": "DeepSeek V3.2 TEE",
+   "description": "Hybrid-reasoning DeepSeek model with thinking and non-thinking modes, sparse attention, and tool-use",
+   "type": "chat",
+   "family": "deepseek",
+   "canonical_id": "deepseek/deepseek-v3.2",
+   "release_date": "2025-12-01",
+   "limit": {
+    "context": 163840,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.26,
+      "cache": {
+       "read": 0.13
+      }
+     },
+     "output": {
+      "price": 0.42
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://llm.chutes.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-07",
+   "last_updated": "2025-12-01",
+   "recommended_api": "chat-completions"
+  },
   "deepseek-ai/DeepSeek-V4-Flash-0731": {
    "id": "deepseek-ai/DeepSeek-V4-Flash-0731",
    "name": "DeepSeek V4 Flash 0731",
@@ -1360,6 +1647,9 @@
     "output": 393216
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -1382,13 +1672,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.55,
+      "price": 0.2,
       "cache": {
-       "read": 0.077
+       "read": 0.002
       }
      },
      "output": {
-      "price": 1.4
+      "price": 1.05
      }
     }
    },
@@ -1568,6 +1858,153 @@
    "open_weights": true,
    "knowledge": "2025-01",
    "last_updated": "2026-04-02",
+   "recommended_api": "chat-completions"
+  },
+  "meta/Muse-Glimmer-1.5-30B-TEE": {
+   "id": "meta/Muse-Glimmer-1.5-30B-TEE",
+   "name": "Muse Glimmer 1.5 30B TEE",
+   "description": "Muse Glimmer 1.5 is a 30-billion-parameter dense open-weight multimodal model from Meta Superintelligence Labs, distilled from Muse Wonder for local agentic and coding workflows with a 1M-token context window.",
+   "type": "chat",
+   "family": "muse-glimmer",
+   "canonical_id": "meta/muse-glimmer-1.5",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.039
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://llm.chutes.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-02-28",
+   "last_updated": "2026-12-18",
+   "recommended_api": "chat-completions"
+  },
+  "mistralai/Mistral-Nemo-Instruct-2407-TEE": {
+   "id": "mistralai/Mistral-Nemo-Instruct-2407-TEE",
+   "name": "Mistral Nemo Instruct 2407 TEE",
+   "description": "Efficient Mistral-NVIDIA open model for multilingual chat and local deployment",
+   "type": "chat",
+   "family": "mistral-nemo",
+   "canonical_id": "mistral/mistral-nemo",
+   "release_date": "2024-07-18",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.03,
+      "cache": {
+       "read": 0.015
+      }
+     },
+     "output": {
+      "price": 0.03
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://llm.chutes.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-07",
+   "last_updated": "2024-07-18",
    "recommended_api": "chat-completions"
   },
   "moonshotai/Kimi-K2.7-Code": {
@@ -1816,6 +2253,84 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-23",
+   "recommended_api": "chat-completions"
+  },
+  "openai/gpt-oss-120b-TEE": {
+   "id": "openai/gpt-oss-120b-TEE",
+   "name": "GPT OSS 120B TEE",
+   "description": "Open GPT reasoning model for self-hosted agents and controllable deployments",
+   "type": "chat",
+   "family": "gpt-oss",
+   "canonical_id": "openai/gpt-oss-120b",
+   "release_date": "2025-08-05",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.09,
+      "cache": {
+       "read": 0.0315
+      }
+     },
+     "output": {
+      "price": 0.36
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://llm.chutes.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-06",
+   "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
   },
   "orcarouter/Qwen3.8-27B-Uncensored-TEE": {

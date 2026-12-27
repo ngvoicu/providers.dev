@@ -1,24 +1,22 @@
 {
- "last_attempt_at": "2026-12-27T01:59:39.602Z",
+ "last_attempt_at": "2026-12-27T05:34:28.748Z",
  "last_attempt_ok": true,
  "upstream": "updated",
  "measurements": "unchanged",
  "listed": {
-  "last_attempt_at": "2026-12-27T01:59:24.537Z",
-  "status": "failed",
-  "error": "listed.json: answered HTTP 503"
- },
- "workday": {
-  "last_attempt_at": "2026-12-27T01:59:24.587Z",
-  "status": "failed",
-  "error": "workday.json: answered HTTP 503"
- },
- "docs": {
-  "last_attempt_at": "2026-12-27T01:59:39.602Z",
+  "last_attempt_at": "2026-12-27T05:34:14.364Z",
   "status": "updated"
  },
+ "workday": {
+  "last_attempt_at": "2026-12-27T05:34:14.522Z",
+  "status": "unchanged"
+ },
+ "docs": {
+  "last_attempt_at": "2026-12-27T05:34:28.748Z",
+  "status": "unchanged"
+ },
  "pi": {
-  "last_attempt_at": "2026-12-27T01:59:39.799Z",
+  "last_attempt_at": "2026-12-27T05:34:28.901Z",
   "status": "unchanged"
  }
 }

@@ -5504,6 +5504,78 @@
    "last_updated": "2026-11-05",
    "recommended_api": "chat-completions"
   },
+  "inclusionai/ling-3.3-flash": {
+   "id": "inclusionai/ling-3.3-flash",
+   "name": "Ling 3.3 Flash",
+   "description": "Native multimodal hybrid-linear MoE model with 564B total and 25B active parameters for scientific reasoning, coding, document understanding, and agent workflows",
+   "type": "chat",
+   "family": "ling-flash",
+   "canonical_id": "inclusionai/ling-3.3-flash",
+   "release_date": "2026-12-26",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3165,
+      "cache": {
+       "read": 0.0633
+      }
+     },
+     "output": {
+      "price": 0.9495
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.trustedrouter.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-26",
+   "recommended_api": "chat-completions"
+  },
   "inclusionai/lingsante-3.1-air-vl": {
    "id": "inclusionai/lingsante-3.1-air-vl",
    "name": "LingSante 3.1 Air VL",
