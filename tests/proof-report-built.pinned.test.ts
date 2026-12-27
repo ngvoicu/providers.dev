@@ -122,16 +122,15 @@ it("links non-overridden OpenAI API cells to confirmed openai-docs pages and sup
   }
 });
 
-it("explains all 20 unknown short lifetimes without assigning seconds, using each resolved entry's own reason", () => {
+it("explains all 19 unknown short lifetimes without assigning seconds, using each resolved entry's own reason", () => {
   const models = {
     devin: [
       "deepseek-v4-flash", "gemini-3-5-flash", "gemini-3-6-flash", "gemini-3-7-flash", "gemini-3-8-flash",
       "glm-5-2", "glm-5-2-1m", "glm-5-3-flash", "gpt-6-2-astra", "gpt-6-2-sol", "gpt-6-sol", "grok-4-6",
       "kimi-k2-6", "kimi-k2-7", "nemotron-3-ultra", "swe-1-6", "swe-1-7", "swe-2-1-lightning", "swe-2-flash",
     ],
-    "openai-codex": ["gpt-6.3-astra"],
   };
-  expect(Object.values(models).flat()).toHaveLength(20);
+  expect(Object.values(models).flat()).toHaveLength(19);
   for (const [provider, ids] of Object.entries(models)) {
     const dir = join(ROOT, "data/published/site/data/entries", provider);
     const resolved = new Map(readdirSync(dir).flatMap((file) =>
