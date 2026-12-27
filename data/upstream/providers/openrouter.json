@@ -9046,8 +9046,7 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true,
-     "toggle": true
+     "supported": true
     }
    },
    "cost": {
@@ -9493,6 +9492,11 @@
      "input": {
       "price": 0.08
      }
+    },
+    "image": {
+     "input": {
+      "price": 0.4
+     }
     }
    },
    "modalities": {
@@ -9549,6 +9553,11 @@
     "text": {
      "input": {
       "price": 0.12
+     }
+    },
+    "image": {
+     "input": {
+      "price": 0.4
      }
     }
    },
@@ -12174,7 +12183,7 @@
    "release_date": "2026-12-14",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -12199,13 +12208,281 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.02,
+      "price": 0.15,
       "cache": {
-       "read": 0.018
-      }
+       "read": 0.003
+      },
+      "overrides": [
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "sat",
+           "sun"
+          ]
+         }
+        },
+        "price": 0.15,
+        "cache": {
+         "read": 0.003
+        }
+       },
+       {
+        "when": {
+         "utc_hours": {
+          "lt": "01:00"
+         },
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         }
+        },
+        "price": 0.15,
+        "cache": {
+         "read": 0.003
+        }
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "01:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "04:00"
+           }
+          }
+         ]
+        },
+        "price": 0.3,
+        "cache": {
+         "read": 0.006
+        }
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "04:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "06:00"
+           }
+          }
+         ]
+        },
+        "price": 0.15,
+        "cache": {
+         "read": 0.003
+        }
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "06:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "10:00"
+           }
+          }
+         ]
+        },
+        "price": 0.3,
+        "cache": {
+         "read": 0.006
+        }
+       },
+       {
+        "when": {
+         "utc_hours": {
+          "gte": "10:00"
+         },
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         }
+        },
+        "price": 0.15,
+        "cache": {
+         "read": 0.003
+        }
+       }
+      ]
      },
      "output": {
-      "price": 0.1
+      "price": 0.6,
+      "overrides": [
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "sat",
+           "sun"
+          ]
+         }
+        },
+        "price": 0.6
+       },
+       {
+        "when": {
+         "utc_hours": {
+          "lt": "01:00"
+         },
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         }
+        },
+        "price": 0.6
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "01:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "04:00"
+           }
+          }
+         ]
+        },
+        "price": 1.2
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "04:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "06:00"
+           }
+          }
+         ]
+        },
+        "price": 0.6
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "06:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "10:00"
+           }
+          }
+         ]
+        },
+        "price": 1.2
+       },
+       {
+        "when": {
+         "utc_hours": {
+          "gte": "10:00"
+         },
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         }
+        },
+        "price": 0.6
+       }
+      ]
      }
     }
    },
@@ -32768,6 +33045,11 @@
      "input": {
       "price": 0.015
      }
+    },
+    "image": {
+     "input": {
+      "price": 0.035
+     }
     }
    },
    "modalities": {
@@ -44219,6 +44501,11 @@
      "input": {
       "price": 0.02
      }
+    },
+    "image": {
+     "input": {
+      "price": 0.4
+     }
     }
    },
    "modalities": {
@@ -44270,6 +44557,11 @@
     "text": {
      "input": {
       "price": 0.12
+     }
+    },
+    "image": {
+     "input": {
+      "price": 0.42
      }
     }
    },
@@ -63607,7 +63899,7 @@
    "release_date": "2026-09-14",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -63630,13 +63922,281 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.02,
+      "price": 0.15,
       "cache": {
-       "read": 0.018
-      }
+       "read": 0.003
+      },
+      "overrides": [
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "sat",
+           "sun"
+          ]
+         }
+        },
+        "price": 0.15,
+        "cache": {
+         "read": 0.003
+        }
+       },
+       {
+        "when": {
+         "utc_hours": {
+          "lt": "01:00"
+         },
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         }
+        },
+        "price": 0.15,
+        "cache": {
+         "read": 0.003
+        }
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "01:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "04:00"
+           }
+          }
+         ]
+        },
+        "price": 0.3,
+        "cache": {
+         "read": 0.006
+        }
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "04:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "06:00"
+           }
+          }
+         ]
+        },
+        "price": 0.15,
+        "cache": {
+         "read": 0.003
+        }
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "06:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "10:00"
+           }
+          }
+         ]
+        },
+        "price": 0.3,
+        "cache": {
+         "read": 0.006
+        }
+       },
+       {
+        "when": {
+         "utc_hours": {
+          "gte": "10:00"
+         },
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         }
+        },
+        "price": 0.15,
+        "cache": {
+         "read": 0.003
+        }
+       }
+      ]
      },
      "output": {
-      "price": 0.1
+      "price": 0.6,
+      "overrides": [
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "sat",
+           "sun"
+          ]
+         }
+        },
+        "price": 0.6
+       },
+       {
+        "when": {
+         "utc_hours": {
+          "lt": "01:00"
+         },
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         }
+        },
+        "price": 0.6
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "01:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "04:00"
+           }
+          }
+         ]
+        },
+        "price": 1.2
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "04:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "06:00"
+           }
+          }
+         ]
+        },
+        "price": 0.6
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "06:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "10:00"
+           }
+          }
+         ]
+        },
+        "price": 1.2
+       },
+       {
+        "when": {
+         "utc_hours": {
+          "gte": "10:00"
+         },
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         }
+        },
+        "price": 0.6
+       }
+      ]
      }
     }
    },

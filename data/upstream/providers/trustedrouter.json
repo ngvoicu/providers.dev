@@ -2979,13 +2979,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0422,
+      "price": 0.03587,
       "cache": {
        "read": 0.01
       }
      },
      "output": {
-      "price": 0.250035
+      "price": 0.212055
      }
     }
    },

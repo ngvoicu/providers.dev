@@ -444,13 +444,8 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true,
      "budget": {
       "min": 1
-     },
-     "default": {
-      "type": "toggle",
-      "value": true
      }
     }
    },
@@ -509,6 +504,9 @@
        "strict": true,
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true
       }
      },
      "compatibility": {
@@ -609,6 +607,17 @@
        "strict": true,
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "none",
+        "high"
+       ],
+       "default": {
+        "type": "effort",
+        "value": "high"
+       }
       }
      },
      "compatibility": {
@@ -1603,6 +1612,17 @@
        "strict": true,
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true,
+       "budget": {
+        "min": 1
+       },
+       "default": {
+        "type": "toggle",
+        "value": true
+       }
       }
      }
     }
@@ -1700,6 +1720,17 @@
        "strict": true,
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true,
+       "budget": {
+        "min": 1
+       },
+       "default": {
+        "type": "toggle",
+        "value": true
+       }
       }
      }
     }

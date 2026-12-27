@@ -50573,6 +50573,7 @@
    "description": "Vercel's auto router. A decision model rates each request, and the router picks the member that fits it best.",
    "type": "chat",
    "family": "auto",
+   "status": "beta",
    "release_date": "2026-11-25",
    "limit": {
     "context": 872000,

@@ -16,7 +16,7 @@
    "release_date": "2025-08-05",
    "limit": {
     "context": 131072,
-    "output": 131072
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -162,6 +162,7 @@
    "type": "chat",
    "family": "qwen",
    "canonical_id": "alibaba/qwen3.6-35b-a3b",
+   "status": "deprecated",
    "release_date": "2026-04-17",
    "limit": {
     "context": 262144,
@@ -244,7 +245,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 131072,
-    "output": 131072
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
