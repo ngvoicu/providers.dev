@@ -17,12 +17,12 @@ import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuth
 const limitFields = ["context", "input", "output"] as const;
 const nonPositive = (value: unknown): boolean => typeof value === "number" && value <= 0;
 
-/** Stale-rule issues that fail data hygiene. Scheduled/sync Publish sets ALLOW_REDUNDANT_OVERRIDE=1 so an upstream catch-up notice never blocks live deploys. */
+/** Stale-rule issues that fail data hygiene. Scheduled/sync Publish sets ALLOW_REDUNDANT_OVERRIDE=1 and ALLOW_UNMATCHED_INTRODUCTORY=1 so upstream catch-ups or ended introductory rules warn without blocking live deploys. */
 function staleMetaIssues(issues: readonly Issue[], env: NodeJS.ProcessEnv = process.env): Issue[] {
   const stale = new Set([
-    "introductory-price-unmatched",
     "unknown-reason-unused",
     ...(env.ALLOW_REDUNDANT_OVERRIDE === "1" ? [] : ["redundant-override"]),
+    ...(env.ALLOW_UNMATCHED_INTRODUCTORY === "1" ? [] : ["introductory-price-unmatched"]),
   ]);
   return issues.filter(({ code }) => stale.has(code));
 }
@@ -123,7 +123,7 @@ describe("the published catalog's data hygiene", () => {
     expect(meta.issues.filter(({ code, target }) => code === "orphan-observation" && retiredTargets.has(target))).toEqual([]);
   });
 
-  it("allows redundant-override only when ALLOW_REDUNDANT_OVERRIDE=1 while keeping other stale-rule codes strict", () => {
+  it("allows redundant-override and introductory-price-unmatched only when opted in, while keeping unknown-reason-unused strict", () => {
     const sample: Issue[] = [
       { level: "notice", code: "redundant-override", target: "openrouter/anthropic/claude-opus-5.6#cost.text.input.cache.write.5m", message: "redundant" },
       { level: "warning", code: "introductory-price-unmatched", target: "p/m", message: "unmatched" },
@@ -135,13 +135,20 @@ describe("the published catalog's data hygiene", () => {
       "introductory-price-unmatched",
       "unknown-reason-unused",
     ]);
-    expect(staleMetaIssues(sample, { ALLOW_REDUNDANT_OVERRIDE: "" }).map(({ code }) => code)).toEqual([
+    expect(staleMetaIssues(sample, { ALLOW_REDUNDANT_OVERRIDE: "", ALLOW_UNMATCHED_INTRODUCTORY: "" }).map(({ code }) => code)).toEqual([
       "redundant-override",
       "introductory-price-unmatched",
       "unknown-reason-unused",
     ]);
     expect(staleMetaIssues(sample, { ALLOW_REDUNDANT_OVERRIDE: "1" }).map(({ code }) => code)).toEqual([
       "introductory-price-unmatched",
+      "unknown-reason-unused",
+    ]);
+    expect(staleMetaIssues(sample, { ALLOW_UNMATCHED_INTRODUCTORY: "1" }).map(({ code }) => code)).toEqual([
+      "redundant-override",
+      "unknown-reason-unused",
+    ]);
+    expect(staleMetaIssues(sample, { ALLOW_REDUNDANT_OVERRIDE: "1", ALLOW_UNMATCHED_INTRODUCTORY: "1" }).map(({ code }) => code)).toEqual([
       "unknown-reason-unused",
     ]);
   });

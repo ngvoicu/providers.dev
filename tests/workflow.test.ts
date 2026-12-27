@@ -307,7 +307,8 @@ describe("the checks before the snapshot is kept", () => {
 
   it("stop a run that imported on what any data must keep, and on the pinned facts unless the code is the live site's", () => {
     expect(invariants).toEqual({
-      name: "Lint, type-check and test what any import must keep", if: "github.event_name != 'push'", env: { ALLOW_REDUNDANT_OVERRIDE: "1" },
+      name: "Lint, type-check and test what any import must keep", if: "github.event_name != 'push'",
+      env: { ALLOW_REDUNDANT_OVERRIDE: "1", ALLOW_UNMATCHED_INTRODUCTORY: "1" },
       run: "npm run lint && npm run typecheck && npm run test:invariants",
     });
     expect(code).toEqual({

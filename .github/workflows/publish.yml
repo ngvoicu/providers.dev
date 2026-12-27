@@ -131,8 +131,9 @@ jobs:
       # from the live site's commit (scripts/pinned-gate.ts): an import may change them without anything being wrong, and
       # they must not hold back every other price. The next push stops on them until each is looked at. Any other main may
       # be a push that failed on them and was not deployed, so they stop the run, as they do where the live commit is not
-      # known. A run that imported also accepts an override upstream has caught up with (`redundant-override`); a push, a
-      # pull request and a local `npm run check` do not, so that it gets removed.
+      # known. A run that imported also accepts overrides upstream has caught up with (`redundant-override`) and
+      # introductory folds whose upstream rule ended (`introductory-price-unmatched`); a push, a pull request and a
+      # local `npm run check` do not, so that they get removed.
       - name: Lint, type-check and test
         if: github.event_name == 'push'
         run: npm run check
@@ -141,6 +142,7 @@ jobs:
         if: github.event_name != 'push'
         env:
           ALLOW_REDUNDANT_OVERRIDE: "1"
+          ALLOW_UNMATCHED_INTRODUCTORY: "1"
         run: npm run lint && npm run typecheck && npm run test:invariants
 
       - name: Compare the code with the live site
