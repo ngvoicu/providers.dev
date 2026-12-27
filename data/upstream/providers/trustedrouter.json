@@ -2310,7 +2310,7 @@
       }
      },
      "output": {
-      "price": 0.15825
+      "price": 0.1899
      }
     }
    },
@@ -2979,13 +2979,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05275,
+      "price": 0.0422,
       "cache": {
        "read": 0.01
       }
      },
      "output": {
-      "price": 0.2532
+      "price": 0.250035
      }
     }
    },
@@ -17299,7 +17299,7 @@
    "release_date": "2026-04-07",
    "limit": {
     "context": 204800,
-    "output": 128000
+    "output": 65535
    },
    "capabilities": {
     "cache": {

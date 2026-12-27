@@ -3663,6 +3663,73 @@
    "last_updated": "2026-12-26",
    "recommended_api": "chat-completions"
   },
+  "TEE/qwen3-30b-a3b-instruct-2507": {
+   "id": "TEE/qwen3-30b-a3b-instruct-2507",
+   "name": "Qwen3 30B A3B Instruct 2507 TEE",
+   "description": "Updated compact Qwen3 MoE instruct model for multilingual chat, coding, and tool use",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3-30b-a3b-instruct-2507",
+   "release_date": "2025-07-28",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1,
+      "cache": {
+       "read": 0.05
+      }
+     },
+     "output": {
+      "price": 0.32
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-07-28",
+   "recommended_api": "chat-completions"
+  },
   "TEE/qwen3-coder-next": {
    "id": "TEE/qwen3-coder-next",
    "name": "Qwen3 Coder Next TEE",
@@ -12955,74 +13022,6 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-12-14",
-   "recommended_api": "chat-completions"
-  },
-  "deepseek/deepseek-v4.1-flash-abliterated": {
-   "id": "deepseek/deepseek-v4.1-flash-abliterated",
-   "name": "DeepSeek V4.1 Flash Abliterated",
-   "description": "An experimental abliterated (refusal-removed) version of DeepSeek V4.1 Flash, hosted by UncensuredAI. It always reasons, with low, high or max effort, and supports tool calling. Text only. Its behavior and response quality may differ from DeepSeek V4.1 Flash.",
-   "type": "chat",
-   "family": "deepseek",
-   "release_date": "2026-11-14",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 128000
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.22,
-      "cache": {
-       "read": 0.033
-      }
-     },
-     "output": {
-      "price": 0.836
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-11-14",
    "recommended_api": "chat-completions"
   },
   "deepseek/deepseek-v4.1-flash-uncensored": {

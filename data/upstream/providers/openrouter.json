@@ -19684,10 +19684,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2
+      "price": 0.069,
+      "cache": {
+       "read": 0.034
+      }
      },
      "output": {
-      "price": 0.4
+      "price": 0.116
      }
     }
    },
@@ -25177,7 +25180,7 @@
    "release_date": "2026-10-15",
    "limit": {
     "context": 1048576,
-    "output": 262144
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,

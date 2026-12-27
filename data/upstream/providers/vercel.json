@@ -18344,7 +18344,7 @@
    "canonical_id": "google/gemini-4-neon",
    "release_date": "2026-11-18",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
     "output": 65536
    },
    "capabilities": {
@@ -18488,7 +18488,7 @@
    "canonical_id": "google/gemini-4-neon",
    "release_date": "2026-11-18",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
     "output": 65536
    },
    "capabilities": {
