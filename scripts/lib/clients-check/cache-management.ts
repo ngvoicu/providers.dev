@@ -5,7 +5,8 @@
 // In the clients' process (clientManagement, called by client-runner.ts):
 // - direct: every model of Pi's catalog, on every sign-in its provider has, as resolvePiReadings finds its entry. The
 //   request is the one Pi's adapter of the format builds at Pi's default thinking level (the pi-ai pi-cache-keeper has
-//   installed), stopped before it is sent.
+//   installed), stopped before it is sent. Where the extension only repeats a turn it verified (Pi's own Codex login),
+//   that turn is taken as given.
 // - Provimux: the gateway's own list, one provider's account at a time, read and registered by pi-provimux
 //   (loadMappedModels); pi-cache-keeper's checkGuardedEligibility then says whether a send is pinned to that account,
 //   after an ordinary answer that names the entry the gateway expects.
@@ -41,6 +42,8 @@ export const MANAGEMENT_MODULES = {
     "readings/index.ts": ["isCheckedSource"],
     "shown.ts": ["shownValues", "carriedLifetime"],
     "shown-routes.ts": ["resolvePiReadings", "accountsRoute", "claudeBlockFromPayload"],
+    "adapters.ts": ["adapterOf"],
+    "codex-wire.ts": ["isDirectCodexModel"],
     "dispatch.ts": ["mayDispatch", "missCostOf", "refreshLimitOf"],
     "keep-warm.ts": ["whyNotReplayable"],
     "config.ts": ["summaryBudget"],
@@ -77,6 +80,8 @@ interface Keeper extends Client { limits: Limits; fetchApis: ReadonlySet<string>
 const SESSIONS = [140_000, 250_000, 500_000];
 const GATEWAY = "http://127.0.0.1:1";
 const NOT_A_CREDENTIAL = "check-clients-not-a-credential";
+/** The same as a ChatGPT login's access token: Pi's Codex adapter builds no request without the account it names. */
+const NOT_A_CHATGPT_LOGIN = `.${btoa(JSON.stringify({ "https://api.openai.com/auth": { chatgpt_account_id: NOT_A_CREDENTIAL } }))}.`;
 /** pi-provimux's Pi provider, and the API of its own stream: what a model it registers with no format has. */
 const GATEWAY_PROVIDER = "provimux";
 const GATEWAY_STREAM_API = "provimux-codex-responses";
@@ -122,10 +127,11 @@ async function builtPayload({ piAi, thinkingLevel }: Keeper, model: Json): Promi
   const { streamSimple } = (await load(piAi, "api", `${String(model.api)}.js`)) as { streamSimple: (...args: unknown[]) => { result: () => Promise<unknown> } };
   const { clampThinkingLevel } = (await load(piAi, "models.js")) as { clampThinkingLevel: (model: Json, level: string) => string };
   const level = clampThinkingLevel(model, thinkingLevel);
+  const credential = model.api === "openai-codex-responses" ? NOT_A_CHATGPT_LOGIN : NOT_A_CREDENTIAL;
   let payload: Json | undefined;
   await streamSimple(model, { systemPrompt: "check:clients", messages: [{ role: "user", content: "check:clients", timestamp: 0 }] }, {
-    apiKey: NOT_A_CREDENTIAL,
-    headers: { authorization: `Bearer ${NOT_A_CREDENTIAL}` },
+    apiKey: credential,
+    headers: { authorization: `Bearer ${credential}` },
     ...(level === "off" ? {} : { reasoning: level }),
     maxRetries: 0,
     onPayload: (built: Json) => {
@@ -190,6 +196,11 @@ function actionsAt(keeper: Keeper, sent: Sent, size: number): CacheActionsJSON {
   };
 }
 
+/** Whether the extension sends requests of a Pi model: its format always, or to repeat a turn it verified, on any transport. */
+const sends = ({ code, fetchApis }: Keeper, model: Json): boolean =>
+  fetchApis.has(String(model.api))
+  || ((code.adapterOf!(model.api) as { requiresProvenTurn?: true } | undefined)?.requiresProvenTurn === true && code.isDirectCodexModel!(model) === true);
+
 /** Every model of Pi's catalog on every sign-in, asked of the entry it reaches. */
 async function directManagement(keeper: Keeper, meta: V3Answers["meta"], piProviders: string): Promise<Record<string, CacheActionsJSON>> {
   const managed: Record<string, CacheActionsJSON> = {};
@@ -200,7 +211,7 @@ async function directManagement(keeper: Keeper, meta: V3Answers["meta"], piProvi
     for (const model of Object.values(models)) {
       const api = String(model.api);
       // On Azure the extension sends nothing until its `azureRegions` setting names the deployment's region.
-      if (!keeper.fetchApis.has(api) || api === "azure-openai-responses") continue;
+      if (api === "azure-openai-responses" || !sends(keeper, { ...model, provider: way.pi_provider })) continue;
       for (const kind of ["pi_key", "pi_login"] as const) {
         // A ChatGPT sign-in's request carries no output limit and no cache options, and may be answered by either of two entries.
         if (kind === "pi_login" && way.pi_provider === "openai") continue;

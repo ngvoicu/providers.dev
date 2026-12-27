@@ -119,7 +119,7 @@ describe("direct: pi-cache-keeper on Pi's own provider", () => {
   });
 
   it("says nothing works on a format it does not send, on another API than the entry's, or without a Pi model", () => {
-    for (const api of ["bedrock-converse-stream", "openai-codex-responses", "azure-openai-responses"]) expect(direct(made(), { pi: { api } }), api).toEqual(NEITHER);
+    for (const api of ["bedrock-converse-stream", "azure-openai-responses"]) expect(direct(made(), { pi: { api } }), api).toEqual(NEITHER);
     expect(direct(made(), { pi: { api: "openai-responses" } })).toEqual(NEITHER);
     expect(direct(made(), { pi: { model: "another" } })).toEqual(NEITHER);
   });
@@ -129,6 +129,18 @@ describe("direct: pi-cache-keeper on Pi's own provider", () => {
     const responses = made({ api: "responses" });
     expect(direct(responses, { provider: "openai", sign_in: "login", pi: { pi_provider: "openai", api: "openai-responses" } })).toEqual(NEITHER);
     expect(direct(responses, { provider: "openai", pi: { pi_provider: "openai", api: "openai-responses" } })).toEqual(BOTH);
+  });
+
+  it("manages Pi's own Codex login on a checked lifetime, and not the same entry on ChatGPT's sign-in to Pi's openai provider", () => {
+    const codex: Setup = { provider: "openai-codex", sign_in: "login", pi: { pi_provider: "openai-codex", api: "openai-codex-responses", base_url: "https://chatgpt.com/backend-api" } };
+    const openai: Setup = { ...codex, pi: { pi_provider: "openai", api: "openai-responses", base_url: "https://api.openai.com/v1" } };
+    for (const source of ["measured", "provider-docs", "providers.dev"] as const) {
+      expect(direct(made({ api: "responses", source }), codex), source).toEqual(BOTH);
+      expect(direct(made({ api: "responses", source }), openai), source).toEqual(NEITHER);
+    }
+    for (const source of ["models.dev", "pi.dev"] as const) expect(direct(made({ api: "responses", source }), codex), source).toEqual(NEITHER);
+    expect(direct(made({ api: "responses", lifetime: 0 }), codex)).toEqual(NEITHER);
+    expect(direct(made({ api: "responses", more: { cache: undefined } }), codex)).toEqual(NEITHER);
   });
 
   it("does not choose between two entries one Pi model reaches, and takes any Pi model that works for an entry", () => {

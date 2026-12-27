@@ -12,7 +12,7 @@ import { evaluateReading } from "./readings.ts";
 import { expandCache, match, select } from "./select.ts";
 
 /** The releases the rules below are read from. */
-export const PI_CACHE_KEEPER_RELEASES = { pi: "1.11.0", extension: "0.17.0", provimux: "8.1.36-pmx.2" } as const;
+export const PI_CACHE_KEEPER_RELEASES = { pi: "1.11.0", extension: "0.18.0", provimux: "8.1.39-pmx.1" } as const;
 
 /** The extension's own limits, at its default settings. */
 export const KEEPER_LIMITS = {
@@ -101,6 +101,7 @@ const DIRECT_APIS: Readonly<Record<string, string>> = {
   "google-interactions": "interactions",
   "google-vertex": "generate-content",
   "mistral-conversations": "chat-completions",
+  "openai-codex-responses": "responses",
   "openai-completions": "chat-completions",
   "openai-responses": "responses",
 };
