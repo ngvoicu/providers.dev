@@ -207,7 +207,7 @@ Fields are of the entry's summary unless the row names another read.
 | 5 | The model's name | `name` | a gateway model keeps the name of the gateway's route | the id |
 | | **Price** | | | |
 | 6 | Input, output, cache read | `price_at_publication.rates[]`: `meter` `text.input`, `text.output`, `text.cache_read`, in USD per 1,000,000 tokens. The first two are `price_in`, `price_out`. | R4; by size, row 8 | "price unknown"; 0 in Pi's cost |
-| 7 | Cache write | `price_at_publication.rates[]`: `meter` `text.cache_write`, keyed by `lifetime_s` or `lifetime_value` | R5 | 0 in Pi's cost; keep-warm treats a refresh as unpriced |
+| 7 | Cache write | `price_at_publication.rates[]`: `meter` `text.cache_write`, keyed by `lifetime_s` or `lifetime_value` | R5 | 0 in Pi's cost; keep-warm treats a refresh as unpriced. [As of 2026-12-27, the model pi-provimux registers counts a write at the input rate where no price of any entry the route may reach states a cache-write rate, for any request (its `writesCostInput`, since 105.3.2). On the Messages API, and where a rate is stated for other requests only, an unpublished rate stays unknown, 0.] |
 | 8 | The same by size of request | until 1.18.0 `safe.price.sources[]`, the item whose `source` is `safe.price.source`: `tiers[]` (`input_tokens_above`, the four parts, `cache_write_lifetimes`), where a null part keeps the rate of the tier below it. From 1.18.0 `price_at_publication.tiers[]`, every part filled. | R3; R5 for the tier's write | no tiers: the base rates at every size |
 | 9 | Fast, Ultra Fast and any other service tier | from 1.18.0 `price_at_publication.service_tiers[]`, the item whose `value` is the tier the request sends | exact match; R3 and R5 inside it | the tier's price is unknown: 0, and the footer says so. Never the base price, never another tier's. |
 | 10 | What the price is | `pricing.billing`, `price_from` | `per_use`: the provider's price. `reference`: "counted at the API list price of `price_from`"; the entry's own rows 6 to 9 already are that price, and no other entry is read. `not_applicable`: no per-token price. `unknown`: the rates as listed, marked "billing not established". | "no per-token price"; 0 |
@@ -830,8 +830,9 @@ expectation (those nothing publishes are listed in the report apart):
   same with a whole `inputTokensAbove`) before `toPiModel` is called, and every tier of the model's cost the same way
   after. Of the model, the check compares the rates of the tier the case's input selects (the highest
   `inputTokensAbove` strictly below it, in any order; else the base rates) with providers.dev's price for the case,
-  so a tier is compared only in a case above it; `contextWindow`, `maxTokens`, `input`; `reasoning`, a boolean; the
-  levels Pi offers, as the check works them out (only off without reasoning; with it, off to high unless mapped to
+  so a tier is compared only in a case above it (its cache write with the input rate where row 7 says so: since
+  2026-12-27 the expectation states it apart, as `model_cache_write`); `contextWindow`, `maxTokens`, `input`;
+  `reasoning`, a boolean; the levels Pi offers, as the check works them out (only off without reasoning; with it, off to high unless mapped to
   null, `xhigh` and `max` only if mapped to a level); and the entries of `thinkingLevelMap` that map to a level (not
   the null ones; the map may be absent), key and value, against providers.dev's Pi levels each mapped to itself,
   `off=none` only where `none` is one of them. With no Pi level but `none`, unknown or empty included, the model is

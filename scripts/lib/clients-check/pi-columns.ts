@@ -101,7 +101,7 @@ export function expectedCells(column: PiColumn, expected: Expected): Cells {
     "model.cost.input": input,
     "model.cost.output": output,
     "model.cost.cacheRead": cacheRead,
-    "model.cost.cacheWrite": cacheWrite,
+    "model.cost.cacheWrite": expected.model_cache_write,
     "model.contextWindow": expected.window,
     "model.maxTokens": expected.max_output,
     // Disabled models offer only off. This does not imply a published "none" level or a binding for it.

@@ -188,6 +188,79 @@ describe("providers.dev's expectation: one candidate and several (R8)", () => {
   });
 });
 
+describe("providers.dev's expectation: the cache write of the model registered in Pi", () => {
+  type Row = NonNullable<NonNullable<ReadingJSON["price"]>["text"]>[number];
+  const OTHER = { api: "chat-completions" };
+  const row = (input: number | null, cache_write: Record<string, number | null> = {}, when: Row["when"] = {}): Row => ({ when, value: { input, output: 30, cache_read: 0.5, cache_write } });
+  /** <provider>/m priced by these rows, the first that matches a request. */
+  function priced(provider: string, ...text: Row[]): ScopedReading {
+    const one = made(provider, "m", { input: null, output: null });
+    one.reading.price = { ...one.reading.price, text };
+    return one;
+  }
+  /** The published cache write of a route over these readings, then the registered model's. */
+  function writesOf(readings: ScopedReading[], over: Partial<PiRequest> = OTHER, adds: PiAccount["adds"] = {}): Array<number | null> {
+    const expected = expectedOf(indexOf(readings), gateway(...readings.map((one) => account(`${one.provider}/m`, adds))), request(over));
+    return [expected.price[3], expected.model_cache_write];
+  }
+
+  it("is the input rate where no price states a cache-write rate, whatever the gateway may add", () => {
+    const unstated: Array<Record<string, number | null>> = [{}, { "*": null }, { "5m": null, "1h": null }];
+    for (const none of unstated) {
+      expect(writesOf([priced("fx-a", row(5, none))])).toEqual([null, 5]);
+      expect(writesOf([priced("fx-a", row(5, none))], OTHER, null)).toEqual([null, 5]);
+      expect(writesOf([priced("fx-a", row(5, none))], { api: null })).toEqual([null, 5]);
+    }
+  });
+
+  it("is the input rate of the request's size and service tier", () => {
+    const sized = priced("fx-a", row(9, {}, { service_tier: "priority" }), row(4, {}, { context_tokens_gt: 200_000 }), row(2));
+    expect([200_000, 200_001].map((input_tokens) => writesOf([sized], { ...OTHER, input_tokens })[1])).toEqual([2, 4]);
+    expect(writesOf([sized], { ...OTHER, service_tier: "priority" })).toEqual([null, 9]);
+  });
+
+  it("is the published rate where there is one, 0 included", () => {
+    expect(writesOf([priced("fx-a", row(5, { "*": 6 }))])).toEqual([6, 6]);
+    expect(writesOf([priced("fx-a", row(5, { "*": 0 }))])).toEqual([0, 0]);
+  });
+
+  it("stays unknown on the Messages API, whose writes are priced by lifetime", () => {
+    expect(writesOf([priced("fx-a", row(5))], { api: "messages" })).toEqual([null, null]);
+    expect(writesOf([priced("fx-a", row(5, { "5m": 6 }))], { api: "messages" })).toEqual([6, 6]);
+  });
+
+  it("stays unknown where a rate is stated for other requests only, or the gateway may change the lifetime", () => {
+    expect(writesOf([priced("fx-a", row(2, { "*": 2.5 }, { request_option: "cache:explicit" }), row(2, { "*": null }))])).toEqual([null, null]);
+    expect(writesOf([priced("fx-a", row(4, { "*": 5 }, { context_tokens_gt: 200_000 }), row(2))])).toEqual([null, null]);
+    expect(writesOf([priced("fx-a", row(5, { "1h": 0 }))])).toEqual([null, null]);
+    expect(writesOf([priced("fx-a", row(5, { "*": 6 }))], OTHER, null)).toEqual([null, null]);
+  });
+
+  it("stays unknown with no input price, no price or no reading", () => {
+    expect(writesOf([priced("fx-a", row(null))])).toEqual([null, null]);
+    expect(writesOf([priced("fx-a")])).toEqual([null, null]);
+    expect(writesOf([priced("fx-a", { when: {}, value: null })])).toEqual([null, null]);
+    expect(expectedOf(indexOf([priced("fx-a", row(5))]), gateway(account("fx-a/m"), account(null)), request(OTHER)).model_cache_write).toBeNull();
+  });
+
+  it("follows the dearest of several entries, unknown where any of them states a write rate", () => {
+    expect(writesOf([priced("fx-a", row(3)), priced("fx-b", row(5))])).toEqual([null, 5]);
+    expect(writesOf([priced("fx-a", row(3, { "5m": 4 })), priced("fx-b", row(5))])).toEqual([null, null]);
+    expect(writesOf([priced("fx-a", row(null)), priced("fx-b", row(5))])).toEqual([null, null]);
+  });
+
+  it("is asked of the registered model only: both clients' own prices keep an unpublished write unknown", () => {
+    const expected = expectedOf(indexOf([priced("fx-a", row(5))]), gateway(account("fx-a/m")), request(OTHER));
+    const want = expectedCells("pi_provimux", expected);
+    expect([want["price.cache_write"], want["model.cost.cacheWrite"]]).toEqual([null, 5]);
+    expect(expectedCells("pi_cache_keeper", expected)["price.cache_write"]).toBeNull();
+    const differences = (got: Cells) => differencesOf("pi_provimux", want, { ...want, ...got }).map((one) => `${one.field} ${one.kind}`);
+    expect(differences({ "model.cost.cacheWrite": 0 })).toEqual(["model.cost.cacheWrite missing"]);
+    expect(differences({ "model.cost.cacheWrite": 6 })).toEqual(["model.cost.cacheWrite differs"]);
+    expect(differences({ "price.cache_write": 5 })).toEqual(["price.cache_write guessed"]);
+  });
+});
+
 describe("providers.dev's expectation: what each account adds", () => {
   const index = indexOf([made("fx-a", "m", { input: 8, output: 40, read: 0.2, write: 10, write1h: 16 })]);
 
@@ -357,7 +430,7 @@ describe("a column's values: exactly its fields, each a value", () => {
 });
 
 describe("comparing a column with providers.dev", () => {
-  const expected = { entries: ["fx-a/m"], shape: "sole" as const, candidates: 1, access: "subscription", price: [null, 15, 0, null] as const, window: 100_000, max_output: null, lifetime_s: 300, long_retention: null, reasoning_levels: [] as string[], input_kinds: ["text"] };
+  const expected = { entries: ["fx-a/m"], shape: "sole" as const, candidates: 1, access: "subscription", price: [null, 15, 0, null] as const, model_cache_write: null, window: 100_000, max_output: null, lifetime_s: 300, long_retention: null, reasoning_levels: [] as string[], input_kinds: ["text"] };
 
   it("counts 0 as unknown only in the six numbers of pi-provimux's Pi model; null, [] and 0 stay apart elsewhere", () => {
     const want = expectedCells("pi_provimux", expected);

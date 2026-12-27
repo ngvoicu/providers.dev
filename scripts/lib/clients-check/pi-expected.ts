@@ -11,6 +11,7 @@
 // the whole card of the dearest (input, then output with unknown last, then the ref in code-point order, then the write
 // with unknown first, then candidate order) and no card where one input is unknown, values all agree on, and lists
 // item by item in the first list's order. A candidate nothing is known of leaves every value unknown.
+// The cache write of the model pi-provimux registers in Pi has a rule of its own (writesCostInput).
 import { forecastClaudeBlock } from "../../../src/core/v3/claude.ts";
 import { piInput } from "../../../src/core/v3/entries.ts";
 import { evaluateReading, type ProviderReadingsJSON, type ReadingJSON } from "../../../src/core/v3/readings.ts";
@@ -217,6 +218,17 @@ export function chosenCard(ranked: ReadonlyArray<{ ref: string | null; price: Pr
   return order[0]!.price!;
 }
 
+/**
+ * Whether Pi's model cost counts a route's cache writes at its input rate: no price of any reading the route may reach
+ * states a cache-write rate, for any request. A rate stated for some requests only leaves the others' unknown, and the
+ * Messages API reports writes by lifetime, each at its own rate, so there a missing rate stays unknown.
+ */
+export function writesCostInput(readings: readonly ScopedReading[], api: string | null): boolean {
+  if (api === "messages") return false;
+  const rows = readings.flatMap(({ reading }) => reading.price?.text ?? []);
+  return rows.every(({ value }) => Object.values(value?.cache_write ?? {}).every((rate) => rate === null));
+}
+
 /** The long cache option a route would send (Keeper's long_retention): supported on every reading, a gain, one value. */
 function longOption(readings: readonly ScopedReading[], api: string | null, throughGateway: boolean): { value: string; settings: unknown[] } | null {
   if (readings.length === 0) return null;
@@ -252,6 +264,8 @@ export interface Expected {
   candidates: number;
   access: string | null;
   price: Price;
+  /** The cache-write rate of the model registered in Pi: the published one, or the input rate (writesCostInput). */
+  model_cache_write: number | null;
   window: number | null;
   max_output: number | null;
   lifetime_s: number | null;
@@ -263,7 +277,7 @@ export interface Expected {
 export function expectedOf(index: ReadingIndex, route: PiRoute, request: PiRequest): Expected {
   const { candidates, listingOnly } = candidatesOf(index, route);
   const entries = [...new Set(candidates.flatMap((one) => (one.ref === null ? [] : [one.ref])))];
-  const none: Expected = { entries, shape: "none", candidates: candidates.length, access: null, price: NO_PRICE, window: null, max_output: null, lifetime_s: null, long_retention: null, reasoning_levels: null, input_kinds: null };
+  const none: Expected = { entries, shape: "none", candidates: candidates.length, access: null, price: NO_PRICE, model_cache_write: null, window: null, max_output: null, lifetime_s: null, long_retention: null, reasoning_levels: null, input_kinds: null };
   if (candidates.length === 0) {
     if (listingOnly.length === 0) return none;
     // A Pi model matched by listing-only readings: the smallest listed limits, nothing else.
@@ -278,12 +292,14 @@ export function expectedOf(index: ReadingIndex, route: PiRoute, request: PiReque
   const known = evaluations.filter((one): one is Evaluation => one !== null);
   if (known.length < evaluations.length) return { ...none, shape: "unknown" };
   const readings = [...new Set(candidates.map((one) => one.reading!))];
+  const price = chosenCard(candidates.map((one, i) => ({ ref: one.ref, price: known[i]!.price as unknown as Price })));
   return {
     entries,
     shape: candidates.length === 1 ? "sole" : "several",
     candidates: candidates.length,
     access: agreed(known.map((one) => one.access)),
-    price: chosenCard(candidates.map((one, i) => ({ ref: one.ref, price: known[i]!.price as unknown as Price }))),
+    price,
+    model_cache_write: writesCostInput(readings, request.api) ? price[0] : price[3],
     window: smallest(known.map((one) => one.limits.input_window)),
     max_output: smallest(known.map((one) => one.limits.max_output)),
     lifetime_s: smallest(known.map((one) => one.rely_on_s)),
