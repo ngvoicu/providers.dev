@@ -5965,13 +5965,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.049,
+      "price": 0.098,
       "cache": {
-       "read": 0.025
+       "read": 0.049
       }
      },
      "output": {
-      "price": 0.082
+      "price": 0.164
      }
     }
    },
@@ -9781,13 +9781,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0774,
+      "price": 0.4,
       "cache": {
-       "read": 0.0765
+       "read": 0.03
       }
      },
      "output": {
-      "price": 1.554
+      "price": 0.8
      }
     }
    },
