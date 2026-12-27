@@ -6186,138 +6186,6 @@
    "last_updated": "2026-05-28",
    "recommended_api": "chat-completions"
   },
-  "anthropic/claude-opus-4.8-fast": {
-   "id": "anthropic/claude-opus-4.8-fast",
-   "name": "Claude Opus 4.8 (Fast)",
-   "description": "Top Claude Opus tier for the hardest reasoning, coding, and long-horizon agents",
-   "type": "chat",
-   "family": "claude-opus",
-   "canonical_id": "anthropic/claude-opus-4-8",
-   "release_date": "2026-05-28",
-   "limit": {
-    "context": 1000000,
-    "output": 128000
-   },
-   "capabilities": {
-    "cache": {
-     "explicit": true
-    },
-    "temperature": true,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 10,
-      "cache": {
-       "read": 1,
-       "write": 12.5
-      }
-     },
-     "output": {
-      "price": 50
-     }
-    },
-    "web_search": {
-     "price": 10
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/gateway",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
-     },
-     "capabilities": {
-      "system_updates": true,
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/open-responses",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "search": true,
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2026-01",
-   "last_updated": "2026-05-28",
-   "recommended_api": "chat-completions"
-  },
   "anthropic/claude-opus-5": {
    "id": "anthropic/claude-opus-5",
    "name": "Claude Opus 5",
@@ -30241,6 +30109,64 @@
    "last_updated": "2026-12-11",
    "recommended_api": "decisions"
   },
+  "nace-ai/drex-max-v2.5": {
+   "id": "nace-ai/drex-max-v2.5",
+   "name": "Drex Max v2.5",
+   "description": "31B multimodal System One decision model, built on Google's Gemma 4 31B, that returns typed, calibrated probabilities over text, JSON or images without generating text",
+   "type": "decision",
+   "family": "drex",
+   "canonical_id": "nace-ai/drex-max-v2.5",
+   "release_date": "2026-12-24",
+   "limit": {
+    "context": 262144
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.035
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "decisions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-24",
+   "recommended_api": "decisions"
+  },
   "nvidia/nemotron-3-super-120b-a12b": {
    "id": "nvidia/nemotron-3-super-120b-a12b",
    "name": "NVIDIA Nemotron 3 Super 120B A12B",
@@ -49448,8 +49374,8 @@
    "canonical_id": "tencent/hy4.1-flash",
    "release_date": "2026-12-24",
    "limit": {
-    "context": 1024000,
-    "output": 64000
+    "context": 1048576,
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -49474,13 +49400,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07,
+      "price": 0.056,
       "cache": {
-       "read": 0.003
+       "read": 0.0024
       }
      },
      "output": {
-      "price": 0.281
+      "price": 0.2248
      }
     }
    },

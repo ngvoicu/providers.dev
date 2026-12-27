@@ -3903,7 +3903,7 @@
    "canonical_id": "deepseek/deepseek-v3.2",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 163840,
+    "context": 131072,
     "output": 8000
    },
    "capabilities": {
@@ -4071,6 +4071,77 @@
      },
      "output": {
       "price": 1.85
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-07",
+   "last_updated": "2025-12-01",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek/deepseek-v3.2:tee": {
+   "id": "deepseek/deepseek-v3.2:tee",
+   "name": "DeepSeek: DeepSeek V3.2 (TEE)",
+   "description": "DeepSeek-V3.2 is a large language model designed to harmonize high computational efficiency with strong reasoning and agentic tool-use performance. It introduces DeepSeek Sparse Attention (DSA), a fine-grained sparse attention mechanism...",
+   "type": "chat",
+   "family": "deepseek",
+   "canonical_id": "deepseek/deepseek-v3.2",
+   "release_date": "2025-12-01",
+   "limit": {
+    "context": 163840,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.26,
+      "cache": {
+       "read": 0.13
+      }
+     },
+     "output": {
+      "price": 0.42
      }
     }
    },
@@ -8351,10 +8422,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.08
+      "price": 0.08,
+      "cache": {
+       "read": 0.04
+      }
      },
      "output": {
-      "price": 0.16
+      "price": 0.45
      }
     }
    },
@@ -14658,94 +14732,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-22",
-   "recommended_api": "chat-completions"
-  },
-  "moonshotai/kimi-k3:tee": {
-   "id": "moonshotai/kimi-k3:tee",
-   "name": "MoonshotAI: Kimi K3 (TEE)",
-   "description": "Kimi K3 is a 2.8T parameter open-weight multimodal reasoning model from Moonshot AI. It is suited for complex coding, knowledge work, and long-horizon agentic workflows, and is particularly strong at...",
-   "type": "chat",
-   "family": "kimi",
-   "canonical_id": "moonshotai/kimi-k3",
-   "release_date": "2026-07-16",
-   "limit": {
-    "context": 1048576,
-    "output": 65535
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.3,
-      "cache": {
-       "read": 0.17411
-      }
-     },
-     "output": {
-      "price": 12
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "image/bmp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-07-16",
    "recommended_api": "chat-completions"
   },
   "morph/morph-v3-fast": {
@@ -21752,6 +21738,78 @@
    "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
   },
+  "openai/gpt-oss-120b:tee": {
+   "id": "openai/gpt-oss-120b:tee",
+   "name": "OpenAI: gpt-oss-120b (TEE)",
+   "description": "gpt-oss-120b is an open-weight, 117B-parameter Mixture-of-Experts (MoE) language model from OpenAI designed for high-reasoning, agentic, and general-purpose production use cases. It activates 5.1B parameters per forward pass and is optimized...",
+   "type": "chat",
+   "family": "gpt-oss",
+   "canonical_id": "openai/gpt-oss-120b",
+   "release_date": "2025-08-05",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.09,
+      "cache": {
+       "read": 0.0315
+      }
+     },
+     "output": {
+      "price": 0.36
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-06",
+   "last_updated": "2025-08-05",
+   "recommended_api": "chat-completions"
+  },
   "openai/gpt-oss-20b": {
    "id": "openai/gpt-oss-20b",
    "name": "GPT OSS 20B",
@@ -24105,7 +24163,7 @@
    "canonical_id": "alibaba/qwen3-32b",
    "release_date": "2025-04-28",
    "limit": {
-    "context": 128000,
+    "context": 40960,
     "output": 16384
    },
    "capabilities": {
@@ -24636,7 +24694,7 @@
    "release_date": "2025-10-04",
    "limit": {
     "context": 262144,
-    "output": 65536
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -24705,7 +24763,7 @@
    "release_date": "2025-10-04",
    "limit": {
     "context": 262144,
-    "output": 65536
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -29598,8 +29656,8 @@
    "canonical_id": "tencent/hy4.1-flash",
    "release_date": "2026-12-24",
    "limit": {
-    "context": 1024000,
-    "output": 64000
+    "context": 1048576,
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -29622,13 +29680,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07,
+      "price": 0.056,
       "cache": {
-       "read": 0.003
+       "read": 0.0024
       }
      },
      "output": {
-      "price": 0.281
+      "price": 0.2248
      }
     }
    },
@@ -34781,77 +34839,6 @@
      "video/webm",
      "video/wmv",
      "video/3gpp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-04-27",
-   "recommended_api": "chat-completions"
-  },
-  "~moonshotai/kimi-latest:tee": {
-   "id": "~moonshotai/kimi-latest:tee",
-   "name": "MoonshotAI: Kimi Latest (TEE)",
-   "description": "This model always redirects to the latest model in the Kimi family. This alias currently points to MoonshotAI: Kimi K3 (TEE) (`moonshotai/kimi-k3:tee`).",
-   "type": "chat",
-   "family": "kimi",
-   "release_date": "2026-04-27",
-   "limit": {
-    "context": 1048576,
-    "output": 65535
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.3,
-      "cache": {
-       "read": 0.17411
-      }
-     },
-     "output": {
-      "price": 12
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image",
-     "video"
     ],
     "output": [
      "text"

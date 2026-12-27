@@ -9979,76 +9979,6 @@
    "last_updated": "2025-08-21",
    "recommended_api": "chat-completions"
   },
-  "coralbricks/deepseek-v4.1-flash-abliterated": {
-   "id": "coralbricks/deepseek-v4.1-flash-abliterated",
-   "name": "DeepSeek V4.1 Flash 1214 Abliterated (CoralBricks)",
-   "description": "An abliterated DeepSeek V4.1 Flash deployment with text and image input, tool calling, parallel tools, structured JSON output and optional reasoning. Reasoning effort can be set to none, low, high or max. Input and output share a 1,048,576-token context window. This deployment has a separate identity from other abliterated DeepSeek offerings; identical weights have not been established.",
-   "type": "chat",
-   "family": "deepseek",
-   "release_date": "2026-12-09",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 1048576
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.29,
-      "cache": {
-       "read": 0.029
-      }
-     },
-     "output": {
-      "price": 0.99
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-09",
-   "recommended_api": "chat-completions"
-  },
   "creekside/qwen4-35b-a3b-uncensored": {
    "id": "creekside/qwen4-35b-a3b-uncensored",
    "name": "Qwen4 35B A3B Heretic (Creekside)",
@@ -13910,6 +13840,74 @@
    "open_weights": false,
    "knowledge": "2025-01",
    "last_updated": "2025-11-20",
+   "recommended_api": "chat-completions"
+  },
+  "gemma-4-12b-it": {
+   "id": "gemma-4-12b-it",
+   "name": "Gemma 4 12B Instruct",
+   "description": "Compact Gemma 4 instruction model for open, self-hosted chat and reasoning",
+   "type": "chat",
+   "family": "gemma",
+   "canonical_id": "google/gemma-4-12b-it",
+   "release_date": "2026-06-09",
+   "limit": {
+    "context": 32768,
+    "input": 32768,
+    "output": 29491
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05,
+      "cache": {
+       "read": 0.025
+      }
+     },
+     "output": {
+      "price": 0.25
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-01",
+   "last_updated": "2026-06-09",
    "recommended_api": "chat-completions"
   },
   "gemma-4-26b-a4b-it-chimerax": {

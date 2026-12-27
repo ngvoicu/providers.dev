@@ -4575,7 +4575,7 @@
    "canonical_id": "deepseek/deepseek-v3.2",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 131072,
+    "context": 163840,
     "output": 65536
    },
    "capabilities": {
@@ -4598,13 +4598,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.63,
+      "price": 0.26,
       "cache": {
-       "read": 0.07
+       "read": 0.13
       }
      },
      "output": {
-      "price": 1.12
+      "price": 0.38
      }
     }
    },
@@ -5965,13 +5965,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.069,
+      "price": 0.049,
       "cache": {
-       "read": 0.034
+       "read": 0.025
       }
      },
      "output": {
-      "price": 0.116
+      "price": 0.082
      }
     }
    },
@@ -7906,13 +7906,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.65,
+      "price": 0.66,
       "cache": {
-       "read": 0.081
+       "read": 0.059
       }
      },
      "output": {
-      "price": 4.234
+      "price": 4.01
      }
     }
    },
@@ -9781,13 +9781,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.4,
+      "price": 0.0774,
       "cache": {
-       "read": 0.03
+       "read": 0.0765
       }
      },
      "output": {
-      "price": 0.8
+      "price": 1.554
      }
     }
    },

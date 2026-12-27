@@ -1253,8 +1253,13 @@
       },
       "factor": {
        "text": {
-        "input": 0.5,
-        "output": 0.4286667
+        "input": {
+         "price": 0.485,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.4886667
        }
       }
      }
@@ -11035,6 +11040,119 @@
    "last_updated": "2025-09-29",
    "recommended_api": "chat-completions"
   },
+  "deepseek/deepseek-v3.2:tee": {
+   "id": "deepseek/deepseek-v3.2:tee",
+   "name": "DeepSeek V3.2 (TEE)",
+   "description": "DeepSeek chat model for instruction following, coding, and analysis",
+   "type": "chat",
+   "family": "deepseek",
+   "canonical_id": "deepseek/deepseek-v3.2",
+   "release_date": "2025-12-01",
+   "limit": {
+    "context": 163840,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.26,
+      "cache": {
+       "read": 0.13
+      }
+     },
+     "output": {
+      "price": 0.42
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-07",
+   "last_updated": "2025-12-01",
+   "recommended_api": "chat-completions"
+  },
   "deepseek/deepseek-v4-flash": {
    "id": "deepseek/deepseek-v4-flash",
    "name": "DeepSeek V4 Flash",
@@ -11934,10 +12052,10 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 65536
+    "output": 384000
    },
    "capabilities": {
-    "temperature": true,
+    "temperature": false,
     "top_k": true,
     "top_p": true,
     "structured_output": true,
@@ -11959,13 +12077,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.21,
+      "price": 0.3,
       "cache": {
-       "read": 0.0021
+       "read": 0.006
       }
      },
      "output": {
-      "price": 1.1
+      "price": 1.2
      }
     }
    },
@@ -19004,7 +19122,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -19023,10 +19141,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.08
+      "price": 0.08,
+      "cache": {
+       "read": 0.04
+      }
      },
      "output": {
-      "price": 0.16
+      "price": 0.45
      }
     }
    },
@@ -28137,10 +28258,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5,
-      "cache": {
-       "read": 0.05
-      }
+      "price": 0.5
      },
      "output": {
       "price": 1.5
@@ -31369,124 +31487,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-22",
-   "recommended_api": "chat-completions"
-  },
-  "moonshotai/kimi-k3:tee": {
-   "id": "moonshotai/kimi-k3:tee",
-   "name": "Kimi K3 (TEE)",
-   "description": "Kimi multimodal agent model for visual understanding, coding, and planning",
-   "type": "chat",
-   "family": "kimi",
-   "canonical_id": "moonshotai/kimi-k3",
-   "release_date": "2026-07-16",
-   "limit": {
-    "context": 1048576,
-    "output": 65535
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.3,
-      "cache": {
-       "read": 0.17411
-      }
-     },
-     "output": {
-      "price": 12
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "image/bmp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "system_updates": true,
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_details"
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-07-16",
    "recommended_api": "chat-completions"
   },
   "morph/morph-v3-fast": {
@@ -42087,6 +42087,122 @@
    "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
   },
+  "openai/gpt-oss-120b:tee": {
+   "id": "openai/gpt-oss-120b:tee",
+   "name": "gpt-oss-120b (TEE)",
+   "description": "Open-weight GPT model for self-hosted reasoning and instruction-following workloads",
+   "type": "chat",
+   "family": "gpt-oss",
+   "canonical_id": "openai/gpt-oss-120b",
+   "release_date": "2025-08-05",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.09,
+      "cache": {
+       "read": 0.0315
+      }
+     },
+     "output": {
+      "price": 0.36
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-06",
+   "last_updated": "2025-08-05",
+   "recommended_api": "chat-completions"
+  },
   "openai/gpt-oss-20b": {
    "id": "openai/gpt-oss-20b",
    "name": "GPT OSS 20B",
@@ -47936,7 +48052,7 @@
    "release_date": "2025-10-04",
    "limit": {
     "context": 262144,
-    "output": 65536
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -50513,13 +50629,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.035,
       "cache": {
-       "read": 0.059
+       "read": 0.0175
       }
      },
      "output": {
-      "price": 1.96
+      "price": 1.5
      }
     }
    },
@@ -64849,107 +64965,6 @@
         "required",
         "tool"
        ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-04-27",
-   "recommended_api": "chat-completions"
-  },
-  "~moonshotai/kimi-latest:tee": {
-   "id": "~moonshotai/kimi-latest:tee",
-   "name": "Kimi Latest (TEE)",
-   "description": "Kimi multimodal agent model for visual understanding, coding, and planning",
-   "type": "chat",
-   "family": "kimi",
-   "release_date": "2026-04-27",
-   "limit": {
-    "context": 1048576,
-    "output": 65535
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.3,
-      "cache": {
-       "read": 0.17411
-      }
-     },
-     "output": {
-      "price": 12
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image",
-     "video"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "system_updates": true,
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_details"
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
        "updates": [],
        "async": false
       }
