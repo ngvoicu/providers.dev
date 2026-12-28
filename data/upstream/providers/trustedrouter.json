@@ -1666,7 +1666,7 @@
   },
   "deepseek/deepseek-r1-distill-llama-70b": {
    "id": "deepseek/deepseek-r1-distill-llama-70b",
-   "name": "DeepSeek-R1-Distill-Llama-70B",
+   "name": "DeepSeek R1 Distill Llama 70B",
    "description": "R1 reasoning distilled into Llama 3.3 70B Instruct for open-weight step-by-step problem solving",
    "type": "chat",
    "family": "deepseek-r",
@@ -1729,7 +1729,7 @@
   },
   "deepseek/deepseek-r1-distill-qwen-32b": {
    "id": "deepseek/deepseek-r1-distill-qwen-32b",
-   "name": "DeepSeek-R1-Distill-Qwen-32B",
+   "name": "DeepSeek R1 Distill Qwen 32B",
    "description": "R1 reasoning distilled into Qwen 2.5 32B for efficient open-weight step-by-step problem solving",
    "type": "chat",
    "family": "deepseek-r",
@@ -1792,7 +1792,7 @@
   },
   "deepseek/deepseek-v3": {
    "id": "deepseek/deepseek-v3",
-   "name": "DeepSeek-V3",
+   "name": "DeepSeek V3",
    "description": "DeepSeek chat model for instruction following, coding, and analysis",
    "type": "chat",
    "family": "deepseek",
@@ -1924,7 +1924,7 @@
   },
   "deepseek/deepseek-v3.1": {
    "id": "deepseek/deepseek-v3.1",
-   "name": "DeepSeek-V3.1",
+   "name": "DeepSeek V3.1",
    "description": "DeepSeek chat model for instruction following, coding, and analysis",
    "type": "chat",
    "family": "deepseek",
@@ -2310,7 +2310,7 @@
       }
      },
      "output": {
-      "price": 0.1899
+      "price": 0.15825
      }
     }
    },
@@ -2979,13 +2979,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.03587,
+      "price": 0.030595,
       "cache": {
        "read": 0.01
       }
      },
      "output": {
-      "price": 0.212055
+      "price": 0.180405
      }
     }
    },
@@ -6399,7 +6399,7 @@
   },
   "minimax/minimax-m2": {
    "id": "minimax/minimax-m2",
-   "name": "MiniMax-M2",
+   "name": "MiniMax M2",
    "description": "MiniMax model for chat, coding, office work, and agentic tasks",
    "type": "chat",
    "family": "minimax-m",
@@ -6462,7 +6462,7 @@
   },
   "minimax/minimax-m2.5": {
    "id": "minimax/minimax-m2.5",
-   "name": "MiniMax-M2.5",
+   "name": "MiniMax M2.5",
    "description": "MiniMax model for chat, coding, office work, and agentic tasks",
    "type": "chat",
    "family": "minimax-m",
@@ -6525,7 +6525,7 @@
   },
   "minimax/minimax-m2.7": {
    "id": "minimax/minimax-m2.7",
-   "name": "MiniMax-M2.7",
+   "name": "MiniMax M2.7",
    "description": "Open MiniMax flagship for coding agents, office automation, and complex environments",
    "type": "chat",
    "family": "minimax-m",
@@ -6828,7 +6828,7 @@
   },
   "mistralai/devstral-small-2507": {
    "id": "mistralai/devstral-small-2507",
-   "name": "Devstral Small",
+   "name": "Devstral Small 2507",
    "description": "Mistral coding agent model for repository tasks and software engineering workflows",
    "type": "chat",
    "family": "devstral-small",
@@ -6898,7 +6898,7 @@
   },
   "mistralai/magistral-small-2506": {
    "id": "mistralai/magistral-small-2506",
-   "name": "Magistral Small",
+   "name": "Magistral Small 2506",
    "description": "Open Mistral reasoning model for transparent step-by-step problem solving",
    "type": "chat",
    "family": "magistral-small",
@@ -7537,7 +7537,7 @@
   },
   "mistralai/mistral-small-3.1-24b-instruct": {
    "id": "mistralai/mistral-small-3.1-24b-instruct",
-   "name": "Mistral Small 3.1 24B",
+   "name": "Mistral Small 3.1 24B Instruct",
    "description": "Efficient Mistral model for fast chat, extraction, and production assistants",
    "type": "chat",
    "family": "mistral-small",
@@ -8496,7 +8496,7 @@
   },
   "nousresearch/hermes-3-llama-3.1-70b": {
    "id": "nousresearch/hermes-3-llama-3.1-70b",
-   "name": "Hermes 3 70B Instruct",
+   "name": "Hermes 3 Llama 3.1 70B",
    "description": "Open Llama instruction model for multilingual chat, reasoning, and coding",
    "type": "chat",
    "family": "hermes",
@@ -11621,7 +11621,7 @@
   },
   "qwen/qwen2.5-coder-0.5b": {
    "id": "qwen/qwen2.5-coder-0.5b",
-   "name": "Qwen2.5-Coder-0.5B",
+   "name": "Qwen2.5 Coder 0.5B",
    "description": "Qwen coding model for software agents, repository edits, and code reasoning",
    "type": "chat",
    "family": "qwen-coder",
@@ -11684,7 +11684,7 @@
   },
   "qwen/qwen2.5-coder-32b-instruct": {
    "id": "qwen/qwen2.5-coder-32b-instruct",
-   "name": "Qwen2.5-Coder-32B-Instruct",
+   "name": "Qwen2.5 Coder 32B Instruct",
    "description": "Qwen coding model for software agents, repository edits, and code reasoning",
    "type": "chat",
    "family": "qwen-coder",
@@ -11811,7 +11811,7 @@
   },
   "qwen/qwen3-235b-a22b-instruct-2507": {
    "id": "qwen/qwen3-235b-a22b-instruct-2507",
-   "name": "Qwen3 235B-A22B Instruct 2507",
+   "name": "Qwen3 235B A22B Instruct 2507",
    "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
    "type": "chat",
    "family": "qwen",
@@ -12204,7 +12204,7 @@
   },
   "qwen/qwen3-coder-480b-a35b-instruct": {
    "id": "qwen/qwen3-coder-480b-a35b-instruct",
-   "name": "Qwen3-Coder 480B-A35B Instruct",
+   "name": "Qwen3 Coder 480B A35B Instruct",
    "description": "Qwen coding model for software agents, repository edits, and code reasoning",
    "type": "chat",
    "family": "qwen-coder",
@@ -15424,7 +15424,7 @@
   },
   "tencent/hy3-preview": {
    "id": "tencent/hy3-preview",
-   "name": "Hy3 preview",
+   "name": "Hy3 Preview",
    "description": "Tencent Hy reasoning model for coding, instruction following, and agent tasks",
    "type": "chat",
    "family": "hy",
@@ -15947,7 +15947,7 @@
   },
   "tngtech/deepseek-r1t2-chimera": {
    "id": "tngtech/deepseek-r1t2-chimera",
-   "name": "DeepSeek R1T2 Chimera",
+   "name": "DeepSeek TNG R1T2 Chimera",
    "description": "Open TNG merge of DeepSeek R1-0528, R1 and V3-0324 that reasons with fewer output tokens",
    "type": "chat",
    "family": "chimera",
@@ -17156,7 +17156,7 @@
   },
   "z-ai/glm-4.7-flash": {
    "id": "z-ai/glm-4.7-flash",
-   "name": "GLM-4.7-Flash",
+   "name": "GLM 4.7 Flash",
    "description": "Efficient GLM model for fast reasoning, coding, and agent workflows",
    "type": "chat",
    "family": "glm-flash",

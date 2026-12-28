@@ -6,14 +6,14 @@
    "pages": {
     "ali-35b": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b.md",
-     "final_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown;charset=UTF-8",
      "format": "markdown",
@@ -27,14 +27,14 @@
     },
     "ali-cache": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4.md",
-     "final_url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown;charset=UTF-8",
      "format": "markdown",
@@ -48,14 +48,14 @@
     },
     "ali-decision": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/decision-model-stable",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/decision-model-stable.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/decision-model-stable.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/decision-model-stable.md",
-     "final_url": "https://www.alibabacloud.com/help/en/model-studio/decision-model-stable.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown;charset=UTF-8",
      "format": "markdown",
@@ -69,14 +69,14 @@
     },
     "ali-glm": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/glm-5-4",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/glm-5-4.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/glm-5-4.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/glm-5-4.md",
-     "final_url": "https://www.alibabacloud.com/help/en/model-studio/glm-5-4.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown;charset=UTF-8",
      "format": "markdown",
@@ -90,14 +90,14 @@
     },
     "ali-happy": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/happywan",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/happywan.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/happywan.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/happywan.md",
-     "final_url": "https://www.alibabacloud.com/help/en/model-studio/happywan.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown;charset=UTF-8",
      "format": "markdown",
@@ -111,14 +111,14 @@
     },
     "ali-max": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max.md",
-     "final_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown;charset=UTF-8",
      "format": "markdown",
@@ -132,14 +132,14 @@
     },
     "ali-prime": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/happywan-prime",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/happywan-prime.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/happywan-prime.md",
+     "redirected": false,
      "read": "2026-12-20",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/happywan-prime.md",
-     "final_url": "https://www.alibabacloud.com/help/en/model-studio/happywan-prime.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown;charset=UTF-8",
      "format": "markdown",
@@ -153,14 +153,14 @@
     },
     "ali-search": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/web-search",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/web-search.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/web-search.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/web-search.md",
-     "final_url": "https://www.alibabacloud.com/help/en/model-studio/web-search.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown;charset=UTF-8",
      "format": "markdown",
@@ -174,14 +174,14 @@
     },
     "qwen-cache": {
      "url": "https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4",
+     "fetch_url": "https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4.md",
+     "final_url": "https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4.md",
-     "final_url": "https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -337,8 +337,8 @@
      "final_url": "https://platform.claude.com/docs/en/build-with-claude/effort.md",
      "redirected": false,
      "read": "2026-12-21",
-     "checked": "2026-12-21",
-     "confirmed": "2026-12-21",
+     "checked": "2026-12-28",
+     "confirmed": "2026-12-28",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
@@ -358,8 +358,8 @@
      "final_url": "https://platform.claude.com/docs/en/models/fable-5-2/overview.md",
      "redirected": false,
      "read": "2026-12-02",
-     "checked": "2026-12-21",
-     "confirmed": "2026-12-21",
+     "checked": "2026-12-28",
+     "confirmed": "2026-12-28",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
@@ -379,8 +379,8 @@
      "final_url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview.md",
      "redirected": false,
      "read": "2026-12-02",
-     "checked": "2026-12-21",
-     "confirmed": "2026-12-21",
+     "checked": "2026-12-28",
+     "confirmed": "2026-12-28",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
@@ -400,14 +400,14 @@
      "final_url": "https://platform.claude.com/docs/en/models/opus-5-5/overview.md",
      "redirected": false,
      "read": "2026-12-02",
-     "checked": "2026-12-21",
-     "confirmed": "2026-12-21",
+     "checked": "2026-12-28",
+     "confirmed": "2026-12-28",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "4ae63c8237965cc89cb6009bf7a7b97529f217d0b081fffc438f1230a146769f",
+     "content_sha256": "a06f3a6d75e20cdd8047a67a2495b925f6da6d55979e7608aa47eb6e80b35ea0",
      "authored_sha256": "40b7214eab3688b0c2922ed1deb0fa368755a44277d6c8bb99e97b4e2f146172",
      "matched_facts": 3,
      "total_facts": 3,
@@ -421,8 +421,8 @@
      "final_url": "https://platform.claude.com/docs/en/models/opus-5-6/overview.md",
      "redirected": false,
      "read": "2026-12-21",
-     "checked": "2026-12-21",
-     "confirmed": "2026-12-21",
+     "checked": "2026-12-28",
+     "confirmed": "2026-12-28",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
@@ -442,14 +442,14 @@
      "final_url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
      "redirected": false,
      "read": "2026-12-21",
-     "checked": "2026-12-21",
-     "confirmed": "2026-12-21",
+     "checked": "2026-12-28",
+     "confirmed": "2026-12-28",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "40fe57cb9d5c75f2f14887f164ba6ee067ff8d6ec46969dd878cf566f4df42a7",
+     "content_sha256": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
      "authored_sha256": "9980fa4ae2cdca290953019874c8744531957459a5820aae0c90dcbc7c057340",
      "matched_facts": 55,
      "total_facts": 55,
@@ -463,8 +463,8 @@
      "final_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md",
      "redirected": false,
      "read": "2026-12-21",
-     "checked": "2026-12-21",
-     "confirmed": "2026-12-21",
+     "checked": "2026-12-28",
+     "confirmed": "2026-12-28",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
@@ -484,14 +484,14 @@
      "final_url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview.md",
      "redirected": false,
      "read": "2026-12-02",
-     "checked": "2026-12-21",
-     "confirmed": "2026-12-21",
+     "checked": "2026-12-28",
+     "confirmed": "2026-12-28",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "fd2b9c3369f697d031d80f27b9b4734997df90a75cf5c1bf479c608f404f42ef",
+     "content_sha256": "9270708f9de9091fa583cd62c1b26444cc63645e41b0118b924e63a1fc63d96f",
      "authored_sha256": "cec50cbe15427b9255c8b52322549eb634a79e582c34e54ee708836723072c41",
      "matched_facts": 3,
      "total_facts": 3,
@@ -505,8 +505,8 @@
      "final_url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview.md",
      "redirected": false,
      "read": "2026-12-21",
-     "checked": "2026-12-21",
-     "confirmed": "2026-12-21",
+     "checked": "2026-12-28",
+     "confirmed": "2026-12-28",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
@@ -526,14 +526,14 @@
      "final_url": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration.md",
      "redirected": false,
      "read": "2026-12-21",
-     "checked": "2026-12-21",
-     "confirmed": "2026-12-21",
+     "checked": "2026-12-28",
+     "confirmed": "2026-12-28",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "39c98968f76c5b7d92220c03a399f72510c1b53ea960fd352af67ad9760f82b6",
+     "content_sha256": "78890e4a16634d7184580953db5fd7c9b45a6c6ae93b12480729e1b5f03d0a3c",
      "authored_sha256": "8895d340290559ded69a3ba83a25d449fdc757821000151d26c3daaee5c937f5",
      "matched_facts": 39,
      "total_facts": 39,
@@ -547,252 +547,252 @@
      "input_window": {
       "page": "fable-5-2",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "max_output": {
       "page": "fable-5-2",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "default_effort": {
       "page": "effort",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      }
     },
     "claude-haiku-5-5": {
      "input_window": {
       "page": "haiku-5-5",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "max_output": {
       "page": "haiku-5-5",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "default_effort": {
       "page": "effort",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      }
     },
     "claude-opus-5-5": {
      "input_window": {
       "page": "opus-5-5",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "max_output": {
       "page": "opus-5-5",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "default_effort": {
       "page": "effort",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      }
     },
     "claude-opus-5-6": {
      "input_window": {
       "page": "opus-5-6",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "max_output": {
       "page": "opus-5-6",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "default_effort": {
       "page": "effort",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      }
     },
     "claude-sonnet-5-5": {
      "input_window": {
       "page": "sonnet-5-5",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "max_output": {
       "page": "sonnet-5-5",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "default_effort": {
       "page": "effort",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      }
     },
     "claude-sonnet-5-6": {
      "input_window": {
       "page": "sonnet-5-6",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "max_output": {
       "page": "sonnet-5-6",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "default_effort": {
       "page": "effort",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      }
     }
    }
@@ -871,14 +871,14 @@
    "pages": {
     "caching": {
      "url": "https://aistudio.google.com/docs/caching",
+     "fetch_url": "https://aistudio.google.com/docs/caching.md",
+     "final_url": "https://aistudio.google.com/docs/caching.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/caching.md",
-     "final_url": "https://aistudio.google.com/docs/caching.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -913,14 +913,14 @@
     },
     "gemini-4-hydrogen": {
      "url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen.md",
-     "final_url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -934,14 +934,14 @@
     },
     "gemini-4-live": {
      "url": "https://aistudio.google.com/docs/models/gemini-4-live",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-live.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-4-live.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-live.md",
-     "final_url": "https://aistudio.google.com/docs/models/gemini-4-live.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -955,14 +955,14 @@
     },
     "gemini-4-live-translate": {
      "url": "https://aistudio.google.com/docs/models/gemini-4-live-translate",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-live-translate.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-4-live-translate.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-live-translate.md",
-     "final_url": "https://aistudio.google.com/docs/models/gemini-4-live-translate.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -976,14 +976,14 @@
     },
     "gemini-4-neon": {
      "url": "https://aistudio.google.com/docs/models/gemini-4-neon",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-neon.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-4-neon.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-neon.md",
-     "final_url": "https://aistudio.google.com/docs/models/gemini-4-neon.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -997,14 +997,14 @@
     },
     "gemini-decision-1": {
      "url": "https://aistudio.google.com/docs/models/gemini-decision-1",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-decision-1.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-decision-1.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/gemini-decision-1.md",
-     "final_url": "https://aistudio.google.com/docs/models/gemini-decision-1.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1039,14 +1039,14 @@
     },
     "gemini-helium": {
      "url": "https://aistudio.google.com/docs/models/gemini-helium",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-helium.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-helium.md",
+     "redirected": false,
      "read": "2026-12-20",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/gemini-helium.md",
-     "final_url": "https://aistudio.google.com/docs/models/gemini-helium.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1081,14 +1081,14 @@
     },
     "gemini-nano-banana-3": {
      "url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3.md",
-     "final_url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1102,14 +1102,14 @@
     },
     "gemini-omni-flash": {
      "url": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-omni-flash.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-omni-flash.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/gemini-omni-flash.md",
-     "final_url": "https://aistudio.google.com/docs/models/gemini-omni-flash.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1123,14 +1123,14 @@
     },
     "gemini-transcribe-1": {
      "url": "https://aistudio.google.com/docs/models/gemini-transcribe-1",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-transcribe-1.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-transcribe-1.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/gemini-transcribe-1.md",
-     "final_url": "https://aistudio.google.com/docs/models/gemini-transcribe-1.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1144,14 +1144,14 @@
     },
     "gemini-transcribe-live-1": {
      "url": "https://aistudio.google.com/docs/models/gemini-transcribe-live-1",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-transcribe-live-1.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-transcribe-live-1.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/gemini-transcribe-live-1.md",
-     "final_url": "https://aistudio.google.com/docs/models/gemini-transcribe-live-1.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1186,14 +1186,14 @@
     },
     "pricing": {
      "url": "https://aistudio.google.com/docs/pricing",
+     "fetch_url": "https://aistudio.google.com/docs/pricing.md",
+     "final_url": "https://aistudio.google.com/docs/pricing.md",
+     "redirected": false,
      "read": "2026-12-20",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/pricing.md",
-     "final_url": "https://aistudio.google.com/docs/pricing.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1207,14 +1207,14 @@
     },
     "thinking": {
      "url": "https://aistudio.google.com/docs/thinking",
+     "fetch_url": "https://aistudio.google.com/docs/thinking.md",
+     "final_url": "https://aistudio.google.com/docs/thinking.md",
+     "redirected": false,
      "read": "2026-12-20",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/thinking.md",
-     "final_url": "https://aistudio.google.com/docs/thinking.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1463,14 +1463,14 @@
    "pages": {
     "meta-cache": {
      "url": "https://dev.meta.ai/docs/prompt-caching",
+     "fetch_url": "https://dev.meta.ai/docs/prompt-caching.md",
+     "final_url": "https://dev.meta.ai/docs/prompt-caching.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://dev.meta.ai/docs/prompt-caching.md",
-     "final_url": "https://dev.meta.ai/docs/prompt-caching.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1484,14 +1484,14 @@
     },
     "meta-ember": {
      "url": "https://dev.meta.ai/docs/muse-ember",
+     "fetch_url": "https://dev.meta.ai/docs/muse-ember.md",
+     "final_url": "https://dev.meta.ai/docs/muse-ember.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://dev.meta.ai/docs/muse-ember.md",
-     "final_url": "https://dev.meta.ai/docs/muse-ember.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1760,8 +1760,8 @@
      "final_url": "https://developers.openai.com/api/docs/pricing.md",
      "redirected": false,
      "read": "2026-12-17",
-     "checked": "2026-12-21",
-     "confirmed": "2026-12-21",
+     "checked": "2026-12-28",
+     "confirmed": "2026-12-28",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
@@ -1838,7 +1838,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      }
     },
     "gpt-6-astra": {
@@ -1855,7 +1855,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1882,7 +1882,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      }
     },
     "gpt-6-luna": {
@@ -1899,7 +1899,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1931,7 +1931,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      }
     },
     "gpt-6-sol": {
@@ -1948,7 +1948,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1990,7 +1990,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -2022,7 +2022,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      }
     },
     "gpt-6.1-terra": {
@@ -2039,7 +2039,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -2071,7 +2071,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      }
     },
     "gpt-6.2-astra": {
@@ -2088,7 +2088,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -2115,7 +2115,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      }
     },
     "gpt-6.2-sol": {
@@ -2132,7 +2132,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -2159,7 +2159,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      }
     },
     "gpt-6.3-astra": {
@@ -2176,7 +2176,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -2203,7 +2203,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-21"
+      "confirmed": "2026-12-28"
      }
     }
    }
@@ -2213,14 +2213,14 @@
    "pages": {
     "zai-53": {
      "url": "https://docs.z.ai/guides/vlm/glm-5.3-flash",
+     "fetch_url": "https://docs.z.ai/guides/vlm/glm-5.3-flash.md",
+     "final_url": "https://docs.z.ai/guides/vlm/glm-5.3-flash.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://docs.z.ai/guides/vlm/glm-5.3-flash.md",
-     "final_url": "https://docs.z.ai/guides/vlm/glm-5.3-flash.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -2234,14 +2234,14 @@
     },
     "zai-54": {
      "url": "https://docs.z.ai/guides/llm/glm-5.4",
+     "fetch_url": "https://docs.z.ai/guides/llm/glm-5.4.md",
+     "final_url": "https://docs.z.ai/guides/llm/glm-5.4.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://docs.z.ai/guides/llm/glm-5.4.md",
-     "final_url": "https://docs.z.ai/guides/llm/glm-5.4.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -2255,14 +2255,14 @@
     },
     "zai-api": {
      "url": "https://docs.z.ai/api-reference/llm/chat-completion",
+     "fetch_url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+     "final_url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
-     "final_url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -2276,14 +2276,14 @@
     },
     "zai-cache": {
      "url": "https://docs.z.ai/guides/capabilities/cache",
+     "fetch_url": "https://docs.z.ai/guides/capabilities/cache.md",
+     "final_url": "https://docs.z.ai/guides/capabilities/cache.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://docs.z.ai/guides/capabilities/cache.md",
-     "final_url": "https://docs.z.ai/guides/capabilities/cache.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -2297,14 +2297,14 @@
     },
     "zai-plan": {
      "url": "https://docs.z.ai/devpack/overview",
+     "fetch_url": "https://docs.z.ai/devpack/overview.md",
+     "final_url": "https://docs.z.ai/devpack/overview.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://docs.z.ai/devpack/overview.md",
-     "final_url": "https://docs.z.ai/devpack/overview.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -2318,14 +2318,14 @@
     },
     "zai-pricing": {
      "url": "https://docs.z.ai/guides/overview/pricing",
+     "fetch_url": "https://docs.z.ai/guides/overview/pricing.md",
+     "final_url": "https://docs.z.ai/guides/overview/pricing.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://docs.z.ai/guides/overview/pricing.md",
-     "final_url": "https://docs.z.ai/guides/overview/pricing.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -2370,14 +2370,14 @@
    "pages": {
     "zhipu-api": {
      "url": "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8",
+     "fetch_url": "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8.md",
+     "final_url": "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8.md",
-     "final_url": "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -2391,14 +2391,14 @@
     },
     "zhipu-cache": {
      "url": "https://docs.bigmodel.cn/cn/guide/capabilities/cache",
+     "fetch_url": "https://docs.bigmodel.cn/cn/guide/capabilities/cache.md",
+     "final_url": "https://docs.bigmodel.cn/cn/guide/capabilities/cache.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://docs.bigmodel.cn/cn/guide/capabilities/cache.md",
-     "final_url": "https://docs.bigmodel.cn/cn/guide/capabilities/cache.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -2412,14 +2412,14 @@
     },
     "zhipu-models": {
      "url": "https://docs.bigmodel.cn/cn/guide/start/model-overview",
+     "fetch_url": "https://docs.bigmodel.cn/cn/guide/start/model-overview.md",
+     "final_url": "https://docs.bigmodel.cn/cn/guide/start/model-overview.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://docs.bigmodel.cn/cn/guide/start/model-overview.md",
-     "final_url": "https://docs.bigmodel.cn/cn/guide/start/model-overview.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -2433,14 +2433,14 @@
     },
     "zhipu-pricing": {
      "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+     "fetch_url": "https://docs.bigmodel.cn/cn/guide/start/pricing.md",
+     "final_url": "https://docs.bigmodel.cn/cn/guide/start/pricing.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-27",
      "confirmed": "2026-12-27",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://docs.bigmodel.cn/cn/guide/start/pricing.md",
-     "final_url": "https://docs.bigmodel.cn/cn/guide/start/pricing.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",

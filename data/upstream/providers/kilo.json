@@ -4404,7 +4404,7 @@
    "release_date": "2026-04-24",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -5072,7 +5072,7 @@
   },
   "deepseek/deepseek-v4.1-flash-1214-ultrafast": {
    "id": "deepseek/deepseek-v4.1-flash-1214-ultrafast",
-   "name": "DeepSeek: DeepSeek V4.1 Flash 1214 Ultrafast (new)",
+   "name": "DeepSeek: DeepSeek V4.1 Flash 1214 Ultrafast",
    "description": "DeepSeek V4.1 Flash 1214 Ultrafast serves the December 14, 2026 update of DeepSeek V4.1 Flash on an accelerated serverless endpoint. It supports text and image input, configurable reasoning, tool calling, structured outputs, and automatic prefix caching. Available in public preview.",
    "type": "chat",
    "family": "deepseek",
@@ -8713,7 +8713,7 @@
      "input": {
       "price": 0.14,
       "cache": {
-       "read": 0.034
+       "read": 0.025
       }
      },
      "output": {
@@ -32974,7 +32974,7 @@
      "input": {
       "price": 1.4,
       "cache": {
-       "read": 0.26
+       "read": 0.14
       }
      },
      "output": {

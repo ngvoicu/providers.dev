@@ -2583,18 +2583,9 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
+     "image",
      "application/pdf",
-     "audio/wav",
-     "audio/mpeg",
-     "audio/mp4",
-     "audio/webm",
-     "audio/ogg",
-     "audio/pcm"
+     "text"
     ],
     "output": [
      "text"
