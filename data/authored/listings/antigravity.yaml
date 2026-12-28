@@ -19,7 +19,9 @@
 #     exact number (512,000 or 524,288); it is quoted in the evidence.
 #   thinking levels of Argon and the others: the page says "Most adjustable Gemini models offer Low, Medium (default),
 #     and High" without naming them; only Neon's, Helium's and Hydrogen's four levels are named. Carbon's three are on
-#     its entry, from Google's own page of the model.
+#     its entry, from the CLI's own list.
+#   thinking levels of the two Claude models: they depend on the plan. Antigravity's business page gives low, medium,
+#     high and max; the CLI's list on a personal plan has no max. Their variants are every id Antigravity states.
 #   Orchestrator (a pairing of two listed models, not a model; the list's reason says so) and Nano Banana 2 (used by
 #     the image tool, not selectable).
 # Removed: the page marked Gemini 4 Argon, Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b "Will
@@ -102,8 +104,8 @@ rules:
     set: { name: Gemini 4 Neon, owner: google, plans: [Google AI Pro, Google AI Ultra, Enterprise], reasoning: { levels: [low, medium, high, xhigh] }, variants: [gemini-4-neon-low, gemini-4-neon-medium, gemini-4-neon-high, gemini-4-neon-xhigh] }
     reason: >-
       Antigravity's models page offers Gemini 4 Neon on Google AI Pro (paid plans, or trials with eligible premium
-      devices), Google AI Ultra and Enterprise, with four thinking levels; its CLI names one id per level, and the page
-      gives gemini-4-neon-xhigh as the example. It states its context window as "Up to 512K tokens".
+      devices), Google AI Ultra and Enterprise, with four thinking levels; Antigravity's CLI lists one id per level. The
+      page states its context window as "Up to 512K tokens".
     evidence:
       - kind: documented
         url: https://antigravity.google/docs/models
@@ -113,19 +115,34 @@ rules:
           Low, Medium, High (default), and Extra. In the Antigravity CLI, these are low, medium, high, and xhigh (for
           example, --model gemini-4-neon-xhigh)." "Context window: Up to 512K tokens." "Gemini Neon isn't available on
           Free and Plus plans."
+      - &agy28
+        kind: listed
+        url: https://antigravity.google/docs/cli/reference
+        date: "2026-12-28"
+        note: >-
+          `agy models` (Antigravity CLI 1.6.4; the reference: "List available models") on one signed-in account whose
+          plan offers none of the Enterprise-only models: gemini-4-neon-high, gemini-4-neon-xhigh, gemini-4-neon-medium,
+          gemini-4-neon-low, gemini-4-carbon-medium, gemini-4-carbon-high, gemini-4-carbon-low, gemini-helium-high,
+          gemini-helium-xhigh, gemini-helium-medium, gemini-helium-low, gemini-4-hydrogen-high, gemini-4-hydrogen-xhigh,
+          gemini-4-hydrogen-medium, gemini-4-hydrogen-low, gemini-pro-orchestrator-neon ("Orchestrator (Neon)"),
+          gemini-pro-orchestrator ("Orchestrator (Carbon)"), claude-opus-5-5-low, claude-opus-5-5-medium,
+          claude-opus-5-5-high, claude-sonnet-5-5-low, claude-sonnet-5-5-medium, claude-sonnet-5-5-high.
   - models: [gemini-4-carbon]
-    set: { name: Gemini 4 Carbon, owner: google, plans: [Google AI Pro, Google AI Ultra, Enterprise] }
-    reason: Antigravity's models page offers Gemini 4 Carbon on Google AI Pro (paid plans, or trials with eligible premium devices), Google AI Ultra and Enterprise.
+    set: { name: Gemini 4 Carbon, owner: google, plans: [Google AI Pro, Google AI Ultra, Enterprise], variants: [gemini-4-carbon-low, gemini-4-carbon-medium, gemini-4-carbon-high] }
+    reason: >-
+      Antigravity's models page offers Gemini 4 Carbon on Google AI Pro (paid plans, or trials with eligible premium
+      devices), Google AI Ultra and Enterprise; Antigravity's CLI lists one id per level.
     evidence:
       - kind: documented
         url: https://antigravity.google/docs/models
         date: "2026-12-28"
         note: 'Gemini Carbon: ❌ Free & Google AI Plus, ✅† Google AI Pro, ✅ Google AI Ultra, ✅ Enterprise. "Gemini Carbon is included on paid Google AI Pro plans (and trials with eligible premium devices), Google AI Ultra, and Gemini Enterprise within the shared Gemini quota."'
+      - *agy28
   - models: [gemini-helium]
     set: { name: Gemini Helium, owner: google, plans: [Free, Google AI Plus, Google AI Pro, Google AI Ultra, Enterprise], reasoning: { levels: [low, medium, high, xhigh] }, variants: [gemini-helium-low, gemini-helium-medium, gemini-helium-high, gemini-helium-xhigh] }
     reason: >-
-      Antigravity's models page offers Gemini Helium on every plan, with four thinking levels; its CLI names one id per
-      level, and the page gives gemini-helium-xhigh as the example. It states its context window as "Up to 512K tokens".
+      Antigravity's models page offers Gemini Helium on every plan, with four thinking levels; Antigravity's CLI lists
+      one id per level. The page states its context window as "Up to 512K tokens".
     evidence:
       - kind: documented
         url: https://antigravity.google/docs/models
@@ -135,6 +152,7 @@ rules:
           Antigravity CLI, these are low, medium, high, and xhigh (for example, --model gemini-helium-xhigh)." "Context
           window: Up to 512K tokens." "It's the default model for Free, Google AI Plus, and standard Google AI Pro trial
           accounts, and is available on all plans."
+      - *agy28
   - models: [gemini-4-argon]
     set: { name: Gemini 4 Argon, owner: google, plans: [Enterprise] }
     reason: >-
@@ -161,6 +179,7 @@ rules:
           Gemini Hydrogen: ✅ on all four plan columns. "Gemini Hydrogen also remains available on all plans". "Gemini
           Neon and Gemini Helium (both defaulting to High), along with Gemini Hydrogen, add a fourth level labeled Extra
           in the model selector, which sets the Extra High reasoning budget (xhigh in the Antigravity CLI ...)".
+      - *agy28
       - &agy
         kind: listed
         url: https://antigravity.google/docs/cli/reference
@@ -202,14 +221,29 @@ rules:
     reason: Antigravity's models page offers Gemini 3.1 Pro on Enterprise only.
     evidence: *enterpriseOnly
   - models: [claude-sonnet-5-5]
-    set: { name: Claude Sonnet 5.5 (thinking), owner: anthropic, plans: [Google AI Pro, Google AI Ultra, Enterprise] }
-    reason: Antigravity's models page offers Claude Sonnet 5.5 (thinking) on Google AI Pro (non-trial subscriptions only), Google AI Ultra and Enterprise.
+    set: { name: Claude Sonnet 5.5 (thinking), owner: anthropic, plans: [Google AI Pro, Google AI Ultra, Enterprise], variants: [claude-sonnet-5-5-low, claude-sonnet-5-5-medium, claude-sonnet-5-5-high, claude-sonnet-5-5-max] }
+    reason: >-
+      Antigravity's models page offers Claude Sonnet 5.5 (thinking) on Google AI Pro (non-trial subscriptions only),
+      Google AI Ultra and Enterprise. Its business page gives one id per thinking level: low, medium, high and max. The
+      CLI's list on a personal plan has the first three.
     evidence: &claude55
       - kind: documented
         url: https://antigravity.google/docs/models
         date: "2026-12-28"
         note: 'Claude Sonnet 5.5 (thinking)** and Claude Opus 5.5 (thinking)**: ❌ Free & Google AI Plus, ✅** Google AI Pro, ✅ Google AI Ultra, ✅ Enterprise. "** Available on Google AI Pro for non-trial subscriptions only."'
+      - kind: documented
+        url: https://antigravity.google/docs/business/models
+        date: "2026-12-28"
+        note: >-
+          "Gemini Enterprise model list", column "CLI / API Identifier": claude-sonnet-5-5-<level> and
+          claude-opus-5-5-<level>. "Available at four thinking levels (<level>): low, medium (default), high, and max
+          (for example, claude-opus-5-5-high or claude-sonnet-5-5-max)." "agy --model claude-opus-5-5-medium", "agy
+          --model claude-sonnet-5-5-medium".
+      - *agy28
   - models: [claude-opus-5-5]
-    set: { name: Claude Opus 5.5 (thinking), owner: anthropic, plans: [Google AI Pro, Google AI Ultra, Enterprise] }
-    reason: Antigravity's models page offers Claude Opus 5.5 (thinking) on Google AI Pro (non-trial subscriptions only), Google AI Ultra and Enterprise.
+    set: { name: Claude Opus 5.5 (thinking), owner: anthropic, plans: [Google AI Pro, Google AI Ultra, Enterprise], variants: [claude-opus-5-5-low, claude-opus-5-5-medium, claude-opus-5-5-high, claude-opus-5-5-max] }
+    reason: >-
+      Antigravity's models page offers Claude Opus 5.5 (thinking) on Google AI Pro (non-trial subscriptions only),
+      Google AI Ultra and Enterprise. Its business page gives one id per thinking level: low, medium, high and max. The
+      CLI's list on a personal plan has the first three.
     evidence: *claude55

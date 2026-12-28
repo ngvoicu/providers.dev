@@ -24,11 +24,11 @@ evidence:
       Gemini Hydrogen on Free and Google AI Plus too.
 # The six models the page offers on a personal plan (`vendorListedBasis` in src/core/resolve/baseline.ts): each names
 # the API entry whose list price it refers to (`inherits`, which also gives who the model is) and states, as its
-# fields, only the thinking levels Google states. Orchestrator is not one of them: it pairs two of these models.
+# fields, only the thinking levels Antigravity states. Orchestrator is not one of them: it pairs two of these models.
 # No context window: the page gives "Up to 512K tokens" for Neon and Helium, not an exact number, and none for the
 # others. No output limit and no cache field: the page states none, and the APIs' are not the login's
 # (data/authored/overrides/antigravity.yaml says so beside each blank). No thinking levels for the two Claude models:
-# Antigravity states theirs (low, medium, high, max) for business and Enterprise plans only.
+# theirs depend on the plan (data/authored/listings/antigravity.yaml).
 models:
   - id: gemini-4-neon
     inherits: google/gemini-4-neon
@@ -56,10 +56,10 @@ models:
         url: https://antigravity.google/docs/models
         date: "2026-12-28"
         note: '"Most adjustable Gemini models offer Low, Medium (default), and High thinking levels." Only Gemini Neon, Gemini Helium and Gemini Hydrogen are named as adding a fourth; the page does not name Gemini Carbon''s levels one by one.'
-      - kind: documented
-        url: https://aistudio.google.com/docs/models/gemini-4-carbon
+      - kind: listed
+        url: https://antigravity.google/docs/cli/reference
         date: "2026-12-28"
-        note: 'Google''s own page of the model: "Thinking: Supported (low, medium, high)".'
+        note: '`agy models` (Antigravity CLI 1.6.4) on one signed-in account lists gemini-4-carbon-medium, gemini-4-carbon-high and gemini-4-carbon-low, and no other level.'
   - id: gemini-helium
     inherits: google/gemini-helium
     fields:
