@@ -68,7 +68,6 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
-   "status": "beta",
    "release_date": "2026-12-14",
    "limit": {
     "context": 1000000,
@@ -161,7 +160,6 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
-   "status": "beta",
    "release_date": "2026-12-14",
    "limit": {
     "context": 1000000,

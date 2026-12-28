@@ -8867,10 +8867,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1
+      "price": 0.2
      },
      "output": {
-      "price": 0.45
+      "price": 0.9
      }
     }
    },
@@ -11914,7 +11914,7 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -11940,13 +11940,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.098,
+      "price": 0.04,
       "cache": {
-       "read": 0.0029
+       "read": 0.0111
       }
      },
      "output": {
-      "price": 0.294
+      "price": 0.3
      }
     },
     "multipliers": [
@@ -11959,12 +11959,12 @@
       "factor": {
        "text": {
         "input": {
-         "price": 0.35714,
+         "price": 0.875,
          "cache": {
-          "read": 1
+          "read": 0.2613
          }
         },
-        "output": 0.506803
+        "output": 0.496667
        }
       }
      }
@@ -19339,13 +19339,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05625,
+      "price": 0.075,
       "cache": {
-       "read": 0.028125
+       "read": 0.0375
       }
      },
      "output": {
-      "price": 0.16875
+      "price": 0.225
      }
     }
    },
@@ -19688,13 +19688,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.049,
+      "price": 0.085,
       "cache": {
-       "read": 0.025
+       "read": 0.042
       }
      },
      "output": {
-      "price": 0.082
+      "price": 0.142
      }
     }
    },
@@ -21289,13 +21289,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.4,
       "cache": {
-       "read": 0.015
+       "read": 0.08
       }
      },
      "output": {
-      "price": 0.225
+      "price": 1.2
      }
     }
    },
@@ -21491,6 +21491,7 @@
    "type": "chat",
    "family": "ling-flash",
    "canonical_id": "inclusionai/ling-3.2-flash",
+   "status": "deprecated",
    "release_date": "2026-11-05",
    "limit": {
     "context": 262144,
@@ -24319,7 +24320,7 @@
    "release_date": "2026-12-18",
    "limit": {
     "context": 1048576,
-    "output": 65536
+    "output": 1048576
    },
    "capabilities": {
     "temperature": true,
@@ -24344,9 +24345,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.29,
+      "price": 0.3,
       "cache": {
-       "read": 0.039
+       "read": 0.04
       }
      },
      "output": {

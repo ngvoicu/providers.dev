@@ -368,6 +368,54 @@
    },
    "type": "chat"
   },
+  "accounts/fireworks/models/hy4p1-flash": {
+   "id": "accounts/fireworks/models/hy4p1-flash",
+   "name": "Hy4.1 flash",
+   "api": "anthropic-messages",
+   "provider": "fireworks",
+   "baseUrl": "https://api.fireworks.ai/inference",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "cost": {
+    "input": 0.07,
+    "output": 0.281,
+    "cacheRead": 0.003,
+    "cacheWrite": 0
+   },
+   "contextWindow": 524283,
+   "maxTokens": 65536,
+   "compat": {
+    "allowEmptySignature": true,
+    "sendSessionAffinityHeaders": true,
+    "supportsEagerToolInputStreaming": false,
+    "supportsCacheControlOnTools": false,
+    "supportsLongCacheRetention": false,
+    "forceAdaptiveThinking": true
+   },
+   "thinkingLevelMap": {
+    "off": "none",
+    "minimal": null,
+    "low": null,
+    "medium": null,
+    "high": "high",
+    "xhigh": null,
+    "max": null
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
   "accounts/fireworks/models/inkling-2-mini": {
    "id": "accounts/fireworks/models/inkling-2-mini",
    "name": "Inkling 2 Mini",

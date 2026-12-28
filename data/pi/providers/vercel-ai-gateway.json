@@ -1681,46 +1681,6 @@
    },
    "type": "chat"
   },
-  "anthropic/claude-opus-4.8-fast": {
-   "id": "anthropic/claude-opus-4.8-fast",
-   "name": "Claude Opus 4.8 (Fast)",
-   "api": "anthropic-messages",
-   "baseUrl": "https://ai-gateway.vercel.sh",
-   "provider": "vercel-ai-gateway",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "compat": {
-    "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
-   },
-   "cost": {
-    "input": 10,
-    "output": 50,
-    "cacheRead": 1,
-    "cacheWrite": 12.5
-   },
-   "contextWindow": 1000000,
-   "maxTokens": 128000,
-   "thinkingLevelMap": {
-    "xhigh": "xhigh",
-    "max": "max"
-   },
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   },
-   "type": "chat"
-  },
   "anthropic/claude-opus-5": {
    "id": "anthropic/claude-opus-5",
    "name": "Claude Opus 5",
@@ -3769,8 +3729,8 @@
     "cacheRead": 0.15,
     "cacheWrite": 0
    },
-   "contextWindow": 1000000,
-   "maxTokens": 1000000,
+   "contextWindow": 1048576,
+   "maxTokens": 1048576,
    "inputLimits": {
     "images": {
      "resize": {
@@ -3803,8 +3763,8 @@
     "cacheRead": 0.3,
     "cacheWrite": 0
    },
-   "contextWindow": 1000000,
-   "maxTokens": 1000000,
+   "contextWindow": 1048576,
+   "maxTokens": 1048576,
    "inputLimits": {
     "images": {
      "resize": {
@@ -3940,29 +3900,6 @@
    },
    "contextWindow": 1000000,
    "maxTokens": 32768,
-   "type": "chat"
-  },
-  "inception/mercury-3": {
-   "id": "inception/mercury-3",
-   "name": "Mercury 3",
-   "api": "anthropic-messages",
-   "baseUrl": "https://ai-gateway.vercel.sh",
-   "provider": "vercel-ai-gateway",
-   "reasoning": true,
-   "input": [
-    "text"
-   ],
-   "compat": {
-    "allowEmptySignature": true
-   },
-   "cost": {
-    "input": 0.1,
-    "output": 0.35,
-    "cacheRead": 0.01,
-    "cacheWrite": 0
-   },
-   "contextWindow": 1000000,
-   "maxTokens": 131072,
    "type": "chat"
   },
   "inclusionai/ling-3.0-flash": {
@@ -5369,6 +5306,40 @@
     "output": 20,
     "cacheRead": 0.2,
     "cacheWrite": 5
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 131072,
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "moonshotai/kimi-k3.2-flash": {
+   "id": "moonshotai/kimi-k3.2-flash",
+   "name": "Kimi K3.2 Flash",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true
+   },
+   "cost": {
+    "input": 0.3,
+    "output": 1.2,
+    "cacheRead": 0.006,
+    "cacheWrite": 0.3
    },
    "contextWindow": 1048576,
    "maxTokens": 131072,
@@ -10004,13 +9975,13 @@
     "allowEmptySignature": true
    },
    "cost": {
-    "input": 0.07,
-    "output": 0.281,
-    "cacheRead": 0.003,
+    "input": 0.056,
+    "output": 0.2248,
+    "cacheRead": 0.0024,
     "cacheWrite": 0
    },
-   "contextWindow": 1024000,
-   "maxTokens": 64000,
+   "contextWindow": 1048576,
+   "maxTokens": 131072,
    "inputLimits": {
     "images": {
      "resize": {
@@ -10614,7 +10585,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1000000,
-   "maxTokens": 1000000,
+   "maxTokens": 131072,
    "type": "chat"
   },
   "zai/glm-5.3-fast": {
