@@ -1,13 +1,17 @@
-# Antigravity's own models page, on the entries of models evaluated through an Antigravity login.
+# Antigravity's own models page, on the entries of models reached through an Antigravity login.
 provider: antigravity
 rules:
   - models: [gemini-3.8-flash-high]
     set: { status: deprecated }
     reason: >-
       Antigravity's models page marked Gemini 3.8 Flash to be removed on November 30, 2026, on every plan. On December
-      1, 2026 it is still listed, on Enterprise only and with no mark, so the entry stays; once the page no longer lists
-      it, the entry should be left out with evidence.
+      1 and December 28, 2026 it is still listed, on Enterprise only and with no mark, so the entry stays; once the page
+      no longer lists it, the entry should be left out with evidence.
     evidence:
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-12-28"
+        note: 'Gemini 3.8 Flash: ❌ Free & Google AI Plus, ❌ Google AI Pro, ❌ Google AI Ultra, ✅ Enterprise, with no mark.'
       - kind: documented
         url: https://antigravity.google/docs/models
         date: "2026-12-01"
@@ -31,3 +35,27 @@ rules:
         url: https://antigravity.google/blog/gemini-3-8-flash-in-google-antigravity
         date: "2026-12-01"
         note: 'States the price ("$0.75/1M input tokens and $3.75/1M output tokens") and thinking levels; no context window or output limit.'
+  # ---- Why the limits and the cache lifetimes of the models not evaluated on the login are blank: Antigravity's models
+  # page states no exact number for them, and the labs' API pages speak of their APIs, not of this login. Not taken: its
+  # changelog speaks of a "65,535-token output limit" of "built-in Gemini models", without naming a model or a plan.
+  - models: [gemini-4-neon, gemini-helium]
+    unknown:
+      input_window: { kind: not_published, text: "Antigravity's models page states a context window of \"Up to 512K tokens\", not an exact number. Not tested on the Antigravity login yet." }
+    reason: Antigravity's models page gives the context window of Gemini 4 Neon and Gemini Helium as an upper bound in rounded thousands, which could be 512,000 or 524,288 tokens; no limit evaluation of them on the login exists.
+    evidence: &dec28
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-12-28"
+        note: '"Context window: Up to 512K tokens", under Gemini Neon and under Gemini Helium; no context window for any other model, no output limit and no cache lifetime for any model.'
+  - models: [gemini-4-carbon, gemini-4-hydrogen, claude-sonnet-5-5, claude-opus-5-5]
+    unknown:
+      input_window: { kind: not_published, text: "Antigravity's models page states no context window for this model. Not tested on the Antigravity login yet." }
+    reason: Antigravity's models page states a context window for Gemini 4 Neon and Gemini Helium only; no limit evaluation of these models on the login exists.
+    evidence: *dec28
+  - models: [gemini-4-neon, gemini-4-carbon, gemini-helium, gemini-4-hydrogen, claude-sonnet-5-5, claude-opus-5-5]
+    unknown:
+      max_output: { kind: not_published, text: "Antigravity's models page states no output limit for this model. Not tested on the Antigravity login yet." }
+      cache_short: { kind: not_evaluated, text: "Not measured on the Antigravity login yet. Antigravity's documentation states no cache lifetime." }
+      cache_long: { kind: not_evaluated, text: "Not measured on the Antigravity login yet. Antigravity's documentation states no cache lifetime." }
+    reason: Antigravity's models page states no output limit and no cache lifetime for any model, and the rest of its documentation, read the same day, no cache lifetime either; no evaluation of these six models on the login exists.
+    evidence: *dec28

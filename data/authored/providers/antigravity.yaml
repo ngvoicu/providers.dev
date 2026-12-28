@@ -4,10 +4,102 @@ doc: https://antigravity.google
 access: subscription
 access_basis: Reached with a Google Antigravity login, not with a Gemini API key.
 note: >-
-  Entries are for the models evaluated on this access method. Models Antigravity's own models page lists but that
-  were not evaluated are shown below them, without prices or cache data.
+  Entries are for the models evaluated on this access method and for the models Antigravity's own models page offers on
+  a personal Google plan (Free, Google AI Plus, Pro or Ultra). Their rates are the lab's API list price for the same
+  model, as a reference, not what the plan charges. Limits and cache behaviour are not copied from the API entries:
+  they stay unknown until evaluated on this access method. Models the page offers on Enterprise only and that were not
+  evaluated are shown below them, without prices or cache data.
 evidence:
   - kind: measured
     url: https://github.com/ngvoicu/groundtruth/blob/main/observed.json
     date: "2026-11-12"
     note: Cache evaluation taken through an Antigravity login.
+  - kind: listed
+    url: https://antigravity.google/docs/models
+    date: "2026-12-28"
+    note: >-
+      Section "Reasoning model", "Availability depends on your plan": the table "Model | Free & Google AI Plus | Google
+      AI Pro | Google AI Ultra | Enterprise" offers Gemini Neon, Gemini Carbon, Gemini Helium, Gemini Hydrogen, Claude
+      Sonnet 5.5 (thinking) and Claude Opus 5.5 (thinking) on Google AI Pro and Google AI Ultra, and Gemini Helium and
+      Gemini Hydrogen on Free and Google AI Plus too.
+# The six models the page offers on a personal plan (`vendorListedBasis` in src/core/resolve/baseline.ts): each names
+# the API entry whose list price it refers to (`inherits`, which also gives who the model is) and states, as its
+# fields, only the thinking levels Google states. Orchestrator is not one of them: it pairs two of these models.
+# No context window: the page gives "Up to 512K tokens" for Neon and Helium, not an exact number, and none for the
+# others. No output limit and no cache field: the page states none, and the APIs' are not the login's
+# (data/authored/overrides/antigravity.yaml says so beside each blank). No thinking levels for the two Claude models:
+# Antigravity states theirs (low, medium, high, max) for business and Enterprise plans only.
+models:
+  - id: gemini-4-neon
+    inherits: google/gemini-4-neon
+    fields:
+      capabilities: { reasoning: { supported: true, effort: [low, medium, high, xhigh] } }
+    evidence:
+      - kind: listed
+        url: https://antigravity.google/docs/models
+        date: "2026-12-28"
+        note: 'Gemini Neon: ❌ Free & Google AI Plus, ✅† Google AI Pro, ✅ Google AI Ultra, ✅ Enterprise. "† Available with paid Google AI Pro plans or on trial with eligible premium devices."'
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-12-28"
+        note: '"Thinking levels: Low, Medium, High (default), and Extra. In the Antigravity CLI, these are low, medium, high, and xhigh (for example, --model gemini-4-neon-xhigh)."'
+  - id: gemini-4-carbon
+    inherits: google/gemini-4-carbon
+    fields:
+      capabilities: { reasoning: { supported: true, effort: [low, medium, high] } }
+    evidence:
+      - kind: listed
+        url: https://antigravity.google/docs/models
+        date: "2026-12-28"
+        note: 'Gemini Carbon: ❌ Free & Google AI Plus, ✅† Google AI Pro, ✅ Google AI Ultra, ✅ Enterprise. "† Available with paid Google AI Pro plans or on trial with eligible premium devices."'
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-12-28"
+        note: '"Most adjustable Gemini models offer Low, Medium (default), and High thinking levels." Only Gemini Neon, Gemini Helium and Gemini Hydrogen are named as adding a fourth; the page does not name Gemini Carbon''s levels one by one.'
+      - kind: documented
+        url: https://aistudio.google.com/docs/models/gemini-4-carbon
+        date: "2026-12-28"
+        note: 'Google''s own page of the model: "Thinking: Supported (low, medium, high)".'
+  - id: gemini-helium
+    inherits: google/gemini-helium
+    fields:
+      capabilities: { reasoning: { supported: true, effort: [low, medium, high, xhigh] } }
+    evidence:
+      - kind: listed
+        url: https://antigravity.google/docs/models
+        date: "2026-12-28"
+        note: 'Gemini Helium: ✅ Free & Google AI Plus, ✅ Google AI Pro, ✅ Google AI Ultra, ✅ Enterprise.'
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-12-28"
+        note: '"Thinking levels: Low, Medium, High (default), and Extra. In the Antigravity CLI, these are low, medium, high, and xhigh (for example, --model gemini-helium-xhigh)."'
+  - id: gemini-4-hydrogen
+    inherits: google/gemini-4-hydrogen
+    fields:
+      capabilities: { reasoning: { supported: true, effort: [low, medium, high, xhigh] } }
+    evidence:
+      - kind: listed
+        url: https://antigravity.google/docs/models
+        date: "2026-12-28"
+        note: 'Gemini Hydrogen: ✅ Free & Google AI Plus, ✅ Google AI Pro, ✅ Google AI Ultra, ✅ Enterprise.'
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-12-28"
+        note: >-
+          "Most adjustable Gemini models offer Low, Medium (default), and High thinking levels. Gemini Neon and Gemini
+          Helium (both defaulting to High), along with Gemini Hydrogen, add a fourth level labeled Extra in the model
+          selector, which sets the Extra High reasoning budget (xhigh in the Antigravity CLI ...)".
+  - id: claude-sonnet-5-5
+    inherits: anthropic/claude-sonnet-5-5
+    evidence:
+      - kind: listed
+        url: https://antigravity.google/docs/models
+        date: "2026-12-28"
+        note: 'Claude Sonnet 5.5 (thinking)**: ❌ Free & Google AI Plus, ✅** Google AI Pro, ✅ Google AI Ultra, ✅ Enterprise. "** Available on Google AI Pro for non-trial subscriptions only."'
+  - id: claude-opus-5-5
+    inherits: anthropic/claude-opus-5-5
+    evidence:
+      - kind: listed
+        url: https://antigravity.google/docs/models
+        date: "2026-12-28"
+        note: 'Claude Opus 5.5 (thinking)**: ❌ Free & Google AI Plus, ✅** Google AI Pro, ✅ Google AI Ultra, ✅ Enterprise. "** Available on Google AI Pro for non-trial subscriptions only."'
