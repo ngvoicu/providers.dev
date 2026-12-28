@@ -20,8 +20,8 @@
 #   thinking levels of Argon and the others: the page says "Most adjustable Gemini models offer Low, Medium (default),
 #     and High" without naming them; only Neon's, Helium's and Hydrogen's four levels are named. Carbon's three are on
 #     its entry, from the CLI's own list.
-#   thinking levels of the two Claude models: they depend on the plan. Antigravity's business page gives low, medium,
-#     high and max; the CLI's list on a personal plan has no max. Their variants are every id Antigravity states.
+#   thinking levels of the two Claude models: Antigravity's business page lists low, medium, high and max; the CLI's
+#     list on one Google AI Ultra account showed low, medium and high. Their variants are every id Antigravity states.
 #   Orchestrator (a pairing of two listed models, not a model; the list's reason says so) and Nano Banana 2 (used by
 #     the image tool, not selectable).
 # Removed: the page marked Gemini 4 Argon, Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b "Will

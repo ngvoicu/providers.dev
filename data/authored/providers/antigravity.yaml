@@ -24,15 +24,19 @@ evidence:
       Gemini Hydrogen on Free and Google AI Plus too.
 # The six models the page offers on a personal plan (`vendorListedBasis` in src/core/resolve/baseline.ts): each names
 # the API entry whose list price it refers to (`inherits`, which also gives who the model is) and states, as its
-# fields, only the thinking levels Antigravity states. Orchestrator is not one of them: it pairs two of these models.
+# fields, the thinking levels Antigravity states and, for Neon, Helium and Hydrogen, a `description`: the API entry's
+# without its last clause, which gives the API's thinking levels and context window. Orchestrator is not one of the
+# six: it pairs two of them.
 # No context window: the page gives "Up to 512K tokens" for Neon and Helium, not an exact number, and none for the
 # others. No output limit and no cache field: the page states none, and the APIs' are not the login's
 # (data/authored/overrides/antigravity.yaml says so beside each blank). No thinking levels for the two Claude models:
-# theirs depend on the plan (data/authored/listings/antigravity.yaml).
+# Antigravity's business page lists low, medium, high and max, and the CLI's list on one Google AI Ultra account showed
+# low, medium and high (data/authored/listings/antigravity.yaml).
 models:
   - id: gemini-4-neon
     inherits: google/gemini-4-neon
     fields:
+      description: Google's Gemini 4 model for fast, frontier-level coding, knowledge work and science workflows
       capabilities: { reasoning: { supported: true, effort: [low, medium, high, xhigh] } }
     evidence:
       - kind: listed
@@ -63,6 +67,7 @@ models:
   - id: gemini-helium
     inherits: google/gemini-helium
     fields:
+      description: Google's fast, efficient Gemini model for high-volume workloads, parallel subagents and everyday coding
       capabilities: { reasoning: { supported: true, effort: [low, medium, high, xhigh] } }
     evidence:
       - kind: listed
@@ -76,6 +81,7 @@ models:
   - id: gemini-4-hydrogen
     inherits: google/gemini-4-hydrogen
     fields:
+      description: Google's Gemini 4 model for everyday coding and agentic workflows
       capabilities: { reasoning: { supported: true, effort: [low, medium, high, xhigh] } }
     evidence:
       - kind: listed
