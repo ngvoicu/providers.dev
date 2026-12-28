@@ -61,8 +61,8 @@ rules:
           "Request extended retention, keeping the cached prefix active for longer, up to 24 hours."
           "prompt_cache_retention is a hint, not a guarantee. Actual retention is managed server-side based on available
           resources, and the server may evict entries early under load."
-  # ---- Why Muse Ember 1.0's cache lifetimes are blank: Meta states no duration for either retention.
-  - models: [muse-ember-1.0]
+  # ---- Why Meta's chat models' cache lifetimes are blank: Meta states no duration for either retention.
+  - models: [muse-ember-1.0, muse-ember-1.1, muse-spark-1.1, muse-spark-1.2, muse-spark-1.3, muse-wonder-1.0]
     unknown:
       cache_short: { kind: not_published, text: "Meta states no duration for its default in-memory cache. A cached prefix is evicted under memory pressure or after inactivity." }
       cache_long: { kind: not_published, text: 'Meta''s "24h" retention keeps a cached prefix up to 24 hours: a ceiling, not a lifetime to rely on.' }
