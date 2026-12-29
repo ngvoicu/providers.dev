@@ -6093,7 +6093,7 @@
    "type": "chat",
    "family": "gpt",
    "canonical_id": "openai/gpt-4",
-   "release_date": "2023-11-06",
+   "release_date": "2023-03-14",
    "limit": {
     "context": 8192,
     "output": 8192
@@ -6146,14 +6146,14 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-12",
-   "last_updated": "2024-04-09",
+   "knowledge": "2021-09",
+   "last_updated": "2023-06-13",
    "recommended_api": "chat-completions"
   },
   "openai/gpt-4-turbo": {
    "id": "openai/gpt-4-turbo",
    "name": "GPT-4 Turbo",
-   "description": "Compact GPT model for low-latency assistance and high-volume workloads",
+   "description": "Older high-intelligence GPT-4 model with vision for chat, coding, and tool use",
    "type": "chat",
    "family": "gpt",
    "canonical_id": "openai/gpt-4-turbo",

@@ -3095,6 +3095,77 @@
    "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
+  "deepseek-v4.1-flash-1214-cyber": {
+   "id": "deepseek-v4.1-flash-1214-cyber",
+   "name": "DeepSeek V4.1 Flash 1214 Cyber",
+   "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1040000,
+    "output": 1040000
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.007
+      }
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
   "deepseek-v4.1-flash-1214-uncensored": {
    "id": "deepseek-v4.1-flash-1214-uncensored",
    "name": "DeepSeek V4.1 Flash 1214 Uncensored (HeimdaLLM)",
@@ -3304,6 +3375,77 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-29",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek-v4.1-flash-cyber-latest": {
+   "id": "deepseek-v4.1-flash-cyber-latest",
+   "name": "DeepSeek V4.1 Flash Cyber Latest",
+   "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1040000,
+    "output": 1040000
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.007
+      }
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "deepseek-v4.1-flash-latest": {
@@ -11371,13 +11513,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.132,
+      "price": 0.14,
       "cache": {
-       "read": 0.033
+       "read": 0.035
       }
      },
      "output": {
-      "price": 0.528
+      "price": 0.58
      }
     }
    },

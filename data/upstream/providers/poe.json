@@ -5267,7 +5267,7 @@
   "openai/gpt-4-turbo": {
    "id": "openai/gpt-4-turbo",
    "name": "GPT-4-Turbo",
-   "description": "Compact GPT model for low-latency assistance and high-volume workloads",
+   "description": "Older high-intelligence GPT-4 model with vision for chat, coding, and tool use",
    "type": "chat",
    "family": "gpt",
    "canonical_id": "openai/gpt-4-turbo",

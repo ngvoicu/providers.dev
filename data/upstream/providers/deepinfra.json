@@ -2967,13 +2967,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.048,
       "cache": {
-       "read": 0.003
+       "read": 0.0024
       }
      },
      "output": {
-      "price": 0.36
+      "price": 0.288
      }
     }
    },

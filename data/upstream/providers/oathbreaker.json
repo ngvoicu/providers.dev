@@ -569,6 +569,89 @@
    "last_updated": "2026-12-23",
    "recommended_api": "chat-completions"
   },
+  "oathbreaker-hy4.1-flash": {
+   "id": "oathbreaker-hy4.1-flash",
+   "name": "Oathbreaker Hy4.1 Flash Abliterated",
+   "description": "Hy4.1 Flash Abliterated served through Oathbreaker's OpenAI-compatible Chat Completions API",
+   "type": "chat",
+   "family": "hy-flash",
+   "canonical_id": "tencent/hy4.1-flash",
+   "release_date": "2026-12-29",
+   "limit": {
+    "context": 356882,
+    "output": 32768,
+    "request_bytes": 4282590
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": false,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.16,
+      "cache": {
+       "read": 0.02
+      }
+     },
+     "output": {
+      "price": 0.48
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://oathbreaker.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-29",
+   "recommended_api": "chat-completions"
+  },
   "oathbreaker-kimi-k3.1-pro": {
    "id": "oathbreaker-kimi-k3.1-pro",
    "name": "Oathbreaker Kimi K3.1 Pro Abliterated",

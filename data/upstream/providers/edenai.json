@@ -6896,7 +6896,7 @@
    "type": "chat",
    "family": "gpt",
    "canonical_id": "openai/gpt-4",
-   "release_date": "2023-11-06",
+   "release_date": "2023-03-14",
    "limit": {
     "context": 8191,
     "output": 8191
@@ -6949,8 +6949,8 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-12",
-   "last_updated": "2024-04-09",
+   "knowledge": "2021-09",
+   "last_updated": "2023-06-13",
    "recommended_api": "chat-completions"
   },
   "gpt-4.1": {

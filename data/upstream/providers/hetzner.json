@@ -6,13 +6,13 @@
   "HETZNER_API_KEY"
  ],
  "models": {
-  "Aleph-Alpha/Kolibri-1": {
-   "id": "Aleph-Alpha/Kolibri-1",
-   "name": "Kolibri 1",
-   "description": "Aleph Alpha's German and English mixture-of-experts reasoning model (78B total, 3.46B active) for chat, RAG and agents",
+  "Aleph-Alpha/Bienenelfe-1": {
+   "id": "Aleph-Alpha/Bienenelfe-1",
+   "name": "Bienenelfe 1",
+   "description": "Bienenelfe is Aleph Alpha's German and English mixture-of-experts reasoning model (78B total, 3.46B active) for chat, RAG and agents",
    "type": "chat",
    "family": "kolibri",
-   "canonical_id": "aleph-alpha/kolibri-1",
+   "canonical_id": "aleph-alpha/bienenelfe-1",
    "release_date": "2026-10-03",
    "limit": {
     "context": 262144,
@@ -35,10 +35,101 @@
      "supported": true,
      "effort": [
       "none",
+      "minimal",
       "low",
       "medium",
-      "high"
-     ]
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.08,
+      "cache": {
+       "read": 0.021
+      }
+     },
+     "output": {
+      "price": 0.33
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://inference.hetzner.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-06-18",
+   "last_updated": "2026-10-03",
+   "recommended_api": "chat-completions"
+  },
+  "Aleph-Alpha/Kolibri-1": {
+   "id": "Aleph-Alpha/Kolibri-1",
+   "name": "Kolibri 1",
+   "description": "Aleph Alpha's German and English mixture-of-experts reasoning model (78B total, 3.46B active) for chat, RAG and agents",
+   "type": "chat",
+   "family": "kolibri",
+   "canonical_id": "aleph-alpha/kolibri-1",
+   "status": "deprecated",
+   "release_date": "2026-10-03",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {

@@ -2824,7 +2824,7 @@
   },
   "deepseek-v4-1-flash-1017-uncensored": {
    "id": "deepseek-v4-1-flash-1017-uncensored",
-   "name": "DeepSeek V4.1 Flash 1017 Uncensored",
+   "name": "DeepSeek V4.1 Flash 1017 Unrestricted",
    "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
    "type": "chat",
    "family": "deepseek",
@@ -3091,7 +3091,7 @@
   },
   "deepseek-v4-1-flash-uncensored": {
    "id": "deepseek-v4-1-flash-uncensored",
-   "name": "DeepSeek V4.1 Flash Uncensored",
+   "name": "DeepSeek V4.1 Flash Unrestricted",
    "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
    "type": "chat",
    "family": "deepseek",
@@ -4903,7 +4903,7 @@
   },
   "glm-5-3-flash-uncensored": {
    "id": "glm-5-3-flash-uncensored",
-   "name": "GLM 5.3 Flash Uncensored",
+   "name": "GLM 5.3 Flash Unrestricted",
    "description": "GLM vision model for visual reasoning, documents, and multimodal agents",
    "type": "chat",
    "family": "glm",
@@ -11363,11 +11363,12 @@
   },
   "qwen-3-6-plus": {
    "id": "qwen-3-6-plus",
-   "name": "Qwen 3.6 Plus Uncensored",
+   "name": "Qwen 3.6 Plus Unrestricted",
    "description": "Uncensored variant of Qwen3.6 Plus for coding, reasoning, and multimodal agent tasks",
    "type": "chat",
-   "family": "qwen",
-   "release_date": "2026-04-06",
+   "family": "qwen-plus",
+   "canonical_id": "alibaba/qwen3.6-plus",
+   "release_date": "2026-04-02",
    "limit": {
     "context": 1000000,
     "output": 65536
@@ -11376,6 +11377,9 @@
     "cache": {
      "implicit": true
     },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "prompt_cache_key": true,
     "system_updates": false,
@@ -11431,8 +11435,18 @@
    "modalities": {
     "input": [
      "text",
-     "image",
-     "video"
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
     ],
     "output": [
      "text"
@@ -11467,7 +11481,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-11-13",
+   "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
   "qwen-3-7-max": {
@@ -13060,7 +13074,7 @@
   },
   "venice-uncensored-1-2": {
    "id": "venice-uncensored-1-2",
-   "name": "Venice Uncensored 1.2",
+   "name": "Venice Unrestricted 1.2",
    "description": "Multimodal model for analyzing text, images, documents, and rich media",
    "type": "chat",
    "family": "venice",
@@ -13136,7 +13150,7 @@
   },
   "venice-uncensored-role-play": {
    "id": "venice-uncensored-role-play",
-   "name": "Venice Role Play Uncensored",
+   "name": "Venice Role Play Unrestricted",
    "description": "Multimodal model for analyzing text, images, documents, and rich media",
    "type": "chat",
    "family": "venice",
@@ -13547,7 +13561,8 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image",
+     "video"
     ],
     "output": [
      "text"
