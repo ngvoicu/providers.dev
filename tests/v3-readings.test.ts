@@ -390,7 +390,7 @@ describe("v3 publisher projection invariant halts", () => {
     expect(projectReading(withRequest({ messages: { ...block, thinking_types: null } })).request!.messages!.thinking_types).toBeNull();
   });
 
-  it("projects model-wide effort_levels across per-API narrowing and wire tokens without leakage, and halts on guard violations", () => {
+  it("projects the model's effort_levels that recommended_api accepts, and halts on guard violations", () => {
     const emptyCache = {
       implicit: { supported: null, min_tokens: null, max_breakpoints: null, targets: null },
       explicit: { supported: null, min_tokens: null, max_breakpoints: null, targets: null },
@@ -445,6 +445,18 @@ describe("v3 publisher projection invariant halts", () => {
     }));
     expect(multiNarrow.effort_levels).toEqual(full);
     expect(multiNarrow.effort_default).toBe("medium");
+    // The recommended API narrower than model, with and without a listing: projects only what it accepts, in the model's order.
+    for (const listingLevels of [undefined, full]) {
+      expect(projectReading(withEffort({
+        modelLevels: full,
+        listingLevels,
+        recommendedApi: "chat-completions",
+        apis: {
+          responses: apiSpec(full),
+          "chat-completions": apiSpec(["disabled", ...narrowed.toReversed()]),
+        },
+      })).effort_levels).toEqual(narrowed);
+    }
 
     // 2. API-only wire token ("disabled") on responses does NOT leak into Reading.effort_levels (both multi-API and single-API).
     const wireCases: InternalReadingJSON["apis"][] = [
@@ -500,22 +512,30 @@ describe("v3 publisher projection invariant halts", () => {
       },
     }))).toThrow(/per-API effort_default divergence/);
 
-    // 6. Halt on recommended_api dropping a model-wide level (or missing effort_levels).
-    expect(() => projectReading(withEffort({
+    // 6. Halt when recommended_api accepts none of the model-wide levels: none stated, none supported, or all others.
+    for (const recommended of [null, [], ["disabled"]]) {
+      expect(() => projectReading(withEffort({
+        modelLevels: full,
+        listingLevels: full,
+        recommendedApi: "responses",
+        apis: {
+          responses: apiSpec(recommended),
+          "chat-completions": apiSpec(full),
+        },
+      }))).toThrow(/recommended_api accepts none of the model's effort_levels/);
+    }
+
+    // A default the recommended API accepts is published with the narrower list; one it does not accept halts.
+    const narrowedWithDefault = (effortDefault: string) => projectReading(withEffort({
       modelLevels: full,
-      listingLevels: full,
-      recommendedApi: "responses",
+      recommendedApi: "chat-completions",
       apis: {
-        responses: apiSpec(narrowed),
-        "chat-completions": apiSpec(full),
+        responses: apiSpec(full, effortDefault),
+        "chat-completions": apiSpec(narrowed, effortDefault),
       },
-    }))).toThrow(/recommended_api effort_levels narrower than model/);
-    expect(() => projectReading(withEffort({
-      modelLevels: full,
-      listingLevels: full,
-      recommendedApi: "responses",
-      apis: { responses: apiSpec(null) },
-    }))).toThrow(/recommended_api effort_levels narrower than model/);
+    }));
+    expect(narrowedWithDefault("high")).toMatchObject({ effort_levels: narrowed, effort_default: "high" });
+    expect(() => narrowedWithDefault("max")).toThrow(/recommended_api does not accept the default effort/);
 
     // 7. Halt on listing-vs-model effort_levels mismatch (with APIs, without APIs, and root-null listing mismatch).
     expect(() => projectReading(withEffort({
@@ -523,6 +543,13 @@ describe("v3 publisher projection invariant halts", () => {
       listingLevels: narrowed,
       recommendedApi: "responses",
       apis: { responses: apiSpec(full) },
+    }))).toThrow(/listing effort_levels divergence/);
+    // A listing speaks of the model, so it is held to the model's levels, not to the recommended API's.
+    expect(() => projectReading(withEffort({
+      modelLevels: full,
+      listingLevels: narrowed,
+      recommendedApi: "responses",
+      apis: { responses: apiSpec(narrowed) },
     }))).toThrow(/listing effort_levels divergence/);
     expect(() => projectReading(withEffort({
       modelLevels: full,

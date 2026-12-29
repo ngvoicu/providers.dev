@@ -288,10 +288,15 @@ export function projectReading(reading: Omit<InternalReadingJSON, "comparison" |
         if (!isDeepStrictEqual(recApiLevels, [])) {
           halt("recommended_api effort_levels diverges from model", reading);
         }
-      } else if (recApiLevels === null || !modelLevels.every((level) => recApiLevels.includes(level))) {
-        halt("recommended_api effort_levels narrower than model", reading);
       }
-      effortLevels = modelLevels;
+      // The model's levels that the recommended API accepts: never one it rejects, nor one of its own ("disabled").
+      effortLevels = modelLevels.filter((level) => recApiLevels?.includes(level));
+      if (modelLevels.length > 0 && effortLevels.length === 0) {
+        halt("recommended_api accepts none of the model's effort_levels", reading);
+      }
+      if (defaults[0] !== null && modelLevels.includes(defaults[0]!) && !effortLevels.includes(defaults[0]!)) {
+        halt("recommended_api does not accept the default effort", reading);
+      }
     } else {
       const recLevels = recApiLevels ?? reg.effort_levels;
       if (reg.effort_levels !== null && !isDeepStrictEqual(recLevels, reg.effort_levels)) {
