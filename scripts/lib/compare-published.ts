@@ -1,4 +1,4 @@
-// The whole-dataset comparison (design/pi-source.md, section j; design/sources-side-by-side.md, section 4): two
+// The whole-dataset comparison (docs/design/pi-source.md, section j; docs/design/sources-side-by-side.md, section 4): two
 // data/published/ directories built from the same models.dev snapshot and the same measurements must be the same in
 // everything once what the pi work adds is taken off on both sides (providers_dev.pi of an entry, pi of a summary,
 // pi's items of `safe` with `withoutPi` and the copies of `safe` made again with `mirror`, meta.pi, meta.license.pi

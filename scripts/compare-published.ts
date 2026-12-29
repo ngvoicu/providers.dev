@@ -1,6 +1,6 @@
 // npm run compare:published -- <before> <after>
 // Compare two data/published/ directories built from the same models.dev snapshot and measurements: they must be the
-// same in everything once what the pi work adds is taken off (design/pi-source.md, section j). Exits 1 on any
+// same in everything once what the pi work adds is taken off (docs/design/pi-source.md, section j). Exits 1 on any
 // difference, and when the two cannot be compared.
 import { comparePublished } from "./lib/compare-published.ts";
 

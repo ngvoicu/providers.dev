@@ -27,7 +27,7 @@ export const newestSource = (sources: readonly { date?: string | null; url: stri
  */
 const profiledLifetimes = new WeakMap<JsonObject, { cache_short: number | null; cache_long: number | null }>();
 
-/** One reading of an entry (design/sources-side-by-side.md, 2.3). Without an entry, every quantity states nothing. */
+/** One reading of an entry (docs/design/sources-side-by-side.md, 2.3). Without an entry, every quantity states nothing. */
 export const readingOf = (model: JsonObject | undefined, fromMeasurement: readonly string[], pricing: Pricing | null): EntryReading => {
   const limit = model && isObject(model.limit) ? model.limit : {};
   const window = model ? documentedInput(limit, fromMeasurement) : null;

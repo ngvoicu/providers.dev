@@ -1,4 +1,4 @@
-// The fence around pi's part of the build and of the sync (design/pi-source.md, section k). pi's code runs only in
+// The fence around pi's part of the build and of the sync (docs/design/pi-source.md, section k). pi's code runs only in
 // here, each call through the one guard (`fenced`), and what it returns crosses the fence only as plain data that
 // fits the contract. Turning a part away is doing nothing: the dataset is complete without pi before this runs.
 import { existsSync, readFileSync } from "node:fs";
@@ -169,7 +169,7 @@ export function piOfBuild(input: PiOfBuildInput): PiOfBuild {
     // The fence's own four checks.
     let why = fencedData.ok ? misplaced(fencedData.value, input.catalog) : fencedData.why;
     // Then what pi states of each entry's safe values, read from the checked blocks by the reference's own code,
-    // through the guard (design/sources-side-by-side.md, section 4): a throw or a misfit turns the part away, whole.
+    // through the guard (docs/design/sources-side-by-side.md, section 4): a throw or a misfit turns the part away, whole.
     if (why === null && fencedData.ok) {
       const blocks = fencedData.value.blocks;
       const read = fenced(() => blocks.map(({ ref, block, changed }) => ({ ref, statements: piStatements(block, changed) })), PiStatementsOfBlocks);

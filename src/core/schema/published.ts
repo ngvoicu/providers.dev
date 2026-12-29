@@ -66,7 +66,7 @@ export interface MeasuredLimit {
   note: string | null;
   date: string | null;
   source: string;
-  /** The kind of the client (design/sources-side-by-side.md, 2.3). Null = the client has none: the evaluation feeds no safe value. */
+  /** The kind of the client (docs/design/sources-side-by-side.md, 2.3). Null = the client has none: the evaluation feeds no safe value. */
   client_kind: ClientKind | null;
 }
 
@@ -324,7 +324,7 @@ export function providerExt(provider: JsonObject): ProviderExtension {
   return provider[NS] as unknown as ProviderExtension;
 }
 
-/** `meta.pi` of a dataset without pi data: one of the fixed values of "no pi data" (design/pi-source.md, section k). */
+/** `meta.pi` of a dataset without pi data: one of the fixed values of "no pi data" (docs/design/pi-source.md, section k). */
 export const noPiMeta = (): Meta["pi"] => ({
   source: PI_URL,
   snapshot: null,

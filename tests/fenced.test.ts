@@ -1,4 +1,4 @@
-// The guard of the fence around pi's part (design/pi-source.md, section k).
+// The guard of the fence around pi's part (docs/design/pi-source.md, section k).
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { fenced, fencedAsync, reasonOf } from "../scripts/lib/fenced.ts";

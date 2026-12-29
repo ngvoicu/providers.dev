@@ -1,4 +1,4 @@
-// The pi import, the third part of `npm run sync` (design/pi-source.md, sections a and b; step 1, PIC-03).
+// The pi import, the third part of `npm run sync` (docs/design/pi-source.md, sections a and b; step 1, PIC-03).
 // Every case runs on a temp data directory with a first good import of all three sources behind it.
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

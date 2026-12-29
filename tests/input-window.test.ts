@@ -1,5 +1,5 @@
-// The input window record (design/usable-input-window.md, sections 2 to 4 and the worked examples of section 7), with
-// its safe value by the rule of design/sources-side-by-side.md (2.3, 2.4): the most direct measurement first, then the
+// The input window record (docs/design/usable-input-window.md, sections 2 to 4 and the worked examples of section 7), with
+// its safe value by the rule of docs/design/sources-side-by-side.md (2.3, 2.4): the most direct measurement first, then the
 // documented value. Every limit and evaluation is written out here, as the published dataset 44f1435184e4b01c has it;
 // nothing is read from data/.
 import { describe, expect, it, vi } from "vitest";
@@ -326,7 +326,7 @@ describe("inputWindow: the test of 4.2", () => {
   });
 });
 
-describe("inputWindow: which kind of client counts (design/sources-side-by-side.md, 2.3)", () => {
+describe("inputWindow: which kind of client counts (docs/design/sources-side-by-side.md, 2.3)", () => {
   const D = { context: 1050000, input: 922000 };
   const bracket = (accepted: number, refused: number, more: Partial<Evaluation> = {}) => evaluation({ input_accepted: accepted, input_refused: refused, ...more });
   const OWN = { client: "codex-cli", client_label: "OpenAI's Codex CLI", client_kind: "own_client" } as const;

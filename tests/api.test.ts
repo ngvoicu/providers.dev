@@ -480,7 +480,7 @@ describe("HTTP behaviour", () => {
   });
 });
 
-describe("pi's catalog in the API (design/pi-source.md, section d)", () => {
+describe("pi's catalog in the API (docs/design/pi-source.md, section d)", () => {
   it("puts the key pi on every entry summary and every full entry, null where pi's catalog has nothing for the entry", async () => {
     // The fixture is built without a pi snapshot: every entry has the key, and it is null.
     const page = await json<{ total: number; data: Summary[] }>("/api/v1/entries?limit=200");
@@ -751,7 +751,7 @@ describe("the contract", () => {
     same(listed.map((model) => model.sources.reasoning), "sources.reasoning of a listed model");
     same(listings.flatMap((listing) => listing.evidence), "evidence of a listing");
 
-    // The cache lifetime record of every entry keeps the rules of section 2.6 of design/safe-cache-lifetime.md, and its
+    // The cache lifetime record of every entry keeps the rules of section 2.6 of docs/design/safe-cache-lifetime.md, and its
     // safe value is the documented lifetime exactly where no counted evaluation contradicts it, redone from evaluations[].
     const broken = Object.entries(exported).flatMap(([id, provider]) =>
       Object.entries(provider.models).flatMap(([modelId, entry]) => {
@@ -762,7 +762,7 @@ describe("the contract", () => {
     );
     expect(broken).toEqual([]);
 
-    // The input window record of every entry keeps the rules of section 2.6 of design/usable-input-window.md, redone
+    // The input window record of every entry keeps the rules of section 2.6 of docs/design/usable-input-window.md, redone
     // from the published entry alone: its limit, limits.from_measurement, limits.measured and safe.input_window (which
     // the record copies, which holds the documented statement, and from which alone a withholding is read).
     const windowBreaks = Object.entries(exported).flatMap(([id, provider]) =>
@@ -877,7 +877,7 @@ describe("the contract", () => {
     expect(deps.meta.issues.filter((issue) => issue.code === "limit-not-counted").map((issue) => issue.target)).toEqual(["added-login/lab/model-2#limits"]);
   });
 
-  // The counts of section 7 of design/usable-input-window.md were taken on the dataset built from the models.dev
+  // The counts of section 7 of docs/design/usable-input-window.md were taken on the dataset built from the models.dev
   // import c18a3cf and the measurements file 4ce313b6. Checked where the real snapshot is built from those two.
   const realMeta = existsSync(join(real, "site", "data", "meta.json")) ? (JSON.parse(readFileSync(join(real, "site", "data", "meta.json"), "utf8")) as { upstream: { commit: string | null }; measurements: { sha256: string } | null }) : null;
   const designInputs = realMeta?.upstream.commit?.startsWith("c18a3cf") === true && realMeta.measurements?.sha256.startsWith("4ce313b6") === true;

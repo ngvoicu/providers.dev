@@ -66,7 +66,7 @@ export function resolveBaselineCatalog(inputs: PublishInputs): BaselineResolutio
 
 /**
  * Lay each Pi block on its entry, and Pi's statements over the entry's safe values, by the reference's own code
- * (design/sources-side-by-side.md, section 4): Pi's item is added last, and fills only what no other source states.
+ * (docs/design/sources-side-by-side.md, section 4): Pi's item is added last, and fills only what no other source states.
  */
 export function applyPiToCatalog(catalog: Catalog, pi: PiOfBuild): void {
   for (const [providerId, provider] of Object.entries(catalog)) {

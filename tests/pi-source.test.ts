@@ -1,4 +1,4 @@
-// pi's catalog in the dataset (design/pi-source.md, sections c to f and i): the block, its differences, /meta.pi.
+// pi's catalog in the dataset (docs/design/pi-source.md, sections c to f and i): the block, its differences, /meta.pi.
 import { noticeText } from "../src/core/notice.ts";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -261,7 +261,7 @@ describe("the pi block (step 4)", () => {
   });
 });
 
-// ---- the values: where pi stands beside each value of the entry (design/pi-merged.md, sections 2 and 9)
+// ---- the values: where pi stands beside each value of the entry (docs/design/pi-merged.md, sections 2 and 9)
 
 /** The item of `field` in `values`. */
 const valueOf = (values: PiValue[], field: PiValue["field"]): PiValue => values.find((item) => item.field === field)!;
@@ -289,7 +289,7 @@ function valuesFixture() {
   return { without: resolveWithPi(structuredClone(base)), withPi: resolveWithPi(structuredClone(base), { catalog: fixturePi(12, 30) }) };
 }
 
-describe("the values (design/pi-merged.md)", () => {
+describe("the values (docs/design/pi-merged.md)", () => {
   it("1. every block has nine items, in the order of PI_VALUE_FIELDS, each with the six keys and fitting the contract", () => {
     const { withPi } = valuesFixture();
     let blocksSeen = 0;

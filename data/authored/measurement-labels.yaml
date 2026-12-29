@@ -1,7 +1,7 @@
 # How the measurement file's client ids are named in what we publish, and which note parts are left out.
 # The raw results stay linked from every measurement for anyone who wants the full setup.
 #
-# Every client has a kind (design/sources-side-by-side.md, 2.3): `direct` (plain requests sent straight to the
+# Every client has a kind (docs/design/sources-side-by-side.md, 2.3): `direct` (plain requests sent straight to the
 # provider), `own-client` (the vendor's own client) or `proxy` (requests through a proxy, plain or made by Pi with
 # pi-provimux). It decides which measurement gives a safe value: on an API-key entry `direct` only; on a login
 # `own-client`, else `direct`, else `proxy`. Where the measurements file states a client's kind (`client_kinds`),

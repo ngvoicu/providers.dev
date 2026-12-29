@@ -1,4 +1,4 @@
-// One safe value per quantity (design/sources-side-by-side.md): the input window, the maximum output, the short and
+// One safe value per quantity (docs/design/sources-side-by-side.md): the input window, the maximum output, the short and
 // the long cache lifetime and the price, each from the first source in one order that states a value, with what every
 // source states beside it. Worked out once, when the data is built; `mirror` copies it into the records that carried
 // the safe values before (`limits.input_window`, `cache.lifetime`). A page prints `safe` and applies no rule.

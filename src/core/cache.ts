@@ -85,7 +85,7 @@ export interface CacheEvaluation {
   note: string | null;
   /** The raw result. */
   source: string;
-  /** The kind of the client (design/sources-side-by-side.md, 2.3). Null = the client has none: the evaluation feeds no safe value. */
+  /** The kind of the client (docs/design/sources-side-by-side.md, 2.3). Null = the client has none: the evaluation feeds no safe value. */
   client_kind: ClientKind | null;
   /** What sent the requests, with versions, as the raw result records them. Since 1.7.0. */
   tools: EvaluationTools;
@@ -314,7 +314,7 @@ export interface CacheLifetimeItem {
 }
 
 /**
- * Whether the measurement that counts contradicts a profile's documented lifetime (design/sources-side-by-side.md,
+ * Whether the measurement that counts contradicts a profile's documented lifetime (docs/design/sources-side-by-side.md,
  * 2.5). Set only where a lifetime above 0 is documented and a kind that counts measured one.
  */
 export type DocumentedStatus = "contradicted" | "not_contradicted";
@@ -732,7 +732,7 @@ export function cacheLifetime(
       record.checks_inside = inside.reduce((sum, age) => sum + age.checks, 0);
       record.hits_inside = inside.reduce((sum, age) => sum + age.hits, 0);
     }
-    // Whether the measurement that counts contradicts the documented lifetime (design/sources-side-by-side.md, 2.5):
+    // Whether the measurement that counts contradicts the documented lifetime (docs/design/sources-side-by-side.md, 2.5):
     // the pooled lifetime is above it, or it reaches an age the pool does not (`below_s`). Published where a lifetime
     // above 0 is documented and one is measured. The safe value is not chosen here: `safeValues` does, and `mirror` copies it.
     if (documentedS !== null && documentedS > 0) {

@@ -1,4 +1,4 @@
-// pi's part of the sync: everything that touches files and the network for pi's model catalog (design/pi-source.md,
+// pi's part of the sync: everything that touches files and the network for pi's model catalog (docs/design/pi-source.md,
 // sections b and k). sync() reaches it through the fence.
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -7,7 +7,7 @@ import { PiFeed, type PiCatalog, type PiModel } from "../../src/core/pi.ts";
 import { PI_URL, PiMeta, PROVIDER_ID } from "../../src/core/schema.ts";
 import { deepEqual } from "../../src/core/merge.ts";
 import { pretty, readJson, readJsonIfExists, sha256, swapDir, writeFileAtomic } from "./files.ts";
-// Types only: pi's code imports no value from the modules that reach it through the fence (design/pi-source.md, k).
+// Types only: pi's code imports no value from the modules that reach it through the fence (docs/design/pi-source.md, k).
 import type { SyncOptions } from "./sync.ts";
 
 /** What syncPi hands back across the fence: no failure (a failure is thrown), and the revision of the snapshot now stored. */

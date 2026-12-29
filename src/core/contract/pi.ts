@@ -3,7 +3,7 @@ import type { PiBlock, PiCost, PiCostTier, PiDifference, PiSummary, PiValue } fr
 import type { PiProvider, PiProviderAccess } from "../pi-providers.ts";
 import { json, EvidenceSchema } from "./common.ts";
 
-// ---- pi's model catalog, the second imported source (design/pi-source.md, section d). Since 1.2.0.
+// ---- pi's model catalog, the second imported source (docs/design/pi-source.md, section d). Since 1.2.0.
 export const PiCostTierSchema = z
   .strictObject({
     input_tokens_above: z.int().min(0).describe("The tier prices the whole request once its input tokens (input, cache reads and cache writes together) are above this number."),

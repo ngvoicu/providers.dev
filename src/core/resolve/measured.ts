@@ -87,7 +87,7 @@ export function addMeasuredModels(state: ResolveState): MeasuredModels {
 
 /**
  * 3b. The catalog as it stands now, before any exclusion, recorded as plain rows for a part of the build that comes
- * after resolve() (design/pi-source.md, section k): pi's catalog is matched against it.
+ * after resolve() (docs/design/pi-source.md, section k): pi's catalog is matched against it.
  */
 export function catalogBefore(catalog: Catalog): CatalogBefore {
   const before: CatalogBefore = { providers: Object.keys(catalog), entries: [] };

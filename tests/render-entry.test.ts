@@ -361,6 +361,6 @@ describe("the deleted cache fields", () => {
   });
 });
 
-// The context window: the page's one window, the safe input window (design/sources-side-by-side.md, section 8). The
+// The context window: the page's one window, the safe input window (docs/design/sources-side-by-side.md, section 8). The
 // row and the tile are labelled "Context window" and show `safe.input_window.value`; the note under it is
 // `window_tokens`, exactly where it is not null. Nothing else of the entry is read for it.

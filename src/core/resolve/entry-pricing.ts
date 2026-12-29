@@ -112,7 +112,7 @@ export function entryOwnDates(
   { id, model, declared, extension, priced, reference }: { id: string; model: PublishedModel; declared: readonly Evidence[]; extension: DraftModel; priced: PublishedModel; reference: string | null },
 ): OwnDates {
   const { input, pricingDeclarations, drafts } = shared;
-  // The safe values (design/sources-side-by-side.md): what providers.dev measured, what it states of its own and
+  // The safe values (docs/design/sources-side-by-side.md): what providers.dev measured, what it states of its own and
   // models.dev, each read from the entry; what models.dev states is read from the entry as imported, before any override.
   const draftOwn = drafts.get(model)!;
   const correctionsOf = (owner: DraftModel, touches: (path: string) => boolean): Dated =>

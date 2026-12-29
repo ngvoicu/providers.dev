@@ -1,4 +1,4 @@
-// The fence around pi's part (design/pi-source.md, section k, 5): the tables of faults, generated from the functions
+// The fence around pi's part (docs/design/pi-source.md, section k, 5): the tables of faults, generated from the functions
 // the fence calls, and what the dataset is after each; the dataset complete without pi; own properties; being seen.
 import { noticeText } from "../src/core/notice.ts";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -32,7 +32,7 @@ const state = vi.hoisted(() => ({
   calls: new Set<string>(),
   fault: null as null | { name: string; apply: (callTrue: () => unknown, args: unknown[]) => unknown; fired: boolean },
   exported: { pi: [] as string[], piSync: [] as string[] },
-  /** A fault inside the reference's piStatements, which the fence calls through the guard (design/sources-side-by-side.md, 4). */
+  /** A fault inside the reference's piStatements, which the fence calls through the guard (docs/design/sources-side-by-side.md, 4). */
   statementsFault: null as null | ((callTrue: () => unknown) => unknown),
   statementsFired: false,
   /** Armed: every write of a file named pi-report.json throws, as a disk would (the report's write fault). */
@@ -200,7 +200,7 @@ const replaced = (path: Path, value: unknown) => (result: unknown) => {
 
 /**
  * The top-level keys a boundary function's result schema requires, where not all of them: syncPi's `summary` and
- * `revision` are optional (design/pi-source.md, section k, 5, test 2: "the keys its schema requires: `status`").
+ * `revision` are optional (docs/design/pi-source.md, section k, 5, test 2: "the keys its schema requires: `status`").
  */
 const REQUIRED_TOP: Record<string, string[]> = { syncPi: ["status"] };
 

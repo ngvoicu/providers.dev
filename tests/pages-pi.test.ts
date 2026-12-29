@@ -21,7 +21,7 @@ beforeAll(async () => {
 const api = (path: string) => fixture.api(path);
 const page = (path: string, read = api) => fixture.page(path, read);
 
-// pi's catalog on the pages (design/pi-source.md, section h; step 6). A data directory of its own, with a pi snapshot:
+// pi's catalog on the pages (docs/design/pi-source.md, section h; step 6). A data directory of its own, with a pi snapshot:
 // at provider-02, lab/model-0 is listed by pi and agrees; lab/model-4 differs in its context window, output limit and
 // input price (an override gives the entry a price); provider-03 is listed by pi as "pi-provider-03", paired in the alias file.
 // provider-20 is not in pi's catalog at all.

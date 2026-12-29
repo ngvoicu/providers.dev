@@ -1,4 +1,4 @@
-// Nothing calls pi's code outside the fence (design/pi-source.md, section k, 5, test 3). Read from the sources: every
+// Nothing calls pi's code outside the fence (docs/design/pi-source.md, section k, 5, test 3). Read from the sources: every
 // .ts and .astro file under src/, scripts/ and worker/.
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -72,7 +72,7 @@ describe("3. nothing calls pi's code outside the fence", () => {
   });
 
   it("src/core/pi-words.ts, the page's words for pi's formats and flags, imports nothing from pi's two modules", () => {
-    // design/pi-merged.md, section 9: it is plain data, read by the entry page and the methodology, and outside the table of modules.
+    // docs/design/pi-merged.md, section 9: it is plain data, read by the entry page and the methodology, and outside the table of modules.
     const own = references("src/core/pi-words.ts");
     expect(files).toContain("src/core/pi-words.ts");
     expect(own.filter((reference) => reference.target === PI || reference.target === PI_SYNC).map((reference) => reference.text)).toEqual([]);

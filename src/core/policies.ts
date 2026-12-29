@@ -117,7 +117,7 @@ const SEARCH_UNIT = { name: "search", quantity: 1000 };
  * `access` and `reference` say what the rates are to the entry. An API entry is billed by them. A subscription entry
  * is not paid per token: with a `reference` the rates are the API list prices of that entry (pass the reference
  * entry as `model`); without one, the record is not applicable and has no rule, whatever the source lists
- * (design/sources-side-by-side.md, 2.4: the price is unknown). `ownPrice` marks a vendor's own price.
+ * (docs/design/sources-side-by-side.md, 2.4: the price is unknown). `ownPrice` marks a vendor's own price.
  *
  * The rules come out in the order models.dev applies them: base prices, then its overrides in their order ("matching
  * overrides merge field by field in order"), then its multipliers ("then every matching multiplier applies"). Each
@@ -336,7 +336,7 @@ export function retentionFromControl(control: RequestControl): CacheRetention {
   };
 }
 
-// ---- the parts of a price that sources are compared on (design/sources-side-by-side.md, 2.6)
+// ---- the parts of a price that sources are compared on (docs/design/sources-side-by-side.md, 2.6)
 
 const PART_METERS = { input: "text.input", output: "text.output", cache_read: "text.cache_read", cache_write: "text.cache_write" } as const;
 type PartName = keyof typeof PART_METERS;
@@ -453,7 +453,7 @@ export function priceParts(pricing: Pricing): PriceParts | null {
 export const PI_CATALOG_URL = "https://pi.dev/api/models";
 
 /**
- * pi's price as a pricing record, where it is the safe price (design/sources-side-by-side.md, 5.2): its four prices
+ * pi's price as a pricing record, where it is the safe price (docs/design/sources-side-by-side.md, 5.2): its four prices
  * and its tiers as rules of the same shape as an imported price (US dollars per million tokens, the base rules first,
  * then each tier as an override on request.context_tokens above its threshold), coverage partial, and one evidence
  * item: pi's catalog, on the day of its snapshot. `priceParts` reads it back as pi's numbers.

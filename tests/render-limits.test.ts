@@ -103,7 +103,7 @@ describe("the context window", () => {
   });
 });
 
-// The page's three rules (design/sources-side-by-side.md, section 8): a quantity is its safe value and nothing else; the
+// The page's three rules (docs/design/sources-side-by-side.md, section 8): a quantity is its safe value and nothing else; the
 // warning is `agreement: "differ"` (for the price, `differs`) and nothing else; the page works nothing out.
 describe("the safe values of an entry page", () => {
   const { catalog } = resolve({
@@ -341,6 +341,6 @@ describe("the context window of a model", () => {
   });
 });
 
-// pi's block on an entry's page and in a row (design/pi-source.md, section h; design/pi-merged.md, sections 6, 7 and 9).
+// pi's block on an entry's page and in a row (docs/design/pi-source.md, section h; docs/design/pi-merged.md, sections 6, 7 and 9).
 // The page prints the block and /api/v1/meta.pi as they are: every number of pi's it shows is one of theirs, each row
 // says the standing of its item and nothing else, and what pi does not state says so.

@@ -52,7 +52,7 @@ export function landMeasurements(state: ResolveState, { unmapped, sourceUrl, rul
       }
       return { client: OTHER_CLIENT.id, client_label: OTHER_CLIENT.label };
     };
-    // The kind of a client (design/sources-side-by-side.md, 2.3): the measurements file's, where it states one (in
+    // The kind of a client (docs/design/sources-side-by-side.md, 2.3): the measurements file's, where it states one (in
     // `client_kinds`, or as `kind` of the client's object in `clients`), else the labels file's. Where both state one
     // and they differ, the file's counts and the build says so. Null = neither states one: its evaluations feed nothing.
     const kindsSaid = new Set<string>();

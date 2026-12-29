@@ -1,5 +1,5 @@
 // The safe value of a quantity as a page prints it, where it comes from, and the warning where its sources disagree
-// (design/sources-side-by-side.md, section 8, as the truth standard of 2026-12-11 changed it). One value per quantity:
+// (docs/design/sources-side-by-side.md, section 8, as the truth standard of 2026-12-11 changed it). One value per quantity:
 // `value` of its key of `safe`, formatted, "at least" where `at_least`, Unknown where it is null. Beside every value,
 // its origin: the source that gives it, that source's date and its trust word (Measured; Stated with evidence;
 // Imported, not checked), and what every other source states of it ("pi.dev agrees", "overrides models.dev: 5 min").

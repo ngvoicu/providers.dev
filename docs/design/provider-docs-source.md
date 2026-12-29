@@ -9,7 +9,7 @@ published dataset `e3922d25a7dbf33c` of 2026-12-02, the models.dev import of 202
 were served on 2026-12-02. `main` has since moved to `9041f71` (API 1.26.0, the working-day benchmark); that commit
 touches no file this design rests on, and takes the version number: this design's step is 1.27.0.
 
-It adds a source to `design/sources-side-by-side.md` (the safe values and `agreement`), follows the pattern of the
+It adds a source to `docs/design/sources-side-by-side.md` (the safe values and `agreement`), follows the pattern of the
 check of Devin's models page (AGENTS.md: "a check, never a source"), and changes nothing of
 `api-answers-first.md`: the readings keep their shape.
 

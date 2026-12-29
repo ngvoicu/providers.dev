@@ -1,4 +1,4 @@
-// The page's words for what only pi's catalog returns (design/pi-merged.md, section 6): the request formats and pi's
+// The page's words for what only pi's catalog returns (docs/design/pi-merged.md, section 6): the request formats and pi's
 // call flags (`compat`) in three groups. Plain data, read by the entry page and the methodology. It is not one of pi's
 // two modules and imports nothing: a word here changes what a page says, never what is published.
 //

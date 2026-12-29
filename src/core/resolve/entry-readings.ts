@@ -1,5 +1,5 @@
 // Step 6 of resolve(), one entry, part 7: the entry as models.dev states it and as its provider's documentation states
-// it, read side by side (design/sources-side-by-side.md).
+// it, read side by side (docs/design/sources-side-by-side.md).
 import type { CacheDocumentation, EntryCache } from "../cache.ts";
 import { foldIntroductory } from "../introductory.ts";
 import { positiveLimit } from "../limits.ts";

@@ -223,7 +223,7 @@ function entryLimits(
 ): EntryLimits {
   const { issues } = shared;
   // The input window: the documented input unless a counted limit evaluation clearly contradicts it, else the
-  // measured value, else null (design/usable-input-window.md). Where a documented value comes from: a providers.dev
+  // measured value, else null (docs/design/usable-input-window.md). Where a documented value comes from: a providers.dev
   // correction of the field read or of the whole limit, an entry providers.dev added (the newest of its published
   // evidence, of any kind), or the models.dev import.
   const measuredLimits = extension.limits?.measured ?? [];

@@ -69,7 +69,7 @@ export interface ResolveResult {
   catalog: Catalog;
   issues: Issue[];
   exclusions: Exclusion[];
-  /** The catalog after step 3, before any exclusion (design/pi-source.md, section k): what pi's part is matched against. */
+  /** The catalog after step 3, before any exclusion (docs/design/pi-source.md, section k): what pi's part is matched against. */
   before: CatalogBefore;
   /** The entries the providers' own documentation was applied to, by `provider/model` (none a hand override governs). */
   documented: ReadonlySet<string>;

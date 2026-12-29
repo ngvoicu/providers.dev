@@ -251,8 +251,8 @@ export function finishLifetime(record: CacheLifetimeRecord, evaluations: readonl
 }
 
 /**
- * What always holds for the cache lifetime record of an entry (section 2.6 of design/safe-cache-lifetime.md, with the
- * rule of design/sources-side-by-side.md), checked from the record, the entry's evaluations, its documented caching
+ * What always holds for the cache lifetime record of an entry (section 2.6 of docs/design/safe-cache-lifetime.md, with the
+ * rule of docs/design/sources-side-by-side.md), checked from the record, the entry's evaluations, its documented caching
  * and its access. Written apart from `cacheLifetime` and `safeValues`: the counting rules (`readRun`), which kinds may
  * pool and the test for "contradicted" are redone here. The pooled value itself is src/core/pooled.ts's, tested on its
  * own (tests/pooled.test.ts): the record is checked against the pool it gives. Returns the rules that fail, empty when all hold.
@@ -292,7 +292,7 @@ export function lifetimeRuleBreaks(record: CacheLifetimeRecord, evaluations: rea
     fail(`${profile} 2 clients`, p.clients === new Set(members.map((run) => run.client)).size);
     fail(`${profile} 2 ages`, p.tested_from_s === min(results.filter((result) => result.age_s > 0 && result.checks > 0).map((result) => result.age_s)) && p.first_miss_s === (binding?.first_miss_s ?? null));
     const none = p.basis === "none";
-    // pi.dev gives the value only where nothing documented or measured states one (design/sources-side-by-side.md, 4).
+    // pi.dev gives the value only where nothing documented or measured states one (docs/design/sources-side-by-side.md, 4).
     const fromPi = p.source === "pi.dev";
     // The provider's documentation is a statement beside the entry, as Pi's is: it gives the value where no measurement
     // does, and documented items in lifetimes[] stay what the entry's own fields state (docs/design/provider-docs-source.md, D3).
@@ -353,8 +353,8 @@ export function lifetimeRuleBreaks(record: CacheLifetimeRecord, evaluations: rea
 }
 
 /**
- * What always holds for the input window record of an entry (section 2.6 of design/usable-input-window.md, with the
- * rule of design/sources-side-by-side.md), checked from the record and the entry's own published `limit`,
+ * What always holds for the input window record of an entry (section 2.6 of docs/design/usable-input-window.md, with the
+ * rule of docs/design/sources-side-by-side.md), checked from the record and the entry's own published `limit`,
  * `limits.from_measurement`, `limits.measured` and access. Written apart from `inputWindow` and `safeValues`: the
  * documented input (3.1), what each evaluation gives (3.3), which kind counts (2.3) and the test for "contradicted"
  * (4.2) are redone here. Returns the rules that fail, empty when all hold.
@@ -402,7 +402,7 @@ export function inputWindowRuleBreaks(
   if (safe && selected && withheld) {
     fail("W statement", selected.source === "providers.dev" && selected.value === null && selected.scope === null && !selected.at_least && selected.below === null && selected.date !== null && selected.evidence_url !== null);
     fail("W selected", safe.sources[0] === selected && safe.value === null && !safe.at_least && safe.scope === null && safe.window_tokens === null && safe.date === selected.date);
-    // A measurement that counts comes first (design/sources-side-by-side.md, 2.4): it is never withheld.
+    // A measurement that counts comes first (docs/design/sources-side-by-side.md, 2.4): it is never withheld.
     fail("W not measured", kind === null && safe.sources.every((item) => item.source !== "measured"));
     fail("W record", r.tokens === null && r.basis === "none" && r.bound === null && r.scope === null && r.source === null && r.date === null);
   }
@@ -415,7 +415,7 @@ export function inputWindowRuleBreaks(
     }
   }
   const none = r.basis === "none";
-  // pi.dev gives the value only where nothing documented or measured states one (design/sources-side-by-side.md, 4).
+  // pi.dev gives the value only where nothing documented or measured states one (docs/design/sources-side-by-side.md, 4).
   const fromPi = r.source === "pi.dev";
   // The provider's documentation is a statement beside the entry, as Pi's is: it gives the value where no measurement
   // does, and documented_* stay what the entry's own limit states (docs/design/provider-docs-source.md, D3).
@@ -481,7 +481,7 @@ export function inputWindowRuleBreaks(
 }
 
 /**
- * What always holds for `safe` of every entry of a catalog (design/sources-side-by-side.md, the ten sentences of 5.1),
+ * What always holds for `safe` of every entry of a catalog (docs/design/sources-side-by-side.md, the ten sentences of 5.1),
  * and for the records that copy it (5.2). Written apart from `safeValues`: agreement, which kind counts and the copies
  * are redone here from the published entry. Returns the rules that fail, as `ref: rule`, empty when all hold.
  */

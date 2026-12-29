@@ -1,4 +1,4 @@
-// The input window of an entry (design/usable-input-window.md): how much input a request can carry on this provider
+// The input window of an entry (docs/design/usable-input-window.md): how much input a request can carry on this provider
 // and access method, worked out once when the data is built and published with what it rests on. A page prints it.
 // Pure: no file, no network, no clock. No dependencies beyond the JSON helpers: this file also runs in the browser.
 import { byCharacters } from "./cache.ts";
@@ -35,7 +35,7 @@ export interface InputWindowMeasurement {
   /** `input_read` of the evaluation. Null = not checked. */
   read: number | null;
   source: string;
-  /** The kind of the client (design/sources-side-by-side.md, 2.3). Null = the client has none, and the item feeds nothing. */
+  /** The kind of the client (docs/design/sources-side-by-side.md, 2.3). Null = the client has none, and the item feeds nothing. */
   client_kind: ClientKind | null;
   /** True where the item is of the kind that gives the measured statement of the input window (`countingKind`). */
   chosen: boolean;
@@ -178,7 +178,7 @@ export function emptyInputWindow(): InputWindow {
 /**
  * The record of the input window of an entry, without its safe value: the documented value, every counted evaluation
  * as an item of `measurements` with its kind and whether it is `chosen`, and the measured keys, which are those of the
- * chosen items only (design/sources-side-by-side.md, 5.2). The safe value (`tokens`, `basis`, `bound`, `scope`,
+ * chosen items only (docs/design/sources-side-by-side.md, 5.2). The safe value (`tokens`, `basis`, `bound`, `scope`,
  * `source`, `date`) is worked out by `safeValues` and written by `mirror` (src/core/safe.ts); here it stays empty.
  * `sourceOf` says who documents the field read and on which date (section 3.2); it is asked only where a value is
  * documented, with the field read.

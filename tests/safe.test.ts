@@ -1,4 +1,4 @@
-// One safe value per quantity (design/sources-side-by-side.md, section 11, cases 1 to 9): the rule, without pi.
+// One safe value per quantity (docs/design/sources-side-by-side.md, section 11, cases 1 to 9): the rule, without pi.
 // Every fixture is written out here; nothing is read from data/.
 import { describe, expect, it } from "vitest";
 import { buildIndex } from "../src/core/entries.ts";

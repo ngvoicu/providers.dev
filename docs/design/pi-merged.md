@@ -1,15 +1,15 @@
 # pi's values beside the entry's own: one set of values on the page
 
-> **Replaced in part (2026-11-22) by `design/sources-side-by-side.md`.** Section 5 ("pi's data does not contribute to
+> **Replaced in part (2026-11-22) by `docs/design/sources-side-by-side.md`.** Section 5 ("pi's data does not contribute to
 > the safe values") and section 7 (pi's lines on the page) are replaced by its sections 4 and 8: pi is the last source
 > of the safe values, and gives one only where no other source states one. Sections 2, 3 and 8 stay: `values`, and
 > that pi's value is never written into `limit` or `cost`.
 
 Design for the spec item PMV-01. Written 2026-11-20 against `main` at `78ead1b` with the branch `pi-no-blocks`
-(`09bdb42`) on top of it, which reaches `main` before this is built. It continues `design/pi-source.md` (sections a
+(`09bdb42`) on top of it, which reaches `main` before this is built. It continues `docs/design/pi-source.md` (sections a
 to k) and changes five of its sentences, listed in section 12. Where the two documents speak of the same thing, this
 one decides for the entry page, for `providers_dev.pi.values` and for a difference on a subscription entry;
-section k of `design/pi-source.md`, the fence, decides everything about where pi's code runs.
+section k of `docs/design/pi-source.md`, the fence, decides everything about where pi's code runs.
 
 This document says what the software is. The spec says what work is done and in what order.
 
@@ -97,7 +97,7 @@ No price is among them. The two cache-write prices pi alone states (`openai-code
 
 **What these ten are.** On the four login entries `limit` is empty by rule: an entry providers.dev adds inherits
 identity fields only, never limits, and a login entry's values are measured on the login
-(`design/usable-input-window.md`, decision O2). pi's 272,000 and 500,000 are the windows the Codex client works
+(`docs/design/usable-input-window.md`, decision O2). pi's 272,000 and 500,000 are the windows the Codex client works
 with, which that design names in its section 3.4 and has decided on once already: "Vendors' own lists (Codex's
 272K, 500K and 872K […]) do not become values of the entries" (its decision 8). On two of the four,
 providers.dev measured the login itself: an
@@ -136,7 +136,7 @@ the entry's field.
 
 ### The fields
 
-Nine fields, in this fixed order. The first seven are the fields of a difference (`design/pi-source.md`,
+Nine fields, in this fixed order. The first seven are the fields of a difference (`docs/design/pi-source.md`,
 section e), read exactly as there; two are new.
 
 | `field` | pi's value (`P`) | the entry's value (`E`), `entry_field` | `unit` |
@@ -239,7 +239,7 @@ Why not the main field with a source mark:
    from another entry. `limits.from_measurement` names measured values. A fourth mechanism would be needed, on a
    field every reader takes for models.dev's or providers.dev's.
 2. **The main field feeds other values.** `inputWindow` reads `limit.context` as the documented window
-   (`design/usable-input-window.md`, 3.1). A filled `limit.context` would make 272,000 the documented input
+   (`docs/design/usable-input-window.md`, 3.1). A filled `limit.context` would make 272,000 the documented input
    window of `openai-codex/gpt-6.2-astra`, and on `gpt-6-astra` and `gpt-6-luna` a documented value that
    providers.dev's own measurement contradicts. The summaries' `context` and `max_output`, the ranges of the
    canonical models, and the sort and the filters of the lists read the same fields. So pi would decide the
@@ -308,8 +308,8 @@ not to fill an unknown one. The rules of the two safe values say so themselves, 
 
 ### What the rules take in
 
-Both rules have two inputs and no third (`design/safe-cache-lifetime.md`, 4.1;
-`design/usable-input-window.md`, 4.1):
+Both rules have two inputs and no third (`docs/design/safe-cache-lifetime.md`, 4.1;
+`docs/design/usable-input-window.md`, 4.1):
 
 - **documented**: what the provider documents for this entry, as models.dev records it or as a providers.dev
   correction states it with evidence (a kind, a URL, a date);
@@ -549,7 +549,7 @@ retyped or removed, no enumerated field gets a new value, and there is no new pa
 export const PI_VALUE_FIELDS = ["context_window", "max_tokens", "cost.input", "cost.output", "cost.cache_read", "cost.cache_write", "cost.tiers", "prompt_cache.short", "prompt_cache.long"] as const;
 export type PiValueField = (typeof PI_VALUE_FIELDS)[number];
 
-/** Where pi's catalog stands beside one value of the entry (design/pi-merged.md, section 2). */
+/** Where pi's catalog stands beside one value of the entry (docs/design/pi-merged.md, section 2). */
 export interface PiValue {
   field: PiValueField;
   entry_field: string;
@@ -627,7 +627,7 @@ not by two copies of a rule.
 ### Example 1: an entry where pi differs
 
 `GET /api/v1/entries/deepseek/deepseek-v4-pro`, `data.entry.providers_dev.pi.values`. The rest of the block is
-as in example 1 of `design/pi-source.md`.
+as in example 1 of `docs/design/pi-source.md`.
 
 ```json
 [
@@ -711,7 +711,7 @@ The entry itself is unchanged: no `limit`, and `input_window.tokens` 921,500.
    without.
 10. **One rule for both lists:** over every entry of the fixture build, and for each of the seven shared fields,
     the item is `differs` exactly where `differences` has an item of that field.
-11. **Nothing existing moves** (case 10 of `design/pi-source.md`, section j, unchanged): with the pi block taken
+11. **Nothing existing moves** (case 10 of `docs/design/pi-source.md`, section j, unchanged): with the pi block taken
     off, every entry and every summary is deep-equal with and without pi; in particular `limit`, `cost`,
     `providers_dev.limits.input_window` and `providers_dev.cache.lifetime` of an entry with an `only` item.
 
@@ -777,7 +777,7 @@ Files: `src/core/pi.ts` (`PI_VALUE_FIELDS`, `PiValue`, `PiEntryFacts`, the one r
 `scripts/lib/pi-fence.ts` (the three more facts in the `Map`, cloned), `src/core/openapi.ts` (1.3.0, the guide),
 `structure/api-v1.json` (`npm run structure:update`), `tests/pi-source.test.ts`, `tests/pi-fence.test.ts` (the
 fixture, the one more row), `tests/api.test.ts`, `tests/helpers.ts` where the fixture needs it;
-`design/pi-source.md` (the five sentences of section 12); `README.md` ("API": 1.3.0 and what it added) and
+`docs/design/pi-source.md` (the five sentences of section 12); `README.md` ("API": 1.3.0 and what it added) and
 `AGENTS.md` (one rule: pi's values stand third, are never written into a field of the entry or into a safe
 value, and their standing is worked out once, in `piValues`).
 
@@ -855,18 +855,18 @@ the rules about 0, units, lifetimes and subscriptions itself, which the site doe
 
 ---
 
-## 12. The sentences of `design/pi-source.md` that change
+## 12. The sentences of `docs/design/pi-source.md` that change
 
 Applied in step M1, in that file.
 
 1. **The opening, "Decided by the owner"**, second point ("Nothing of pi's is merged into an entry's existing
    fields"): stays, and gains "The entry page shows one set of values, with pi's standing beside each
-   (`design/pi-merged.md`)."
+   (`docs/design/pi-merged.md`)."
 2. **Section d**, the first paragraph of "The additions to `v1`" and the version: a note that 1.3.0 adds
    `values` to the block, with a pointer here.
 3. **Section e, rule 1**: gains "No price and no tiers item is listed on an entry whose `providers_dev.access`
    is `subscription`: the entry is not paid per token." And after rule 6: "The standing of every value, the
-   differing ones included, is `values` (`design/pi-merged.md`, section 2)."
+   differing ones included, is `values` (`docs/design/pi-merged.md`, section 2)."
 4. **Section h**, point 2 ("Where pi differs from the reference, at a glance") and point 1's cache lifetimes:
    replaced by a pointer to section 7 here. Points 3 and 4 stay.
 5. **Section k, "pi's one entry point"**: `entryOf` returns `PiEntryFacts` (section 8 here): copies of `limit`,

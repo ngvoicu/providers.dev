@@ -21,7 +21,7 @@
 >   `src/core/safe.ts`: measured, providers.dev with its corrections and withheld values from `data/authored/`,
 >   `provider-docs`, models.dev, pi.dev, else `null`), pi.dev never the source of a cache lifetime, a listing value
 >   labelled `"listing"`, and every entry page saying what its reading says (`tests/page-api-parity.test.ts`;
->   `design/sources-side-by-side.md`, the box at its top). A client uses a stamp only to label a value's origin and to
+>   `docs/design/sources-side-by-side.md`, the box at its top). A client uses a stamp only to label a value's origin and to
 >   hold back spending on it: pi-cache-keeper refuses a paid keep-warm on a cache lifetime that rests on models.dev or
 >   pi.dev.
 >
@@ -34,7 +34,7 @@ Not built yet: the data items b to e, and the three clients' changes. D8 was rep
 goes in Provimux 8.1.8-pmx.4, and the consistency check no longer reads it. Written 2026-12-01 against the site's `main` at `5352624` (API 1.17.0, dataset
 `2fdedcfad0a038dc`), pi-cache-keeper `d813ae2`, pi-provimux `5adebf8` and Provimux `origin/main` `048bf6d`.
 
-The other design notes of this repository are in `design/`. This one is at the path its brief named.
+All design notes of this repository are in `docs/design/`.
 
 ## Why
 

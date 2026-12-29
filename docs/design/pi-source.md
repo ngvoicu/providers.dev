@@ -1,6 +1,6 @@
 # pi's model catalog as a second imported source
 
-> **Changed in part (2026-11-22) by `design/sources-side-by-side.md`, section 4.** In section k, one sentence of the
+> **Changed in part (2026-11-22) by `docs/design/sources-side-by-side.md`, section 4.** In section k, one sentence of the
 > promise changes: "the models.dev part of the dataset is the same with or without pi's data" becomes "no value that a
 > measurement, providers.dev or models.dev states is different with or without pi's data". `PiOfBuild.entries`
 > carries `statements`, read from the checked blocks by `piStatements` through the guard. A build without pi's data
@@ -21,7 +21,7 @@ brief and this document disagree, this document is corrected first.
 - models.dev stays the reference; pi is an extra source beside it, imported automatically.
 - What pi states for an entry is published on that entry, as a block of its own. Nothing of pi's is merged into
   an entry's existing fields. The entry page shows one set of values, with pi's standing beside each
-  (`design/pi-merged.md`).
+  (`docs/design/pi-merged.md`).
 - **No entry and no provider comes from pi alone.** A pi model that belongs to no entry is counted and listed in a
   report, nothing more (section g).
 - A run in which only the pi import fails stays green, with a warning on the run.
@@ -647,7 +647,7 @@ types from `src/core/schema.ts` and `src/core/entries.ts`. `src/core/openapi.ts`
 sentence and one guide section.
 
 **Version:** `info.version` becomes `1.2.0`. Version 1.3.0 adds one key to the block, `values`: where pi stands
-beside each value of the entry (`design/pi-merged.md`, sections 2 and 8).
+beside each value of the entry (`docs/design/pi-merged.md`, sections 2 and 8).
 
 Three additions, and no other: a key on every entry, a key on every entry summary, a key in `/meta` (with two
 keys of `license`). Nothing that exists is renamed, retyped or removed; **no existing enumerated field gets a new
@@ -1015,7 +1015,7 @@ Rules:
 6. **What is listed:** one item per differing field, in the order of the table, each with the two values. Nothing
    else: no percentage, no verdict on who is right. `differences: []` means agreement wherever both state a value.
 
-The standing of every value, the differing ones included, is `values` (`design/pi-merged.md`, section 2).
+The standing of every value, the differing ones included, is `values` (`docs/design/pi-merged.md`, section 2).
 
 ---
 
@@ -1082,9 +1082,9 @@ page works nothing out.
    (`reasoning`, `thinking_level_map`), the flags pi states (`compat`: the 1-hour cache request, the kind of cache
    markers, cache markers on tools, the kind of thinking, strict tools), the request limits (`input_limits`).
    The cache lifetimes pi reckons with (`prompt_cache`) are said beside the entry's own lifetimes:
-   `design/pi-merged.md`, section 7. What pi does not state shows as not stated, never as
+   `docs/design/pi-merged.md`, section 7. What pi does not state shows as not stated, never as
    "no": a flag absent from `compat` is not `false`.
-2. **Where pi stands beside the entry's values**: replaced by `design/pi-merged.md`, section 7, which says what
+2. **Where pi stands beside the entry's values**: replaced by `docs/design/pi-merged.md`, section 7, which says what
    each row of the page says of pi, from `values`.
 3. **Whose data it is**: that the block is pi's, imported and not checked by providers.dev; pi's own name for the
    provider and the model where it spells them otherwise (`ref`, `match: "alias"`); when it was imported
@@ -1509,7 +1509,7 @@ export interface PiPartInput {
   before: CatalogBefore;
   ruledOut: { ref: string; rule: string }[];
   /**
-   * Copies of plain facts of the entry as published (`PiEntryFacts`, design/pi-merged.md, section 8): `limit`,
+   * Copies of plain facts of the entry as published (`PiEntryFacts`, docs/design/pi-merged.md, section 8): `limit`,
    * `cost`, the access, the corrections' paths and kinds, and the two documented lifetimes. Undefined where the ref
    * is not published.
    */

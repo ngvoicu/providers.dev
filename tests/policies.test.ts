@@ -113,7 +113,7 @@ describe("uniform pricing and controls", () => {
     expect(pricingOf({}, "subscription", null, [])).toMatchObject({ coverage: "not_applicable", billing: "not_applicable", rules: null });
     expect(pricingOf({ cost }, "subscription", "p/m", [])).toMatchObject({ billing: "reference", reference_ref: "p/m" });
     // A subscription entry with no API entry to refer to: a listed zero is the plan and not a price per token, so
-    // nothing is published as a rate. Nor is any other listed price (design/sources-side-by-side.md, 2.4): it stays in
+    // nothing is published as a rate. Nor is any other listed price (docs/design/sources-side-by-side.md, 2.4): it stays in
     // the entry's cost; only an entry providers.dev adds with a price of its own keeps it as rules.
     const free = { text: { input: { price: 0, cache: { read: 0, write: 0 } }, output: { price: 0 } } };
     expect(pricingOf({ cost: free }, "subscription", null, evidence)).toEqual({ coverage: "not_applicable", billing: "not_applicable", reference_ref: null, rules: null, rule_order: null, unparsed: [], conditions: [], introductory: null, evidence: [{ ...evidence[0], note: "The source lists a price of 0 for this entry, which is a subscription: no price per token is published." }] });

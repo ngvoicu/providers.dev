@@ -1,4 +1,4 @@
-// pi's model catalog (https://pi.dev/api/models, MIT), the second imported source. design/pi-source.md.
+// pi's model catalog (https://pi.dev/api/models, MIT), the second imported source. docs/design/pi-source.md.
 // This file holds the structure the import accepts. Loose on purpose where pi may add keys, strict on every field
 // the build reads: when pi changes the type of a field named here, the pi import fails on purpose, the last good pi
 // snapshot stays, and someone adapts `PiModel`.
@@ -50,7 +50,7 @@ export const PiFeed = z.record(z.string(), z.record(z.string(), PiModel));
 /** The snapshot as the build reads it: provider key -> model id -> model. */
 export type PiCatalog = z.infer<typeof PiFeed>;
 
-// ---- what is published of pi's catalog (design/pi-source.md, section d). The contract is in contract.ts.
+// ---- what is published of pi's catalog (docs/design/pi-source.md, section d). The contract is in contract.ts.
 
 /** One price tier by size of request. Null only on a tier read from the entry's own cost, where the entry states none. */
 export interface PiCostTier {
@@ -87,7 +87,7 @@ export interface PiDifference {
 export const PI_VALUE_FIELDS = [...PI_DIFFERENCE_FIELDS, "prompt_cache.short", "prompt_cache.long"] as const;
 export type PiValueField = (typeof PI_VALUE_FIELDS)[number];
 
-/** Where pi's catalog stands beside one value of the entry (design/pi-merged.md, section 2). */
+/** Where pi's catalog stands beside one value of the entry (docs/design/pi-merged.md, section 2). */
 export interface PiValue {
   field: PiValueField;
   entry_field: string;
@@ -97,7 +97,7 @@ export interface PiValue {
   pi_tiers: PiCostTier[] | null;
 }
 
-/** The plain facts of a published entry that pi's code is handed, all copies (design/pi-merged.md, section 8). */
+/** The plain facts of a published entry that pi's code is handed, all copies (docs/design/pi-merged.md, section 8). */
 export interface PiEntryFacts {
   limit: unknown;
   cost: unknown;
@@ -257,7 +257,7 @@ const unknownByUs = (corrections: PiEntryFacts["corrections"], fieldPath: string
   corrections.some(({ path, op }) => op !== "set" && (path === fieldPath || fieldPath.startsWith(`${path}.`) || path.startsWith(`${fieldPath}.`)));
 
 /**
- * The one reading of the nine values pi's catalog can state of an entry (design/pi-merged.md, section 2): for each,
+ * The one reading of the nine values pi's catalog can state of an entry (docs/design/pi-merged.md, section 2): for each,
  * pi's value, the entry's, and the standing, the first line that holds deciding. `piValues` and `piDifferences` are
  * both made from it, so a value is `differs` exactly where `differences` lists it. `facts` are of the entry as
  * published, after every override: its `limit` and `cost`, never `providers_dev.pricing`.
@@ -558,7 +558,7 @@ export function piReport(pi: PiCatalog, matching: PiMatching, published: (assign
   };
 }
 
-// ---- the one entry point of pi's part of the build (design/pi-source.md, section k)
+// ---- the one entry point of pi's part of the build (docs/design/pi-source.md, section k)
 
 export interface PiPartInput {
   pi: PiCatalog;

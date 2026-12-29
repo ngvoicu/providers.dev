@@ -6,7 +6,7 @@ Updated by `docs/design/dynamic-markdown-twins.md`: `wrangler.jsonc` uses a posi
 `not_found_handling: "none"`. That note's packed twins are retired: on Workers Paid (100,000 static files per version,
 section 3) every markdown twin is again a plain static file beside its page, served without the Worker.
 
-The other design notes of this repository are in `design/`. This one is at the path its brief named.
+All design notes of this repository are in `docs/design/`.
 
 ## Why
 

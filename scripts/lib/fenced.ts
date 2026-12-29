@@ -1,4 +1,4 @@
-// The guard of the fence around pi's part (design/pi-source.md, section k): run code that may fail in any way, and
+// The guard of the fence around pi's part (docs/design/pi-source.md, section k): run code that may fail in any way, and
 // take its result only as plain data that fits a schema. It knows nothing of pi and imports nothing of pi's.
 import { z } from "zod";
 

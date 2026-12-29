@@ -44,11 +44,11 @@ export interface UpstreamMeta {
   models: number;
 }
 
-/** pi's model catalog, the second imported source (design/pi-source.md). */
+/** pi's model catalog, the second imported source (docs/design/pi-source.md). */
 export const PI_URL = "https://pi.dev/api/models";
 
 /**
- * data/pi/meta.json: where the pi snapshot came from and when (design/pi-source.md, section a). One definition, checked
+ * data/pi/meta.json: where the pi snapshot came from and when (docs/design/pi-source.md, section a). One definition, checked
  * on what the sync writes and on what it and the build read back: a stored meta that does not fit it is not usable.
  */
 export const PiMeta = z.strictObject({

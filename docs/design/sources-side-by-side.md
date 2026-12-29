@@ -50,9 +50,9 @@
 > `github-copilot/claude-*` lifetimes only pi.dev stated, gone from the page as they never reached a client (rule 2).
 
 Design for the spec item SBS-01. Written 2026-11-21 against `main` at `ec012af` (API 1.3.0) and pi-cache-keeper
-0.6.1. It continues `design/safe-cache-lifetime.md`, `design/usable-input-window.md`, `design/pi-source.md` and
-`design/pi-merged.md`, and replaces the rule of each of them for the safe value and for what the entry page shows of
-the sources; section 14 lists their sentences that change. Section k of `design/pi-source.md`, the fence, still
+0.6.1. It continues `docs/design/safe-cache-lifetime.md`, `docs/design/usable-input-window.md`, `docs/design/pi-source.md` and
+`docs/design/pi-merged.md`, and replaces the rule of each of them for the safe value and for what the entry page shows of
+the sources; section 14 lists their sentences that change. Section k of `docs/design/pi-source.md`, the fence, still
 decides where pi's code runs; section 4 here says what one sentence of its promise becomes.
 
 This document says what the software is. The spec says what work is done and in what order.
@@ -149,7 +149,7 @@ their files: their limits are measured and their prices are the API entry's.
 
 **pi.** pi states a context window above 0 on all 810 entries, a maximum output on all 810, a price on 715 (678 of
 them not subscriptions), tiers on 160, cache lifetimes on 4. Values only pi states: 5 context windows and 5 maximum
-outputs (the five entries of `design/pi-merged.md`, section 3); no price.
+outputs (the five entries of `docs/design/pi-merged.md`, section 3); no price.
 
 The scripts of this count are not in the repository; step D1 reproduces every table of this document from the
 built data (section 12).
@@ -214,9 +214,9 @@ complete; no such evaluation exists today.
 
 | quantity | the statement, over the evaluations of the kind that counts |
 |---|---|
-| input window | the lowest value of the counted limit evaluations, read as in `design/usable-input-window.md` 3.3: a window the route names (exact), or the largest input accepted below a refusal, or read to the end (`at_least`, with the refusal as `below`) |
+| input window | the lowest value of the counted limit evaluations, read as in `docs/design/usable-input-window.md` 3.3: a window the route names (exact), or the largest input accepted below a refusal, or read to the end (`at_least`, with the refusal as `below`) |
 | maximum output | the lowest `output` above 0. Exact. `output_accepted` is a size that was asked for and states nothing |
-| cache lifetimes | the lowest strict value of the profile's counted evaluations, read as in `design/safe-cache-lifetime.md` section 3: the oldest age through which every check hit; the youngest age with a miss among them is its `below`. 0 is a statement: no age at which every check hit. Never marked `at_least`: the time a cache was seen to hold is the value a client needs |
+| cache lifetimes | the lowest strict value of the profile's counted evaluations, read as in `docs/design/safe-cache-lifetime.md` section 3: the oldest age through which every check hit; the youngest age with a miss among them is its `below`. 0 is a statement: no age at which every check hit. Never marked `at_least`: the time a cache was seen to hold is the value a client needs |
 | price | never. providers.dev does not measure prices |
 
 **The statement names the measurement that gives it**: the evaluation with the lowest value (among equals the
@@ -312,12 +312,12 @@ Which pairs contradict:
 | two stated numbers (maximum output, cache lifetimes) | they are not equal |
 | two stated input windows of the same scope | they are not equal |
 | a cap and a window | the cap is above the window. A cap inside the window is what a window allows |
-| a measured input window and a stated one | a counted evaluation of the kind that counts (2.3) contradicts the stated value by the test of `design/usable-input-window.md` 4.2, unchanged (`windowContradicts`): it names a window below it; names another window than a stated window; refused an input at or below 99 % of it; accepted one at or above 101 % of it. An accepted input below the stated value contradicts nothing: the walk stopped there |
+| a measured input window and a stated one | a counted evaluation of the kind that counts (2.3) contradicts the stated value by the test of `docs/design/usable-input-window.md` 4.2, unchanged (`windowContradicts`): it names a window below it; names another window than a stated window; refused an input at or below 99 % of it; accepted one at or above 101 % of it. An accepted input below the stated value contradicts nothing: the walk stopped there |
 | a measured lifetime `m` (first miss `f`) and a stated one `S` | `S < m` (every check still hit after the stated lifetime), or `f` is not null and `S ≥ f` (a check missed at an age the stated lifetime covers). A lifetime checked only up to `m` with no miss up to `S` contradicts nothing |
 | providers.dev withholding and a later stated value | always: that is what withholding says. A measurement does not contradict a withheld value |
 | two prices | per part (2.6) |
 
-The test for lifetimes replaces "fewer than half of the checks hit" of `design/safe-cache-lifetime.md` 4.1. That
+The test for lifetimes replaces "fewer than half of the checks hit" of `docs/design/safe-cache-lifetime.md` 4.1. That
 test decided whether the documented lifetime stayed the safe value; it decides nothing now, and one miss already
 lowers the safe value. The warning has to say why the page shows 25 minutes where the catalog lists 30. `m` and `f`
 are those of the measured statement: only the evaluations of the kind that counts.
@@ -334,7 +334,7 @@ reference's own code from the normalized `pricing` rules (`priceParts` in `src/c
 | `other` | everything else of the price. Compared only between `providers.dev` and `models.dev`, as rules deep-equal |
 
 A part contradicts where two sources both state it and the numbers are not equal; pi's 0 states nothing. Tiers
-contradict by rule 5 of `design/pi-source.md` section e: other thresholds, or a price both state in a tier that is
+contradict by rule 5 of `docs/design/pi-source.md` section e: other thresholds, or a price both state in a tier that is
 not equal (the cache writes of a tier compared as above, a keyed tier's derived `cache_write` only against a tier that
 keys none); a source that states a price and no tier states an empty list. `differs` of the price lists the parts
 that contradict. Where providers.dev's price is the safe price and states a value no other source states (a base
@@ -455,7 +455,7 @@ counts, on 3 lifetime profiles and 9 input windows.
 
 ## 4. pi as the last source, and the fence
 
-The fence's three rules stay as `design/pi-source.md` section k has them. What makes that possible is the order of
+The fence's three rules stay as `docs/design/pi-source.md` section k has them. What makes that possible is the order of
 the build:
 
 1. **`resolve()` settles every safe value from the three sources of the reference** (measured, providers.dev,
@@ -1129,7 +1129,7 @@ the release is one.
 - "Cache keeper always reads the safe value" holds except for a safe value that is pi's own (section 9, point 2).
 - "The API is unchanged here" holds but for the one key of point 1 above.
 - pi as the last fallback costs one sentence of the fence's promise (section 4). The simpler way, pi never a safe
-  value, keeps that sentence and leaves 8 values unknown; `design/pi-merged.md` section 5 argued for it, on the
+  value, keeps that sentence and leaves 8 values unknown; `docs/design/pi-merged.md` section 5 argued for it, on the
   ground that pi's figure for a login is a client's window.
 
 ---
@@ -1139,17 +1139,17 @@ the release is one.
 Applied in step D2. Each earlier design gets one paragraph at its top that says which of its sections this document
 replaces; its text is not rewritten.
 
-1. **`design/safe-cache-lifetime.md`**: section 4.1 (the rule and "contradicted"), decisions 11 and 12, and
+1. **`docs/design/safe-cache-lifetime.md`**: section 4.1 (the rule and "contradicted"), decisions 11 and 12, and
    section 9 (what a page prints) are replaced by sections 2 and 8 here; decision 2 and the last sentence of 3.3
    ("the lowest across clients") by 2.3 here: the lowest within the kind that counts. Sections 2, 3 and 5 stay
    otherwise: the record, the strict value of one evaluation, the documented items.
-2. **`design/usable-input-window.md`**: section 4.1 (the value), decision 3 as a rule for the value, section 3.4
+2. **`docs/design/usable-input-window.md`**: section 4.1 (the value), decision 3 as a rule for the value, section 3.4
    and decision 6 ("the lowest client decides"), and section 10 are replaced. Sections 3.1 to 3.3 and 4.2 stay:
    what an evaluation gives, and the test, now the test of agreement.
-3. **`design/pi-merged.md`**: section 5 ("pi's data does not contribute to the safe values") and section 7 (pi's
+3. **`docs/design/pi-merged.md`**: section 5 ("pi's data does not contribute to the safe values") and section 7 (pi's
    lines on the page) are replaced. Sections 2, 3 and 8 stay: `values`, and that pi's value is never written into
    `limit` or `cost`.
-4. **`design/pi-source.md`, section k**: the sentence of the promise named in section 4 here; `PiOfBuild.entries`
+4. **`docs/design/pi-source.md`, section k**: the sentence of the promise named in section 4 here; `PiOfBuild.entries`
    carries `statements`; the README's sentence on a build without pi's data.
 5. **`AGENTS.md`**:
    - "An entry page states values and their sources" becomes: an entry page states the safe value of each quantity,

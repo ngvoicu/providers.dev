@@ -1,4 +1,4 @@
-// The whole-dataset comparison (design/pi-source.md, section j), on two copies of the fixture's published dataset.
+// The whole-dataset comparison (docs/design/pi-source.md, section j), on two copies of the fixture's published dataset.
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";

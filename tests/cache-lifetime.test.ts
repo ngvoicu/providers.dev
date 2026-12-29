@@ -1,5 +1,5 @@
-// The cache lifetime record (design/safe-cache-lifetime.md, sections 2 to 5 and the worked examples of section 10),
-// with the safe value of each profile by the rule of design/sources-side-by-side.md (2.4, 2.5): the measurement first,
+// The cache lifetime record (docs/design/safe-cache-lifetime.md, sections 2 to 5 and the worked examples of section 10),
+// with the safe value of each profile by the rule of docs/design/sources-side-by-side.md (2.4, 2.5): the measurement first,
 // then the documented lifetime. The measured value is the pooled lifetime (src/core/pooled.ts): the checks of the runs
 // that count on the entry's access (on a login every kind, on an API key direct only) added up age by age, and the
 // oldest age at which at least 80 % of them hit. Every evaluation is written out here, as the published dataset of
@@ -471,7 +471,7 @@ describe("cacheLifetime: the worked examples of section 10", () => {
   });
 });
 
-describe("cacheLifetime: which kind of client counts (design/sources-side-by-side.md, 2.3)", () => {
+describe("cacheLifetime: which kind of client counts (docs/design/sources-side-by-side.md, 2.3)", () => {
   const fiveMinutes = docs({ explicit: { ttl: ["5m", "1h"] } });
   const run = (id: string, client: string, text: string, more: Partial<CacheEvaluation> = {}) => evaluation(id, client, "2026-11-01", text, more);
 
@@ -516,7 +516,7 @@ describe("cacheLifetime: which kind of client counts (design/sources-side-by-sid
   });
 });
 
-describe("cacheLifetime: documented_status, the test of design/sources-side-by-side.md 2.5", () => {
+describe("cacheLifetime: documented_status, the test of docs/design/sources-side-by-side.md 2.5", () => {
   const fiveMinutes = docs({ implicit: true, explicit: { ttl: ["5m"], max_breakpoints: 1 } });
   const status = (documented: ReturnType<typeof docs>, runs: CacheEvaluation[], access: EntryAccess = "api") => {
     const record = lifetimeOf(documented, runs, fromImport, access);

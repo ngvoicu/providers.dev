@@ -26,7 +26,7 @@ export function cacheOf(cache: Json | undefined, evaluations: CacheEvaluation[] 
   return { ...NO_CACHE, documented: caching.documented, lifetime: finishLifetime(cacheLifetime(caching, evaluations, () => ({ source: "models.dev", date: "2026-11-15" }), access), evaluations), evaluations };
 }
 
-// The cases of the brief, as the dataset of 2026-11-15 has them (design/safe-cache-lifetime.md, section 10).
+// The cases of the brief, as the dataset of 2026-11-15 has them (docs/design/safe-cache-lifetime.md, section 10).
 export const K1_BETA = run("cpa-8.0.53/K1-beta", "cliproxyapi", "long", [[0, 1, 1], [600, 3, 3], [1800, 2, 3], [3900, 0, 3]], { parameter: "cache_control.ttl", value: "1h", request_settings: { format: "messages", ttl: "1h", beta: "extended-cache-ttl-2025-04-11" } });
 export const K1_NOBETA = run("cpa-8.0.53/K1-nobeta", "cliproxyapi", "long", [[0, 1, 1], [600, 3, 3], [1800, 3, 3], [3900, 0, 3]], { parameter: "cache_control.ttl", value: "1h", request_settings: { format: "messages", ttl: "1h" } });
 /**

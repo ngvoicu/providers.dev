@@ -8,7 +8,7 @@ import { isoDate } from "./upstream.ts";
 export const OTHER_CLIENT = { id: "other", label: "Another client" } as const;
 
 /**
- * The kind of a client as a file writes it (design/sources-side-by-side.md, 2.3): `direct`, `own-client` or `proxy`.
+ * The kind of a client as a file writes it (docs/design/sources-side-by-side.md, 2.3): `direct`, `own-client` or `proxy`.
  * `own_client`, the spelling of groundtruth's `client_kinds`, is read the same. Published as `own_client`.
  */
 export const ClientKindText = z.enum(["direct", "own-client", "own_client", "proxy"]).transform((kind): ClientKind => (kind === "own-client" ? "own_client" : kind));
@@ -190,7 +190,7 @@ export const ObservedLimit = z
     date: isoDate.nullable().optional(),
     source: z.string(),
   })
-  // A row that contradicts itself is refused rather than read one way or another (design/usable-input-window.md, 6).
+  // A row that contradicts itself is refused rather than read one way or another (docs/design/usable-input-window.md, 6).
   .superRefine((row, ctx) => {
     // Every number of a row is a count of tokens: a whole number, 0 or more. A fraction would be published as it is.
     for (const field of LIMIT_TOKEN_FIELDS) {
@@ -270,7 +270,7 @@ export type ObservedServed = z.infer<typeof ObservedServed>;
 
 /**
  * A client of the measurements file: a text that describes it, as today, or an object that may state its kind
- * (design/sources-side-by-side.md, section 13, point 4). Both are read.
+ * (docs/design/sources-side-by-side.md, section 13, point 4). Both are read.
  */
 export const ObservedClient = z.union([z.string(), z.looseObject({ kind: ClientKindText.optional() })]);
 
