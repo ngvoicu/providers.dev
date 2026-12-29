@@ -1411,6 +1411,64 @@
    "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },
+  "hy-decision-v0.1-flash": {
+   "id": "hy-decision-v0.1-flash",
+   "name": "Hy Decision Flash",
+   "description": "Tencent Hunyuan decision model that returns probabilities and confidence for typed choice, yes/no, and score questions over text and images",
+   "type": "decision",
+   "family": "hy-decision",
+   "canonical_id": "tencent/hy-decision-v0.1-flash",
+   "release_date": "2026-12-29",
+   "limit": {
+    "context": 262144
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.044832
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://tokenhub.tencentmaas.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-29",
+   "recommended_api": "systemone"
+  },
   "hy-mt3-lite": {
    "id": "hy-mt3-lite",
    "name": "Hy-MT3 Lite",
@@ -2164,11 +2222,14 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "none",
       "low",
       "high",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
     }
    },
    "cost": {
@@ -2522,6 +2583,114 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-23",
+   "recommended_api": "chat-completions"
+  },
+  "kimi-k3.2-flash": {
+   "id": "kimi-k3.2-flash",
+   "name": "Kimi K3.2 Flash",
+   "description": "Smaller, faster multimodal Kimi model with a 1M-token context window and always-on reasoning for everyday coding, research, and agentic tasks",
+   "type": "chat",
+   "family": "kimi-flash",
+   "canonical_id": "moonshotai/kimi-k3.2-flash",
+   "release_date": "2026-12-22",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.298882,
+      "cache": {
+       "read": 0.005978,
+       "write": {
+        "5m": 0.298882,
+        "1h": 0.597764
+       }
+      }
+     },
+     "output": {
+      "price": 1.195528
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://tokenhub.tencentmaas.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-22",
    "recommended_api": "chat-completions"
   },
   "kinfra-text-embedding-0.6b": {

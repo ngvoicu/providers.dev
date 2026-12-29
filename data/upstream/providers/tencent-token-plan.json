@@ -1559,11 +1559,14 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "none",
       "low",
       "high",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
     }
    },
    "cost": {

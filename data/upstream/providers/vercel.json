@@ -14528,10 +14528,11 @@
   "elevenlabs/scribe-v3-live": {
    "id": "elevenlabs/scribe-v3-live",
    "name": "Scribe v3 Live",
-   "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
+   "description": "Real-time streaming speech-to-text model with turn prediction, multilingual mode, word timestamps, and keyterm prompting",
    "type": "transcription",
-   "family": "elevenlabs",
-   "release_date": "2026-11-11",
+   "family": "scribe",
+   "canonical_id": "elevenlabs/scribe_v3_live",
+   "release_date": "2026-11-09",
    "limit": {
     "context": 0,
     "output": 0
@@ -14549,9 +14550,18 @@
      "supported": false
     }
    },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.000061111
+     }
+    }
+   },
    "modalities": {
     "input": [
-     "audio"
+     "audio/pcm",
+     "audio/pcmu"
     ],
     "output": [
      "text"
@@ -14566,7 +14576,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-11-11",
+   "last_updated": "2026-11-09",
    "recommended_api": "transcriptions"
   },
   "elevenlabs/sound-effects-v2": {
@@ -27080,6 +27090,7 @@
    "type": "chat",
    "family": "codestral",
    "canonical_id": "mistral/codestral-latest",
+   "status": "deprecated",
    "release_date": "2024-05-29",
    "limit": {
     "context": 128000,

@@ -1471,7 +1471,7 @@
    "capabilities": {
     "temperature": false,
     "top_k": false,
-    "top_p": false,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -1482,12 +1482,14 @@
      "supported": true,
      "effort": [
       "low",
+      "medium",
       "high",
+      "xhigh",
       "max"
      ],
      "default": {
       "type": "effort",
-      "value": "high"
+      "value": "max"
      }
     }
    },
