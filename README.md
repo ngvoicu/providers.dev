@@ -58,6 +58,8 @@ Other common commands:
   for any data, `npm run test:pinned` (`*.pinned.test.ts`) is what a named model or page says today.
 - `npm run structure:update` — updates `structure/api-v3.json` after an intentional `/api/v3` schema change.
 - `npm run compare:readings -- --built` — verifies `/api/v3/readings/{provider}`, `/api/v3/entries`, `examples.json`, and HTML/Markdown page-to-API parity across the built publication.
+  With `--against <v3-dir>` (an older `data/published/v3`), it also prints every value of a reading that changed, old -> new,
+  and the first 20 dates that did; `--json <file>` holds every change of both, in `against`.
 - `npm run proof:report` — prints the reliability proof matrix (`0` missing cells target).
 - `npm run check:clients -- --published data/published/v3 --header-only` — verifies v3 metadata, client `examples.json` pins, and route inventory (or run in full against Provimux, `pi-provimux`, and `pi-cache-keeper`).
 
@@ -503,6 +505,10 @@ behaviour. Added subscription entries must satisfy one of three bases (`entryBas
 measured on that route, listed in `listed.json` with authored per-use vendor pricing (`data/authored/providers/devin.yaml`),
 or listed on the vendor's own plan page with an inherited API reference (`data/authored/providers/google-ai-ultra.yaml`).
 
+An inherited `description` may state what only the lab's API offers. A pinned test (`tests/data-hygiene.pinned.test.ts`, helper `tests/description-claims.ts`) stops on a
+text that the entry's own window, input or thinking levels contradict: give the model a `description` of its own in
+`fields`. The price reference is not part of that check.
+
 - **Devin live-page check:** `scripts/devin-check.ts` runs during `npm run build` (skip offline with
   `SKIP_DEVIN_CHECK=1`) and compares Devin's authored prices against `https://docs.devin.ai/desktop/models` using a
   static parser (`src/core/devin-page.ts`). It is a warning check only and never alters published prices.
@@ -574,6 +580,8 @@ Edit `src/core/brand.ts` and run `npm run icons` to regenerate `public/favicon.s
   data differs between `main` and the live site's commit (`scripts/pinned-gate.ts`): the changed facts go live, and the
   next push stops until each pinned test is updated or the data corrected. Otherwise, or when the live commit is not
   known, it stops, so a push that failed on a pinned test does not go live with a later scheduled run.
+  The first scheduled run that fails opens the issue `Publish: scheduled run failed` (`scripts/publish-alert.ts`), later
+  ones add nothing, and the next scheduled or manual run that succeeds closes it.
 - **Forgejo mirror:** `.forgejo/workflows/follow-github.yml` mirrors GitHub `main` hourly without running `Publish` or
   `Check`.
 

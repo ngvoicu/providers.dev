@@ -8,13 +8,17 @@
 // every request (batch or not, each service tier, region, context threshold, cache write lifetime, dated change), and
 // the figures the rendered entry page prints, with the five safe values and their sources and dates.
 //
+// With `--against <v3-dir>`, every field of every reading is compared with that older publication
+// (scripts/lib/readings-diff.ts). Each changed value is a line, old -> new; of the changed dates only the first are
+// printed. `--json` holds every change of both kinds, in `against`.
+//
 //   npm run compare:readings -- [--api <url>] [--dir <v3-dir> | --built] [--against <v3-dir>] [--page <published-dir>] [--json <file>]
 import { writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import type { z } from "zod";
 import { forecastClaudeBlock, observeClaudeAnswer, settleClaudeWrite } from "../src/core/v3/claude.ts";
-import { AnsweredAttempt, type EntryDefaultsJSON, type ExampleCase, type ProviderReadingsJSON, type ReadingJSON } from "../src/core/v3/contract.ts";
+import { AnsweredAttempt, type EntryDefaultsJSON, type ExampleCase, type ReadingJSON } from "../src/core/v3/contract.ts";
 import { provimuxActions } from "../src/core/v3/cache-management.ts";
 import { derivePiPairs } from "../src/core/v3/projection.ts";
 import { evaluateReading } from "../src/core/v3/readings.ts";
@@ -24,6 +28,7 @@ import { observeCacheBody } from "../src/core/v3/wire-facts.ts";
 import { fetchV3Answers, loadV3Published, type V3Answers } from "./lib/clients-check/answers.ts";
 import { pageApiParity, type PriceParity } from "./lib/page-api-parity.ts";
 import { isPagePublication, readPagePublication } from "./lib/page-publication.ts";
+import { changeLines, readingsChanges, type ReadingsChange } from "./lib/readings-diff.ts";
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..");
 const { values: args } = parseArgs({
@@ -36,10 +41,12 @@ const { values: args } = parseArgs({
     json: { type: "string" },
   },
 });
+/** How many differences a run prints and writes, those of `--against` aside; every one is counted. */
+const SHOWN = 50;
 const log = (line: string) => process.stderr.write(`${line}\n`);
 
 interface Difference {
-  scope: "examples" | "entries" | "adds_null" | "against" | "page";
+  scope: "examples" | "entries" | "adds_null" | "page";
   target: string;
   field: string;
   expected: unknown;
@@ -107,24 +114,6 @@ function verifyExamples(answers: V3Answers, push: (diff: Difference) => void): n
   return fixture.cases.length;
 }
 
-function compareAgainst(served: readonly ProviderReadingsJSON[], baseline: readonly ProviderReadingsJSON[], push: (diff: Difference) => void): number {
-  const byProvider = new Map(baseline.map((item) => [item.provider, item]));
-  const servedMap = new Map(served.map((item) => [item.provider, item]));
-  const ids = [...new Set([...byProvider.keys(), ...servedMap.keys()])].sort();
-  for (const id of ids) {
-    const a = servedMap.get(id);
-    const b = byProvider.get(id);
-    if (!a || !b) {
-      push({ scope: "against", target: id, field: "provider", expected: Boolean(b), got: Boolean(a) });
-      continue;
-    }
-    if (!isDeepStrictEqual(a, b)) {
-      push({ scope: "against", target: id, field: "readings", expected: `${b.readings.length} rows`, got: `${a.readings.length} rows (content differs)` });
-    }
-  }
-  return ids.length;
-}
-
 async function main(): Promise<number> {
   const sourceDir = args.dir ? resolve(args.dir) : args.built ? join(ROOT, "data", "published", "v3") : undefined;
   const pageDir = args.page ? resolve(args.page) : sourceDir && (args.built || isPagePublication(dirname(sourceDir))) ? dirname(sourceDir) : undefined;
@@ -144,7 +133,7 @@ async function main(): Promise<number> {
   const counts = { examples: 0, entries: 0, adds_null: 0, against: 0, page: 0 };
   const push = (diff: Difference) => {
     counts[diff.scope] += 1;
-    if (differences.length < 50) differences.push(diff);
+    if (differences.length < SHOWN) differences.push(diff);
   };
 
   const exampleCases = verifyExamples(answers, push);
@@ -257,9 +246,12 @@ async function main(): Promise<number> {
   }
 
   let againstProviders = 0;
+  let against: ReadingsChange[] = [];
   if (args.against) {
-    const baseline = loadV3Published(resolve(args.against));
-    againstProviders = compareAgainst(answers.readings, baseline.readings, push);
+    const baseline = loadV3Published(resolve(args.against)).readings;
+    againstProviders = new Set([...baseline, ...answers.readings].map(({ provider }) => provider)).size;
+    against = readingsChanges(baseline, answers.readings);
+    counts.against = against.length;
   }
 
   // The entry pages: every entry's price, rate by rate, at every request, and every figure its page prints.
@@ -300,6 +292,7 @@ async function main(): Promise<number> {
     differences: totalDifferences,
     by_scope: counts,
     first: differences,
+    against,
   };
 
   if (args.json) writeFileSync(resolve(args.json), `${JSON.stringify(report, null, 2)}\n`);
@@ -323,6 +316,9 @@ async function main(): Promise<number> {
   for (const one of differences) {
     console.log(`difference [${one.scope}] ${one.target} · ${one.field}: expected ${JSON.stringify(one.expected)}, got ${JSON.stringify(one.got)}`);
   }
+  const left = totalDifferences - against.length - differences.length;
+  if (left > 0) console.log(`and ${left} more`);
+  for (const line of changeLines(against)) console.log(`[against] ${line}`);
   return totalDifferences === 0 ? 0 : 1;
 }
 

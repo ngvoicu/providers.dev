@@ -1,9 +1,11 @@
 // What the published catalog says of named providers and models today: Devin's own prices, the reviewed plan providers,
-// Vercel's Fable, and the few entries whose limits are not of the usual shape.
+// Vercel's Fable, the few entries whose limits are not of the usual shape, and the descriptions of the entries that name
+// a lab's entry.
 import { expect, it } from "vitest";
 import { isObject } from "../src/core/merge.ts";
 import type { ModelExtension, ProviderExtension } from "../src/core/schema.ts";
 import { evaluateReading } from "../src/core/v3/readings.ts";
+import { wrongDescriptions } from "./description-claims.ts";
 import { summaries } from "./published-rows.ts";
 import { catalog, get, meta } from "./v3-published.ts";
 
@@ -123,4 +125,11 @@ it("publishes OpenRouter's prompt cap separately and withholds unverified Kenari
     input_window: { value: null, source: "providers.dev" }, max_output: { value: null, source: "providers.dev" },
   });
   expect(summaries.get("kenari/gemini-3-8-flash-lite-tts")?.safe.input_window.unknown_reason?.text).toContain("2,500 characters");
+});
+
+// Pinned, not an invariant: an import can bring another text of the lab's, and another window, input or level to hold
+// it against, and a sentence must not hold back every price. A wrong text needs one of its own: `description` in the
+// `fields` of the model we add (data/authored/providers/), or in an override. The price stays the lab's reference.
+it("describes no entry that names a lab's entry in words its own window, input or thinking levels contradict", () => {
+  expect(wrongDescriptions()).toEqual([]);
 });

@@ -617,6 +617,55 @@ describe("the authored Codex listing (finding 5)", () => {
   });
 });
 
+describe("the authored Muse Code listing: a model read later than the list", () => {
+  // The two Contributor-mode ids were on Meta's pages when the list was read, 2026-12-02, and no longer on 2026-12-29,
+  // when muse-ember-1.1 was read. No import changes the file: only a person re-reading the pages does.
+  const file = AuthoredListing.parse(parse(readFileSync(join(ROOT, "data", "authored", "listings", "meta-subscription.yaml"), "utf8")));
+  const [READ, LATER] = ["2026-12-02", "2026-12-29"];
+  const contributors = ["muse-spark-1.3-contributor", "muse-spark-1.2-contributor"];
+  const added = (id: string) => entry(id, { canonical_id: `meta/${id}` }, { origin: "added", inherited: { from: `meta/${id}`, fields: ["name"] } });
+  const entries = file.list!.models.filter((id) => !contributors.includes(id));
+  const listingOf = (authored: AuthoredListing) => {
+    const { listings, issues } = build({ catalog: catalogOf({ "meta-subscription": entries.map(added) }), authored: [authored] });
+    expect(issues).toEqual([]);
+    return listings[0]!;
+  };
+  const datesFor = (id: string) => [...new Set(file.rules!.filter(({ models }) => models === "all" || models.includes(id)).flatMap(({ evidence }) => evidence.map(({ date }) => date)))].sort();
+
+  it("keeps the list's own date, and shows the later evidence of a rule beside it", () => {
+    const listing = listingOf(file);
+    expect(listing).toMatchObject({ basis: "providers.dev", listed_at: READ, lists: { "providers.dev": { listed_at: READ, model_count: 7 } } });
+    expect(listing.evidence.filter(({ date }) => date === LATER).map(({ url }) => url)).toEqual(["https://dev.meta.ai/docs/muse-ember", "https://dev.meta.ai/docs/reasoning"]);
+    // Only the list's own evidence dates it: the same page quoted there would date every model of the list anew.
+    const quoted = structuredClone(file);
+    quoted.list!.evidence.push(quoted.rules!.find(({ models }) => models.includes("muse-ember-1.1"))!.evidence[0]!);
+    expect(listingOf(quoted).listed_at).toBe(LATER);
+  });
+
+  it("lists muse-ember-1.1 from its own rule, read later, and takes nothing of it for another model", () => {
+    const { models } = listingOf(file);
+    expect(models!.map(({ id }) => id)).toEqual(["muse-wonder-1.0", "muse-spark-1.3", contributors[0], "muse-spark-1.2", contributors[1], "muse-ember-1.1", "muse-ember-1.0"]);
+    expect(modelOf(models, "muse-ember-1.1")).toMatchObject({
+      name: "Muse Ember 1.1", context_window: 1048576, max_output: 524288,
+      reasoning: { supported: true, can_disable: false, levels: ["minimal", "low", "medium", "high", "xhigh", "max"] },
+    });
+    expect(datesFor("muse-ember-1.1")).toEqual([READ, LATER]);
+    expect(file.rules!.filter(({ models }) => models.includes("muse-ember-1.1"))).toHaveLength(1);
+  });
+
+  it("keeps both Contributor-mode models, listed without an entry, with what was read on the list's date", () => {
+    const { models } = listingOf(file);
+    for (const id of contributors) {
+      expect(modelOf(models, id), id).toMatchObject({
+        entry: null, listed_by: ["providers.dev"], context_window: 1048576, max_output: null,
+        plans: ["Everyday Usage", "High Usage", "Power Usage", "Maximum Usage"],
+        reasoning: { supported: true, can_disable: false, levels: ["minimal", "low", "medium", "high", "xhigh"] },
+      });
+      expect(datesFor(id), id).toEqual([READ]);
+    }
+  });
+});
+
 describe("one rule against contradictions in a row (second review)", () => {
   const terra = entry("gpt-6.1-terra", { canonical_id: "openai/gpt-6.1-terra", limit: { context: 1050000, input: 922000, output: 128000 }, capabilities: { reasoning: { supported: true, effort: ["low", "medium", "high", "xhigh", "max"] } } });
   const sol = entry("gpt-6.1-sol", { canonical_id: "openai/gpt-6.1-sol", limit: { context: 1050000, input: 922000, output: 128000 }, capabilities: { reasoning: { supported: true, effort: ["low", "medium", "high", "xhigh", "max"] } } });

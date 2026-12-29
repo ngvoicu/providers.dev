@@ -8,7 +8,8 @@ import { describe, expect, it } from "vitest";
 import { ROOT, tempDataDir } from "./helpers.ts";
 
 type Step = { name?: string; id?: string; if?: string; run?: string; uses?: string; with?: Record<string, string>; env?: Record<string, string> };
-const workflow = parse(readFileSync(join(ROOT, ".github", "workflows", "publish.yml"), "utf8")) as { jobs: { publish: { steps: Step[] } } };
+type Job = { steps: Step[]; outputs?: Record<string, string>; permissions?: Record<string, string>; needs?: string; if?: string; "continue-on-error"?: boolean };
+const workflow = parse(readFileSync(join(ROOT, ".github", "workflows", "publish.yml"), "utf8")) as { permissions: Record<string, string>; jobs: { publish: Job; alert: Job } };
 const steps = workflow.jobs.publish.steps;
 const keepStep = steps.find((step) => step.name === "Keep the new snapshot")!;
 const keep = keepStep.run!;
@@ -294,6 +295,28 @@ describe("the schedule", () => {
     const gate = steps.findIndex((step) => step.name === "Decide whether to deploy");
     expect(steps[gate + 1]).toBe(deploy);
     expect(steps[gate]!.run).toBe("node scripts/deploy-gate.ts");
+  });
+});
+
+describe("the alert about failing scheduled runs", () => {
+  const { publish, alert } = workflow.jobs;
+
+  it("runs after Publish: on every scheduled run, and on a manual one that succeeded; never on a push or a cancelled run", () => {
+    expect(alert.needs).toBe("publish");
+    expect(alert.if).toBe("!cancelled() && github.server_url == 'https://github.com' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && needs.publish.result == 'success'))");
+    expect(alert.steps.at(-1)).toEqual({
+      name: "Open or close the alert issue", run: "node scripts/publish-alert.ts",
+      env: { GITHUB_TOKEN: "${{ github.token }}", PUBLISH_RESULT: "${{ needs.publish.result }}", PUBLISH_COMMIT: "${{ needs.publish.outputs.commit }}" },
+    });
+    // The commit that is deployed: the snapshot's where the run pushed one ("Keep the new snapshot" gives `built` only then).
+    expect(publish.outputs).toEqual({ commit: "${{ steps.keep.outputs.built || steps.checkout.outputs.commit }}" });
+  });
+
+  it("alone may write issues, and cannot fail Publish", () => {
+    expect(workflow.permissions).toEqual({ contents: "write" });
+    expect(publish.permissions).toBeUndefined();
+    expect(alert.permissions).toEqual({ contents: "read", actions: "read", issues: "write" });
+    expect(alert["continue-on-error"]).toBe(true);
   });
 });
 

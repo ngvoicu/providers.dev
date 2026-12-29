@@ -53,6 +53,9 @@ jobs:
     runs-on: ubuntu-latest
     # The build writes every page (docs/design/static-at-deploy.md): a day's first deploy with new data uploads them all.
     timeout-minutes: 30
+    outputs:
+      # The commit of this run's snapshot where it pushed one, else main as it was checked out.
+      commit: ${{ steps.keep.outputs.built || steps.checkout.outputs.commit }}
     steps:
       - name: Require main branch
         env:
@@ -365,3 +368,34 @@ jobs:
         run: |
           echo "::error::The import failed. The site was rebuilt from the last good snapshot. See the 'Import' step for the reason."
           exit 1
+
+  # One issue says that the scheduled runs fail: the first failed one opens it, the next scheduled or manual run that
+  # succeeds closes it (scripts/lib/publish-alert.ts). A push is not reported: whoever pushed sees it fail. A job of its
+  # own, so that the build never holds a token that writes issues, and so that a run past its time limit is reported too:
+  # GitHub cancels that job, and no later step of it runs. An alert that could not be written does not fail Publish.
+  alert:
+    needs: publish
+    if: >-
+      !cancelled() && github.server_url == 'https://github.com' &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && needs.publish.result == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Open or close the alert issue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PUBLISH_RESULT: ${{ needs.publish.result }}
+          PUBLISH_COMMIT: ${{ needs.publish.outputs.commit }}
+        run: node scripts/publish-alert.ts
