@@ -150,6 +150,9 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true
       }
      }
     }
@@ -307,6 +310,9 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true
       }
      }
     }
@@ -477,6 +483,9 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true
       }
      }
     }
@@ -948,6 +957,10 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true
       }
      }
     }
@@ -1092,6 +1105,13 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true,
+       "budget": {
+        "min": 1024
+       }
       }
      }
     }
@@ -1233,6 +1253,13 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true,
+       "budget": {
+        "min": 1024
+       }
       }
      }
     }
@@ -1384,6 +1411,13 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true,
+       "budget": {
+        "min": 1024
+       }
       }
      }
     }
@@ -1533,6 +1567,10 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true
       }
      }
     }
@@ -1687,6 +1725,10 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true
       }
      }
     }
@@ -1858,6 +1900,10 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true
       }
      }
     }
@@ -2040,6 +2086,9 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true
       }
      }
     }
@@ -2206,6 +2255,9 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true
       }
      }
     }
@@ -2357,6 +2409,13 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true,
+       "budget": {
+        "min": 1024
+       }
       }
      }
     }
@@ -2507,6 +2566,10 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true
       }
      }
     }
@@ -2664,6 +2727,9 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true
       }
      }
     }
@@ -2821,6 +2887,9 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true
       }
      }
     }

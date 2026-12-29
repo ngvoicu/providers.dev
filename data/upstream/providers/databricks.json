@@ -9080,6 +9080,15 @@
       "tools": {
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
       }
      },
      "compatibility": {

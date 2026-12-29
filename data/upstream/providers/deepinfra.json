@@ -547,6 +547,68 @@
    "last_updated": "2026-02-14",
    "recommended_api": "chat-completions"
   },
+  "ByteDance/Seedream-4": {
+   "id": "ByteDance/Seedream-4",
+   "name": "Seedream 4.0",
+   "description": "Unified image generation and editing model with multi-image references and up to 4K output",
+   "type": "image",
+   "family": "seedream",
+   "canonical_id": "bytedance-seed/seedream-4.0",
+   "release_date": "2025-09-09",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.04
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "image/gif",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepinfra",
+      "opencodeai": "@opencode/ai/providers/deepinfra/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-09-09",
+   "recommended_api": "images"
+  },
   "ByteDance/Seedream-5.5": {
    "id": "ByteDance/Seedream-5.5",
    "name": "Seedream 5.5",
@@ -3118,6 +3180,122 @@
    "open_weights": true,
    "last_updated": "2026-11-18",
    "recommended_api": "chat-completions"
+  },
+  "ResembleAI/chatterbox-multilingual": {
+   "id": "ResembleAI/chatterbox-multilingual",
+   "name": "Chatterbox Multilingual",
+   "description": "Multilingual text-to-speech model supporting 23 languages with zero-shot voice cloning and emotion control",
+   "type": "speech",
+   "family": "chatterbox-multilingual",
+   "canonical_id": "resemble-ai/chatterbox-multilingual",
+   "release_date": "2025-09-04",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/opus",
+     "audio/flac",
+     "audio/wav",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-09-04",
+   "recommended_api": "speech"
+  },
+  "ResembleAI/chatterbox-turbo": {
+   "id": "ResembleAI/chatterbox-turbo",
+   "name": "Chatterbox Turbo",
+   "description": "Low-latency 350M English text-to-speech model with paralinguistic tags and zero-shot voice cloning",
+   "type": "speech",
+   "family": "chatterbox-turbo",
+   "canonical_id": "resemble-ai/chatterbox-turbo",
+   "release_date": "2025-12-15",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/opus",
+     "audio/flac",
+     "audio/wav",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-12-15",
+   "recommended_api": "speech"
   },
   "Wan-AI/HappyWan": {
    "id": "Wan-AI/HappyWan",

@@ -2223,6 +2223,158 @@
    "last_updated": "2026-12-16",
    "recommended_api": "videos"
   },
+  "bytedance/seedance-2.6-flash": {
+   "id": "bytedance/seedance-2.6-flash",
+   "name": "Seedance 2.6 Flash",
+   "description": "Faster, lower-cost Seedance 2.6 variant for high-volume 480p–1080p video generation, editing and extension up to 30 seconds from text, image, video and audio references.",
+   "type": "video",
+   "family": "seedance-flash",
+   "canonical_id": "bytedance-seed/seedance-2.6-flash",
+   "release_date": "2026-12-22",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "any": [
+        {
+         "date": {
+          "equals": "2026-12-23"
+         },
+         "utc_hours": {
+          "gte": "16:00"
+         }
+        },
+        {
+         "all": [
+          {
+           "date": {
+            "gte": "2026-12-24"
+           }
+          },
+          {
+           "date": {
+            "lte": "2027-01-30"
+           }
+          }
+         ]
+        },
+        {
+         "date": {
+          "equals": "2027-01-31"
+         },
+         "utc_hours": {
+          "lt": "16:00"
+         }
+        }
+       ]
+      },
+      "factor": {
+       "video": 0.809524
+      }
+     }
+    ],
+    "video": {
+     "output": {
+      "price": 4.725,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         }
+        },
+        "price": 5.25
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 4.2
+       },
+       {
+        "when": {
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 2.835
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 3.255
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 2.52
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "image/gif",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "audio"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://api.ofox.ai/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-22",
+   "recommended_api": "videos"
+  },
   "deepseek/deepseek-v4-flash-0423": {
    "id": "deepseek/deepseek-v4-flash-0423",
    "name": "DeepSeek V4 Flash 0423",
@@ -3963,6 +4115,118 @@
    "last_updated": "2026-10-13",
    "recommended_api": "generate-content"
   },
+  "google/gemini-4-carbon": {
+   "id": "google/gemini-4-carbon",
+   "name": "Gemini 4 Carbon",
+   "description": "Google's most capable reasoning model for complex software engineering, deep math and science, high factual accuracy, and long-horizon autonomous agents",
+   "type": "chat",
+   "family": "gemini",
+   "canonical_id": "google/gemini-4-carbon",
+   "release_date": "2026-11-10",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4.2,
+      "cache": {
+       "read": 0.21,
+       "write": 5.25
+      }
+     },
+     "output": {
+      "price": 21
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 4.2
+     }
+    },
+    "web_search": {
+     "price": 14.7
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "generate-content": {
+     "base_url": "https://api.ofox.ai/gemini/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-03",
+   "last_updated": "2026-11-10",
+   "recommended_api": "generate-content"
+  },
   "google/gemini-4-helium": {
    "id": "google/gemini-4-helium",
    "name": "Gemini Helium",
@@ -4187,6 +4451,119 @@
    "open_weights": false,
    "knowledge": "2026-03",
    "last_updated": "2026-11-12",
+   "recommended_api": "generate-content"
+  },
+  "google/gemini-4-neon": {
+   "id": "google/gemini-4-neon",
+   "name": "Gemini 4 Neon",
+   "description": "Google's Gemini 4 model for fast, frontier-level coding, knowledge work and science workflows, with four thinking levels and a 1M-token context window",
+   "type": "chat",
+   "family": "gemini",
+   "canonical_id": "google/gemini-4-neon",
+   "release_date": "2026-11-18",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 3.15,
+      "cache": {
+       "read": 0.1575,
+       "write": 3.9375
+      }
+     },
+     "output": {
+      "price": 15.75
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 3.15
+     }
+    },
+    "web_search": {
+     "price": 14.7
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "generate-content": {
+     "base_url": "https://api.ofox.ai/gemini/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-03",
+   "last_updated": "2026-11-18",
    "recommended_api": "generate-content"
   },
   "google/gemini-nano-banana-3": {
@@ -7364,21 +7741,21 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5.25,
+      "price": 5,
       "cache": {
-       "read": 1.3125
+       "read": 1.25
       }
      }
     },
     "image": {
      "input": {
-      "price": 8.4,
+      "price": 8,
       "cache": {
-       "read": 2.1
+       "read": 2
       }
      },
      "output": {
-      "price": 31.5
+      "price": 30
      }
     }
    },
@@ -7441,21 +7818,21 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5.25,
+      "price": 5,
       "cache": {
-       "read": 1.3125
+       "read": 1.25
       }
      }
     },
     "image": {
      "input": {
-      "price": 8.4,
+      "price": 8,
       "cache": {
-       "read": 2.1
+       "read": 2
       }
      },
      "output": {
-      "price": 31.5
+      "price": 30
      }
     }
    },

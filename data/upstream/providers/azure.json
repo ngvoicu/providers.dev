@@ -2988,6 +2988,9 @@
     "output": 384000
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -3080,6 +3083,9 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -3171,6 +3177,9 @@
     "output": 384000
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -3263,6 +3272,9 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -3362,6 +3374,9 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -7815,6 +7830,16 @@
        "strict": true,
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
       }
      }
     }
@@ -8038,6 +8063,16 @@
        "strict": true,
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
       }
      }
     }
@@ -8261,6 +8296,16 @@
        "strict": true,
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
       }
      }
     }
@@ -8324,7 +8369,6 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "none",
       "low",
       "medium",
       "high",
@@ -8483,6 +8527,15 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
       }
      }
     }
@@ -8693,6 +8746,16 @@
        "strict": true,
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
       }
      }
     },
@@ -8927,6 +8990,16 @@
        "strict": true,
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
       }
      }
     }
@@ -9138,6 +9211,15 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
       }
      }
     }
@@ -9335,6 +9417,16 @@
        "strict": true,
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
       }
      }
     }
@@ -9545,6 +9637,15 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
       }
      }
     }
@@ -9755,6 +9856,15 @@
        ],
        "updates": [],
        "async": false
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
       }
      }
     }
@@ -11028,10 +11138,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2,
-      "cache": {
-       "read": 0.05
-      }
+      "price": 0.2
      },
      "output": {
       "price": 0.5
@@ -11121,10 +11228,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2,
-      "cache": {
-       "read": 0.05
-      }
+      "price": 0.2
      },
      "output": {
       "price": 0.5
@@ -11380,6 +11484,9 @@
     "output": 8192
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -11503,6 +11610,9 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -11637,6 +11747,9 @@
     "output": 500000
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -11772,6 +11885,9 @@
     "output": 262144
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": false,
     "top_p": false,
@@ -11862,6 +11978,9 @@
     "output": 262144
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -11955,6 +12074,9 @@
     "output": 262144
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
@@ -12050,6 +12172,9 @@
     "output": 262144
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
@@ -12842,6 +12967,9 @@
     "output": 4096
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": false,
     "top_p": true,

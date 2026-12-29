@@ -1029,13 +1029,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.299153,
+      "price": 0.074786,
       "cache": {
-       "read": 0.059831
+       "read": 0.014957
       }
      },
      "output": {
-      "price": 0.897458
+      "price": 0.224359
      }
     }
    },
@@ -10402,7 +10402,8 @@
       "type": "effort",
       "value": "xhigh"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -10416,6 +10417,18 @@
       "price": 0.382
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 0.573411
     }

@@ -2898,8 +2898,7 @@
     "reasoning": {
      "supported": true,
      "toggle": true
-    },
-    "batch": true
+    }
    },
    "cost": {
     "text": {
@@ -2917,18 +2916,6 @@
       "price": 75
      }
     },
-    "multipliers": [
-     {
-      "when": {
-       "batch": {
-        "equals": true
-       }
-      },
-      "factor": {
-       "text": 0.5
-      }
-     }
-    ],
     "web_search": {
      "price": 10
     }
@@ -8615,7 +8602,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.24
+      "price": 0.192
      },
      "output": {
       "price": 0
@@ -8867,10 +8854,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2
+      "price": 0.1
      },
      "output": {
-      "price": 0.9
+      "price": 0.45
      }
     }
    },
@@ -12178,7 +12165,7 @@
    "release_date": "2026-12-14",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -12203,13 +12190,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.02,
+      "price": 0.015,
       "cache": {
-       "read": 0.018
+       "read": 0.0003
       }
      },
      "output": {
-      "price": 0.1
+      "price": 0.06
      }
     }
    },
@@ -14314,207 +14301,6 @@
    "last_updated": "2025-12-10",
    "recommended_api": "speech"
   },
-  "google/gemini-2.5-pro-preview": {
-   "id": "google/gemini-2.5-pro-preview",
-   "name": "Gemini 2.5 Pro Preview 06-05",
-   "description": "Advanced Gemini model for complex reasoning, coding, and multimodal analysis",
-   "type": "chat",
-   "family": "gemini-pro",
-   "canonical_id": "google/gemini-2.5-pro-preview",
-   "status": "deprecated",
-   "release_date": "2025-06-05",
-   "limit": {
-    "context": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": {
-      "min_tokens": 4096
-     },
-     "explicit": {
-      "ttl": [
-       "5m"
-      ],
-      "min_tokens": 4096,
-      "max_breakpoints": 1
-     }
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "budget": {
-      "min": 128,
-      "max": 32768
-     }
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.25,
-      "cache": {
-       "read": 0.125,
-       "write": 0.375
-      },
-      "overrides": [
-       {
-        "when": {
-         "context": {
-          "gt": 200000
-         }
-        },
-        "price": 2.5,
-        "cache": {
-         "read": 0.25
-        }
-       }
-      ]
-     },
-     "output": {
-      "price": 10,
-      "reasoning": 10,
-      "overrides": [
-       {
-        "when": {
-         "context": {
-          "gt": 200000
-         }
-        },
-        "price": 15
-       }
-      ]
-     }
-    },
-    "image": {
-     "input": {
-      "price": 1.25
-     }
-    },
-    "audio": {
-     "input": {
-      "price": 1.25,
-      "cache": {
-       "read": 0.125
-      },
-      "overrides": [
-       {
-        "when": {
-         "context": {
-          "gt": 200000
-         }
-        },
-        "price": 2.5,
-        "cache": {
-         "read": 0.25
-        }
-       }
-      ]
-     }
-    },
-    "web_search": {
-     "price": 14
-    }
-   },
-   "modalities": {
-    "input": [
-     "application/pdf",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif",
-     "text",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01-31",
-   "last_updated": "2025-06-05",
-   "recommended_api": "chat-completions"
-  },
   "google/gemini-2.5-pro-tts": {
    "id": "google/gemini-2.5-pro-tts",
    "name": "Gemini 2.5 Pro TTS",
@@ -14871,103 +14657,6 @@
    "last_updated": "2026-05-28",
    "recommended_api": "chat-completions"
   },
-  "google/gemini-3-pro-image-preview": {
-   "id": "google/gemini-3-pro-image-preview",
-   "name": "Nano Banana Pro Preview",
-   "description": "Nano Banana Pro for higher-fidelity image generation and design-heavy edits",
-   "type": "image",
-   "family": "nano-banana-pro",
-   "canonical_id": "google/gemini-3-pro-image-preview",
-   "status": "deprecated",
-   "release_date": "2025-11-20",
-   "limit": {
-    "context": 65536,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2,
-      "cache": {
-       "read": 0.2,
-       "write": 0.375
-      }
-     },
-     "output": {
-      "price": 12,
-      "reasoning": 12
-     }
-    },
-    "image": {
-     "input": {
-      "price": 2
-     },
-     "output": {
-      "price": 120
-     }
-    },
-    "audio": {
-     "input": {
-      "price": 2,
-      "cache": {
-       "read": 0.2
-      }
-     }
-    },
-    "web_search": {
-     "price": 14
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif"
-    ],
-    "output": [
-     "text",
-     "image/png",
-     "image/jpeg"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     }
-    },
-    "images": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter/images"
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01",
-   "last_updated": "2025-11-20",
-   "recommended_api": "chat-completions"
-  },
   "google/gemini-3.1-flash-image": {
    "id": "google/gemini-3.1-flash-image",
    "name": "Nano Banana 2",
@@ -15049,90 +14738,6 @@
    "open_weights": false,
    "knowledge": "2025-01",
    "last_updated": "2026-05-28",
-   "recommended_api": "chat-completions"
-  },
-  "google/gemini-3.1-flash-image-preview": {
-   "id": "google/gemini-3.1-flash-image-preview",
-   "name": "Nano Banana 2 Preview",
-   "description": "Image model for prompt-driven generation, editing, and visual design workflows",
-   "type": "image",
-   "family": "nano-banana",
-   "canonical_id": "google/gemini-3.1-flash-image-preview",
-   "status": "deprecated",
-   "release_date": "2026-02-26",
-   "limit": {
-    "context": 65536,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.5
-     },
-     "output": {
-      "price": 3
-     }
-    },
-    "image": {
-     "output": {
-      "price": 60
-     }
-    },
-    "web_search": {
-     "price": 14
-    }
-   },
-   "modalities": {
-    "input": [
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "text"
-    ],
-    "output": [
-     "text",
-     "image/png",
-     "image/jpeg"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     }
-    },
-    "images": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter/images"
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01",
-   "last_updated": "2026-02-26",
    "recommended_api": "chat-completions"
   },
   "google/gemini-3.1-flash-lite": {
@@ -15386,180 +14991,6 @@
    "open_weights": false,
    "knowledge": "2025-01",
    "last_updated": "2026-06-30",
-   "recommended_api": "chat-completions"
-  },
-  "google/gemini-3.1-flash-lite-preview": {
-   "id": "google/gemini-3.1-flash-lite-preview",
-   "name": "Gemini 3.1 Flash Lite Preview",
-   "description": "Low-latency Gemini model for high-volume multimodal and agent workloads",
-   "type": "chat",
-   "family": "gemini-flash-lite",
-   "canonical_id": "google/gemini-3.1-flash-lite-preview",
-   "status": "deprecated",
-   "release_date": "2026-03-03",
-   "limit": {
-    "context": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true,
-     "explicit": {
-      "ttl": [
-       "5m"
-      ],
-      "max_breakpoints": 1
-     }
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.25,
-      "cache": {
-       "read": 0.025,
-       "write": 0.083333
-      }
-     },
-     "output": {
-      "price": 1.5,
-      "reasoning": 1.5
-     }
-    },
-    "image": {
-     "input": {
-      "price": 0.25
-     }
-    },
-    "audio": {
-     "input": {
-      "price": 0.5,
-      "cache": {
-       "read": 0.05
-      }
-     }
-    },
-    "web_search": {
-     "price": 14
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01",
-   "last_updated": "2026-03-03",
    "recommended_api": "chat-completions"
   },
   "google/gemini-3.1-flash-tts-preview": {
@@ -19688,13 +19119,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.083,
       "cache": {
        "read": 0.042
       }
      },
      "output": {
-      "price": 0.142
+      "price": 0.139
      }
     }
    },
@@ -20951,6 +20382,82 @@
     },
     "reasoning": {
      "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "input": {
+      "unit": "image",
+      "price": 0.04
+     }
+    },
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.075,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         }
+        },
+        "price": 0.02
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "768p"
+         }
+        },
+        "price": 0.035
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "2K"
+         },
+         "mode": {
+          "equals": "reference-to-video"
+         }
+        },
+        "price": 0.095
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         },
+         "mode": {
+          "equals": "reference-to-video"
+         }
+        },
+        "price": 0.025
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "768p"
+         },
+         "mode": {
+          "equals": "reference-to-video"
+         }
+        },
+        "price": 0.05
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         },
+         "mode": {
+          "equals": "reference-to-video"
+         }
+        },
+        "price": 0.08
+       }
+      ]
+     }
     }
    },
    "modalities": {
@@ -25473,6 +24980,9 @@
      "output": {
       "price": 20
      }
+    },
+    "web_search": {
+     "price": 2.5
     }
    },
    "modalities": {
@@ -43549,6 +43059,7 @@
       "opencodeai": "@opencode/ai/providers/openrouter"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -43861,67 +43372,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-16",
-   "recommended_api": "systemone"
-  },
-  "perplexity/pplx-decider-flash-v1.2": {
-   "id": "perplexity/pplx-decider-flash-v1.2",
-   "name": "Decider Flash V1.2",
-   "description": "Decision model for typed evaluation of shared state",
-   "type": "decision",
-   "family": "pplx-decider-flash",
-   "status": "deprecated",
-   "release_date": "2026-10-16",
-   "limit": {
-    "context": 262144
-   },
-   "capabilities": {
-    "temperature": false,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.01
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/gif"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "systemone": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/typesafe-ai",
-      "opencodeai": "@opencode/ai/providers/openrouter/decisions"
-     },
-     "compatibility": {
-      "media_input": "state"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-16",
    "recommended_api": "systemone"
   },
   "perplexity/pplx-decider-flash-v1.3:free": {
@@ -44331,7 +43781,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -44406,7 +43856,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -44628,7 +44078,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -46356,13 +45806,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.14,
-      "cache": {
-       "read": 0.05
-      }
+      "price": 0.09
      },
      "output": {
-      "price": 0.8
+      "price": 0.55
      }
     }
    },
@@ -47131,10 +46578,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15
+      "price": 0.07
      },
      "output": {
-      "price": 0.6
+      "price": 0.28
      }
     }
    },
@@ -55956,7 +55403,7 @@
    "limit": {
     "context": 1048576,
     "input": 1000000,
-    "output": 64000
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -57902,7 +57349,7 @@
    "release_date": "2026-11-05",
    "limit": {
     "context": 1048576,
-    "output": 262144
+    "output": 40960
    },
    "capabilities": {
     "temperature": true,
@@ -57928,13 +57375,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
-      "cache": {
-       "read": 0.03
-      }
+      "price": 0.19
      },
      "output": {
-      "price": 0.5
+      "price": 1.5
      }
     }
    },
@@ -63627,7 +63071,7 @@
    "release_date": "2026-09-14",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -63650,13 +63094,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.02,
+      "price": 0.015,
       "cache": {
-       "read": 0.018
+       "read": 0.0003
       }
      },
      "output": {
-      "price": 0.1
+      "price": 0.06
      }
     }
    },
@@ -66230,67 +65674,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-15",
-   "recommended_api": "systemone"
-  },
-  "~perplexity/pplx-decider-flash-latest": {
-   "id": "~perplexity/pplx-decider-flash-latest",
-   "name": "Decider Flash Latest",
-   "description": "Decision model for typed evaluation of shared state",
-   "type": "decision",
-   "family": "pplx-decider-flash",
-   "status": "deprecated",
-   "release_date": "2026-10-16",
-   "limit": {
-    "context": 262144
-   },
-   "capabilities": {
-    "temperature": false,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.01
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/gif"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "systemone": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/typesafe-ai",
-      "opencodeai": "@opencode/ai/providers/openrouter/decisions"
-     },
-     "compatibility": {
-      "media_input": "state"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-10-16",
    "recommended_api": "systemone"
   },
   "~perplexity/pplx-decider-latest": {

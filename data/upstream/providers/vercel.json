@@ -14455,6 +14455,120 @@
    "last_updated": "2026-10-27",
    "recommended_api": "transcriptions"
   },
+  "elevenlabs/scribe-v3": {
+   "id": "elevenlabs/scribe-v3",
+   "name": "Scribe v3",
+   "description": "Speech-to-text model for recorded audio with speaker diarization, word timestamps and keyterm prompting in 90+ languages",
+   "type": "transcription",
+   "family": "scribe",
+   "canonical_id": "elevenlabs/scribe_v3",
+   "release_date": "2026-11-09",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.000055556
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/aac",
+     "audio/aiff",
+     "audio/flac",
+     "audio/mp4",
+     "audio/mpeg",
+     "audio/ogg",
+     "audio/opus",
+     "audio/wav",
+     "audio/webm",
+     "video/mp4",
+     "video/mpeg",
+     "video/quicktime",
+     "video/webm",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/x-ms-wmv",
+     "video/x-flv",
+     "video/3gpp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-09",
+   "recommended_api": "transcriptions"
+  },
+  "elevenlabs/scribe-v3-live": {
+   "id": "elevenlabs/scribe-v3-live",
+   "name": "Scribe v3 Live",
+   "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
+   "type": "transcription",
+   "family": "elevenlabs",
+   "release_date": "2026-11-11",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-11",
+   "recommended_api": "transcriptions"
+  },
   "elevenlabs/sound-effects-v2": {
    "id": "elevenlabs/sound-effects-v2",
    "name": "Eleven Sound Effects v2",
@@ -42891,63 +43005,6 @@
    "open_weights": false,
    "last_updated": "2026-10-28",
    "recommended_api": "chat-completions"
-  },
-  "perplexity/pplx-decider-flash-v1.2": {
-   "id": "perplexity/pplx-decider-flash-v1.2",
-   "name": "Decider Flash V1.2 4B",
-   "description": "Perplexity Decider Flash V1.2 is a 4B multimodal decision model for high-volume classification, routing, labeling, and filtering. It evaluates text, structured JSON, and images against yes/no questions, custom choices, and ordered rubrics, returning typed answers with probabilities. It supports a 256K context window.",
-   "type": "decision",
-   "family": "pplx-decider-flash",
-   "release_date": "2026-10-16",
-   "limit": {
-    "context": 262144
-   },
-   "capabilities": {
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.01
-     },
-     "output": {
-      "price": 0
-     }
-    },
-    "web_search": {
-     "price": 1
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "decisions": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/decisions"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-10-16",
-   "recommended_api": "decisions"
   },
   "perplexity/pplx-decider-flash-v1.3": {
    "id": "perplexity/pplx-decider-flash-v1.3",

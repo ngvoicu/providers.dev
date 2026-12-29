@@ -6991,6 +6991,228 @@
    "last_updated": "2026-04-22",
    "recommended_api": "embed-content"
   },
+  "gemini-helium": {
+   "id": "gemini-helium",
+   "name": "Gemini Helium",
+   "description": "Google's fast, efficient Gemini model for high-volume workloads, parallel subagents and everyday coding, with five thinking levels and a 1M-token context window",
+   "type": "chat",
+   "family": "gemini",
+   "canonical_id": "google/gemini-helium",
+   "release_date": "2026-12-18",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 4096
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "priority"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.075
+      },
+      "overrides": [
+       {
+        "when": {
+         "date": {
+          "gte": "2027-01-12"
+         }
+        },
+        "price": 1.5,
+        "cache": {
+         "read": 0.075,
+         "write": 1.875
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 7.5
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": 1.8,
+       "audio": 1.8
+      }
+     },
+     {
+      "when": {
+       "not": {
+        "region": {
+         "equals": "global"
+        }
+       }
+      },
+      "factor": {
+       "text": 1.1,
+       "audio": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5,
+       "audio": 0.5
+      }
+     }
+    ],
+    "audio": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.075
+      },
+      "overrides": [
+       {
+        "when": {
+         "date": {
+          "gte": "2027-01-12"
+         }
+        },
+        "price": 1.5,
+        "cache": {
+         "read": 0.075,
+         "write": 1.875
+        }
+       }
+      ]
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/x-flv",
+     "video/quicktime",
+     "video/mpeg",
+     "video/mpegs",
+     "video/mpg",
+     "video/mp4",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/x-aac",
+     "audio/flac",
+     "audio/mp3",
+     "audio/m4a",
+     "audio/mpeg",
+     "audio/mpga",
+     "audio/mp4",
+     "audio/ogg",
+     "audio/pcm",
+     "audio/wav",
+     "audio/webm",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "generate-content": {
+     "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/google",
+     "sdk": {
+      "aisdk": "@ai-sdk/google-vertex",
+      "opencodeai": "@opencode/ai/providers/google-vertex/gemini"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "strict": true,
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "interactions": {
+     "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}",
+     "sdk": {
+      "aisdk": "@ai-sdk/google-vertex",
+      "opencodeai": "@opencode/ai/providers/google-vertex/interactions"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "strict": true,
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ],
+       "search": true,
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-03",
+   "last_updated": "2026-12-18",
+   "recommended_api": "interactions"
+  },
   "gemini-live-2.5-flash-native-audio": {
    "id": "gemini-live-2.5-flash-native-audio",
    "name": "Gemini 2.5 Flash with Gemini Live API",

@@ -2148,6 +2148,7 @@
    "type": "chat",
    "family": "gpt-luna",
    "canonical_id": "openai/gpt-6-luna",
+   "status": "deprecated",
    "release_date": "2026-09-22",
    "limit": {
     "context": 1050000,

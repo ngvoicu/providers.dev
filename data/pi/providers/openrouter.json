@@ -978,43 +978,6 @@
     }
    }
   },
-  "anthropic/claude-opus-4.1:batch": {
-   "type": "chat",
-   "id": "anthropic/claude-opus-4.1:batch",
-   "name": "Anthropic: Claude Opus 4.1 (batch)",
-   "api": "openai-completions",
-   "baseUrl": "https://openrouter.ai/api/v1",
-   "provider": "openrouter",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "cost": {
-    "input": 7.5,
-    "output": 37.5,
-    "cacheRead": 0.75,
-    "cacheWrite": 9.375
-   },
-   "contextWindow": 200000,
-   "maxTokens": 32000,
-   "compat": {
-    "thinkingFormat": "openrouter",
-    "supportsStrictMode": true,
-    "cacheControlFormat": "anthropic",
-    "sendSessionAffinityHeaders": true
-   },
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   }
-  },
   "anthropic/claude-opus-4.5": {
    "type": "chat",
    "id": "anthropic/claude-opus-4.5",
@@ -3030,13 +2993,13 @@
     "image"
    ],
    "cost": {
-    "input": 0.02,
-    "output": 0.1,
-    "cacheRead": 0.018,
+    "input": 0.015,
+    "output": 0.06,
+    "cacheRead": 0.0003,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 943718,
+   "maxTokens": 393216,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -3076,9 +3039,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.024,
-    "output": 0.143,
-    "cacheRead": 0.001,
+    "input": 0.038,
+    "output": 0.135,
+    "cacheRead": 0.002,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -3309,54 +3272,6 @@
     }
    }
   },
-  "google/gemini-2.5-pro-preview": {
-   "type": "chat",
-   "id": "google/gemini-2.5-pro-preview",
-   "name": "Google: Gemini 2.5 Pro Preview 06-05",
-   "api": "openai-completions",
-   "baseUrl": "https://openrouter.ai/api/v1",
-   "provider": "openrouter",
-   "reasoning": true,
-   "thinkingLevelMap": {
-    "off": null
-   },
-   "input": [
-    "text",
-    "image"
-   ],
-   "cost": {
-    "input": 1.25,
-    "output": 10,
-    "cacheRead": 0.125,
-    "cacheWrite": 0.375,
-    "tiers": [
-     {
-      "inputTokensAbove": 200000,
-      "input": 2.5,
-      "output": 15,
-      "cacheRead": 0.25,
-      "cacheWrite": 0.375
-     }
-    ]
-   },
-   "contextWindow": 1048576,
-   "maxTokens": 65536,
-   "compat": {
-    "thinkingFormat": "openrouter",
-    "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true
-   },
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   }
-  },
   "google/gemini-3-flash-preview": {
    "type": "chat",
    "id": "google/gemini-3-flash-preview",
@@ -3490,51 +3405,6 @@
    "type": "chat",
    "id": "google/gemini-3.1-flash-lite",
    "name": "Google: Gemini 3.1 Flash Lite",
-   "api": "openai-completions",
-   "baseUrl": "https://openrouter.ai/api/v1",
-   "provider": "openrouter",
-   "reasoning": true,
-   "thinkingLevelMap": {
-    "off": "none",
-    "minimal": "minimal",
-    "low": "low",
-    "medium": "medium",
-    "high": "high",
-    "xhigh": null,
-    "max": null
-   },
-   "input": [
-    "text",
-    "image"
-   ],
-   "cost": {
-    "input": 0.25,
-    "output": 1.5,
-    "cacheRead": 0.025,
-    "cacheWrite": 0.083333
-   },
-   "contextWindow": 1048576,
-   "maxTokens": 65536,
-   "compat": {
-    "thinkingFormat": "openrouter",
-    "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true
-   },
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   }
-  },
-  "google/gemini-3.1-flash-lite-preview": {
-   "type": "chat",
-   "id": "google/gemini-3.1-flash-lite-preview",
-   "name": "Google: Gemini 3.1 Flash Lite Preview",
    "api": "openai-completions",
    "baseUrl": "https://openrouter.ai/api/v1",
    "provider": "openrouter",
@@ -5056,8 +4926,8 @@
     "image"
    ],
    "cost": {
-    "input": 0.085,
-    "output": 0.142,
+    "input": 0.083,
+    "output": 0.139,
     "cacheRead": 0.042,
     "cacheWrite": 0
    },
@@ -5686,13 +5556,13 @@
     "image"
    ],
    "cost": {
-    "input": 0.29,
+    "input": 0.3,
     "output": 1.2,
-    "cacheRead": 0.039,
+    "cacheRead": 0.04,
     "cacheWrite": 0
    },
-   "contextWindow": 262144,
-   "maxTokens": 65536,
+   "contextWindow": 1048576,
+   "maxTokens": 943718,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -12662,13 +12532,13 @@
     "text"
    ],
    "cost": {
-    "input": 0.14,
-    "output": 0.8,
-    "cacheRead": 0.05,
+    "input": 0.09,
+    "output": 0.55,
+    "cacheRead": 0,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
-   "maxTokens": 235929,
+   "maxTokens": 16384,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -12812,8 +12682,8 @@
     "text"
    ],
    "cost": {
-    "input": 0.15,
-    "output": 0.6,
+    "input": 0.07,
+    "output": 0.28,
     "cacheRead": 0,
     "cacheWrite": 0
    },
@@ -14827,8 +14697,8 @@
     "cacheRead": 0.1,
     "cacheWrite": 0
    },
-   "contextWindow": 1000000,
-   "maxTokens": 64000,
+   "contextWindow": 1048576,
+   "maxTokens": 943718,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -15218,13 +15088,13 @@
     "image"
    ],
    "cost": {
-    "input": 0.15,
-    "output": 0.5,
-    "cacheRead": 0.03,
+    "input": 0.19,
+    "output": 1.5,
+    "cacheRead": 0,
     "cacheWrite": 0
    },
-   "contextWindow": 1048576,
-   "maxTokens": 943718,
+   "contextWindow": 262144,
+   "maxTokens": 40960,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -16960,13 +16830,13 @@
     "image"
    ],
    "cost": {
-    "input": 0.02,
-    "output": 0.1,
-    "cacheRead": 0.018,
+    "input": 0.015,
+    "output": 0.06,
+    "cacheRead": 0.0003,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 943718,
+   "maxTokens": 393216,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,

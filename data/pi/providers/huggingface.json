@@ -297,9 +297,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.0975,
-    "output": 0.39,
-    "cacheRead": 0.00975,
+    "input": 0.09,
+    "output": 0.38,
+    "cacheRead": 0.009,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -469,29 +469,6 @@
     "cacheWrite": 0
    },
    "contextWindow": 40960,
-   "maxTokens": 16384,
-   "compat": {
-    "supportsStrictMode": true
-   },
-   "type": "chat"
-  },
-  "Qwen/Qwen3-30B-A3B-Instruct-2507": {
-   "id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
-   "name": "Qwen3 30B-A3B Instruct 2507",
-   "api": "openai-completions",
-   "provider": "huggingface",
-   "baseUrl": "https://router.huggingface.co/v1",
-   "reasoning": false,
-   "input": [
-    "text"
-   ],
-   "cost": {
-    "input": 0.1,
-    "output": 0.3,
-    "cacheRead": 0.1,
-    "cacheWrite": 0
-   },
-   "contextWindow": 262144,
    "maxTokens": 16384,
    "compat": {
     "supportsStrictMode": true
@@ -1304,7 +1281,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 163840,
-   "maxTokens": 65536,
+   "maxTokens": 32768,
    "compat": {
     "supportsStrictMode": true
    },
@@ -1392,7 +1369,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 384000,
+   "maxTokens": 262144,
    "compat": {
     "supportsStrictMode": true
    },
@@ -1579,8 +1556,8 @@
     "image"
    ],
    "cost": {
-    "input": 0.02,
-    "output": 0.1,
+    "input": 0.05,
+    "output": 0.15,
     "cacheRead": 0.018,
     "cacheWrite": 0
    },
@@ -1690,9 +1667,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.05625,
-    "output": 0.16875,
-    "cacheRead": 0.028125,
+    "input": 0.0455,
+    "output": 0.221,
+    "cacheRead": 0.02275,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -1724,9 +1701,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.049,
-    "output": 0.082,
-    "cacheRead": 0.025,
+    "input": 0.083,
+    "output": 0.139,
+    "cacheRead": 0.042,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -1927,9 +1904,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.29,
-    "output": 1.2,
-    "cacheRead": 0.039,
+    "input": 0.26,
+    "output": 1.08,
+    "cacheRead": 0.035,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -2837,8 +2814,8 @@
     "image"
    ],
    "cost": {
-    "input": 0.15,
-    "output": 0.5,
+    "input": 0.3,
+    "output": 1,
     "cacheRead": 0.03,
     "cacheWrite": 0
    },

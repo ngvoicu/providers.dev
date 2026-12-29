@@ -199,7 +199,7 @@
      "input": {
       "price": 0.57,
       "cache": {
-       "read": 0.15,
+       "read": 0.14,
        "write": 0
       }
      },

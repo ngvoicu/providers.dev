@@ -3426,10 +3426,10 @@
     "maxTokensField": "max_tokens"
    },
    "thinkingLevelMap": {
-    "off": "none",
+    "off": null,
     "minimal": null,
-    "low": null,
-    "medium": null,
+    "low": "low",
+    "medium": "medium",
     "high": "high",
     "xhigh": null,
     "max": null

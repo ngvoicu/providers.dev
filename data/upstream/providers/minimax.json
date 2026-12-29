@@ -2385,7 +2385,10 @@
       "system_updates": true,
       "tools": {
        "choice": [
-        "auto"
+        "auto",
+        "none",
+        "required",
+        "tool"
        ],
        "updates": [],
        "async": false
@@ -2402,7 +2405,10 @@
       "system_updates": true,
       "tools": {
        "choice": [
-        "auto"
+        "auto",
+        "none",
+        "required",
+        "tool"
        ],
        "updates": [],
        "async": false
@@ -2422,7 +2428,10 @@
       "system_updates": true,
       "tools": {
        "choice": [
-        "auto"
+        "auto",
+        "none",
+        "required",
+        "tool"
        ],
        "updates": [],
        "async": false

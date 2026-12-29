@@ -6321,8 +6321,8 @@
    "canonical_id": "mistral/pixtral-large-2502",
    "release_date": "2025-04-08",
    "limit": {
-    "context": 128000,
-    "output": 8192
+    "context": 131072,
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -11340,7 +11340,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -11411,6 +11411,7 @@
         "required",
         "tool"
        ],
+       "strict": true,
        "updates": [],
        "async": false
       }
@@ -11586,7 +11587,7 @@
     "temperature": false,
     "top_k": false,
     "top_p": false,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": true,
     "effort_updates": false,
     "tools": {
@@ -11662,6 +11663,7 @@
         "required",
         "tool"
        ],
+       "strict": true,
        "updates": [],
        "async": false
       }
@@ -11704,7 +11706,7 @@
     "temperature": false,
     "top_k": false,
     "top_p": false,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": true,
     "effort_updates": false,
     "tools": {
@@ -11767,6 +11769,7 @@
         "required",
         "tool"
        ],
+       "strict": true,
        "updates": [],
        "async": false
       }
@@ -22604,8 +22607,8 @@
    "canonical_id": "mistral/pixtral-large-2502",
    "release_date": "2025-04-08",
    "limit": {
-    "context": 128000,
-    "output": 8192
+    "context": 131072,
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,

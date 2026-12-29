@@ -1173,13 +1173,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.255,
+      "price": 0.256,
       "cache": {
        "read": 0.064
       }
      },
      "output": {
-      "price": 0.306
+      "price": 0.307
      }
     }
    },
@@ -1251,13 +1251,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.735,
+      "price": 1.738,
       "cache": {
        "read": 0.153
       }
      },
      "output": {
-      "price": 3.471
+      "price": 3.477
      }
     }
    },
@@ -1326,13 +1326,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.306,
+      "price": 0.307,
       "cache": {
        "read": 0.077
       }
      },
      "output": {
-      "price": 1.225
+      "price": 1.227
      }
     }
    },
@@ -1411,7 +1411,7 @@
       }
      },
      "output": {
-      "price": 0.459
+      "price": 0.46
      }
     }
    },
@@ -1484,13 +1484,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.102,
+      "price": 0.103,
       "cache": {
        "read": 0.003
       }
      },
      "output": {
-      "price": 0.511
+      "price": 0.512
      }
     }
    },
@@ -1633,13 +1633,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.021,
+      "price": 1.022,
       "cache": {
        "read": 0.031
       }
      },
      "output": {
-      "price": 3.062
+      "price": 3.068
      }
     }
    },
@@ -2892,8 +2892,8 @@
    "canonical_id": "google/gemma-4-31b-it",
    "release_date": "2026-04-02",
    "limit": {
-    "context": 262000,
-    "output": 262000
+    "context": 262144,
+    "output": 131072
    },
    "capabilities": {
     "cache": false,
@@ -3055,13 +3055,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.511,
+      "price": 0.512,
       "cache": {
        "read": 0.153
       }
      },
      "output": {
-      "price": 2.041
+      "price": 2.046
      }
     }
    },
@@ -3126,7 +3126,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.102,
+      "price": 0.103,
       "cache": {
        "read": 0.018
       }
@@ -3199,13 +3199,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.225,
+      "price": 1.227,
       "cache": {
        "read": 0.265
       }
      },
      "output": {
-      "price": 4.288
+      "price": 4.294
      }
     }
    },
@@ -5320,13 +5320,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.306,
+      "price": 0.307,
       "cache": {
        "read": 0.061
       }
      },
      "output": {
-      "price": 1.021
+      "price": 1.022
      }
     }
    },
@@ -5395,13 +5395,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.582,
+      "price": 0.583,
       "cache": {
-       "read": 0.153
+       "read": 0.143
       }
      },
      "output": {
-      "price": 3.481
+      "price": 3.487
      }
     }
    },
@@ -5476,13 +5476,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.643,
+      "price": 0.644,
       "cache": {
        "read": 0.153
       }
      },
      "output": {
-      "price": 3.573
+      "price": 3.579
      }
     }
    },
@@ -5559,13 +5559,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3.062,
+      "price": 3.068,
       "cache": {
-       "read": 0.306
+       "read": 0.307
       }
      },
      "output": {
-      "price": 15.313
+      "price": 15.339
      }
     }
    },
@@ -5616,7 +5616,7 @@
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,
-    "output": 328000
+    "output": 131072
    },
    "capabilities": {
     "temperature": false,
@@ -5635,13 +5635,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.041,
+      "price": 2.046,
       "cache": {
        "read": 0.204
       }
      },
      "output": {
-      "price": 10.208
+      "price": 10.226
      }
     }
    },
@@ -6047,13 +6047,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.306,
+      "price": 0.307,
       "cache": {
        "read": 0.061
       }
      },
      "output": {
-      "price": 1.225
+      "price": 1.227
      }
     }
    },
@@ -6130,7 +6130,7 @@
       }
      },
      "output": {
-      "price": 0.612
+      "price": 0.613
      }
     }
    },
@@ -6790,8 +6790,8 @@
    "canonical_id": "mistral/mistral-small-3.2-24b-instruct",
    "release_date": "2025-06-20",
    "limit": {
-    "context": 131000,
-    "output": 131000
+    "context": 128000,
+    "output": 128000
    },
    "capabilities": {
     "cache": false,
@@ -7497,7 +7497,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.055,
+      "price": 0.056,
       "cache": {
        "read": 0.003
       }
@@ -7576,13 +7576,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.147,
+      "price": 0.148,
       "cache": {
        "read": 0.036
       }
      },
      "output": {
-      "price": 1.532
+      "price": 1.534
      }
     }
    },
@@ -7848,13 +7848,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.102,
+      "price": 0.103,
       "cache": {
-       "read": 0.102
+       "read": 0.103
       }
      },
      "output": {
-      "price": 0.306
+      "price": 0.307
      }
     }
    },
@@ -8463,13 +8463,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.102,
+      "price": 0.161,
       "cache": {
-       "read": 0.041
+       "read": 0.08
       }
      },
      "output": {
-      "price": 0.408
+      "price": 0.696
      }
     }
    },
@@ -8652,7 +8652,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.055,
+      "price": 0.056,
       "cache": {
        "read": 0.003
       }

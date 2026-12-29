@@ -13,6 +13,7 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4-flash-0731",
+   "status": "deprecated",
    "release_date": "2026-07-31",
    "limit": {
     "context": 1000000,
@@ -45,13 +46,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1596,
+      "price": 0.38502,
       "cache": {
-       "read": 0.0456
+       "read": 0.04278
       }
      },
      "output": {
-      "price": 0.399
+      "price": 1.550775
      }
     }
    },
@@ -90,6 +91,7 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4.1-flash",
+   "status": "deprecated",
    "release_date": "2026-09-10",
    "limit": {
     "context": 1000000,
@@ -122,13 +124,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.255552,
+      "price": 0.38502,
       "cache": {
-       "read": 0.0127776
+       "read": 0.04278
       }
      },
      "output": {
-      "price": 1.27776
+      "price": 1.550775
      }
     }
    },
@@ -694,6 +696,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
+   "status": "deprecated",
    "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
@@ -726,13 +729,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.738325,
+      "price": 1.17645,
       "cache": {
-       "read": 0.4486
+       "read": 0.294112
       }
      },
      "output": {
-      "price": 5.1589
+      "price": 4.7058
      }
     }
    },
@@ -770,6 +773,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
+   "status": "deprecated",
    "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
@@ -802,13 +806,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.738325,
+      "price": 1.17645,
       "cache": {
-       "read": 0.4486
+       "read": 0.294112
       }
      },
      "output": {
-      "price": 5.1589
+      "price": 4.7058
      }
     }
    },
@@ -846,6 +850,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
+   "status": "deprecated",
    "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
@@ -878,13 +883,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.738325,
+      "price": 1.17645,
       "cache": {
-       "read": 0.4486
+       "read": 0.294112
       }
      },
      "output": {
-      "price": 5.1589
+      "price": 4.7058
      }
     }
    },
@@ -922,6 +927,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
+   "status": "deprecated",
    "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
@@ -954,13 +960,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.738325,
+      "price": 1.17645,
       "cache": {
-       "read": 0.4486
+       "read": 0.294112
       }
      },
      "output": {
-      "price": 5.1589
+      "price": 4.7058
      }
     }
    },
@@ -998,6 +1004,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
+   "status": "deprecated",
    "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
@@ -1030,13 +1037,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.738325,
+      "price": 1.17645,
       "cache": {
-       "read": 0.4486
+       "read": 0.294112
       }
      },
      "output": {
-      "price": 5.1589
+      "price": 4.7058
      }
     }
    },
@@ -1074,6 +1081,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
+   "status": "deprecated",
    "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
@@ -1106,13 +1114,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.738325,
+      "price": 1.17645,
       "cache": {
-       "read": 0.4486
+       "read": 0.294112
       }
      },
      "output": {
-      "price": 5.1589
+      "price": 4.7058
      }
     }
    },
@@ -1150,6 +1158,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
+   "status": "deprecated",
    "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
@@ -1182,13 +1191,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.738325,
+      "price": 1.17645,
       "cache": {
-       "read": 0.4486
+       "read": 0.294112
       }
      },
      "output": {
-      "price": 5.1589
+      "price": 4.7058
      }
     }
    },
@@ -1226,6 +1235,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
+   "status": "deprecated",
    "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
@@ -1258,13 +1268,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.738325,
+      "price": 1.17645,
       "cache": {
-       "read": 0.4486
+       "read": 0.294112
       }
      },
      "output": {
-      "price": 5.1589
+      "price": 4.7058
      }
     }
    },
@@ -1302,6 +1312,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
+   "status": "deprecated",
    "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
@@ -1334,13 +1345,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.738325,
+      "price": 1.17645,
       "cache": {
-       "read": 0.4486
+       "read": 0.294112
       }
      },
      "output": {
-      "price": 5.1589
+      "price": 4.7058
      }
     }
    },
@@ -1378,6 +1389,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
+   "status": "deprecated",
    "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
@@ -1410,13 +1422,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.738325,
+      "price": 1.17645,
       "cache": {
-       "read": 0.4486
+       "read": 0.294112
       }
      },
      "output": {
-      "price": 5.1589
+      "price": 4.7058
      }
     }
    },
@@ -2367,6 +2379,7 @@
    "type": "chat",
    "family": "kimi",
    "canonical_id": "moonshotai/kimi-k2.6",
+   "status": "deprecated",
    "release_date": "2026-04-20",
    "limit": {
     "context": 262144,
@@ -2399,13 +2412,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7524,
+      "price": 2.31012,
       "cache": {
-       "read": 0.2508
+       "read": 0.25668
       }
      },
      "output": {
-      "price": 4.275
+      "price": 11.5506
      }
     }
    },
@@ -2522,6 +2535,7 @@
    "type": "chat",
    "family": "kimi-code",
    "canonical_id": "moonshotai/kimi-k2.7-code",
+   "status": "deprecated",
    "release_date": "2026-06-12",
    "limit": {
     "context": 262144,
@@ -2554,13 +2568,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.863555,
+      "price": 2.31012,
       "cache": {
-       "read": 0.222057
+       "read": 0.25668
       }
      },
      "output": {
-      "price": 4.317775
+      "price": 11.5506
      }
     }
    },
@@ -2605,6 +2619,7 @@
    "type": "chat",
    "family": "kimi",
    "canonical_id": "moonshotai/kimi-k3",
+   "status": "deprecated",
    "release_date": "2026-07-16",
    "limit": {
     "context": 1048576,
@@ -2637,13 +2652,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3.762,
+      "price": 2.31012,
       "cache": {
-       "read": 0.9405
+       "read": 0.25668
       }
      },
      "output": {
-      "price": 18.81
+      "price": 11.5506
      }
     }
    },

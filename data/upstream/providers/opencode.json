@@ -16197,9 +16197,14 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "none",
+      "low",
+      "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
