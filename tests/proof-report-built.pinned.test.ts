@@ -87,7 +87,7 @@ it("links non-overridden OpenAI API cells to confirmed openai-docs pages and sup
   }
   // Devin `providers.dev` prices follow the stored live-check snapshot; non-price cells (e.g. swe-2-1 windows) stay `explained`.
   const devinPrices = rows.filter((r) => r.provider === "devin" && r.cells.price.source === "providers.dev");
-  expect(devinPrices).toHaveLength(38);
+  expect(devinPrices).toHaveLength(39);
   if (report.devin_check?.fresh && report.devin_check.status === "confirmed" && dataset.devin_check) {
     for (const row of devinPrices) {
       expect(row.cells.price.status, row.ref).toBe("proved");
@@ -112,7 +112,7 @@ it("links non-overridden OpenAI API cells to confirmed openai-docs pages and sup
   // `none_documented` long-cache rows stay `explained` (never `not_applicable`).
   // openai-codex/gpt-6.3-astra (2026-12-11) is one of them: no request for a longer lifetime has been sent on it.
   const noneDoc = rows.filter((r) => r.cells.cache_long.long_option_state === "none_documented");
-  expect(noneDoc).toHaveLength(40);
+  expect(noneDoc).toHaveLength(42);
   expect(noneDoc.map((r) => r.ref)).toContain("openai-codex/gpt-6.3-astra");
   // openai-codex/gpt-6-luna refuses the 12-hour lifetime, as gpt-6.2-sol does: unsupported, not none documented.
   expect(byRef.get("openai-codex/gpt-6-luna")?.cells.cache_long.long_option_state).toBe("unsupported");
@@ -122,15 +122,15 @@ it("links non-overridden OpenAI API cells to confirmed openai-docs pages and sup
   }
 });
 
-it("explains all 19 unknown short lifetimes without assigning seconds, using each resolved entry's own reason", () => {
+it("explains all 20 unknown short lifetimes without assigning seconds, using each resolved entry's own reason", () => {
   const models = {
     devin: [
       "deepseek-v4-flash", "gemini-3-5-flash", "gemini-3-6-flash", "gemini-3-7-flash", "gemini-3-8-flash",
-      "glm-5-2", "glm-5-2-1m", "glm-5-3-flash", "gpt-6-2-astra", "gpt-6-2-sol", "gpt-6-sol", "grok-4-6",
+      "glm-5-2", "glm-5-2-1m", "glm-5-3-flash", "glm-5-4", "gpt-6-2-astra", "gpt-6-2-sol", "gpt-6-sol", "grok-4-6",
       "kimi-k2-6", "kimi-k2-7", "nemotron-3-ultra", "swe-1-6", "swe-1-7", "swe-2-1-lightning", "swe-2-flash",
     ],
   };
-  expect(Object.values(models).flat()).toHaveLength(19);
+  expect(Object.values(models).flat()).toHaveLength(20);
   for (const [provider, ids] of Object.entries(models)) {
     const dir = join(ROOT, "data/published/site/data/entries", provider);
     const resolved = new Map(readdirSync(dir).flatMap((file) =>

@@ -21,7 +21,8 @@ evidence:
     date: "2026-11-12"
     note: Cache evaluations taken through a Devin subscription.
 # Models Devin's own list names (listed.json) that were not evaluated, each with Devin's own price from its models page
-# (docs.devin.ai/desktop/models, re-read 2026-11-29). The rule: README.md, and `entryBasis` in src/core/resolve.ts.
+# (docs.devin.ai/desktop/models, re-read 2026-11-29; glm-5-4 read 2026-12-29).
+# The rule: README.md, and `entryBasis` in src/core/resolve.ts.
 # The page's price table is rendered by a script from data in the page: the rows quoted are its Self-serve tab
 # (tier TEAMS_TIER_PRO), with the Enterprise (ACUs) tab (TEAMS_TIER_DEVIN_ENTERPRISE) where it differs. A cache price
 # the table shows as "—" (0) is not a price and is not written. Long-context rates are rules on the size of the
@@ -32,8 +33,9 @@ evidence:
 # Not here, and why: the Claude Opus and Sonnet versions before 5.5, Claude Fable before 5.2 and GPT before 6 that
 # the page prices (claude-5-fable, claude-fable-5-1, claude-opus-4-6, -4-6-1m, -4-7, -4-8, claude-opus-5,
 # claude-sonnet-4-6, -4-6-1m, claude-sonnet-5, gpt-5-4, gpt-5-4-mini, gpt-5-5, gpt-5-6-luna, -sol, -terra) are left
-# out at every provider by data/authored/catalog-rules.yaml. gemini-4-carbon, gemini-4-hydrogen,
-# nemotron-3-5-lightning, swe-2-lightning and swe-2-flash-lightning have no price on the page.
+# out at every provider by data/authored/catalog-rules.yaml. claude-opus-5-6, claude-sonnet-5-6, gpt-6-3-astra,
+# gemini-4-carbon, gemini-4-hydrogen, gemini-helium, deepseek-v4-1-flash-1214, ergo-1-0, nemotron-3-5-lightning,
+# swe-2-lightning, swe-2-flash-lightning and swe-2-1-priority have no price on the page (read 2026-12-29).
 # swe-2-1-lightning is "SWE-2.1 Ultrafast": the page's text names only Ultrafast, but the data of its price table maps
 # model_uid swe-2-1-lightning to the label "SWE-2.1 Ultrafast", which the owner took as Devin saying so (2026-11-29).
 models:
@@ -201,8 +203,11 @@ models:
         date: "2026-11-29"
         note: "Devin prices \"Gemini 3.8 Flash High\", \"Gemini 3.8 Flash Low\", \"Gemini 3.8 Flash Medium\" on its models page (Self-serve tab)."
   - id: glm-5-2
-    # Reference model: zhipuai/glm-5.2.
+    # Reference model: zhipuai/glm-5.2. Its description without "and million-token context work": Devin's list gives this
+    # id a window of 200,000 tokens (glm-5-2-1m has the longer one).
     inherits: zhipuai/glm-5.2
+    fields:
+      description: Open flagship GLM for long-horizon coding agents
     pricing:
       coverage: partial
       billing: per_use
@@ -282,6 +287,35 @@ models:
         url: https://docs.devin.ai/desktop/models
         date: "2026-11-29"
         note: "Devin prices \"GLM-5.3 Flash High\", \"GLM-5.3 Flash Low\", \"GLM-5.3 Flash Max\" on its models page (Self-serve tab)."
+  - id: glm-5-4
+    # Reference model: zhipuai/glm-5.4. Its description without "Multimodal": Devin's list gives this id text input only.
+    inherits: zhipuai/glm-5.4
+    fields:
+      description: GLM flagship model for coding, agents, and complex project delivery
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 1.4, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.26, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 4.4, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-12-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GLM-5.4 High\": $1.40 | $0.26 | — | $4.40; \"GLM-5.4 Low\": $1.40 | $0.26 | — | $4.40; \"GLM-5.4 Max\": $1.40 | $0.26 | — | $4.40. The Enterprise (ACUs) tab lists the same rates."
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-12-28"
+        note: Devin's own model list, read through a Devin login, names glm-5-4.
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-12-29"
+        note: "Devin prices \"GLM-5.4 High\", \"GLM-5.4 Low\", \"GLM-5.4 Max\" on its models page (Self-serve tab)."
   - id: gpt-6-2-astra
     # Reference model: openai/gpt-6.2-astra.
     inherits: openai/gpt-6.2-astra

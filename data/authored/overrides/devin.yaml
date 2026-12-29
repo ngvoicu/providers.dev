@@ -720,6 +720,15 @@ rules:
         url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
         date: "2026-11-29"
         note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id glm-5-3-flash, context_window 1000000, max_output 131072.'
+  - models: [glm-5-4]
+    set:
+      limit: { context: 1048576, output: 128000 }
+    reason: Devin's own model list gives glm-5-4 a context window of 1,048,576 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-12-28"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-12-28: id glm-5-4, context_window 1048576, max_output 128000.'
   - models: [gpt-6-1-sol]
     set:
       limit: { context: 1000000, output: 128000 }
@@ -900,6 +909,21 @@ rules:
         url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
         date: "2026-11-29"
         note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id swe-2-flash, context_window 262144, max_output 131072.'
+  # ---- What an entry takes from the lab's API entry and Devin does not offer.
+  - models: [deepseek-v4-pro]
+    set: { description: DeepSeek V4 Pro snapshot with million-token context }
+    reason: >-
+      The description of DeepSeek's API entry also names "support for thinking and non-thinking modes"; Devin offers
+      DeepSeek V4 Pro at the reasoning efforts high and max only.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-12-28"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-12-28: id deepseek-v4-pro, context_window 1048576, reasoning levels high and max.'
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-12-29"
+        note: 'Price table data, Self-serve and Enterprise (ACUs) tabs: "DeepSeek V4 Pro High" and "DeepSeek V4 Pro Max", and no other DeepSeek V4 Pro row.'
   # ---- Why the long cache lifetime is blank on Devin: Devin documents none. Its models page prices cache reads and
   # writes and says nothing of how long a cached prompt lasts or how a request asks for a longer one.
   - models:
@@ -917,6 +941,7 @@ rules:
       - glm-5-2-1m
       - glm-5-3
       - glm-5-3-flash
+      - glm-5-4
       - gpt-6-1-sol
       - gpt-6-1-terra
       - gpt-6-2-astra
@@ -945,7 +970,7 @@ rules:
     evidence: &devinNoLifetime
       - kind: documented
         url: https://docs.devin.ai/desktop/models
-        date: "2026-11-30"
+        date: "2026-12-29"
         note: The models page, read on this day, prices cache reads and cache writes per model and says nothing of a cache lifetime or of a field that sets one.
   - models:
       - claude-haiku-5-5
@@ -965,6 +990,7 @@ rules:
       - glm-5-2
       - glm-5-2-1m
       - glm-5-3-flash
+      - glm-5-4
       - gpt-6-2-astra
       - gpt-6-2-sol
       - gpt-6-sol
@@ -982,9 +1008,9 @@ rules:
     evidence:
       - kind: measured
         url: https://github.com/ngvoicu/groundtruth/blob/main/observed.json
-        date: "2026-11-30"
-        note: The measurements file of 2026-11-30 has no cache evaluation of these entries on Devin.
+        date: "2026-12-29"
+        note: The measurements file, read on this day, has no cache evaluation of these entries on Devin.
       - kind: documented
         url: https://docs.devin.ai/desktop/models
-        date: "2026-11-30"
+        date: "2026-12-29"
         note: The models page, read on this day, says nothing of a cache lifetime.

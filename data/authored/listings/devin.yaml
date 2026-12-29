@@ -88,6 +88,22 @@ rules:
         url: https://platform.claude.com/docs/en/models/fable-5-2/overview
         date: "2026-11-25"
         note: '"Latest. Released November 9, 2026." Model ID: claude-fable-5-2.'
+  - models: [claude-opus-5-6]
+    set: { released: "2026-12-21" }
+    reason: Anthropic's page for Claude Opus 5.6 gives its release date.
+    evidence:
+      - kind: documented
+        url: https://platform.claude.com/docs/en/models/opus-5-6/overview
+        date: "2026-12-29"
+        note: '"Latest. Released December 21, 2026." Model ID: claude-opus-5-6.'
+  - models: [claude-sonnet-5-6]
+    set: { released: "2026-12-21" }
+    reason: Anthropic's page for Claude Sonnet 5.6 gives its release date.
+    evidence:
+      - kind: documented
+        url: https://platform.claude.com/docs/en/models/sonnet-5-6/overview
+        date: "2026-12-29"
+        note: '"Latest. Released December 21, 2026." Model ID: claude-sonnet-5-6.'
 
   # ---- OpenAI: the API changelog, developers.openai.com/api/docs/changelog.
   - models: [gpt-5-4]
@@ -153,6 +169,14 @@ rules:
         url: https://developers.openai.com/api/docs/changelog
         date: "2026-11-25"
         note: 'Under "Nov 17" (2026): "Use GPT-6.2 Astra for demanding reasoning and coding tasks, or GPT-6.2 Sol for everyday coding and agent workflows."'
+  - models: [gpt-6-3-astra]
+    set: { released: "2026-12-11" }
+    reason: OpenAI's API changelog gives the day GPT-6.3 Astra was released.
+    evidence:
+      - kind: documented
+        url: https://developers.openai.com/api/docs/changelog
+        date: "2026-12-29"
+        note: 'Under "Dec 11" (2026): "GPT-6.3 Astra is available in the Responses API and Chat Completions for complex coding, visual design, and research."'
 
   # ---- Google: the Gemini API release notes, ai.google.dev/gemini-api/docs/changelog.
   - models: [gemini-3-5-flash]
@@ -203,6 +227,38 @@ rules:
         url: https://ai.google.dev/gemini-api/docs/changelog
         date: "2026-11-25"
         note: 'Under "November 12, 2026": "Gemini 4 Hydrogen (gemini-4-hydrogen) generally available (GA): Released Gemini 4 Hydrogen".'
+  - models: [gemini-helium]
+    set: { released: "2026-12-18" }
+    reason: Google's Gemini API release notes give the day Gemini Helium was released (generally available).
+    evidence:
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/changelog
+        date: "2026-12-29"
+        note: 'Under "December 18, 2026": "Gemini Helium (gemini-helium) generally available (GA): Released Gemini Helium".'
+
+  # ---- DeepSeek: the API change log, api-docs.deepseek.com/updates.
+  - models: [deepseek-v4-1-flash-1214]
+    set: { released: "2026-12-14" }
+    reason: DeepSeek's API change log and announcement give the day DeepSeek-V4.1-Flash-1214 was released.
+    evidence:
+      - kind: documented
+        url: https://api-docs.deepseek.com/updates/
+        date: "2026-12-29"
+        note: 'Under "Date: 2026-12-14": "DeepSeek V4.1 Flash ... has been updated to the latest version DeepSeek-V4.1-Flash-1214. The new model is now live across Web, App & API."'
+      - kind: documented
+        url: https://api-docs.deepseek.com/news/news261214/
+        date: "2026-12-29"
+        note: 'Listed as "DeepSeek-V4.1-Flash-1214 Release 2026/12/14": "DeepSeek-V4.1-Flash-1214 is here! ... Now live across Web, App & API".'
+
+  # ---- Amazon: the Amazon Bedrock user guide, docs.aws.amazon.com/bedrock/latest/userguide.
+  - models: [ergo-1-0]
+    set: { released: "2026-12-01" }
+    reason: Devin lists ergo-1-0 as "Ergo 1.0"; the model card of Amazon Ergo 1.0 in Amazon's Bedrock user guide gives its launch date.
+    evidence:
+      - kind: documented
+        url: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html
+        date: "2026-12-29"
+        note: 'Amazon Ergo-1.0: "Model launch date: December 1, 2026", "Context window: 1M tokens", "Max output tokens: 128K tokens (131,072)".'
 
   # ---- xAI (SpaceXSI): the API release notes, docs.x.ai/developers/release-notes.
   - models: [grok-4-6]
@@ -270,6 +326,20 @@ rules:
         url: https://z.ai/blog/glm-5.3-flash
         date: "2026-11-25"
         note: 'Dated 2026-08-26: "We introduce GLM-5.3-Flash, the first natively multimodal model in the GLM-5 series."'
+  - models: [glm-5-4]
+    set: { released: "2026-11-23" }
+    reason: >-
+      Zhipu's release notes and Z.ai's announcement give the day GLM-5.4 was released; the release notes give
+      December 2, 2026 for its model API. The release date is the first.
+    evidence:
+      - kind: documented
+        url: https://docs.bigmodel.cn/cn/update/new-releases
+        date: "2026-12-29"
+        note: 'Under "2026-11-23": "GLM-5.4 新一代旗舰模型上线" (GLM-5.4, the new-generation flagship model, is online). Under "2026-12-02": "GLM-5.4 模型 API 上线" (the GLM-5.4 model API is online).'
+      - kind: documented
+        url: https://z.ai/blog/glm-5.4
+        date: "2026-12-29"
+        note: 'Dated 2026-11-23: "GLM-5.4: Toward Generalized Coding with Our First Loop Transformer".'
 
   # ---- NVIDIA.
   - models: [nemotron-3-ultra]
@@ -548,6 +618,15 @@ rules:
         url: https://docs.devin.ai/desktop/models
         date: "2026-12-09"
         note: 'Price table data, Self-serve and Enterprise (ACUs) tabs: model_uid glm-5-3-flash-low "GLM-5.3 Flash Low"; glm-5-3-flash-high "GLM-5.3 Flash High"; glm-5-3-flash-max "GLM-5.3 Flash Max".'
+  - models: [glm-5-4]
+    set:
+      variants: [glm-5-4-low, glm-5-4-high, glm-5-4-max]
+    reason: 'Devin''s models page lists one standard-rate id per reasoning effort for GLM-5.4 at equal token rates on both tabs.'
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-12-29"
+        note: 'Price table data, Self-serve and Enterprise (ACUs) tabs: model_uid glm-5-4-low "GLM-5.4 Low"; glm-5-4-high "GLM-5.4 High"; glm-5-4-max "GLM-5.4 Max".'
   - models: [gpt-5-4]
     set:
       variants: [gpt-5-4-none, gpt-5-4-low, gpt-5-4-medium, gpt-5-4-high, gpt-5-4-xhigh]

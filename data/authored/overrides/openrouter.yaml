@@ -404,7 +404,7 @@ rules:
           google/gemini-3.5-flash-lite; 0.041667 for google/gemini-3.6-flash, google/gemini-3.7-flash and
           google/gemini-3.8-flash, and the same 0.041667 for the ":batch" version of these three. Each is five minutes
           of storage, below the model's own input price ("prompt").
-  - models: [google/gemini-3.1-flash-lite, google/gemini-3.1-flash-lite-preview]
+  - models: [google/gemini-3.1-flash-lite]
     set: { cost: { text: { input: { cache: { write: 0.333333 } } } } }
     reason: *orGeminiWrite
     evidence: *orGeminiWriteSource

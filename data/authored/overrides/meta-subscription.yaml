@@ -56,3 +56,56 @@ rules:
         url: https://github.com/ngvoicu/groundtruth/blob/main/results/limits-2026-11-08/limits.jsonl
         date: "2026-11-08"
         note: 'The limit evaluation of muse-wonder-1.0 on the Muse Code login: "one window shared by input and output; no separate output cap was found", with 1,000,000 output tokens accepted.'
+  # ---- Muse Ember 1.1 and Muse Spark 1.2: not evaluated on the login. Their limits are the ones Meta's model pages
+  # state; the maximum output of Muse Spark and both cache lifetimes are blank, and this says why.
+  - models: [muse-ember-1.1]
+    set:
+      limit: { context: 1048576, output: 524288 }
+    reason: >-
+      Meta's model page states a context window of 1,048,576 tokens and a maximum output of 524,288 tokens for every Muse
+      Ember version, and Muse Code serves Muse Ember 1.1 on every plan; Meta says Muse Code and the Model API are two
+      ways to use the same model.
+    evidence:
+      - kind: documented
+        url: https://dev.meta.ai/docs/muse-ember#at-a-glance
+        date: "2026-12-29"
+        note: '"At a glance": "Standard mode model IDs | muse-ember-1.1, muse-ember-1.0", "Context window | 1,048,576 tokens", "Max output | 524,288 tokens". Versions: "Both share the specs in At a glance".'
+      - &sameModel
+        kind: documented
+        url: https://dev.meta.ai/docs/muse-code
+        date: "2026-12-29"
+        note: '"Muse Code and the Model API are two ways to use the same model."'
+  - models: [muse-spark-1.2]
+    set:
+      limit: { context: 1048576 }
+    unknown:
+      max_output: { kind: not_published, text: "Meta states no maximum output for Muse Spark, only its 1,048,576-token context window. Not tested on Muse Code yet." }
+    reason: >-
+      Meta's model page states a context window of 1,048,576 tokens and no maximum output for every Muse Spark version,
+      and Muse Code serves Muse Spark 1.2 on every plan; Meta says Muse Code and the Model API are two ways to use the
+      same model.
+    evidence:
+      - kind: documented
+        url: https://dev.meta.ai/docs/muse-spark#versions
+        date: "2026-12-29"
+        note: '"All take text, image, video, audio, and PDF input, return text, and have a 1,048,576-token context window." No maximum output is stated on the page or on the models overview (https://dev.meta.ai/docs/models).'
+      - *sameModel
+  - models: [muse-ember-1.1, muse-spark-1.2]
+    unknown:
+      cache_short: { kind: not_evaluated, text: "Not measured on Muse Code yet. Meta states no duration for its default in-memory cache." }
+      cache_long: { kind: not_evaluated, text: 'Not measured on Muse Code yet. Meta''s "24h" retention is a ceiling, not a guaranteed lifetime.' }
+    reason: >-
+      The measurements file has no cache evaluation of Muse Ember 1.1 or Muse Spark 1.2 on a Muse Code subscription, and
+      Meta guarantees no lifetime for its default cache or for "24h" retention.
+    evidence:
+      - kind: measured
+        url: https://github.com/ngvoicu/groundtruth/blob/main/observed.json
+        date: "2026-12-29"
+        note: The measurements file, read on this day, has no cache evaluation of muse-ember-1.1 or muse-spark-1.2 on a Muse Code subscription.
+      - kind: documented
+        url: https://dev.meta.ai/docs/prompt-caching
+        date: "2026-12-29"
+        note: >-
+          "By default a cached prefix lives in memory and is evicted under pressure or after inactivity." "24h": "Request
+          extended retention, keeping the cached prefix active for longer, up to 24 hours." "prompt_cache_retention is a
+          hint, not a guarantee."

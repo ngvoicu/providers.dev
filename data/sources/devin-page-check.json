@@ -1,10 +1,10 @@
 {
  "schema": 1,
- "status": "differs",
- "checked_at": "2026-12-25",
+ "status": "matches",
+ "checked_at": "2026-12-29",
  "source_url": "https://docs.devin.ai/desktop/models",
  "as_of": "2026-11-09",
- "checked": 38,
+ "checked": 39,
  "matched_ids": [
   "claude-fable-5-2",
   "claude-haiku-5-5",
@@ -23,6 +23,7 @@
   "glm-5-2-1m",
   "glm-5-3",
   "glm-5-3-flash",
+  "glm-5-4",
   "gpt-6-1-sol",
   "gpt-6-1-terra",
   "gpt-6-2-astra",
@@ -162,6 +163,13 @@
    "input": 0.15,
    "output": 0.5,
    "cache_read": 0.029,
+   "cache_write": null,
+   "long_context": null
+  },
+  "glm-5-4": {
+   "input": 1.4,
+   "output": 4.4,
+   "cache_read": 0.26,
    "cache_write": null,
    "long_context": null
   },
@@ -367,10 +375,5 @@
    "long_context": null
   }
  },
- "differences": [
-  {
-   "entry_id": null,
-   "message": "new on the page: GLM-5.4 (glm-5-4): input $1.40, cache read $0.26, cache write no price, output $4.40"
-  }
- ]
+ "differences": []
 }
