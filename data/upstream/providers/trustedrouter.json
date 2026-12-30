@@ -6251,69 +6251,6 @@
    "last_updated": "2026-10-12",
    "recommended_api": "chat-completions"
   },
-  "minimax/minimax-m2": {
-   "id": "minimax/minimax-m2",
-   "name": "MiniMax M2",
-   "description": "MiniMax model for chat, coding, office work, and agentic tasks",
-   "type": "chat",
-   "family": "minimax-m",
-   "canonical_id": "minimax/MiniMax-M2",
-   "release_date": "2025-10-27",
-   "limit": {
-    "context": 1000000,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.292763
-     },
-     "output": {
-      "price": 1.17105
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.trustedrouter.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-10-27",
-   "recommended_api": "chat-completions"
-  },
   "minimax/minimax-m2.5": {
    "id": "minimax/minimax-m2.5",
    "name": "MiniMax M2.5",
@@ -14602,7 +14539,7 @@
       }
      },
      "output": {
-      "price": 1.00225
+      "price": 0.914334
      }
     }
    },

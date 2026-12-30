@@ -8192,6 +8192,76 @@
    "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
   },
+  "salesforce-sovereign-intelligence/SOV-Omni-1-Mini": {
+   "id": "salesforce-sovereign-intelligence/SOV-Omni-1-Mini",
+   "name": "SOV-Omni-1-Mini",
+   "description": "Salesforce's open-weight 31.4B audio-native language model for English voice agents, pairing a Whisper large-v3-turbo audio encoder with Gemma 4 31B for direct speech input and text or tool-call output",
+   "type": "chat",
+   "family": "sov-omni-mini",
+   "canonical_id": "salesforce/sov-omni-1-mini",
+   "release_date": "2026-12-03",
+   "limit": {
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "default": {
+      "type": "toggle",
+      "value": false
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.2
+     },
+     "output": {
+      "price": 0.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepinfra",
+      "opencodeai": "@opencode/ai/providers/deepinfra"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-03",
+   "recommended_api": "chat-completions"
+  },
   "sentence-transformers/all-MiniLM-L12-v2": {
    "id": "sentence-transformers/all-MiniLM-L12-v2",
    "name": "all-MiniLM-L12-v2",

@@ -3087,7 +3087,7 @@
    "release_date": "2026-11-23",
    "limit": {
     "context": 262144,
-    "output": 0
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -3100,10 +3100,15 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
     }
    },
    "cost": {
@@ -3133,6 +3138,15 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
      }
     }
    },

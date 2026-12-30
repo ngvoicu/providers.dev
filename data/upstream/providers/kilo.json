@@ -3494,8 +3494,8 @@
    "canonical_id": "deepseek/deepseek-chat",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 163840,
-    "output": 16384
+    "context": 128000,
+    "output": 16000
    },
    "capabilities": {
     "temperature": true,
@@ -4400,7 +4400,7 @@
    "release_date": "2026-04-24",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -8451,7 +8451,7 @@
      "input": {
       "price": 0.14,
       "cache": {
-       "read": 0.042
+       "read": 0.031
       }
      },
      "output": {
@@ -14499,8 +14499,7 @@
      "input": {
       "price": 0.3,
       "cache": {
-       "read": 0.006,
-       "write": 0.3
+       "read": 0.006
       }
      },
      "output": {
@@ -23908,7 +23907,7 @@
    "canonical_id": "alibaba/qwen3-32b",
    "release_date": "2025-04-28",
    "limit": {
-    "context": 40960,
+    "context": 128000,
     "output": 16384
    },
    "capabilities": {

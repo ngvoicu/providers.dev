@@ -29800,7 +29800,7 @@
    "release_date": "2026-12-22",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 943718
    },
    "capabilities": {
     "cache": {
@@ -29831,8 +29831,7 @@
      "input": {
       "price": 0.3,
       "cache": {
-       "read": 0.006,
-       "write": 0.3
+       "read": 0.006
       }
      },
      "output": {

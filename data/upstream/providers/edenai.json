@@ -12585,10 +12585,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.64062
+      "price": 0.63972
      },
      "output": {
-      "price": 3.203099
+      "price": 3.198601
      }
     }
    },
@@ -12836,13 +12836,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.306231,
+      "price": 2.302993,
       "cache": {
-       "read": 0.256248
+       "read": 0.255888
       }
      },
      "output": {
-      "price": 11.531156
+      "price": 11.514964
      }
     }
    },
@@ -13063,6 +13063,95 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-23",
+   "recommended_api": "chat-completions"
+  },
+  "kimi-k3.2-flash": {
+   "id": "kimi-k3.2-flash",
+   "name": "Kimi K3.2 Flash",
+   "description": "Smaller, faster multimodal Kimi model with a 1M-token context window and always-on reasoning for everyday coding, research, and agentic tasks",
+   "type": "chat",
+   "family": "kimi-flash",
+   "canonical_id": "moonshotai/kimi-k3.2-flash",
+   "release_date": "2026-12-22",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.006
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.edenai.run/v3",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-22",
    "recommended_api": "chat-completions"
   },
   "llama-3.1-70b-instruct": {
@@ -13939,13 +14028,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.135,
       "cache": {
-       "read": 0.0075
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.54
      }
     }
    },
@@ -17235,10 +17324,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.160155
+      "price": 0.15993
      },
      "output": {
-      "price": 0.85416
+      "price": 0.85296
      }
     }
    },

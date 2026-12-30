@@ -11410,7 +11410,10 @@
       "system_updates": true,
       "tools": {
        "choice": [
-        "auto"
+        "auto",
+        "none",
+        "required",
+        "tool"
        ],
        "updates": [],
        "async": false
@@ -11426,7 +11429,10 @@
      "capabilities": {
       "tools": {
        "choice": [
-        "auto"
+        "auto",
+        "none",
+        "required",
+        "tool"
        ],
        "updates": [],
        "async": false
@@ -15784,6 +15790,183 @@
    "open_weights": false,
    "last_updated": "2026-10-28",
    "recommended_api": "chat-completions"
+  },
+  "pixverse/v6": {
+   "id": "pixverse/v6",
+   "name": "PixVerse V6",
+   "description": "Video generation model for text-to-video, image-to-video, reference-to-video, and video extension up to 15 seconds at 1080p, with multi-shot and optional native audio.",
+   "type": "video",
+   "family": "pixverse",
+   "canonical_id": "pixverse/pixverse-v6",
+   "release_date": "2026-03-30",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.06,
+      "overrides": [
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "540p"
+           }
+          },
+          {
+           "generate_audio": {
+            "equals": true
+           }
+          }
+         ]
+        },
+        "price": 0.045
+       },
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "360p"
+           }
+          },
+          {
+           "generate_audio": {
+            "equals": true
+           }
+          }
+         ]
+        },
+        "price": 0.035
+       },
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "1080p"
+           }
+          },
+          {
+           "generate_audio": {
+            "equals": true
+           }
+          }
+         ]
+        },
+        "price": 0.115
+       },
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "720p"
+           }
+          },
+          {
+           "generate_audio": {
+            "equals": false
+           }
+          }
+         ]
+        },
+        "price": 0.045
+       },
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "1080p"
+           }
+          },
+          {
+           "generate_audio": {
+            "equals": false
+           }
+          }
+         ]
+        },
+        "price": 0.09
+       },
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "540p"
+           }
+          },
+          {
+           "generate_audio": {
+            "equals": false
+           }
+          }
+         ]
+        },
+        "price": 0.035
+       },
+       {
+        "when": {
+         "all": [
+          {
+           "resolution": {
+            "equals": "360p"
+           }
+          },
+          {
+           "generate_audio": {
+            "equals": false
+           }
+          }
+         ]
+        },
+        "price": 0.025
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-03-30",
+   "recommended_api": "workers-ai-run"
   },
   "pruna/p-image-edit": {
    "id": "pruna/p-image-edit",

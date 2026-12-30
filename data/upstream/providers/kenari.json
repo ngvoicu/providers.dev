@@ -1021,14 +1021,14 @@
    "last_updated": "2026-07-31",
    "recommended_api": "chat-completions"
   },
-  "deepseek-v4-pro": {
-   "id": "deepseek-v4-pro",
-   "name": "DeepSeek V4 Pro",
-   "description": "Open MoE flagship with million-token context for coding and long agent runs",
+  "deepseek-v4-pro-0813": {
+   "id": "deepseek-v4-pro-0813",
+   "name": "DeepSeek V4 Pro 0813",
+   "description": "DeepSeek V4 Pro snapshot with million-token context and support for thinking and non-thinking modes",
    "type": "chat",
    "family": "deepseek-pro",
-   "canonical_id": "deepseek/deepseek-v4-pro",
-   "release_date": "2026-04-24",
+   "canonical_id": "deepseek/deepseek-v4-pro-0813",
+   "release_date": "2026-08-13",
    "limit": {
     "context": 1000000,
     "output": 384000
@@ -1046,6 +1046,7 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "high",
       "max"
@@ -1090,8 +1091,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-05",
-   "last_updated": "2026-04-24",
+   "last_updated": "2026-08-22",
    "recommended_api": "chat-completions"
   },
   "eleven-flash-v2": {
@@ -6776,6 +6776,64 @@
    "knowledge": "2025-09",
    "last_updated": "2026-06-04",
    "recommended_api": "chat-completions"
+  },
+  "pixverse-v6": {
+   "id": "pixverse-v6",
+   "name": "PixVerse V6",
+   "description": "Video generation model for text-to-video, image-to-video, reference-to-video, and video extension up to 15 seconds at 1080p, with multi-shot and optional native audio.",
+   "type": "video",
+   "family": "pixverse",
+   "canonical_id": "pixverse/pixverse-v6",
+   "release_date": "2026-03-30",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.08333333
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "video/mp4",
+     "video/quicktime",
+     "video/webm"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://kenari.id/v1",
+     "path": "/videos/generations",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-03-30",
+   "recommended_api": "videos"
   },
   "qwen-image": {
    "id": "qwen-image",
