@@ -23,6 +23,7 @@ import { pathToFileURL } from "node:url";
 import { KEEPER_LIMITS } from "../../../src/core/v3/cache-management.ts";
 import type { CacheActionsJSON, CacheManagementJSON, SummaryJSON } from "../../../src/core/v3/contract.ts";
 import type { V3Answers } from "./answers.ts";
+import { clientFile } from "./client-files.ts";
 import { isObj } from "./gateway-protocol.ts";
 import { SetupError } from "./pi-columns.ts";
 
@@ -98,9 +99,9 @@ const versionOf = (dir: string): string => (JSON.parse(readFileSync(join(dir, "p
 /** pi-cache-keeper with what the rules need besides its functions: its own limits, the formats it sends, and its Pi. */
 async function keeperOf(client: Client, dir: string, at: string): Promise<Keeper> {
   const [config, state, dispatch, defaults] = await Promise.all([
-    load(dir, "src", "config.ts"),
-    load(dir, "src", "state-types.ts"),
-    load(dir, "src", "dispatch.ts"),
+    load(clientFile(dir, "src/config.ts")),
+    load(clientFile(dir, "src/state-types.ts")),
+    load(clientFile(dir, "src/dispatch.ts")),
     load(dir, "node_modules", "@earendil-works", "pi-coding-agent", "dist", "core", "defaults.js"),
   ]);
   const room = 1_000_000;

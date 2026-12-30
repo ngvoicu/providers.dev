@@ -35,6 +35,7 @@ import {
   type V3Answers,
 } from "./lib/clients-check/answers.ts";
 import { managementReport, type ClientManagement } from "./lib/clients-check/cache-management.ts";
+import { clientFile } from "./lib/clients-check/client-files.ts";
 import { CLIENT_MODULES, type Job, type JobResult } from "./lib/clients-check/client-runner.ts";
 import { COLUMNS, FAILING, NO_EXPECTED, NOT_LISTED, type Column } from "./lib/clients-check/compare.ts";
 import { SCRATCH_ACCOUNTS, scratchAccountsWithTogetherAlias, TOGETHER_ALIAS_BASE_URL, TOGETHER_PRIMARY_BASE_URL } from "./lib/clients-check/gateway-fixtures.ts";
@@ -146,7 +147,7 @@ async function main(): Promise<number> {
       if (!existsSync(join(dir, "node_modules"))) {
         throw new Error(`${option} ${dir}: no checkout with dependencies installed (npm ci); pass --header-only to check v3 metadata, examples.json checksums, and adds: null`);
       }
-      const absent = Object.keys(modules).filter((file) => !existsSync(join(dir, file)));
+      const absent = Object.keys(modules).filter((file) => !existsSync(clientFile(dir, file)));
       if (absent.length > 0) {
         throw new Error(`${option} ${dir}: no ${absent.join(", ")}, which the check reads the client through; pass --header-only to verify v3 metadata, examples.json checksums, and gateway adds: null without the clients`);
       }

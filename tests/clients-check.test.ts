@@ -1078,11 +1078,11 @@ describe("the clients' job folder: the run's own, removed however the run ends, 
   // test's own, and TMPDIR also holds another job's folder of the same prefix and a file of its own.
   type Mode = "failed" | "malformed" | "incomplete" | "read";
   const columns = pathToFileURL(join(ROOT, "scripts", "lib", "clients-check", "pi-columns.ts")).href;
-  const run = (mode: Mode) => {
+  const run = (mode: Mode, place = (file: string) => file) => {
     const base = tempDataDir();
     for (const [checkout, modules] of [["pi-provimux", CLIENT_MODULES.pi_provimux], ["pi-cache-keeper", CLIENT_MODULES.pi_cache_keeper]] as const) {
       mkdirSync(join(base, checkout, "node_modules"), { recursive: true });
-      for (const file of Object.keys(modules)) {
+      for (const file of Object.keys(modules).map(place)) {
         mkdirSync(dirname(join(base, checkout, file)), { recursive: true });
         writeFileSync(join(base, checkout, file), "export {};\n");
       }
@@ -1141,6 +1141,11 @@ describe("the clients' job folder: the run's own, removed however the run ends, 
     const done = run("failed");
     expect([done.status, done.stderr]).toEqual([2, expect.stringContaining("check:clients: the clients' process failed (9)\n")]);
     onlyTheJobRemoved(done);
+  });
+
+  it("a pi-cache-keeper with its modules at the root, as released: taken as a checkout like main's", { timeout: 120_000 }, () => {
+    const done = run("failed", (file) => file.replace("src/", ""));
+    expect([done.status, done.stderr]).toEqual([2, expect.stringContaining("check:clients: the clients' process failed (9)\n")]);
   });
 
   it("a result that is not JSON: exit 2 with the parse error, and its folder removed", { timeout: 120_000 }, () => {

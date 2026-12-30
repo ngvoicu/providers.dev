@@ -12,7 +12,7 @@ import { evaluateReading } from "./readings.ts";
 import { expandCache, match, select } from "./select.ts";
 
 /** The releases the rules below are read from. */
-export const PI_CACHE_KEEPER_RELEASES = { pi: "1.11.0", extension: "0.18.0", provimux: "8.1.39-pmx.1" } as const;
+export const PI_CACHE_KEEPER_RELEASES = { pi: "1.11.0", extension: "0.18.0", provimux: "8.1.40-pmx.1" } as const;
 
 /** The extension's own limits, at its default settings. */
 export const KEEPER_LIMITS = {

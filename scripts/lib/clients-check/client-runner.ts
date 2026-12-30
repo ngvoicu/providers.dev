@@ -20,6 +20,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import type TypeScript from "typescript";
 import { loadV3Answers, type V3Answers, type V3Snapshot } from "./answers.ts";
 import { clientManagement, MANAGEMENT_MODULES, type ClientManagement, type ManagementInput } from "./cache-management.ts";
+import { clientFile } from "./client-files.ts";
 import type { Cell } from "./compare.ts";
 import { appliesTo, caseKey, checkCells, SetupError, type CaseResult, type Cells, type PiCase } from "./pi-columns.ts";
 import { factsOf, GATEWAY_CLIENT, type PiRequest } from "./pi-expected.ts";
@@ -69,7 +70,7 @@ const nullableStrings = (value: unknown): value is string[] | null => value === 
 export async function importClient(dir: string, modules: Record<string, readonly string[]>): Promise<Exports> {
   const out: Exports = {};
   for (const [file, names] of Object.entries(modules)) {
-    const path = join(dir, file);
+    const path = clientFile(dir, file);
     let module: Record<string, unknown>;
     try {
       module = (await import(pathToFileURL(path).href)) as Record<string, unknown>;

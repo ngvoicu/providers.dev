@@ -4,10 +4,12 @@
 // are made from one committed example (data/examples/examples.json) with the prices, limits and lists each test needs.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { Examples, type ProviderReadingsJSON, type ReadingJSON } from "../src/core/v3/contract.ts";
 import type { V3Answers, V3Snapshot } from "../scripts/lib/clients-check/answers.ts";
+import { MANAGEMENT_MODULES } from "../scripts/lib/clients-check/cache-management.ts";
+import { clientFile } from "../scripts/lib/clients-check/client-files.ts";
 import { accountMarker, catalogOf, CLIENT_MODULES, importClient, keeperCells, piProvimuxCells } from "../scripts/lib/clients-check/client-runner.ts";
 import { emptyCounts, reportText, type PiHeader, type Report } from "../scripts/lib/clients-check/report.ts";
 import { GROUPS } from "../scripts/lib/clients-check/routes.ts";
@@ -483,6 +485,32 @@ describe("calling the clients", () => {
     writeFileSync(join(dir, "k", "src", "shown.ts"), "export const shownValuesRenamed = () => 1;\n");
     await expect(importClient(join(dir, "k"), CLIENT_MODULES.pi_cache_keeper)).rejects.toThrow(`${join(dir, "k", "src", "shown.ts")} exports no function shownValues`);
     await expect(importClient(join(dir, "none"), CLIENT_MODULES.pi_cache_keeper)).rejects.toThrow(/readings\/index\.ts cannot be imported/);
+  });
+
+  it("reads pi-cache-keeper with its modules in src/ as on main, or at the root as in its releases up to 0.18.0", async () => {
+    // Each function answers the file it is in.
+    const MODULES = [CLIENT_MODULES.pi_cache_keeper, MANAGEMENT_MODULES.pi_cache_keeper] as Record<string, readonly string[]>[];
+    const checkout = (name: string, places: (file: string) => string[]) => {
+      for (const file of new Set(MODULES.flatMap(Object.keys))) for (const place of places(file)) {
+        const functions = new Set(MODULES.flatMap((modules) => modules[file] ?? []));
+        mkdirSync(dirname(join(dir, name, place)), { recursive: true });
+        writeFileSync(join(dir, name, place), [...functions].map((one) => `export const ${one} = () => ${JSON.stringify(place)};\n`).join(""));
+      }
+      return join(dir, name);
+    };
+    const atRoot = (file: string) => file.replace("src/", "");
+    const main = checkout("main", (file) => [file]);
+    const released = checkout("released", (file) => [atRoot(file)]);
+    const both = checkout("both", (file) => [file, atRoot(file)]);
+    for (const modules of MODULES) {
+      const [inMain, inRelease, inBoth] = [await importClient(main, modules), await importClient(released, modules), await importClient(both, modules)];
+      for (const [file, names] of Object.entries(modules)) for (const name of names) {
+        expect([inMain[name]!(), inRelease[name]!(), inBoth[name]!()], name).toEqual([file, atRoot(file), file]);
+      }
+    }
+    // In neither place: named where main has it.
+    expect(clientFile(join(dir, "none"), "src/shown.ts")).toBe(join(dir, "none", "src", "shown.ts"));
+    expect(clientFile(released, "readings/index.ts")).toBe(join(released, "readings", "index.ts"));
   });
 
   const snapshot: V3Snapshot = { contract_version: 3, dataset_version: "0123456789abcdef", generated_at: AT };
