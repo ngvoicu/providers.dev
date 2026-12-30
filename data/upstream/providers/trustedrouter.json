@@ -2837,7 +2837,7 @@
       }
      },
      "output": {
-      "price": 0.2532
+      "price": 0.11183
      }
     }
    },
@@ -11833,7 +11833,7 @@
    "release_date": "2025-07-28",
    "limit": {
     "context": 262144,
-    "output": 16384
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,

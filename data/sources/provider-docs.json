@@ -871,23 +871,56 @@
    "pages": {
     "caching": {
      "url": "https://aistudio.google.com/docs/caching",
+     "read": "2026-12-12",
+     "checked": "2026-12-30",
+     "confirmed": "2026-12-27",
+     "status": "unreadable",
+     "outcome": "unreadable",
      "fetch_url": "https://aistudio.google.com/docs/caching.md",
      "final_url": "https://aistudio.google.com/docs/caching.md",
      "redirected": false,
-     "read": "2026-12-12",
-     "checked": "2026-12-27",
-     "confirmed": "2026-12-27",
-     "status": "confirmed",
-     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "8cbed79fa0a91b30ddc60b8d30f0be1661a29a6290326c5af6a56ccb51b0859a",
+     "content_sha256": "6430e8130cdb6390b45c7a6126f7def19ea0711b69661bcefb9257bd0dcfc5fa",
      "authored_sha256": "9177f1eb2c0d2f768b6aca2310df3a7438d04db9ac43a9519ce5ff3994897d67",
      "matched_facts": 3,
-     "total_facts": 3,
+     "total_facts": 11,
      "differences": [],
-     "unreadable": [],
+     "unreadable": [
+      {
+       "target": "gemini-4-carbon#price",
+       "reason": "missing or ambiguous gemini-4-carbon scheduled_cache_write.exclude_batch"
+      },
+      {
+       "target": "gemini-4-carbon#price",
+       "reason": "missing or ambiguous gemini-4-carbon scheduled_cache_write.input_factor"
+      },
+      {
+       "target": "gemini-4-neon#price",
+       "reason": "missing or ambiguous gemini-4-neon scheduled_cache_write.exclude_batch"
+      },
+      {
+       "target": "gemini-4-neon#price",
+       "reason": "missing or ambiguous gemini-4-neon scheduled_cache_write.input_factor"
+      },
+      {
+       "target": "gemini-4-hydrogen#price",
+       "reason": "missing or ambiguous gemini-4-hydrogen scheduled_cache_write.exclude_batch"
+      },
+      {
+       "target": "gemini-4-hydrogen#price",
+       "reason": "missing or ambiguous gemini-4-hydrogen scheduled_cache_write.input_factor"
+      },
+      {
+       "target": "gemini-helium#price",
+       "reason": "missing or ambiguous gemini-helium scheduled_cache_write.exclude_batch"
+      },
+      {
+       "target": "gemini-helium#price",
+       "reason": "missing or ambiguous gemini-helium scheduled_cache_write.input_factor"
+      }
+     ],
      "warnings": []
     },
     "gemini-4-carbon": {
@@ -1186,14 +1219,14 @@
     },
     "pricing": {
      "url": "https://aistudio.google.com/docs/pricing",
+     "fetch_url": "https://aistudio.google.com/docs/pricing.md",
+     "final_url": "https://aistudio.google.com/docs/pricing.md",
+     "redirected": false,
      "read": "2026-12-20",
      "checked": "2026-12-30",
      "confirmed": "2026-12-27",
      "status": "unreadable",
      "outcome": "unreadable",
-     "fetch_url": "https://aistudio.google.com/docs/pricing.md",
-     "final_url": "https://aistudio.google.com/docs/pricing.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",

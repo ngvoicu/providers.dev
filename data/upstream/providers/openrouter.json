@@ -19393,13 +19393,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.061,
+      "price": 0.087,
       "cache": {
-       "read": 0.031
+       "read": 0.044
       }
      },
      "output": {
-      "price": 0.103
+      "price": 0.146
      }
     }
    },
@@ -46277,7 +46277,7 @@
    "release_date": "2025-07-28",
    "limit": {
     "context": 262144,
-    "output": 16384
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -46296,10 +46296,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09
+      "price": 0.1,
+      "cache": {
+       "read": 0.05
+      }
      },
      "output": {
-      "price": 0.3
+      "price": 0.32
      }
     }
    },
@@ -51733,65 +51736,6 @@
    "open_weights": true,
    "last_updated": "2026-11-18",
    "recommended_api": "chat-completions"
-  },
-  "recraft/recraft-v2": {
-   "id": "recraft/recraft-v2",
-   "name": "Recraft V2",
-   "description": "Recraft V2 (20B) raster model for low-cost icons and minimal, textured illustrations",
-   "type": "image",
-   "family": "recraft",
-   "canonical_id": "recraft/recraft-v2",
-   "status": "deprecated",
-   "release_date": "2024-03-13",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "image": {
-     "output": {
-      "unit": "image",
-      "price": 0.022
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ],
-    "output": [
-     "image/webp",
-     "image/png"
-    ]
-   },
-   "api": {
-    "images": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter/images"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2024-03-13",
-   "recommended_api": "images"
   },
   "recraft/recraft-v3": {
    "id": "recraft/recraft-v3",
@@ -57647,7 +57591,7 @@
    "release_date": "2026-11-05",
    "limit": {
     "context": 1048576,
-    "output": 40960
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -57673,10 +57617,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.19
+      "price": 0.3,
+      "cache": {
+       "read": 0.03
+      }
      },
      "output": {
-      "price": 1.5
+      "price": 1
      }
     }
    },

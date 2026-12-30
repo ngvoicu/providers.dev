@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "checked_at": "2026-12-30T18:04:48.164Z",
+ "checked_at": "2026-12-30T22:17:14.365Z",
  "sets": {
   "anthropic-docs": {
-   "checked_at": "2026-12-30T18:04:48.164Z",
+   "checked_at": "2026-12-30T22:17:14.365Z",
    "pages": {
     "effort": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -148,7 +148,7 @@
    }
   },
   "claude-code-docs": {
-   "checked_at": "2026-12-30T18:04:48.164Z",
+   "checked_at": "2026-12-30T22:17:14.365Z",
    "pages": {
     "llm-gateway-protocol": {
      "url": "https://code.claude.com/docs/en/llm-gateway-protocol",
@@ -195,7 +195,7 @@
    }
   },
   "openai-docs": {
-   "checked_at": "2026-12-30T18:04:48.164Z",
+   "checked_at": "2026-12-30T22:17:14.365Z",
    "pages": {
     "chat-latest": {
      "url": "https://developers.openai.com/api/docs/models/chat-latest",
@@ -368,7 +368,7 @@
    }
   },
   "google-docs": {
-   "checked_at": "2026-12-30T18:04:48.164Z",
+   "checked_at": "2026-12-30T22:17:14.365Z",
    "pages": {
     "pricing": {
      "url": "https://aistudio.google.com/docs/pricing",
@@ -392,11 +392,11 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "8cbed79fa0a91b30ddc60b8d30f0be1661a29a6290326c5af6a56ccb51b0859a",
-     "status": "confirmed",
-     "outcome": "confirmed",
+     "content_sha256": "6430e8130cdb6390b45c7a6126f7def19ea0711b69661bcefb9257bd0dcfc5fa",
+     "status": "unreadable",
+     "outcome": "unreadable",
      "matched_facts": 3,
-     "total_facts": 3
+     "total_facts": 11
     },
     "thinking": {
      "url": "https://aistudio.google.com/docs/thinking",
@@ -611,7 +611,7 @@
    }
   },
   "alibaba-docs": {
-   "checked_at": "2026-12-30T18:04:48.164Z",
+   "checked_at": "2026-12-30T22:17:14.365Z",
    "pages": {
     "ali-max": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
@@ -756,7 +756,7 @@
    }
   },
   "meta-docs": {
-   "checked_at": "2026-12-30T18:04:48.164Z",
+   "checked_at": "2026-12-30T22:17:14.365Z",
    "pages": {
     "meta-ember": {
      "url": "https://dev.meta.ai/docs/muse-ember",
@@ -803,7 +803,7 @@
    }
   },
   "zai-docs": {
-   "checked_at": "2026-12-30T18:04:48.164Z",
+   "checked_at": "2026-12-30T22:17:14.365Z",
    "pages": {
     "zai-54": {
      "url": "https://docs.z.ai/guides/llm/glm-5.4",
@@ -892,7 +892,7 @@
    }
   },
   "zhipuai-docs": {
-   "checked_at": "2026-12-30T18:04:48.164Z",
+   "checked_at": "2026-12-30T22:17:14.365Z",
    "pages": {
     "zhipu-models": {
      "url": "https://docs.bigmodel.cn/cn/guide/start/model-overview",

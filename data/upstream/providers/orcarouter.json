@@ -2244,13 +2244,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.15,
       "cache": {
        "read": 0.003
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.6
      }
     },
     "multipliers": [

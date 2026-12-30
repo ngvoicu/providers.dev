@@ -319,6 +319,82 @@
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
+  "gemma-4-31b-flex": {
+   "id": "gemma-4-31b-flex",
+   "name": "Gemma 4 31B (flex)",
+   "description": "Largest Gemma 4 instruction model for open, self-hosted chat and reasoning",
+   "type": "chat",
+   "family": "gemma",
+   "canonical_id": "google/gemma-4-31b-it",
+   "release_date": "2026-04-02",
+   "limit": {
+    "context": 262128,
+    "output": 16384
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0936,
+      "cache": {
+       "read": 0.00936
+      }
+     },
+     "output": {
+      "price": 0.273
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.neuralwatt.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-01",
+   "last_updated": "2026-04-02",
+   "recommended_api": "chat-completions"
+  },
   "glm-5.3": {
    "id": "glm-5.3",
    "name": "GLM 5.3",
@@ -1258,14 +1334,14 @@
   "nw-small": {
    "id": "nw-small",
    "name": "Neuralwatt Small",
-   "description": "Dense 27B vision-language model for coding, agent tasks, and image and video understanding",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
    "type": "chat",
    "family": "qwen",
-   "canonical_id": "alibaba/qwen3.8-27b",
-   "release_date": "2026-08-14",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
    "limit": {
-    "context": 262128,
-    "output": 131072
+    "context": 1048560,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -1282,7 +1358,7 @@
      "effort": [
       "none",
       "low",
-      "medium",
+      "high",
       "xhigh"
      ],
      "budget": {}
@@ -1291,13 +1367,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.45,
+      "price": 0.06,
       "cache": {
-       "read": 0.25
+       "read": 0.003
       }
      },
      "output": {
-      "price": 3.2
+      "price": 0.36
      }
     }
    },
@@ -1331,20 +1407,20 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-08-14",
+   "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   },
   "nw-small-flex": {
    "id": "nw-small-flex",
    "name": "Neuralwatt Small (flex)",
-   "description": "Dense 27B vision-language model for coding, agent tasks, and image and video understanding",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
    "type": "chat",
    "family": "qwen",
-   "canonical_id": "alibaba/qwen3.8-27b",
-   "release_date": "2026-08-14",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
    "limit": {
-    "context": 262128,
-    "output": 131072
+    "context": 1048560,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -1361,7 +1437,7 @@
      "effort": [
       "none",
       "low",
-      "medium",
+      "high",
       "xhigh"
      ],
      "budget": {}
@@ -1370,13 +1446,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2925,
+      "price": 0.039,
       "cache": {
-       "read": 0.1625
+       "read": 0.00195
       }
      },
      "output": {
-      "price": 2.08
+      "price": 0.234
      }
     }
    },
@@ -1410,7 +1486,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-08-14",
+   "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   },
   "qwen-3.8-27b": {
@@ -1573,15 +1649,16 @@
   },
   "qwen3.6-35b": {
    "id": "qwen3.6-35b",
-   "name": "Qwen3.6 35B",
-   "description": "Open multimodal Qwen MoE for local agents that need vision, audio, and code",
+   "name": "Qwen3.6 35B (Qwen4 35B alias)",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
    "type": "chat",
    "family": "qwen",
-   "canonical_id": "alibaba/qwen3.6-35b-a3b",
-   "release_date": "2026-04-17",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "status": "deprecated",
+   "release_date": "2026-12-04",
    "limit": {
-    "context": 262128,
-    "output": 131056
+    "context": 1048560,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -1597,7 +1674,9 @@
      "supported": true,
      "effort": [
       "none",
-      "high"
+      "low",
+      "high",
+      "xhigh"
      ],
      "budget": {}
     }
@@ -1605,13 +1684,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.29,
+      "price": 0.06,
       "cache": {
-       "read": 0.029
+       "read": 0.003
       }
      },
      "output": {
-      "price": 1.15
+      "price": 0.36
      }
     }
    },
@@ -1645,92 +1724,21 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-04-17",
+   "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   },
   "qwen3.6-35b-fast": {
    "id": "qwen3.6-35b-fast",
-   "name": "Qwen3.6 35B Fast",
-   "description": "Efficient model for low-latency assistance, extraction, and routine automation",
+   "name": "Qwen3.6 35B Fast (Qwen4 35B alias)",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
    "type": "chat",
    "family": "qwen",
-   "canonical_id": "alibaba/qwen3.6-35b-a3b",
-   "release_date": "2026-04-17",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "status": "deprecated",
+   "release_date": "2026-12-04",
    "limit": {
-    "context": 262128,
-    "output": 131056
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.29,
-      "cache": {
-       "read": 0.029
-      }
-     },
-     "output": {
-      "price": 1.15
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/bmp",
-     "image/jpeg",
-     "image/png",
-     "image/tiff",
-     "image/webp",
-     "image/heic"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.neuralwatt.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-04-17",
-   "recommended_api": "chat-completions"
-  },
-  "qwen3.6-35b-flex": {
-   "id": "qwen3.6-35b-flex",
-   "name": "Qwen3.6 35B Flex",
-   "description": "Open multimodal Qwen MoE for local agents that need vision, audio, and code",
-   "type": "chat",
-   "family": "qwen",
-   "canonical_id": "alibaba/qwen3.6-35b-a3b",
-   "release_date": "2026-04-17",
-   "limit": {
-    "context": 262128,
-    "output": 131056
+    "context": 1048560,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -1746,7 +1754,9 @@
      "supported": true,
      "effort": [
       "none",
-      "high"
+      "low",
+      "high",
+      "xhigh"
      ],
      "budget": {}
     }
@@ -1754,13 +1764,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1885,
+      "price": 0.06,
       "cache": {
-       "read": 0.01885
+       "read": 0.003
       }
      },
      "output": {
-      "price": 0.7475
+      "price": 0.36
      }
     }
    },
@@ -1794,7 +1804,324 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-04-17",
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
+  "qwen3.6-35b-flex": {
+   "id": "qwen3.6-35b-flex",
+   "name": "Qwen3.6 35B Flex (Qwen4 35B alias)",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "status": "deprecated",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048560,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh"
+     ],
+     "budget": {}
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.039,
+      "cache": {
+       "read": 0.00195
+      }
+     },
+     "output": {
+      "price": 0.234
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.neuralwatt.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
+  "qwen4-35b": {
+   "id": "qwen4-35b",
+   "name": "Qwen4 35B",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048560,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh"
+     ],
+     "budget": {}
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.06,
+      "cache": {
+       "read": 0.003
+      }
+     },
+     "output": {
+      "price": 0.36
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.neuralwatt.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
+  "qwen4-35b-fast": {
+   "id": "qwen4-35b-fast",
+   "name": "Qwen4 35B Fast",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048560,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh"
+     ],
+     "budget": {}
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.06,
+      "cache": {
+       "read": 0.003
+      }
+     },
+     "output": {
+      "price": 0.36
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.neuralwatt.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
+  "qwen4-35b-flex": {
+   "id": "qwen4-35b-flex",
+   "name": "Qwen4 35B (flex)",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048560,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh"
+     ],
+     "budget": {}
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.039,
+      "cache": {
+       "read": 0.00195
+      }
+     },
+     "output": {
+      "price": 0.234
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.neuralwatt.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   }
  }

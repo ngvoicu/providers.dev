@@ -1694,13 +1694,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2781,
+      "price": 0.24411,
       "cache": {
-       "read": 0.005562
+       "read": 0.0048822
       }
      },
      "output": {
-      "price": 1.1124
+      "price": 0.97644
      }
     }
    },

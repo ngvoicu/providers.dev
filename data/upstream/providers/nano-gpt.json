@@ -2094,85 +2094,6 @@
    "last_updated": "2024-12-06",
    "recommended_api": "chat-completions"
   },
-  "TEE/deepseek-v4.1-flash": {
-   "id": "TEE/deepseek-v4.1-flash",
-   "name": "DeepSeek V4.1 Flash TEE",
-   "description": "DeepSeek V4.1 Flash model for reasoning and agentic coding",
-   "type": "chat",
-   "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash",
-   "release_date": "2026-09-10",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 384000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.6,
-      "cache": {
-       "read": 0.01
-      }
-     },
-     "output": {
-      "price": 1.45
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-05",
-   "last_updated": "2026-09-10",
-   "recommended_api": "chat-completions"
-  },
   "TEE/deepseek-v4.1-flash-1214": {
    "id": "TEE/deepseek-v4.1-flash-1214",
    "name": "DeepSeek V4.1 Flash 1214 TEE",
@@ -17676,11 +17597,11 @@
      "input": {
       "price": 0.1,
       "cache": {
-       "read": 0.1
+       "read": 0.05
       }
      },
      "output": {
-      "price": 0.34
+      "price": 0.35
      }
     }
    },
@@ -17714,6 +17635,73 @@
    "open_weights": true,
    "knowledge": "2025-01",
    "last_updated": "2026-04-02",
+   "recommended_api": "chat-completions"
+  },
+  "hauhaucs/qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive": {
+   "id": "hauhaucs/qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+   "name": "Qwen3.6 35B A3B Uncensored (Aggressive)",
+   "description": "HauhauCS Aggressive uncensored sparse MoE build of Qwen3.6 35B A3B (35B total, 3B active parameters) for text chat, tool calling, parallel tool calls, structured JSON output, and toggleable reasoning across a 32K-token context window.",
+   "type": "chat",
+   "release_date": "2026-12-30",
+   "limit": {
+    "context": 32768,
+    "input": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.18
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-30",
    "recommended_api": "chat-completions"
   },
   "heabsy/cyberheabsy": {
@@ -30192,6 +30180,149 @@
    "last_updated": "2024-12-05",
    "recommended_api": "chat-completions"
   },
+  "openuncensored/deepseek-rsi": {
+   "id": "openuncensored/deepseek-rsi",
+   "name": "DeepSeek-RSI",
+   "description": "OpenUncensored's fine-tuned uncensored build of DeepSeek V4.1 Flash 1214 with text and image input, tool calling, parallel tool calls, structured JSON output, automatic prompt caching, and toggleable reasoning across a 1M-token context window.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-30",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.6,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 2.25
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-30",
+   "recommended_api": "chat-completions"
+  },
+  "openuncensored/deepseek-rsi:thinking": {
+   "id": "openuncensored/deepseek-rsi:thinking",
+   "name": "DeepSeek-RSI (Thinking)",
+   "description": "Thinking-enabled variant of OpenUncensored's fine-tuned uncensored build of DeepSeek V4.1 Flash 1214 with text and image input, tool calling, parallel tool calls, structured JSON output, and automatic prompt caching across a 1M-token context window.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-30",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.6,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 2.25
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-30",
+   "recommended_api": "chat-completions"
+  },
   "openuncensored/deepseek-v4.1-flash-1214-uncensored": {
    "id": "openuncensored/deepseek-v4.1-flash-1214-uncensored",
    "name": "DeepSeek V4.1 Flash 1214 Uncensored (OpenUncensored)",
@@ -30336,6 +30467,286 @@
    "last_updated": "2026-12-15",
    "recommended_api": "chat-completions"
   },
+  "openuncensored/inkling-2-mini-uncensored": {
+   "id": "openuncensored/inkling-2-mini-uncensored",
+   "name": "Inkling 2 Mini Uncensored (non-TEE)",
+   "description": "OpenUncensored's orthogonal uncensored build of Thinking Machines Lab's Inkling 2 Mini (26.4B total, 3.4B active parameters) with text and image input, tool calling, parallel tool calls, structured JSON output, and toggleable reasoning across a 256K-token context window. Non-TEE listing separate from the retired TEE variant.",
+   "type": "chat",
+   "family": "inkling",
+   "release_date": "2026-12-30",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 65535
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.225
+     },
+     "output": {
+      "price": 0.9
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-30",
+   "recommended_api": "chat-completions"
+  },
+  "openuncensored/inkling-2-small-uncensored": {
+   "id": "openuncensored/inkling-2-small-uncensored",
+   "name": "Inkling 2 Small Uncensored",
+   "description": "OpenUncensored's orthogonal uncensored MXFP8 build of Thinking Machines Lab's Inkling 2 Small (594B total, 17B active parameters) with text and image input, tool calling, parallel tool calls, structured JSON output, and toggleable reasoning across a 256K-token context window.",
+   "type": "chat",
+   "family": "inkling",
+   "release_date": "2026-12-30",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.9
+     },
+     "output": {
+      "price": 3.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-30",
+   "recommended_api": "chat-completions"
+  },
+  "openuncensored/kimi-k3.1-pro-uncensored": {
+   "id": "openuncensored/kimi-k3.1-pro-uncensored",
+   "name": "Kimi K3.1 Pro Uncensored (OpenUncensored)",
+   "description": "OpenUncensored's uncensored build of Moonshot AI's Kimi K3.1 Pro with text and image input, tool calling, parallel tool calls, structured JSON output, automatic prompt caching, and toggleable reasoning across a 1M-token context window. Separate from other Kimi K3.1 Pro uncensored variants.",
+   "type": "chat",
+   "family": "kimi-pro",
+   "release_date": "2026-12-30",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 3.375,
+      "cache": {
+       "read": 0.3375
+      }
+     },
+     "output": {
+      "price": 6.75
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-30",
+   "recommended_api": "chat-completions"
+  },
+  "openuncensored/muse-glimmer-1.5-30b-uncensored": {
+   "id": "openuncensored/muse-glimmer-1.5-30b-uncensored",
+   "name": "Muse Glimmer 1.5 30B Uncensored",
+   "description": "OpenUncensored's orthogonal uncensored build of Meta's Muse Glimmer 1.5 30B for text chat, always-on reasoning, tool calling, parallel tool calls, structured JSON output, and automatic prompt caching across a 256K-token context window.",
+   "type": "chat",
+   "family": "muse-glimmer",
+   "release_date": "2026-12-30",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.225,
+      "cache": {
+       "read": 0.045
+      }
+     },
+     "output": {
+      "price": 0.9
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-30",
+   "recommended_api": "chat-completions"
+  },
   "openuncensored/nemochonk-nano-95b-a7b-uncensored": {
    "id": "openuncensored/nemochonk-nano-95b-a7b-uncensored",
    "name": "NemoChonk Nano 95B A7B Uncensored",
@@ -30368,13 +30779,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.225,
       "cache": {
-       "read": 0.03
+       "read": 0.045
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.9
      }
     }
    },

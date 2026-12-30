@@ -747,6 +747,106 @@
    "last_updated": "2026-11-17",
    "recommended_api": "chat-completions"
   },
+  "oathbreaker-muse-glimmer-1.5": {
+   "id": "oathbreaker-muse-glimmer-1.5",
+   "name": "Oathbreaker Muse Glimmer 1.5 Abliterated",
+   "description": "Muse Glimmer 1.5 Abliterated served through Oathbreaker's OpenAI-compatible Chat Completions API",
+   "type": "chat",
+   "family": "muse-glimmer",
+   "canonical_id": "meta/muse-glimmer-1.5",
+   "release_date": "2026-12-30",
+   "limit": {
+    "context": 131072,
+    "output": 20480,
+    "request_bytes": 1572864,
+    "image": {
+     "max_per_request": 64,
+     "max_bytes": 4194304,
+     "max_width": 16384,
+     "max_height": 16384
+    }
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": false,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.16,
+      "cache": {
+       "read": 0.02
+      }
+     },
+     "output": {
+      "price": 0.48
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://oathbreaker.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-02-28",
+   "last_updated": "2026-12-30",
+   "recommended_api": "chat-completions"
+  },
   "oathbreaker-qwen4-35b-a3b": {
    "id": "oathbreaker-qwen4-35b-a3b",
    "name": "Oathbreaker Qwen4 35B-A3B Abliterated",
