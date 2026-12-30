@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { publishedApi } from "../scripts/lib/build-pages.ts";
+import { publicationDeps } from "../scripts/lib/page-data.ts";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { SITE } from "../src/core/crawl.ts";
@@ -73,7 +73,7 @@ it("expires authored promo notes and folds past-start guards on a scheduled rebu
     const snapshot = rebuild(at);
     const { ask } = localSnapshot(snapshot);
     const catalog = JSON.parse(readFileSync(join(snapshot, "site", "api.json"), "utf8")) as Catalog;
-    const { api, promotionNotes, withheld, proofDataset } = publishedApi(snapshot, join(ROOT, "dist"));
+    const { data, promotionNotes, withheld, proofDataset } = publicationDeps(snapshot, join(ROOT, "dist"));
     const shell = () => Promise.resolve(new Response(`<html><head>${MARK.head}</head><body>${MARK.html}</body></html>`));
     return Promise.all(models.map(async (ref) => {
       const slash = ref.indexOf("/");
@@ -82,7 +82,7 @@ it("expires authored promo notes and folds past-start guards on a scheduled rebu
       const answer = readingsResponse.parse(await ask(`/api/v3/readings/${provider}`));
       const reading = answer.data.readings.find((item) => item.model === modelId);
       expect(reading, ref).toBeDefined();
-      const page = await renderPage(`/entries/${ref}`, { api, promotionNotes, withheld, proofDataset, shell, now: () => new Date(at), site: SITE });
+      const page = await renderPage(`/entries/${ref}`, { data, promotionNotes, withheld, proofDataset, shell, now: () => new Date(at), site: SITE });
       expect(page.status, ref).toBe(200);
       expect(Date.parse(answer.meta.generated_at)).toBe(Date.parse(at));
       const model = catalog[provider]!.models[modelId]!;

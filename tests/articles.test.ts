@@ -7,7 +7,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { articleRecords, DRAFTS_ENV, DRAFTS_KEPT, draftsIn, placeArticles } from "../scripts/lib/article-drafts.ts";
-import { compiledArticles, headersFile, publishedApi } from "../scripts/lib/build-pages.ts";
+import { compiledArticles, headersFile } from "../scripts/lib/build-pages.ts";
+import { loadPageData } from "../scripts/lib/page-data.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { ARTICLES, ARTICLES_COMPILED, ARTICLES_FEED, articleHref, atomFeed, finishArticle, publishedArticles, type Article, type ArticleSource } from "../src/core/articles.ts";
@@ -432,9 +433,9 @@ describe("the articles of the build in dist/", () => {
     // No words run together where a component ends: a number, then the next word.
     expect(/<\/a>[A-Za-z]/.test(html)).toBe(false);
     // Its page as a build made with drafts writes it, whatever this build holds.
-    const { api } = publishedApi(join(ROOT, "data", "published"), built);
+    const data = loadPageData(join(ROOT, "data", "published"), built);
     const shell = readFileSync(join(built, "site-shell", "index.html"), "utf8");
-    const page = await renderPage(articleHref(draft!.slug), { api, shell: async () => new Response(shell), articles: async () => [...articles.filter((article) => article.slug !== draft!.slug), draft!], site: "https://providers.dev", now: () => new Date() });
+    const page = await renderPage(articleHref(draft!.slug), { data, shell: async () => new Response(shell), articles: async () => [...articles.filter((article) => article.slug !== draft!.slug), draft!], site: "https://providers.dev", now: () => new Date() });
     expect(page.status).toBe(200);
     expect(page.html).toContain('<meta name="robots" content="noindex">');
     expect(says(page.address, page.html, page.markdown)).toEqual([page.address, true, true]);

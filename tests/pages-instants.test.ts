@@ -7,10 +7,10 @@ import { sync } from "../scripts/lib/sync.ts";
 import { markdownHref } from "../src/core/agents.ts";
 import { FIXED_PAGES } from "../src/core/crawl.ts";
 import { entryHref, modelHref, providerHref } from "../src/core/format.ts";
-import { renderPage } from "../src/core/pages.ts";
+import { renderPage, type PageData } from "../src/core/pages.ts";
 import type { Summary } from "../src/core/entries.ts";
 import type { Meta } from "../src/core/schema.ts";
-import { askApi, builtPage, depsFrom, type Deps, fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import { builtPage, depsFrom, type Deps, fetchReturning, fixturePi, fixtureUpstream, pageDataFrom, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 import { shell } from "./pages-fixtures.ts";
 
 // A page carries nothing of the publication as a whole (docs/design/static-at-deploy.md, section 1): the same data and
@@ -20,7 +20,7 @@ import { shell } from "./pages-fixtures.ts";
 describe("two builds of one dataset at two instants", () => {
   const FIRST = "2026-11-14T04:17:12.000Z";
   const SECOND = "2026-11-14T22:51:40.000Z";
-  type Build = { deps: Deps; now: () => Date };
+  type Build = { deps: Deps; data: PageData; now: () => Date };
   const cases: Record<"unchanged" | "pi failing", Build[]> = { unchanged: [], "pi failing": [] };
 
   beforeAll(async () => {
@@ -36,7 +36,7 @@ describe("two builds of one dataset at two instants", () => {
         expect(publish({ dataDir: dir, rootDir: ROOT, now, v3: true }).errors).toEqual([]);
         const copy = join(tempDataDir(), "published");
         cpSync(join(dir, "published"), copy, { recursive: true });
-        builds.push({ deps: depsFrom(copy), now });
+        builds.push({ deps: depsFrom(copy), data: pageDataFrom(copy), now });
       }
     }
   });
@@ -65,10 +65,9 @@ describe("two builds of one dataset at two instants", () => {
     ];
     const differing: string[] = [];
     for (const path of pages) {
-      const [a, b] = await Promise.all(builds.map(async ({ deps, now }) => {
-        const read = (api: string) => askApi(api, deps);
+      const [a, b] = await Promise.all(builds.map(async ({ deps, data, now }) => {
         const built = await renderPage(path, {
-          api: read,
+          data,
           shell: async () => new Response(shell),
           site: "https://providers.dev",
           now,
@@ -85,8 +84,7 @@ describe("two builds of one dataset at two instants", () => {
     expect(differing).toEqual(["/", "/index.html.md"]);
     // Where Pi failed, the home page says so, and no other page does.
     if (name === "pi failing") {
-      const read = (api: string) => askApi(api, builds[0]!.deps);
-      const at = async (path: string) => (await builtPage(path, { api: read, shell: async () => new Response(shell), site: "https://providers.dev", now: builds[0]!.now })).text();
+      const at = async (path: string) => (await builtPage(path, { data: builds[0]!.data, shell: async () => new Response(shell), site: "https://providers.dev", now: builds[0]!.now })).text();
       expect(await at("/")).toContain("The last import of Pi's catalog failed. Its data is the last good snapshot.");
       for (const path of ["/providers/provider-02/", "/entries/provider-02/lab/model-0"]) expect(await at(path), path).not.toMatch(/failed|last good/);
     }
@@ -117,9 +115,9 @@ it("changes only the home page and pages that contain a source record changed on
   expect(summary(second, "provider-02/lab/model-4").changed["models.dev"]).toBe("2026-11-14");
   expect(summary(second, "provider-03/lab/model-4").changed).toEqual(summary(first, "provider-03/lab/model-4").changed);
 
-  const render = async (path: string, deps: Deps, now: () => Date) => {
+  const render = async (path: string, data: PageData, now: () => Date) => {
     const result = await renderPage(path, {
-      api: (request) => askApi(request, deps),
+      data,
       shell: async () => new Response(shell),
       site: "https://providers.dev",
       now,
@@ -127,15 +125,16 @@ it("changes only the home page and pages that contain a source record changed on
     expect(result.status, path).toBe(200);
     return result;
   };
+  const [firstData, secondData] = [pageDataFrom(firstPublished), pageDataFrom(secondPublished)];
   const changedPages = ["/", "/entries/provider-02/lab/model-4", "/providers/provider-02/", "/models/lab/model-4/"];
   const unchangedPages = ["/entries/provider-03/lab/model-4", "/providers/provider-03/", "/models/lab/model-6/"];
   for (const path of changedPages) {
-    const [before, after] = await Promise.all([render(path, first, firstNow), render(path, second, secondNow)]);
+    const [before, after] = await Promise.all([render(path, firstData, firstNow), render(path, secondData, secondNow)]);
     expect(before.html, path).not.toBe(after.html);
     expect(before.markdown, path).not.toBe(after.markdown);
   }
   for (const path of unchangedPages) {
-    const [before, after] = await Promise.all([render(path, first, firstNow), render(path, second, secondNow)]);
+    const [before, after] = await Promise.all([render(path, firstData, firstNow), render(path, secondData, secondNow)]);
     expect(before.html, path).toBe(after.html);
     expect(before.markdown, path).toBe(after.markdown);
   }

@@ -1,20 +1,23 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { indexViews } from "../scripts/lib/page-data.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { handleApi } from "../src/core/api.ts";
 import { LIFETIME_KNOWN, lifetimeChoice, lifetimeOptions } from "../src/core/catalog-filters.ts";
 import { catalogHtml, type Envelope } from "../src/core/catalog-view.ts";
-import { WORKDAY_LISTED } from "../src/core/crawl.ts";
 import { CorrectionSchema, DocumentationSchema, FacetsSchema, one, pageOf } from "../src/core/contract.ts";
-import type { Summary } from "../src/core/entries.ts";
+import { FIXED_PAGES, WORKDAY_LISTED } from "../src/core/crawl.ts";
+import type { Index, Summary } from "../src/core/entries.ts";
 import { escapeHtml, modelHref, providerHref } from "../src/core/format.ts";
-import { renderPage } from "../src/core/pages.ts";
+import { PROOF } from "../src/core/proof-view.ts";
+import { renderPage, type PageData } from "../src/core/pages.ts";
 import { fillShell, MARK } from "../src/core/page-shell.ts";
 import { DEFAULT_LIMIT, parseQuery, serializeQuery, SITE_DEFAULT } from "../src/core/query.ts";
+import { handleV3 } from "../src/core/v3/api.ts";
 import { INTERNAL_CATALOG_ENTRIES } from "../src/core/v3/routes.ts";
 import { edge, fileLayer } from "./edge.ts";
+import type { Listing } from "../src/core/listings.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { TEAM_OFFER } from "../src/core/owner.ts";
 import { buildSite, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
@@ -30,7 +33,20 @@ beforeAll(async () => {
 });
 
 const api = (path: string) => fixture.api(path);
-const page = (path: string, read = api) => fixture.page(path, read);
+const page = (path: string, data?: PageData) => fixture.page(path, data);
+
+/** What a file that cannot be read does to the page that asks for it. */
+const unreadable = (): never => { throw new Error("The file cannot be read."); };
+
+/** The data with nothing in it that can be changed: a page that changes what the others read is then a 503. */
+function frozen(data: PageData): PageData {
+  const freeze = <T>(value: T): T => {
+    if (value instanceof Map) for (const item of value.values()) freeze(item);
+    else if (value !== null && typeof value === "object" && !Object.isFrozen(value)) Object.values(Object.freeze(value)).forEach(freeze);
+    return value;
+  };
+  return Object.fromEntries(Object.entries(data).map(([name, item]) => [name, typeof item === "function" ? (...given: unknown[]) => freeze(item(...given)) : freeze(item)])) as unknown as PageData;
+}
 
 describe("API response boundary", () => {
   it("serves filter options, grouped corrections, provider search and reference content through documented contracts", async () => {
@@ -47,36 +63,21 @@ describe("API response boundary", () => {
     expect((await api("/api/v1/corrections?limit=0")).status).toBe(400);
   });
 
-  it("renders every public page family from API responses, without access to an index or catalog", async () => {
-    const routes = [
-      ["/", "/_catalog/entries?"],
-      ["/providers/", "/api/v1/providers?"],
-      ["/providers/provider-02/", "/api/v1/providers/provider-02"],
-      ["/models/", "/api/v1/models?"],
-      ["/models/lab/model-4/", "/api/v1/models/lab/model-4"],
-      ["/entries/provider-02/lab/model-4", "/api/v1/entries/provider-02/lab/model-4"],
-      ["/evidence/", "/api/v1/corrections?"],
-      ["/docs/api/", "/api/v3/openapi.json"],
-      ["/docs/methodology/", "/api/v1/docs/methodology"],
-      ["/docs/licensing/", "/api/v1/docs/licensing"],
-      ["/docs/contributing/", "/api/v1/docs/contributing"],
-    ];
-    for (const [path, endpoint] of routes) {
-      const calls: string[] = [];
-      const response = await page(path!, async (path) => { calls.push(path); return api(path); });
+  it("renders every public page family from the publication's data, and changes nothing of it", async () => {
+    const data = frozen(fixture.data);
+    for (const path of [...FIXED_PAGES, "/providers/provider-02/", "/providers/added-login/", "/models/lab/model-4/", "/entries/provider-02/lab/model-4", "/entries/added-login/lab/model-2"]) {
+      const response = await page(path, data);
       expect(response.status, path).toBe(200);
       const html = await response.text();
       expect(html).not.toContain("%%PAGE_");
-      // The dataset version is on the home page only (docs/design/static-at-deploy.md, D3).
-      if (path === "/") expect(html).toContain(deps.meta.dataset_version);
+      // The dataset version is on the home page only (docs/design/static-at-deploy.md, D3), and on the proof page, which
+      // says what its table was made from.
+      if (path === "/" || path === PROOF) expect(html).toContain(deps.meta.dataset_version);
       else expect(html, path).not.toContain(deps.meta.dataset_version);
-      expect(calls.some((call) => call.startsWith(endpoint!)), path).toBe(true);
-      expect(calls.every((call) => call.startsWith("/api/v1/") || call.startsWith("/api/v3/") || call.startsWith("/_catalog/"))).toBe(true);
     }
   });
 
-  it("prints a provider's models from /api/v1/providers/{provider} and /api/v1/listings/{provider}, as the API answers them, in one table", async () => {
-    const calls: string[] = [];
+  it("prints a provider's entries and its model list, as the publication has them, in one table", async () => {
     const listing = {
       provider: "provider-02", basis: "listed", listed_at: "2026-11-13", client: "provimux", client_label: "API response only", model_count: 2,
       lists: { listed: { listed_at: "2026-11-13", model_count: 1 }, "providers.dev": null, "models.dev": { listed_at: "2026-11-12", model_count: 1 }, "pi.dev": null },
@@ -92,12 +93,7 @@ describe("API response boundary", () => {
         ...model,
       })),
     };
-    const html = await (await page("/providers/provider-02/", async (path) => {
-      calls.push(path);
-      if (path === "/api/v1/listings/provider-02") return Response.json({ meta: { dataset_version: deps.meta.dataset_version }, data: listing });
-      return api(path);
-    })).text();
-    expect(calls).toContain("/api/v1/listings/provider-02");
+    const html = await (await page("/providers/provider-02/", { ...fixture.data, listing: (provider) => (provider === "provider-02" ? listing as unknown as Listing : null) })).text();
     // Each list in the facts with its date; one table of models, the entry with a row of its own, the listed model folded under it.
     expect(html).toContain('<dt class="muted">Model lists</dt><dd><span class="sources side"><span class="badge listed" title="The vendor&#39;s own model list, read through API response only: 1 model.">vendor list</span><span class="muted date" title="The day the vendor&#39;s list was read.">2026-11-13</span><span class="origin upstream" title="models.dev&#39;s list of this provider: 1 model.">models.dev</span><span class="muted date" title="models.dev&#39;s list of this provider last changed on this date.">2026-11-12</span></span>');
     expect(html.split("Read from one account&#39;s model list on that date; other plans may offer more or fewer models.").length - 1).toBe(1);
@@ -116,29 +112,29 @@ describe("API response boundary", () => {
     expect(published).toContain('<a href="/api/v3/readings/provider-02"><code>GET /api/v3/readings/provider-02</code></a>');
   });
 
-  it("says a provider has no model list where the API has none for it, and fails where the API cannot answer", async () => {
-    expect((await api("/api/v1/listings/added-login")).status).toBe(404);
+  it("says a provider has no model list where the publication has none for it, and fails where the list cannot be read", async () => {
+    expect(fixture.data.listing("added-login")).toBeNull();
     const response = await page("/providers/added-login/");
     expect(response.status).toBe(200);
     const html = await response.text();
     expect(html).toContain("<dt class=\"muted\">Model lists</dt><dd><span class=\"muted\">None yet: no source gives a list of this provider's models.</span></dd>");
     expect(html).not.toContain("more-models");
     expect(html).not.toContain("/api/v3/readings/added-login");
-    // A listing the API cannot serve is not "no list": the page is unavailable, as for any other answer it lacks.
-    const failed = await page("/providers/provider-02/", async (path) => path.startsWith("/api/v1/listings/") ? new Response(null, { status: 503 }) : api(path));
+    // A listing that cannot be read is not "no list": the page is unavailable, as for anything else it lacks.
+    const failed = await page("/providers/provider-02/", { ...fixture.data, listing: unreadable });
     expect(failed.status).toBe(503);
   });
 
-  it("uses response values even when they differ from internal dataset objects", async () => {
-    const response = await page("/models/lab/model-4/", async (path) => {
-      const response = await api(path);
-      const body = await response.json() as { data: { name: string; entry_count: number; generated_at: string } };
-      if (path === "/api/v1/models/lab/model-4") { body.data.name = "API response only"; body.data.entry_count = 12345; }
-      if (path === "/api/v1/meta") (body.data as unknown as Meta).upstream.fetched_at = "2030-01-02T03:04:00Z";
-      return Response.json(body);
+  it("prints the values of the data it is given, and the import's time on the home page only", async () => {
+    const { data } = fixture;
+    const model = { ...data.models.get("lab/model-4")!, name: "Given name only", entry_count: 12345 };
+    const response = await page("/models/lab/model-4/", {
+      ...data,
+      models: new Map(data.models).set(model.id, model),
+      meta: { ...data.meta, upstream: { ...data.meta.upstream, fetched_at: "2030-01-02T03:04:00Z" } },
     });
     const html = await response.text();
-    expect(html).toContain("<h1>API response only</h1>");
+    expect(html).toContain("<h1>Given name only</h1>");
     expect(html).toContain("12,345");
     expect(html).toContain('<li><a href="/#dataset">Version and publication</a></li>');
     expect(html).not.toContain("2030-01-02");
@@ -165,24 +161,19 @@ describe("API response boundary", () => {
     expect(catalog).toContain('<a class="plain" href="/entries/provider-02/lab/model-4#cache" title="300 s.">5 min</a>');
   });
 
-  it("prints the context window from safe.input_window of the API's answer, on the lists and on the entry page", async () => {
-    // A value that is in no entry of the fixture: whatever the pages print of it, they read from the answer.
+  it("prints the context window from safe.input_window of the data, on the lists and on the entry page", async () => {
+    // A value that is in no entry of the fixture: whatever the pages print of it, they read from the data.
     const value = {
       value: 1047604, unit: "tokens", at_least: true, scope: "input", window_tokens: 1050000, source: "measured", date: "2026-11-10", agreement: "single",
       sources: [{ source: "measured", value: 1047604, withheld: false, at_least: true, below: 1050000, scope: "input", date: "2026-11-10", evidence_url: "https://example.com/limits.jsonl", client: "cliproxyapi", client_label: "Requests sent through Provimux", client_kind: "proxy", evaluation_id: null }],
     };
-    type Answer = { data: unknown };
-    const swapped = async (path: string): Promise<Response> => {
-      const response = await api(path);
-      if (!/^\/(?:_catalog\/entries|api\/v1\/(?:entries|providers\/|models\/))/.test(path)) return response;
-      const answer = await response.json() as Answer;
-      const swap = (inner: unknown, key = ""): unknown => {
-        if (Array.isArray(inner)) return inner.map((item) => swap(item));
-        if (inner === null || typeof inner !== "object") return inner;
-        return Object.fromEntries(Object.entries(inner).map(([name, item]) => [name, key === "safe" && name === "input_window" ? value : swap(item, name)]));
-      };
-      return Response.json({ ...answer, data: swap(answer.data) });
+    const swap = <T>(inner: T, key = ""): T => {
+      if (Array.isArray(inner)) return inner.map((item) => swap(item)) as T;
+      if (inner === null || typeof inner !== "object") return inner;
+      return Object.fromEntries(Object.entries(inner).map(([name, item]) => [name, key === "safe" && name === "input_window" ? value : swap(item, name)])) as T;
     };
+    const { data } = fixture;
+    const swapped: PageData = { ...data, ...indexViews(swap<Index>(data.index)), entry: (summary) => swap(data.entry(summary)) };
     for (const path of ["/?provider=provider-02&limit=8", "/providers/provider-02/", "/models/lab/model-4/"]) {
       const html = await (await page(path, swapped)).text();
       expect(html, path).toContain('title="At least 1,047,604 tokens. 1,050,000 including the response.">≥ 1.04M</a>');
@@ -312,11 +303,7 @@ describe("API response boundary", () => {
 
   it("takes the age columns of results by age from the published meta, on the entry page and the evidence page", async () => {
     // A publication whose ages are 10 minutes and 1 h 5: every table of results by age has those columns, after the control.
-    const twoAges = async (path: string): Promise<Response> => {
-      if (path !== "/api/v1/meta") return api(path);
-      const answer = await (await api(path)).json() as { meta: unknown; data: { cache_ages_s: number[] } };
-      return Response.json({ ...answer, data: { ...answer.data, cache_ages_s: [600, 3900] } });
-    };
+    const twoAges: PageData = { ...fixture.data, meta: { ...fixture.data.meta, cache_ages_s: [600, 3900] } };
     const entry = await (await page("/entries/provider-02/lab/model-4", twoAges)).text();
     expect([...entry.matchAll(/<th scope="col" class="age"[^>]*>([^<]+)<\/th>/g)].map((match) => match[1])).toEqual(["At once", "10 min", "1 h 5"]);
     expect(entry).toContain('<th scope="colgroup" colspan="3" class="span"><span class="sr-only">Time since the prompt was cached');
@@ -330,26 +317,22 @@ describe("API response boundary", () => {
   });
 
 
-  it("fails visibly on API errors (including missing v3 readings or meta) and never silently degrades entry pages", async () => {
-    const response = await page("/providers/", async (path) => path === "/api/v1/meta" ? api(path) : new Response(null, { status: 503 }));
+  it("fails visibly on data that is missing or cannot be read, says why, and never silently degrades entry pages", async () => {
+    const { data } = fixture;
+    const response = await page("/evidence/", { ...data, corrections: unreadable });
     expect(response.status).toBe(503);
-    expect(await response.text()).not.toContain("Provider 2");
+    expect(await response.text()).not.toContain("<h2");
     expect((await page("/models/no-such/model")).status).toBe(404);
-    // Entry pages MUST fail loudly with 503 when /api/v3/readings/{provider}, /api/v3/meta, or the model reading is missing.
-    const noReading = await renderPage("/entries/provider-02/lab/model-4", fixture.pageDeps(async (path) =>
-      path === "/api/v3/readings/provider-02" ? new Response(null, { status: 404 }) : api(path),
-    ));
-    expect(noReading.status).toBe(503);
-    const noV3Meta = await renderPage("/entries/provider-02/lab/model-4", fixture.pageDeps(async (path) =>
-      path === "/api/v3/meta" ? new Response(null, { status: 503 }) : api(path),
-    ));
-    expect(noV3Meta.status).toBe(503);
-    const missingModel = await renderPage("/entries/provider-02/lab/model-4", fixture.pageDeps(async (path) => {
-      if (path !== "/api/v3/readings/provider-02") return api(path);
-      const body = await (await api(path)).json() as { meta: unknown; data: { provider: string; readings: { model: string }[] } };
-      return Response.json({ ...body, data: { ...body.data, readings: body.data.readings.filter((r) => r.model !== "lab/model-4") } });
+    // Entry pages MUST fail loudly with 503 when the provider's v3 readings or the entry's own reading is missing.
+    const path = "/entries/provider-02/lab/model-4";
+    const noReadings = await renderPage(path, fixture.pageDeps({ ...data, readings: unreadable }));
+    expect([noReadings.status, noReadings.cause]).toEqual([503, new Error("The file cannot be read.")]);
+    const readings = data.readings("provider-02");
+    const missingModel = await renderPage(path, fixture.pageDeps({
+      ...data,
+      readings: () => ({ ...readings, data: { ...readings.data, readings: readings.data.readings.filter((reading) => reading.model !== "lab/model-4") } }),
     }));
-    expect(missingModel.status).toBe(503);
+    expect([missingModel.status, missingModel.cause]).toEqual([503, new Error("Missing v3 reading for provider-02/lab/model-4 in /api/v3/readings/provider-02.")]);
     // Withheld rate explanations from build-time withheld metadata render in both HTML and Markdown.
     const withHeld = await renderPage("/entries/provider-02/lab/model-4", {
       ...fixture.pageDeps(),
@@ -363,11 +346,17 @@ describe("API response boundary", () => {
   });
 
   it("invalidates response validators on publication changes and does not reuse them across queries", async () => {
-    const first = await api("/api/v1/entries?limit=1");
-    const request = new Request("https://providers.dev/api/v1/entries?limit=1", { headers: { "If-None-Match": first.headers.get("etag")! } });
-    expect((await handleApi(request, { ...deps, meta: { ...deps.meta, generated_at: "2030-01-01T00:00:00Z" } })).status).toBe(200);
-    const other = await handleApi(new Request("https://providers.dev/api/v1/entries?limit=2", { headers: request.headers }), deps);
-    expect(other.status).toBe(200);
+    // The same data published a day later: the dataset is the same, the publication is not.
+    const later = tempDataDir();
+    await sync({ dataDir: later, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+    writeAuthored(later);
+    expect(publish({ dataDir: later, rootDir: ROOT, now: () => new Date("2026-11-15T12:00:00Z"), v3: true }).errors).toEqual([]);
+    const next = depsFrom(join(later, "published"));
+    expect(next.meta.generated_at).not.toBe(deps.meta.generated_at);
+    const etag = (await api("/api/v3/entries?limit=1")).headers.get("etag")!;
+    const again = async (query: string, from: Deps): Promise<number> =>
+      (await handleV3(new Request(`https://providers.dev/api/v3/entries?${query}`, { headers: { "If-None-Match": etag } }), from, from.v3)).status;
+    expect([await again("limit=1", deps), await again("limit=1", next), await again("limit=2", deps)]).toEqual([304, 200, 200]);
   });
 });
 
@@ -489,10 +478,8 @@ it("keeps listing-only providers in listings and readings after pruning them fro
   expect(await providersPage.text()).not.toContain('href="/providers/old-router/"');
 });
 
-// The lists are built whole (docs/design/static-at-deploy.md, D2): the page reads every page of the API's list, here
-// three items at a time so that it must follow next_offset many times, and shows every row with no page links.
+// The lists are built whole (docs/design/static-at-deploy.md, D2): the page shows every row, with no page links.
 describe("the lists, whole", () => {
-  const small = (path: string) => api(path.replace("limit=200", "limit=3"));
   const rows = (html: string): string[] => [...html.matchAll(/<tr><th scope="row"><a href="([^"]+)"/g)].map((match) => match[1]!);
   const all = async <T>(path: string): Promise<T[]> => (await (await api(`${path}${path.includes("?") ? "&" : "?"}limit=200`)).json() as { data: T[] }).data;
 
@@ -500,15 +487,15 @@ describe("the lists, whole", () => {
     const providers = await all<{ id: string }>("/api/v1/providers");
     const models = await all<{ id: string }>("/api/v1/models");
     expect(providers.length).toBeGreaterThan(3);
-    const providersPage = await (await page("/providers/", small)).text();
+    const providersPage = await (await page("/providers/")).text();
     expect(rows(providersPage)).toEqual(providers.map((provider) => providerHref(provider.id)));
-    const modelsPage = await (await page("/models/", small)).text();
+    const modelsPage = await (await page("/models/")).text();
     expect(rows(modelsPage)).toEqual(models.map((model) => modelHref(model.id)));
     for (const html of [providersPage, modelsPage]) expect(html).not.toMatch(/aria-label="Pages"|Page \d+ of|<form/);
   });
 
   it("/evidence/ has every correction and every evaluation", async () => {
-    const html = await (await page("/evidence/", small)).text();
+    const html = await (await page("/evidence/")).text();
     const corrections = await all<{ change: { reason: string } }>("/api/v1/corrections");
     const cache = await all<{ entry_ref: string }>("/api/v1/evaluations/cache");
     const limits = await all<{ entry_ref: string }>("/api/v1/evaluations/limits");

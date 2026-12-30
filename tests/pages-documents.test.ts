@@ -3,8 +3,10 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { DocumentationSchema, one } from "../src/core/contract.ts";
+import type { OpenApiDocument } from "../src/core/docs-view.ts";
+import type { PageData } from "../src/core/pages.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
-import { ROOT } from "./helpers.ts";
+import { FIXTURE_DOCUMENT, ROOT } from "./helpers.ts";
 import { initPagesFixture, type PagesFixture } from "./pages-fixtures.ts";
 
 let fixture: PagesFixture;
@@ -14,7 +16,14 @@ beforeAll(async () => {
 });
 
 const api = (path: string) => fixture.api(path);
-const page = (path: string, read = api) => fixture.page(path, read);
+const page = (path: string, data?: PageData) => fixture.page(path, data);
+
+/** The publication with another meta, and the methodology with another text. */
+const withMethodology = (meta: Partial<PageData["meta"]>, body_html: string): PageData => ({
+  ...fixture.data,
+  meta: { ...fixture.data.meta, ...meta },
+  document: () => ({ ...FIXTURE_DOCUMENT, body_html }),
+});
 
 describe("API response boundary", () => {
   it("says in the methodology how one value per quantity is chosen, when sources disagree, and what the context window is", () => {
@@ -220,10 +229,8 @@ describe("API response boundary", () => {
   });
 
   it("renders OpenAPI changes and examples without a documentation build", async () => {
-    const html = await (await page("/docs/api/", async (path) => {
-      if (path !== "/api/v3/openapi.json") return api(path);
-      return Response.json({ info: { title: "API", version: "fixture", description: "From the API" }, paths: {}, components: { schemas: { NewPolicy: { description: "New policy from response", type: "object", properties: { condition: { type: "string", description: "Scoped rate" } }, examples: [{ condition: "new-value" }] } } } });
-    })).text();
+    const openapi = { info: { title: "API", version: "fixture", description: "From the document" }, paths: {}, components: { schemas: { NewPolicy: { description: "New policy", type: "object", properties: { condition: { type: "string", description: "Scoped rate" } }, examples: [{ condition: "new-value" }] } } } } as unknown as OpenApiDocument;
+    const html = await (await page("/docs/api/", { ...fixture.data, openapi: () => openapi })).text();
     expect(html).toContain("NewPolicy");
     expect(html).toContain("Scoped rate");
     expect(html).toContain("new-value");
@@ -232,17 +239,7 @@ describe("API response boundary", () => {
 
   it("takes the stale threshold from the published meta, on the pages and in the methodology", async () => {
     // A publication whose threshold is 7 days: the pages say 7, and nowhere 90.
-    const sevenDays = async (path: string): Promise<Response> => {
-      if (path === "/api/v1/meta") {
-        const answer = await (await api(path)).json() as { meta: unknown; data: { stale_after_days: number } };
-        return Response.json({ ...answer, data: { ...answer.data, stale_after_days: 7 } });
-      }
-      if (path === "/api/v1/docs/methodology") {
-        const answer = await (await api(path)).json() as { meta: unknown; data: { body_html: string } };
-        return Response.json({ ...answer, data: { ...answer.data, body_html: '<p>Older than <span data-meta="stale_after_days"><code>stale_after_days</code></span> days is stale.</p>' } });
-      }
-      return api(path);
-    };
+    const sevenDays = withMethodology({ stale_after_days: 7 }, '<p>Older than <span data-meta="stale_after_days"><code>stale_after_days</code></span> days is stale.</p>');
     const evidence = await (await page("/evidence/", sevenDays)).text();
     expect(evidence).toContain("Evidence older than 7 days is marked stale.");
     const methodology = await (await page("/docs/methodology/", sevenDays)).text();
@@ -256,17 +253,7 @@ describe("API response boundary", () => {
 
   it("takes the ages of cache evaluations in the methodology from the published meta, as the column heads write them", async () => {
     const slot = '<span data-meta="cache_ages_s"><code>cache_ages_s</code></span>';
-    const withAges = (ages: number[] | null) => async (path: string): Promise<Response> => {
-      if (path === "/api/v1/meta" && ages) {
-        const answer = await (await api(path)).json() as { meta: unknown; data: { cache_ages_s: number[] } };
-        return Response.json({ ...answer, data: { ...answer.data, cache_ages_s: ages } });
-      }
-      if (path === "/api/v1/docs/methodology") {
-        const answer = await (await api(path)).json() as { meta: unknown; data: { body_html: string } };
-        return Response.json({ ...answer, data: { ...answer.data, body_html: `<p>Then checked at ${slot}, the later ages where the cache lasts.</p>` } });
-      }
-      return api(path);
-    };
+    const withAges = (ages: number[] | null): PageData => withMethodology(ages ? { cache_ages_s: ages } : {}, `<p>Then checked at ${slot}, the later ages where the cache lasts.</p>`);
     // As published: the ladder of the build, the same ages as the columns of the results by age.
     const published = await (await page("/docs/methodology/", withAges(null))).text();
     expect(published).toContain('Then checked at <span data-meta="cache_ages_s">2.5 min, 5 min, 7.5 min, 10 min, 15 min, 20 min, 25 min, 30 min, 40 min, 50 min, 1 h, 1 h 15, 1 h 30, 2 h, 4 h, 8 h, 12 h and 24 h</span>, the later ages where the cache lasts.');

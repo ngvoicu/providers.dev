@@ -14,7 +14,7 @@ import { cacheWords, documentMeta, entryMeta, HOME_TITLE, modelMeta, plain, prov
 import type { SafeValue } from "../src/core/safe.ts";
 import type { PageDeps } from "../src/core/pages.ts";
 import type { Meta } from "../src/core/schema.ts";
-import { askApi, builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, indexOfBuild } from "./helpers.ts";
+import { askApi, builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, pageDataFrom, ROOT, tempDataDir, writeAuthored, indexOfBuild } from "./helpers.ts";
 import type { UpstreamCatalog } from "../src/core/schema.ts";
 
 // The shell's head as Base.astro writes it: the title, description and social tags from the markers, then the page's head.
@@ -22,6 +22,9 @@ const shell = `<html><head><title>${MARK.title}</title><meta name="description" 
 const now = () => new Date("2026-11-14T12:00:00Z");
 const SITE = "https://providers.dev";
 let deps: Deps;
+/** The publication as its pages read it. */
+type Publication = ReturnType<typeof pageDataFrom>;
+let data: Publication;
 
 beforeAll(async () => {
   const dataDir = tempDataDir();
@@ -29,11 +32,12 @@ beforeAll(async () => {
   writeAuthored(dataDir);
   expect(publish({ dataDir, rootDir: ROOT, now, v3: true }).errors).toEqual([]);
   deps = depsFrom(join(dataDir, "published"));
+  data = pageDataFrom(join(dataDir, "published"));
 });
 
-const api = (path: string, from: Deps = deps) => askApi(path, from, SITE);
-const pageDeps = (from: Deps = deps): PageDeps => ({ api: (path) => api(path, from), shell: async () => new Response(shell), site: SITE, now });
-const page = (path: string, from: Deps = deps) => builtPage(path, pageDeps(from));
+const api = (path: string) => askApi(path, deps, SITE);
+const pageDeps = (from: Publication = data): PageDeps => ({ data: from, shell: async () => new Response(shell), site: SITE, now });
+const page = (path: string, from?: Publication) => builtPage(path, pageDeps(from));
 
 const unescape = (text: string): string => text.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 type Node = Record<string, unknown>;
@@ -60,7 +64,7 @@ function readHtml(status: number, html: string): Read {
     }),
   };
 }
-async function read(path: string, from: Deps = deps): Promise<Read> {
+async function read(path: string, from?: Publication): Promise<Read> {
   const response = await page(path, from);
   return readHtml(response.status, await response.text());
 }
@@ -108,15 +112,13 @@ function pageNode(result: Read): Node {
 }
 
 /** Each page type of the fixture, with what its structured data must hold. */
-async function pagePaths(from: Deps = deps): Promise<{ providers: string[]; models: string[]; entries: Summary[] }> {
-  const providers = (await (await api("/api/v1/providers?limit=200", from)).json() as { data: { id: string }[] }).data.map((item) => item.id);
-  const models = (await (await api("/api/v1/models?limit=200", from)).json() as { data: { id: string }[] }).data.map((item) => item.id);
-  return { providers, models, entries: from.index.entries };
+function pagePaths(from: Publication = data): { providers: string[]; models: string[]; entries: Summary[] } {
+  return { providers: [...from.providers.keys()], models: [...from.models.keys()], entries: from.index.entries };
 }
 
 /** Every provider, model and entry page of a publication as the build makes it: each with its own title and description. */
-async function everyPageOwnsItsTitle(from: Deps): Promise<Map<string, string>> {
-  const { providers, models, entries } = await pagePaths(from);
+async function everyPageOwnsItsTitle(from: Publication): Promise<Map<string, string>> {
+  const { providers, models, entries } = pagePaths(from);
   const paths = [
     ...providers.map((id) => `/providers/${encodeURIComponent(id)}/`),
     ...models.map((id) => `/models/${id.split("/").map(encodeURIComponent).join("/")}/`),
@@ -166,7 +168,7 @@ const titleOf = (summary: Summary, group: Summary[] = [summary], providers: { id
 
 describe("titles and descriptions", () => {
   it("gives every page of the fixture its own title and description, the same in the title, og:title and structured data", async () => {
-    const { providers, models, entries } = await pagePaths();
+    const { providers, models, entries } = pagePaths();
     const paths = [
       "/", "/providers/", "/models/", "/evidence/", "/docs/api/", "/docs/methodology/", "/docs/licensing/", "/docs/contributing/",
       ...providers.map((id) => `/providers/${encodeURIComponent(id)}/`),
@@ -299,7 +301,7 @@ describe("titles and descriptions", () => {
     expect(synced.upstream, JSON.stringify(synced.upstream)).not.toMatchObject({ status: "failed" });
     writeAuthored(dataDir);
     expect(publish({ dataDir, rootDir: ROOT, now, v3: true }).errors).toEqual([]);
-    const twins = depsFrom(join(dataDir, "published"));
+    const twins = pageDataFrom(join(dataDir, "published"));
     const titles = await everyPageOwnsItsTitle(twins);
     expect(["twin-model", "Twin-Model", "twin_model"].map((id) => titles.get(`/entries/provider-00/${id}`))).toEqual([
       "Twin Model (twin-model) at provider-00 · providers.dev",
@@ -404,7 +406,7 @@ describe("structured data", () => {
   });
 
   it("gives each detail page a page node and the trail it shows above its h1", async () => {
-    const { providers, models, entries } = await pagePaths();
+    const { providers, models, entries } = pagePaths();
     const entry = entries.find((summary) => summary.provider === providers[1])!;
     const cases: [string, string[]][] = [
       [`/providers/${providers[1]}/`, ["Providers", "{name}"]],

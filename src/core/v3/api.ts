@@ -4,7 +4,7 @@ import type { BundleData } from "../bundle.ts";
 import { apiHeaders, etagMatches, representationTag, type ApiData } from "../http.ts";
 import { noticeText } from "../notice.ts";
 import { prepare, runPrepared } from "../prepared-query.ts";
-import { parseQuery, serializeQuery, utcToday } from "../query.ts";
+import { parseQuery, serializeQuery, utcToday, type QueryRow } from "../query.ts";
 import { RETRY_AFTER_S, SITE } from "../site.ts";
 import type { Meta } from "./contract.ts";
 import { API_VERSION, CONTRACT_VERSION, INTERNAL_CATALOG_ENTRIES, normalizeAssetPath, publicDataAsset, V3_ASSETS, V3_BASE, V3_PATHS, v3Generation } from "./routes.ts";
@@ -111,7 +111,7 @@ export function readingDirectory(bytes: string, indexText?: string) {
         return null;
       }
       try {
-        const result = browseIndex(rawIndex, data);
+        const result = browseIndex(rawIndex, data.rows);
         byBundle.set(data.rows, result);
         return result;
       } catch {
@@ -122,9 +122,10 @@ export function readingDirectory(bytes: string, indexText?: string) {
   };
 }
 
-function browseIndex(index: V3Index, data: BundleData): Catalog {
+/** Join each query row to its v3 summary, whose published values the query then filters and sorts by. */
+export function browseIndex(index: V3Index, queryRows: readonly QueryRow[]): Catalog {
   const summaries = new Map(index.entries.map((summary) => [`${summary.provider}/${summary.model}`, summary]));
-  const rows: BrowseRow[] = data.rows.map((row) => {
+  const rows: BrowseRow[] = queryRows.map((row) => {
     const summary = summaries.get(row.ref);
     if (!summary) throw new Error(`Missing v3 summary ${row.ref}.`);
     return {

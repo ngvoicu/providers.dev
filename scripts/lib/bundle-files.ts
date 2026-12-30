@@ -1,8 +1,7 @@
 // The files of a publication that the Worker does not read as files: the parts of its bundle (src/core/bundle.ts),
 // written into data/published/bundle/ and placed in worker/generated/, from where the Worker imports them.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ApiData } from "../../src/core/http.ts";
 import { BUNDLE_FILES, fromBundle, fromWorkerBundle, type BundleData, type BundleParts, type BundleRow } from "../../src/core/bundle.ts";
 import { catalogRow } from "../../src/core/catalog-row.ts";
 import type { Summary } from "../../src/core/entries.ts";
@@ -30,17 +29,6 @@ export function readBundle(published: string): BundleParts {
 /** The data of a published folder, as the Worker has it from its bundle. */
 export function bundleData(published: string): BundleData {
   return fromBundle(readBundle(published));
-}
-
-/** The API's data over a published folder: its bundle, and its files from the folder (or from `files`). */
-export function publishedData(published: string, files: (path: string) => string | null = (path) => join(published, "site", path)): ApiData {
-  return {
-    ...bundleData(published),
-    async asset(path) {
-      const file = files(path);
-      return file !== null && existsSync(file) ? new Response(readFileSync(file)) : null;
-    },
-  };
 }
 
 /** Rewrite the Worker's `summaries.bin` slab to keep only `CatalogRow` fields, returning updated row offsets. */

@@ -8,8 +8,9 @@ import { escapeHtml } from "../src/core/format.ts";
 import type { PiCatalog } from "../src/core/pi.ts";
 import type { Summary } from "../src/core/entries.ts";
 import type { JsonObject } from "../src/core/merge.ts";
+import type { PageData } from "../src/core/pages.ts";
 import type { Meta } from "../src/core/schema.ts";
-import { askApi, builtPage, depsFrom, type Deps, fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import { askApi, builtPage, depsFrom, type Deps, fetchReturning, fixturePi, fixtureUpstream, pageDataFrom, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 import { initPagesFixture, now, shell, type PagesFixture } from "./pages-fixtures.ts";
 
 let fixture: PagesFixture;
@@ -18,8 +19,7 @@ beforeAll(async () => {
   fixture = await initPagesFixture();
 });
 
-const api = (path: string) => fixture.api(path);
-const page = (path: string, read = api) => fixture.page(path, read);
+const page = (path: string) => fixture.page(path);
 
 // pi's catalog on the pages (docs/design/pi-source.md, section h; step 6). A data directory of its own, with a pi snapshot:
 // at provider-02, lab/model-0 is listed by pi and agrees; lab/model-4 differs in its context window, output limit and
@@ -27,9 +27,11 @@ const page = (path: string, read = api) => fixture.page(path, read);
 // provider-20 is not in pi's catalog at all.
 describe("pi's catalog on the pages", () => {
   let piDeps: Deps;
+  let piData: PageData;
   const piApi = (path: string) => askApi(path, piDeps);
+  const built = (path: string, data: PageData = piData) => builtPage(path, { data, shell: async () => new Response(shell), site: "https://providers.dev", now });
   const piPage = async (path: string) => {
-    const response = await builtPage(path, { api: piApi, shell: async () => new Response(shell), site: "https://providers.dev", now });
+    const response = await built(path);
     expect(response.status, path).toBe(200);
     return response.text();
   };
@@ -72,6 +74,7 @@ describe("pi's catalog on the pages", () => {
     const report = publish({ dataDir: dir, rootDir: ROOT, now, v3: true });
     expect(report.errors).toEqual([]);
     piDeps = depsFrom(join(dir, "published"));
+    piData = pageDataFrom(join(dir, "published"));
     expect(piDeps.meta.pi.snapshot?.fetched_at).toBe("2026-11-20T14:19:45.000Z");
   });
 
@@ -275,28 +278,22 @@ describe("pi's catalog on the pages", () => {
   });
 
   it("7. the home page's footer says \"last checked\" only after a check later than the fetch, and no last good snapshot without one", async () => {
-    /** The pages read /api/v1/meta with `pi` replaced. */
-    const withMeta = (pi: (meta: Meta["pi"]) => Meta["pi"]) => async (path: string) => {
-      const response = await piApi(path);
-      if (!path.startsWith("/api/v1/meta")) return response;
-      const body = (await response.json()) as { meta: unknown; data: Meta };
-      return new Response(JSON.stringify({ ...body, data: { ...body.data, pi: pi(body.data.pi) } }), { status: 200, headers: { "Content-Type": "application/json" } });
-    };
-    const footer = async (read: (path: string) => Promise<Response>) => (await (await builtPage("/", { api: read, shell: async () => new Response(shell), site: "https://providers.dev", now })).text()).split("<footer>")[1]!;
-    const fetchedOnly = await footer(withMeta((pi) => ({ ...pi, snapshot: { ...pi.snapshot!, checked_at: pi.snapshot!.fetched_at } })));
+    /** The home page's footer over a meta with `pi` replaced. */
+    const footer = async (pi: (meta: Meta["pi"]) => Meta["pi"]) => (await (await built("/", { ...piData, meta: { ...piData.meta, pi: pi(piData.meta.pi) } })).text()).split("<footer>")[1]!;
+    const fetchedOnly = await footer((pi) => ({ ...pi, snapshot: { ...pi.snapshot!, checked_at: pi.snapshot!.fetched_at } }));
     expect(fetchedOnly).toContain("<li>Pi's catalog fetched 2026-11-20</li>");
     expect(fetchedOnly).not.toContain("last checked");
-    const failedFirst = await footer(withMeta((pi) => ({ ...pi, snapshot: null, sync: { last_attempt_at: "2026-11-21T04:17:00.000Z", last_attempt_ok: false, last_error: "pi.dev answered HTTP 503" }, counts: { entries_with_block: 0, left_out_models: 0, unmatched_models: 0 } })));
+    const failedFirst = await footer((pi) => ({ ...pi, snapshot: null, sync: { last_attempt_at: "2026-11-21T04:17:00.000Z", last_attempt_ok: false, last_error: "pi.dev answered HTTP 503" }, counts: { entries_with_block: 0, left_out_models: 0, unmatched_models: 0 } }));
     expect(failedFirst).toContain('<li class="stale">The last import of Pi\'s catalog failed. This dataset has no Pi data.</li>');
     expect(failedFirst).not.toContain("Its data is the last good snapshot");
-    const failedLater = await footer(withMeta((pi) => ({ ...pi, sync: { last_attempt_at: "2026-11-21T04:17:00.000Z", last_attempt_ok: false, last_error: "pi.dev answered HTTP 503" } })));
+    const failedLater = await footer((pi) => ({ ...pi, sync: { last_attempt_at: "2026-11-21T04:17:00.000Z", last_attempt_ok: false, last_error: "pi.dev answered HTTP 503" } }));
     expect(failedLater).toContain("The last import of Pi's catalog failed. Its data is the last good snapshot.");
     // The second review: by time, not by spelling. The same instant, and an earlier one, spelled to sort later as text.
     for (const [fetched, checked] of [["2026-11-21T05:00:00.000Z", "2026-11-21T05:00:00Z"], ["2026-11-21T05:00:00.418Z", "2026-11-21T05:00:00Z"]]) {
-      const html = await footer(withMeta((pi) => ({ ...pi, snapshot: { ...pi.snapshot!, fetched_at: fetched!, checked_at: checked! } })));
+      const html = await footer((pi) => ({ ...pi, snapshot: { ...pi.snapshot!, fetched_at: fetched!, checked_at: checked! } }));
       expect(html).toContain("<li>Pi's catalog fetched 2026-11-21</li>");
     }
-    const later = await footer(withMeta((pi) => ({ ...pi, snapshot: { ...pi.snapshot!, fetched_at: "2026-11-21T05:00:00.000Z", checked_at: "2026-11-22T05:00:00Z" } })));
+    const later = await footer((pi) => ({ ...pi, snapshot: { ...pi.snapshot!, fetched_at: "2026-11-21T05:00:00.000Z", checked_at: "2026-11-22T05:00:00Z" } }));
     expect(later).toContain("<li>Pi's catalog fetched 2026-11-21, last checked 2026-11-22</li>");
   });
 
@@ -311,14 +308,8 @@ describe("pi's catalog on the pages", () => {
       expect(footer, path).not.toMatch(/models\.dev imported|Pi's catalog fetched/);
     }
     // A failed import is said on the home page and nowhere else in the footer.
-    const failing = async (path: string) => {
-      const response = await piApi(path);
-      if (!path.startsWith("/api/v1/meta")) return response;
-      const body = (await response.json()) as { meta: unknown; data: Meta };
-      const data = { ...body.data, sync: { ...body.data.sync, last_attempt_ok: false }, pi: { ...body.data.pi, sync: { last_attempt_at: "2026-11-21T04:17:00.000Z", last_attempt_ok: false, last_error: "pi.dev answered HTTP 503" } } };
-      return Response.json({ ...body, data });
-    };
-    const footerOf = async (path: string) => (await (await builtPage(path, { api: failing, shell: async () => new Response(shell), site: "https://providers.dev", now })).text()).split("<footer>")[1]!;
+    const failing: PageData = { ...piData, meta: { ...piData.meta, sync: { ...piData.meta.sync, last_attempt_ok: false }, pi: { ...piData.meta.pi, sync: { last_attempt_at: "2026-11-21T04:17:00.000Z", last_attempt_ok: false, last_error: "pi.dev answered HTTP 503" } } } };
+    const footerOf = async (path: string) => (await (await built(path, failing)).text()).split("<footer>")[1]!;
     expect(await footerOf("/")).toContain('<li class="stale">The last import failed. This is the last good snapshot.</li>');
     expect(await footerOf("/")).toContain("The last import of Pi's catalog failed. Its data is the last good snapshot.");
     expect(await footerOf("/providers/")).not.toMatch(/failed/);

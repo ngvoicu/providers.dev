@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { htmlToMarkdown } from "../src/core/markdown.ts";
 import { MARK } from "../src/core/page-shell.ts";
-import { renderPage, type BuiltPage } from "../src/core/pages.ts";
+import { renderPage, type BuiltPage, type PageData } from "../src/core/pages.ts";
 import { cents, minutesText, readDay, remainder, sentUsd, sum, type Day, type Setup } from "../src/core/workday-day.ts";
 import { newestRun, readout, workdayHtml } from "../src/core/workday-page.ts";
 import { describe as inWords, timelineHtml } from "../src/core/workday-timeline.ts";
@@ -268,17 +268,18 @@ describe("the comparison through Provimux", () => {
   const live = (direct: number | null, through: number | null): WorkdayRun => change("KP", (_, run) => {
     for (const [id, lifetime] of [["K", direct], ["KP", through]] as const) run.arms.find((arm) => arm.id === id)!.sessions.find(({ session }) => session === "main")!.lifetime_s = lifetime;
   });
-  /** The page of all runs as the build makes it, from an API that has these runs and, but for `without`, their records. */
+  /** The page of all runs as the build makes it, from a publication that has these runs and, but for `without`, their records. */
   const listOf = async (runs: readonly WorkdayRun[], without?: string): Promise<BuiltPage> => {
     const index = runs.map((run) => row(run.id, { counts: run.counts, latest: run.counts, through_provimux_holds: run.through_provimux?.holds ?? null, caveats: run.caveats.length }));
-    const answers = new Map<string, unknown>([
-      ["/api/v1/meta", { generated_at: "2026-12-31T20:00:00Z", stale_after_days: 30, provider_docs: [], upstream: { fetched_at: "2026-12-31T20:00:00Z" }, pi: { snapshot: null } }],
-      ["/api/v1/facets", { providers: [] }],
-      ["/api/v1/benchmarks/working-day", workdayPublication({ ...published, index }, { fetched_at: null }).benchmark],
-      ...runs.filter((run) => run.id !== without).map((run) => [`/api/v1/benchmarks/working-day/runs/${run.id}`, run] as const),
-    ]);
+    const data = {
+      meta: { generated_at: "2026-12-31T20:00:00Z", stale_after_days: 30, provider_docs: [], upstream: { fetched_at: "2026-12-31T20:00:00Z" }, pi: { snapshot: null } },
+      facets: { providers: [] },
+      summaries: new Map(),
+      benchmark: () => workdayPublication({ ...published, index }, { fetched_at: null }).benchmark,
+      run: (id: string) => runs.find((run) => run.id === id && run.id !== without) ?? null,
+    } as unknown as PageData;
     return renderPage(WORKDAY_RUNS, {
-      api: async (path) => (answers.has(path) ? new Response(JSON.stringify({ data: answers.get(path) })) : new Response("{}", { status: 404 })),
+      data,
       shell: async () => new Response(`<html><head><title>${MARK.title}</title></head><body><main>${MARK.html}</main></body></html>`),
       site: "https://providers.dev", now: () => new Date("2026-12-31T21:00:00Z"),
     });

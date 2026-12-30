@@ -12,7 +12,6 @@ import { modelsFor } from "../src/core/resources.ts";
 import { handleCatalogEntries, handleV3, isV3, readingDirectory } from "../src/core/v3/api.ts";
 import type { WithheldJSON } from "../src/core/v3/internal-contract.ts";
 import { INTERNAL_CATALOG_ENTRIES, V3_ASSETS, v3Generation } from "../src/core/v3/routes.ts";
-import { fromIndex } from "../src/core/bundle.ts";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
 import {
   CacheEvaluationRecordSchema,
@@ -38,13 +37,14 @@ import { emptyInputWindow, type InputWindow } from "../src/core/limits.ts";
 import { activePool, bindingPool, pooledLifetime, type Pool } from "../src/core/pooled.ts";
 import { countingKind, emptySafeValues, layPi, measuredLifetime, measuredWindow, mirror, piStatements, SAFE_QUANTITIES, safeNumber, VALUE_SOURCES, type EntryAccess, type SafeValue, type SafeValues, type SourceValue } from "../src/core/safe.ts";
 import { priceParts } from "../src/core/policies.ts";
-import { ext, type Catalog, type MeasuredLimit, type Meta, type ModelExtension, type ObservedRun, type UpstreamCatalog } from "../src/core/schema.ts";
+import { ext, type Catalog, type MeasuredLimit, type ModelExtension, type ObservedRun, type UpstreamCatalog } from "../src/core/schema.ts";
 import { piPart, type PiBlock, type PiCatalog, type PiModel, type PiReport, type PiSummary } from "../src/core/pi.ts";
 import { resolve, type ResolveInput, type ResolveResult } from "../src/core/resolve.ts";
 import { pretty, ROOT } from "../scripts/lib/files.ts";
 import { buildPages, type BuildPagesReport } from "../scripts/lib/build-pages.ts";
+import { loadPageData } from "../scripts/lib/page-data.ts";
 import { MARK } from "../src/core/page-shell.ts";
-import { renderPage, type PageDeps } from "../src/core/pages.ts";
+import { renderPage, type PageData, type PageDeps } from "../src/core/pages.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import { workdayRunHref } from "../src/core/workday-view.ts";
 import { piProviderFile } from "../scripts/lib/pi-sync.ts";
@@ -808,9 +808,9 @@ export function askApi(path: string, deps: Deps, site = "https://providers.dev")
   return isV3(pathname) ? handleV3(request, deps, deps.v3) : handleApi(request, deps);
 }
 
-/** The data of another index or meta over the same files: the bundle the build would write of them. */
-export function depsOf(index: Index, meta: Meta, asset: ApiData["asset"]): Deps {
-  return { ...fromIndex(index, meta), asset, index };
+/** A published folder as its pages read it (scripts/lib/page-data.ts), with one stand-in text for each document. */
+export function pageDataFrom(publishedDir: string): PageData & { index: Index } {
+  return { ...loadPageData(publishedDir, publishedDir), document: () => FIXTURE_DOCUMENT };
 }
 
 /**

@@ -16,16 +16,17 @@ import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
 import { ARTICLES_SITEMAP, BENCHMARKS_SITEMAP, FIXED_PAGES, listedFixedPages, SITEMAP_ENTRIES, SITEMAP_PATH, sitemapFiles, WORKDAY_LISTED } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
 import { MARK } from "../src/core/page-shell.ts";
-import type { PageDeps } from "../src/core/pages.ts";
+import type { PageData, PageDeps } from "../src/core/pages.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { siteWorker } from "../worker/app.ts";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
-import { askApi, buildSite, builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, runPagesOfBuild, tempDataDir, writeAuthored } from "./helpers.ts";
+import { buildSite, builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, pageDataFrom, ROOT, runPagesOfBuild, tempDataDir, writeAuthored } from "./helpers.ts";
 import { pageFiles } from "../src/core/site-files.ts";
 
 const shell = `<html><head><title>${MARK.title}</title>${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
 const now = () => new Date("2026-11-14T12:00:00Z");
 let deps: Deps;
+let data: PageData;
 /** The Worker over the bundle of the test's publication. */
 const worker = siteWorker(() => deps);
 let dataDir: string;
@@ -36,18 +37,18 @@ beforeAll(async () => {
   writeAuthored(dataDir);
   expect(publish({ dataDir, rootDir: ROOT, now, v3: true }).errors).toEqual([]);
   deps = depsFrom(join(dataDir, "published"));
+  data = pageDataFrom(join(dataDir, "published"));
 });
 
-const api = (path: string) => askApi(path, deps);
-const pageDeps = (read = api): PageDeps => ({
-  api: read,
+const pageDeps = (from = data): PageDeps => ({
+  data: from,
   shell: async () => new Response(shell),
   site: "https://providers.dev",
   now,
   withheld: deps.withheld,
   proofDataset: async () => loadProofDataset(deps.publishedDir!),
 });
-const page = (path: string, read = api) => builtPage(path, pageDeps(read));
+const page = (path: string, from?: PageData) => builtPage(path, pageDeps(from));
 /** The canonical link and the robots meta a page states, null where it has none. */
 async function head(path: string): Promise<{ status: number; canonical: string | null; robots: string | null }> {
   const response = await page(path);
@@ -66,7 +67,7 @@ describe("the address of a page", () => {
     }
   });
 
-  it("states as canonical the address built from the ids the API returns, never the address asked", async () => {
+  it("states as canonical the address built from the ids the data has, never the address asked", async () => {
     expect(await head("/providers/%70rovider-02/")).toEqual({ status: 200, canonical: "https://providers.dev/providers/provider-02/", robots: null });
     expect(await head("/models/lab%2Fmodel-3/")).toEqual({ status: 200, canonical: "https://providers.dev/models/lab/model-3/", robots: null });
     expect(await head("/entries/provider-02/lab%2Fmodel-4")).toEqual({ status: 200, canonical: "https://providers.dev/entries/provider-02/lab/model-4", robots: null });
@@ -87,9 +88,8 @@ describe("error pages", () => {
     }
   });
 
-  it("makes a page whose API answer failed a 503 page, not indexed, and no page without the shell", async () => {
-    const failing = async () => new Response("{}", { status: 500 });
-    const response = await page("/providers/", failing);
+  it("makes a page whose data cannot be read a 503 page, not indexed, and no page without the shell", async () => {
+    const response = await page("/evidence/", { ...data, corrections: () => { throw new Error("The catalog cannot be read."); } });
     expect(response.status).toBe(503);
     expect(await response.text()).toContain('<meta name="robots" content="noindex">');
     await expect(builtPage("/providers/", { ...pageDeps(), shell: async () => null })).rejects.toThrow("Page template unavailable");
@@ -187,7 +187,7 @@ describe("sitemaps", () => {
     const files = read(site);
     expect(files).toEqual(sitemapFiles(deps.index as Index));
     expect(unbuilt(site, [...files.values()].flatMap((text) => (text.includes("<urlset") ? locs(text) : [])))).toEqual([]);
-    const models = (await (await api("/api/v1/models?limit=1")).json() as { total: number }).total;
+    const models = data.models.size;
     // No article: no articles' sitemap.
     expect(compiledArticles(site)).toEqual([]);
     const all = checkSitemaps(files, deps.meta, models, 0, compiledArticles(site));
@@ -275,7 +275,7 @@ describe("sitemaps with articles", () => {
   beforeAll(async () => {
     site = await withArticles(ARTICLES);
     draftsOnly = await withArticles([NO_DAY, WITH_DAY]);
-    models = (await (await api("/api/v1/models?limit=1")).json() as { total: number }).total;
+    models = data.models.size;
   }, 240_000);
 
   it("list the published articles last, in a sitemap of their own, the newest first, each with the day its text last changed, and no draft", async () => {

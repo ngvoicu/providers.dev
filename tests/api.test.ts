@@ -3,6 +3,7 @@ import { stringify } from "yaml";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { beforeAll, describe, expect, it } from "vitest";
+import { indexViews } from "../scripts/lib/page-data.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { loadUpstream, sync } from "../scripts/lib/sync.ts";
 import { handleApi } from "../src/core/api.ts";
@@ -25,12 +26,13 @@ import type { SummaryJSON } from "../src/core/v3/contract.ts";
 import { entryHref } from "../src/core/format.ts";
 import { isObject } from "../src/core/merge.ts";
 import { MARK } from "../src/core/page-shell.ts";
+import type { PageData } from "../src/core/pages.ts";
 import { parseQuery, runQuery } from "../src/core/query.ts";
 import { canonicalModels, inputWindowRange, listEvaluations, modelsFor, withoutEntries } from "../src/core/resources.ts";
 import { listsPrice, splitRef } from "../src/core/resolve.ts";
 import type { Listing, ListingSource } from "../src/core/listings.ts";
 import { ext, type Catalog, type Meta, type ModelExtension } from "../src/core/schema.ts";
-import { COUNTING_RULES, askApi, builtPage, depsFrom, depsOf, type Deps, fetchReturning, fixturePi, fixtureUpstream, contractProblems, inputWindowRuleBreaks, lifetimeRuleBreaks, piShort, ROOT, safeBreaks, summaryOf, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import { COUNTING_RULES, builtPage, depsFrom, type Deps, fetchReturning, fixturePi, fixtureUpstream, contractProblems, inputWindowRuleBreaks, lifetimeRuleBreaks, pageDataFrom, piShort, ROOT, safeBreaks, summaryOf, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 
 let deps: Deps;
 let published: string;
@@ -897,9 +899,11 @@ describe("the contract", () => {
 
 describe("entry pages", () => {
   const shell = `<html><head><title>${MARK.title}</title><meta name="description" content="${MARK.description}">${MARK.head}</head><body><div id="entry">${MARK.html}</div></body></html>`;
+  let data: PageData;
+  beforeAll(() => { data = pageDataFrom(deps.publishedDir!); });
   const page = (path: string, pageShell = shell, index = deps.index): Promise<Response> =>
     builtPage(path, {
-      api: (reqPath) => (index === deps.index ? askApi(reqPath, deps) : reqPath.startsWith("/api/v3/") ? askApi(reqPath, deps) : handleApi(new Request(`https://providers.dev${reqPath}`), depsOf(index, deps.meta, deps.asset))),
+      data: { ...data, ...indexViews(index) },
       site: "https://providers.dev",
       now: () => new Date("2026-11-13T12:00:00Z"),
       shell: async () => new Response(pageShell),
@@ -937,7 +941,7 @@ describe("entry pages", () => {
     expect((await page("/entries/provider-02")).status).toBe(404);
   });
 
-  it("is made again from the shell and the API's answer of the build: a new shell or new data changes the page", async () => {
+  it("is made again from the shell and the data of the build: a new shell or new data changes the page", async () => {
     const path = "/entries/provider-02/lab/model-4";
     const first = await (await page(path)).text();
     const changedShell = shell.replace("</head>", '<link rel="stylesheet" href="/new-build.css"></head>');

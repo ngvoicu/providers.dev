@@ -18,7 +18,7 @@ import { conditionText, instantText } from "../src/core/conditions.ts";
 import { OverrideFile } from "../src/core/schema.ts";
 import { foldIntroductory } from "../src/core/introductory.ts";
 import type { PriceTier } from "../src/core/safe.ts";
-import { askApi, builtPage, depsFrom, type Deps, extensionOf, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { askApi, builtPage, depsFrom, type Deps, extensionOf, fetchReturning, fixtureUpstream, pageDataFrom, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const at = (instant: string): number => Date.parse(instant);
 const date = (op: "gte" | "gt" | "lt" | "lte" | "eq", value: string): Condition => ({ kind: "predicate", field: "request.date", op, value });
@@ -350,7 +350,7 @@ async function builtAt(instant: string): Promise<Deps> {
 }
 const api = (deps: Deps, path: string) => askApi(path, deps, SITE);
 const page = async (deps: Deps, path: string, instant: string): Promise<string> =>
-  (await builtPage(path, { api: (p) => api(deps, p), shell: async () => new Response(shell), site: SITE, now: () => new Date(instant) })).text();
+  (await builtPage(path, { data: pageDataFrom(deps.publishedDir!), shell: async () => new Response(shell), site: SITE, now: () => new Date(instant) })).text();
 const plain = (html: string): string => html.replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/\s+/g, " ");
 
 const DAYS = [

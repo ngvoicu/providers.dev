@@ -1,11 +1,11 @@
 import { visibleIntroductory, visiblePricingRules } from "./price-at.ts";
-// The title and the description of every page of providers.dev, from the API answer the page itself prints. They say
+// The title and the description of every page of providers.dev, from the data the page itself prints. They say
 // what the page shows and nothing more: a lower bound stays "at least", unknown stays unknown (never 0), a
 // subscription's price stays the API list price of another entry, a warning where the sources disagree stays a
 // warning, and nothing is called measured. One module owns the full title (with " · providers.dev"): the page's
 // <title>, its og:title and the name in its structured data are this string.
 //
-// Pure: no request, no catalog; a page passes in the API answers it read (UNIQUE says which). tests/seo-meta.test.ts
+// Pure: no request, no catalog; a page passes in the data it shows (UNIQUE says which). tests/seo-meta.test.ts
 // applies every function to the whole publication in dist/ and checks that no two pages share a title or a description.
 import { V3_API_DESCRIPTION } from "./docs-view.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
@@ -84,9 +84,9 @@ export const UNNAMED = "Unnamed model";
 
 /**
  * Each provider's name as titles and descriptions write it: its name (plain), or its id where the name would make two
- * pages one, decided over all providers (`/api/v1/facets` lists them): where two providers have one name, or where one
- * name is another's followed by " (" and that provider's id and "/" or ")", the way an entry's or a provider's
- * description goes on after the name. An id is never one of these: ids are unique and hold no space.
+ * pages one, decided over all providers: where two providers have one name, or where one name is another's followed by
+ * " (" and that provider's id and "/" or ")", the way an entry's or a provider's description goes on after the name.
+ * An id is never one of these: ids are unique and hold no space.
  */
 export function providerLabels(providers: readonly { id: string; name: string }[]): ReadonlyMap<string, string> {
   const label = new Map(providers.map((provider) => [provider.id, plain(provider.name) || provider.id]));
@@ -135,21 +135,21 @@ const spelledAs = (name: string, id: string): boolean => spelling(name) === spel
 const LONG_TITLE = 70;
 
 /*
- * UNIQUE. No two pages share a title or a description, whatever the data, and a page decides its own from the API
- * answers it reads. Each title or description is first written the short way (the id left out where the name says it,
+ * UNIQUE. No two pages share a title or a description, whatever the data, and a page decides its own from the lists
+ * it is given. Each title or description is first written the short way (the id left out where the name says it,
  * the provider before a long id); where that gives two pages of its group one text, those pages take the id in brackets,
  * as every title did before the short way, and if even that is shared (a name that holds another page's name and id),
  * a number after the id. The group is what can collide:
  *
  * - Entries: those of the same provider whose name (plain) begins with the same word. Every form begins with the
- *   name and a space, so two entries of one provider with one title begin with the same word. The page reads its group
- *   from /api/v1/entries?provider=…&q=<that word>, which finds every entry whose name holds the word, and keeps those
- *   whose name begins with it; each member reads the same group and decides the same.
+ *   name and a space, so two entries of one provider with one title begin with the same word. The page is given its
+ *   provider's entries and keeps those whose name begins with the word; each member keeps the same group and decides
+ *   the same.
  * - Across providers: an entry's title and description hold " at " first between the name and the provider's label
  *   (plain), and labels are distinct (providerLabels). After it come the label alone, or the label and "(id)" where
  *   the provider comes before an id: that id holds no bracket or space, and the provider's is not a label equal to
  *   another label followed by "(id)". A description goes on after the label with " (" and the provider id and "/".
- * - Models: those whose name begins with the same word, from /api/v1/models?q=<that word>. A model's title holds no
+ * - Models: those whose name begins with the same word, of all models. A model's title holds no
  *   " at " and ends "across providers"; its description has no "/" after its first " at ", where an entry's has one.
  * - Providers: their labels. A provider's title ends "models" and holds no " at "; its description holds no " at ".
  */
@@ -157,20 +157,6 @@ const LONG_TITLE = 70;
 /** The name an entry's or a model's title begins with, and the word that names its group. */
 const shown = (name: string, id: string): string => plain(name) || plain(id) || UNNAMED;
 const firstWord = (text: string): string => text.split(/\s+/)[0]!;
-
-/**
- * The words of the API search that finds every member of a group: the first word of the name, cut to 100 characters
- * (the API takes 200), never ending in a sigma, whose lower case depends on what follows it. null: no search, the
- * whole provider or every model, where the name can be UNNAMED, which no entry or model holds.
- */
-function groupWords(word: string): string | null {
-  if (word === firstWord(UNNAMED)) return null;
-  const characters = Array.from(word);
-  if (characters.length <= 100) return word;
-  const cut = characters.slice(0, 100);
-  while (cut.length > 1 && /[Σσς]/.test(cut.at(-1)!)) cut.pop();
-  return cut.join("");
-}
 
 /** Each member's title or description: the first choice of each, where no other member's first choice is the same; the next choice that is free where it is. */
 function distinct<T>(members: readonly T[], key: (member: T) => string, choice: (member: T, attempt: number) => string): Map<string, string> {
@@ -190,15 +176,9 @@ function distinct<T>(members: readonly T[], key: (member: T) => string, choice: 
   return result;
 }
 
-/** The search that reads a model's group: the API path, without limit and offset. */
-export function modelGroupPath(model: Pick<CanonicalModel, "id" | "name">): string {
-  const words = groupWords(firstWord(shown(model.name, model.id)));
-  return words === null ? "/api/v1/models" : `/api/v1/models?q=${encodeURIComponent(words)}`;
-}
-
 /**
- * A canonical model's page: its title and description among those of its group (`found`: what modelGroupPath reads, or
- * any list that holds the group). The description gives its context window and maximum output from smallest to
+ * A canonical model's page: its title and description among those of its group (`found`: any list that holds the group,
+ * as every model). The description gives its context window and maximum output from smallest to
  * largest among its entries.
  */
 export function modelMeta(model: ModelFacts, found: readonly ModelFacts[]): PageMeta {
@@ -246,12 +226,6 @@ function idInName(summary: Pick<Summary, "name" | "model" | "canonical_id">): bo
   if (cut < 0 || summary.canonical_id === null) return false;
   const lab = summary.canonical_id.slice(0, Math.max(0, summary.canonical_id.indexOf("/")));
   return summary.model.slice(0, cut).toLowerCase() === lab.toLowerCase() && spelledAs(summary.name, summary.model.slice(cut + 1));
-}
-
-/** The search that reads an entry's group: the API path, without limit and offset. */
-export function entryGroupPath(summary: Pick<Summary, "provider" | "name" | "model">): string {
-  const words = groupWords(firstWord(shown(summary.name, summary.model)));
-  return `/api/v1/entries?provider=${encodeURIComponent(summary.provider)}${words === null ? "" : `&q=${encodeURIComponent(words)}`}`;
 }
 
 /**
@@ -348,8 +322,8 @@ function entryDescription(summary: Summary, label: string, at: number): string {
 }
 
 /**
- * An entry's page: its title and description among those of its group (`found`: what entryGroupPath reads, or any
- * list that holds the group), with the labels of every provider (providerLabels).
+ * An entry's page: its title and description among those of its group (`found`: any list that holds the group, as its
+ * provider's entries), with the labels of every provider (providerLabels).
  */
 export function entryMeta(summary: Summary, found: readonly Summary[], labels: ReadonlyMap<string, string>, at = Number.NaN): PageMeta {
   const word = firstWord(shown(summary.name, summary.model));

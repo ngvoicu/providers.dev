@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { publishedApi } from "../scripts/lib/build-pages.ts";
+import { publicationDeps } from "../scripts/lib/page-data.ts";
 import { FIXED_PAGES, SITE } from "../src/core/crawl.ts";
 import { entryHref, escapeHtml } from "../src/core/format.ts";
 import { renderPage } from "../src/core/pages.ts";
@@ -62,9 +62,9 @@ const cellHtmls = (row: string): string[] => row.split("<td ").slice(1);
 const count = (text: string, part: string): number => text.split(part).length - 1;
 
 describe("the report behind the page", () => {
-  it("is the same through publishedApi's build-time proofDataset loader as direct loadProofDataset", async () => {
-    const { proofDataset } = publishedApi(published, dist);
-    const viaLoader = buildProofReport(await proofDataset(), DEFAULT_PROOF_SCOPE);
+  it("is the same through the build's proofDataset loader as direct loadProofDataset", () => {
+    const { proofDataset } = publicationDeps(published, dist);
+    const viaLoader = buildProofReport(proofDataset(), DEFAULT_PROOF_SCOPE);
     expect(viaLoader).toEqual(report);
   });
 
@@ -82,9 +82,9 @@ describe("the report behind the page", () => {
   });
 
   it("answers 503 when the proofDataset loader rejects", async () => {
-    const { api } = publishedApi(published, dist);
+    const { data } = publicationDeps(published, dist);
     const res = await renderPage(PROOF, {
-      api,
+      data,
       proofDataset: () => Promise.reject(new Error("proof dataset unavailable")),
       shell: () => Promise.resolve(new Response("<html><head><title></title></head><body><main></main></body></html>")),
       site: SITE,
@@ -179,9 +179,9 @@ describe.skipIf(!existsSync(join(dist, "docs/proof/index.html")))("the page buil
   it("is the page this report makes, and its twin is that page as markdown", async () => {
     // Compared as a yes or no: a difference in a page this long would print the whole page.
     expect(page.includes(proofHtml(report))).toBe(true);
-    const { api, withheld, proofDataset } = publishedApi(published, dist);
+    const { data, withheld, proofDataset } = publicationDeps(published, dist);
     const shell = readFileSync(join(dist, "site-shell/index.html"), "utf8");
-    const made = await renderPage(PROOF, { api, withheld, proofDataset, shell: () => Promise.resolve(new Response(shell)), site: SITE, now: () => new Date() });
+    const made = await renderPage(PROOF, { data, withheld, proofDataset, shell: () => Promise.resolve(new Response(shell)), site: SITE, now: () => new Date() });
     expect(made.status).toBe(200);
     expect(made.markdown === markdown).toBe(true);
     // What the page says, the twin says: the words outside tables, and each table cell by cell.
