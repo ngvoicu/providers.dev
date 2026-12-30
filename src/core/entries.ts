@@ -1,5 +1,5 @@
 // The flat view of the catalog: one summary per provider-model entry.
-// The website tables, /api/v1/entries and the compact index all use these summaries, built once by buildIndex().
+// The website's tables, the publication's index and the Worker's all use these summaries, built once by buildIndex().
 import type { Effort } from "./effort.ts";
 import { NO_CACHE_MANAGEMENT } from "./cache-management.ts";
 import { cacheFacts, type CacheLifetimeRecord, type CacheMode, type CacheRetention, type CacheSupport, type Support } from "./cache.ts";
@@ -162,7 +162,7 @@ export function basePrice(pricing: Pricing, side: "input" | "output"): number | 
 }
 
 /**
- * The instant a summary's price is read at: the publication time (`generated_at` of the index and of /api/v1/meta).
+ * The instant a summary's price is read at: the publication time (`generated_at` of the index and of the build's meta).
  * Null where it is not a time, and then the base rates.
  */
 export function publicationInstant(generatedAt: string): number | null {

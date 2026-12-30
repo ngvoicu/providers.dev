@@ -5,7 +5,7 @@ import { ModelMetadataShape } from "../metadata-contract.ts";
 import { BillingUnitSchema, PricingSchema, RequestControlsSchema } from "../policy-contract.ts";
 import type { ProviderSummary, Summary } from "../entries.ts";
 import type { NextPriceChange, PriceAtPublication, RateInEffect, ServiceTierPrice } from "../price-at.ts";
-import type { CanonicalModel, CanonicalModelDetail, ModelInputWindowEnd } from "../resources.ts";
+import type { CanonicalModel, ModelInputWindowEnd } from "../resources.ts";
 import { EFFORT_SOURCES, type Effort, type EffortFrom, type EffortOfApi } from "../effort.ts";
 import { Access, type ApiTwin, type ApiTwinUnknown, type ModelExtension, type ProviderExtension } from "../schema.ts";
 import { date, SourceDatesSchema, EvidenceSchema, ProvenanceSchema } from "./common.ts";
@@ -230,29 +230,25 @@ export const ModelInputWindowEndSchema = z
   })
   .describe("One end of the input windows of a model's entries: an entry and its input_window, as its summary has it.") satisfies z.ZodType<ModelInputWindowEnd>;
 
-const canonicalModel = {
-  id: z.string().describe("lab/model: the canonical_id of its entries."),
-  name: z.string(),
-  lab: z.string(),
-  reference_ref: z.string().nullable().describe("The entry at the lab's own provider, where the catalog has one."),
-  entry_count: z.int().min(1),
-  subscription_entry_count: z.int().min(0),
-  evidence_entry_count: z.int().min(0),
-  context_min: z.number().nullable().describe("The smallest context window among its entries, in tokens. Null = no entry states one."),
-  context_max: z.number().nullable(),
-  max_output_min: z.number().nullable().describe("The smallest max_output among its entries: the safe maximum output of each summary since 1.4.0 (null and so left out where unknown, possibly pi.dev's figure), before that limit.output as published. Null = no entry has one."),
-  max_output_max: z.number().nullable().describe("The largest max_output among its entries, read the same way. Null = no entry has one."),
-  input_window_min: ModelInputWindowEndSchema.nullable().describe("The smallest input window among its entries (input_window of each), with the entry it is on. At an equal number of tokens a value that is not a lower bound counts as the smaller. Null = no entry has one. Since 1.1.0."),
-  input_window_max: ModelInputWindowEndSchema.nullable().describe("The largest input window among its entries, with the entry it is on. At an equal number of tokens a lower bound (bound at_least) counts as the larger: the real limit there can be more. Null = no entry has one. Since 1.1.0."),
-  input_window_unknown_count: z.int().min(0).describe("Entries with no input window (input_window.tokens null). Since 1.1.0."),
-  input_window_reference: ModelInputWindowEndSchema.nullable().describe("The input window of the reference entry (reference_ref, the lab's own), with its scope: what the lab itself gives. Null where there is no reference entry, or where its input window is not known. Since 1.1.0."),
-};
-
-export const CanonicalModelSchema = z.strictObject(canonicalModel).describe("A model as its lab names it, and how its entries compare.") satisfies z.ZodType<CanonicalModel>;
-
-export const CanonicalModelDetailSchema = z
-  .strictObject({ ...canonicalModel, entries: z.array(EntrySummarySchema).describe("Every entry for the model: the lab's own API first, then subscriptions, then the rest by provider.") })
-  .describe("A canonical model with every entry that serves it.") satisfies z.ZodType<CanonicalModelDetail>;
+export const CanonicalModelSchema = z
+  .strictObject({
+    id: z.string().describe("lab/model: the canonical_id of its entries."),
+    name: z.string(),
+    lab: z.string(),
+    reference_ref: z.string().nullable().describe("The entry at the lab's own provider, where the catalog has one."),
+    entry_count: z.int().min(1),
+    subscription_entry_count: z.int().min(0),
+    evidence_entry_count: z.int().min(0),
+    context_min: z.number().nullable().describe("The smallest context window among its entries, in tokens. Null = no entry states one."),
+    context_max: z.number().nullable(),
+    max_output_min: z.number().nullable().describe("The smallest max_output among its entries: the safe maximum output of each summary since 1.4.0 (null and so left out where unknown, possibly pi.dev's figure), before that limit.output as published. Null = no entry has one."),
+    max_output_max: z.number().nullable().describe("The largest max_output among its entries, read the same way. Null = no entry has one."),
+    input_window_min: ModelInputWindowEndSchema.nullable().describe("The smallest input window among its entries (input_window of each), with the entry it is on. At an equal number of tokens a value that is not a lower bound counts as the smaller. Null = no entry has one. Since 1.1.0."),
+    input_window_max: ModelInputWindowEndSchema.nullable().describe("The largest input window among its entries, with the entry it is on. At an equal number of tokens a lower bound (bound at_least) counts as the larger: the real limit there can be more. Null = no entry has one. Since 1.1.0."),
+    input_window_unknown_count: z.int().min(0).describe("Entries with no input window (input_window.tokens null). Since 1.1.0."),
+    input_window_reference: ModelInputWindowEndSchema.nullable().describe("The input window of the reference entry (reference_ref, the lab's own), with its scope: what the lab itself gives. Null where there is no reference entry, or where its input window is not known. Since 1.1.0."),
+  })
+  .describe("A model as its lab names it, and how its entries compare.") satisfies z.ZodType<CanonicalModel>;
 
 // ---- full objects. The part that comes from models.dev is theirs and grows with it, so unknown fields are allowed there.
 export const EntrySchema = z
@@ -283,15 +279,3 @@ export const CacheEvaluationRecordSchema = z
 export const LimitEvaluationRecordSchema = z
   .strictObject({ kind: z.literal("limit"), ...ofEntry, ...MeasuredLimitSchema.shape })
   .describe("One limit evaluation with the entry it was made on.");
-
-export const EntryDetailSchema = z
-  .strictObject({ provider: ProviderSummarySchema, summary: EntrySummarySchema, entry: EntrySchema })
-  .describe("One entry: its provider, its summary as in the lists, and the entry in full.");
-
-export const ProviderDetailSchema = z
-  .strictObject({
-    provider: ProviderSummarySchema,
-    entries: z.array(EntrySummarySchema).describe("The provider's entries, by name."),
-    models: z.record(z.string(), EntrySchema).nullable().describe("With view=full: the entries in full, by model id. Null with view=summary, so that the answer has the same keys in both views."),
-  })
-  .describe("One provider with its entries.");

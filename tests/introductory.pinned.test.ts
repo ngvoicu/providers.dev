@@ -11,7 +11,7 @@ import { ext } from "../src/core/schema.ts";
 import { One, ProviderReadings } from "../src/core/v3/contract.ts";
 import { entryBuilder, evidenceOf } from "../src/core/v3/entries.ts";
 import { publishedWorker, ROOT, tempDataDir } from "./helpers.ts";
-import { readCatalog } from "../scripts/lib/publication.ts";
+import { readBuildMeta, readCatalog } from "../scripts/lib/publication.ts";
 
 const expiredPage = join(ROOT, "dist/entries/opencode/gemini-4-argon.html");
 it("keeps expired promotional language out of the built detail page", () => {
@@ -21,10 +21,13 @@ it("keeps expired promotional language out of the built detail page", () => {
 });
 
 const built = join(ROOT, "dist/entries/google/gemini-3.8-flash.md");
-it("the built page of google/gemini-3.8-flash says the list price is from 1 Jan 2027, after the introductory price", () => {
+it("the built page of google/gemini-3.8-flash gives the list price: with the introductory price before it until 1 Jan 2027, alone from then", () => {
   const page = readFileSync(built, "utf8");
-  expect(page).toContain("List price from 1 Jan 2027");
-  expect(page).toContain("providers.dev's list price from 1 Jan 2027, after the introductory price: $0.75 input · $3.75 output until 31 Dec 2026.");
+  const ended = readBuildMeta(join(ROOT, "data", "published")).generated_at >= "2027-01-01";
+  const introductory = ["List price from 1 Jan 2027", "providers.dev's list price from 1 Jan 2027, after the introductory price: $0.75 input · $3.75 output until 31 Dec 2026."];
+  expect(introductory.filter((words) => page.includes(words))).toEqual(ended ? [] : introductory);
+  expect(/introductory \$|introductory price/i.test(page)).toBe(!ended);
+  expect(page).toContain("$1.50 input · $7.50 output per 1M tokens");
   expect(page).not.toMatch(/models\.dev \$1\.50/);
 });
 

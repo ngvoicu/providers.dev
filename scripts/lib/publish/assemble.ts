@@ -150,7 +150,7 @@ export function assembleFacts(params: {
     if (Object.keys(provider.models).length === 0) delete catalog[id];
   }
   issues.push(...built.issues);
-  // Counted, not named: a name from the discovery file reaches /api/v1/meta only as a listing's published client.
+  // Counted, not named: a name from the discovery file reaches the build's meta only as a listing's published client.
   if (unmapped.size > 0) {
     issues.push({ level: "warning", code: "unmapped-listing-client", target: "listed", message: `The discovery file names ${unmapped.size} client${unmapped.size === 1 ? "" : "s"} that data/authored/measurement-labels.yaml does not describe. ${unmapped.size === 1 ? "It is" : "They are"} published as "other".` });
   }

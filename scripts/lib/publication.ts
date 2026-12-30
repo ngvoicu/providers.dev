@@ -8,7 +8,7 @@ import type { OpenApiDocument } from "../../src/core/docs-view.ts";
 import type { Index } from "../../src/core/entries.ts";
 import type { Listing } from "../../src/core/listings.ts";
 import type { Catalog, Meta } from "../../src/core/schema.ts";
-import type { Meta as V3Meta, ProviderReadingResponseJSON } from "../../src/core/v3/contract.ts";
+import type { Meta as V3Meta, PlanningResponseJSON, ProviderReadingResponseJSON } from "../../src/core/v3/contract.ts";
 import { CONTRACT_VERSION } from "../../src/core/v3/routes.ts";
 import type { PublishedSnapshot, V3Index } from "../../src/core/v3/worker-index.ts";
 import { readJson } from "./files.ts";
@@ -73,5 +73,6 @@ export const listingsByProvider = (published: string): Map<string, Listing> => n
 
 export const readV3Meta = (published: string): V3MetaJSON => readRequired(join(v3Root(published), "meta.json"));
 export const readV3Index = (published: string): V3Index => readRequired(join(v3Root(published), "index.json"));
+export const readV3Planning = (published: string): PlanningResponseJSON => readRequired(join(v3Root(published), "planning.json"));
 export const readV3Openapi = (published: string): OpenApiDocument => readRequired(join(v3Root(published), "openapi.json"));
 export const readV3Readings = (published: string, provider: string): ProviderReadingResponseJSON => readRequired(join(v3Root(published), "readings", `${provider}.json`));

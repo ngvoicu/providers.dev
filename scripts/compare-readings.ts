@@ -119,6 +119,7 @@ async function main(): Promise<number> {
   const sourceDir = args.dir ? resolve(args.dir) : args.built ? join(ROOT, "data", "published", "v3") : undefined;
   // A v3 folder with the build's own files beside it is part of a publication: its pages are compared too, or nothing is.
   const pageDir = args.page ? resolve(args.page) : sourceDir && (args.built || existsSync(buildRoot(dirname(sourceDir)))) ? dirname(sourceDir) : undefined;
+  if (sourceDir && !pageDir) log(`pages not compared: no build/ beside ${sourceDir}`);
   const missing = pageDir ? missingPageInputs(pageDir) : [];
   if (missing.length > 0) {
     log(`compare:readings: ${args.built ? "--built" : args.page ? "--page" : "--dir"} needs a complete publication at ${pageDir}, which has no ${missing.join(", ")}. Run \`npm run data\`.`);

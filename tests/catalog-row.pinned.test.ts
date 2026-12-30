@@ -1,5 +1,6 @@
 // The catalog rows of named entries, as they read today.
 import { expect, it } from "vitest";
+import { inIntroductoryPeriod } from "./helpers.ts";
 import { pageText } from "./html-text.ts";
 import { publishedRow } from "./published-rows.ts";
 
@@ -19,5 +20,5 @@ it("prints a price per image, a plan's price, the usable input, the source and i
   expect(pageText(astra)).toContain("Conditional rates");
 
   expect(pageText(publishedRow("devin/claude-fable-5-2"))).toContain("Short 5 min");
-  expect(pageText(publishedRow("antigravity/gemini-3.8-flash-high"))).toContain("Introductory $0.75 / $3.75 until 31 Dec 2026");
+  expect(pageText(publishedRow("claude-subscription/claude-opus-5-5", inIntroductoryPeriod))).toContain("Introductory $4 / $20 until 31 Dec 2098");
 });

@@ -52,7 +52,10 @@ describe("the page and the API on a fixture's publication", () => {
       }
       renameSync(aside, join(dir, file));
     }
-    expect(compared("--dir", bare).stderr).not.toContain("needs a complete publication");
+    const alone = compared("--dir", bare).stderr;
+    expect(alone).not.toContain("needs a complete publication");
+    expect(alone).toContain(`pages not compared: no build/ beside ${bare}\n`);
+    expect(compared("--dir", v3).stderr).not.toContain("pages not compared");
   }, 60_000);
 
   it("give every entry the same five values, with the same source and date", () => {

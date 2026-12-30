@@ -507,9 +507,10 @@ behaviour. Added subscription entries must satisfy one of three bases (`entryBas
 measured on that route, listed in `listed.json` with authored per-use vendor pricing (`data/authored/providers/devin.yaml`),
 or listed on the vendor's own plan page with an inherited API reference (`data/authored/providers/google-ai-ultra.yaml`).
 
-An inherited `description` may state what only the lab's API offers. A pinned test (`tests/data-hygiene.pinned.test.ts`, helper `tests/description-claims.ts`) stops on a
-text that the entry's own window, input or thinking levels contradict: give the model a `description` of its own in
-`fields`. The price reference is not part of that check.
+An inherited `description` may state what only the lab's API offers, and one of our own can go stale. A pinned test
+(`tests/data-hygiene.pinned.test.ts`, helper `tests/description-claims.ts`) reads the description of every entry we add,
+and every one an override sets, and stops on a text that the entry's own window, input or thinking levels contradict:
+give the model a right `description` in `fields`, or in the override. The price reference is not part of that check.
 
 - **Devin live-page check:** `scripts/devin-check.ts` runs during `npm run build` (skip offline with
   `SKIP_DEVIN_CHECK=1`) and compares Devin's authored prices against `https://docs.devin.ai/desktop/models` using a

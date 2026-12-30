@@ -117,19 +117,12 @@ export function placeBundle(published: string, generated: string): void {
 
 /** Why a placed folder is not of this publication, or null where it is: a deploy would serve the pages of one and the API of another. */
 export function stalePlacement(published: string, generated: string): string | null {
-  const meta = readBuildMeta(published);
-  const expected = { [WORKER_FILES.publication]: publicationText(meta), [WORKER_FILES.v3Meta]: readV3MetaText(published) };
-  const stale = Object.entries(expected).filter(([name, text]) => {
+  const expected = packBundle(published);
+  const stale = Object.entries(WORKER_FILES).filter(([module, name]) => {
     const file = join(generated, name);
-    return !existsSync(file) || readFileSync(file, "utf8") !== text;
-  }).map(([name]) => name);
-  const because = (why: string): string => `${generated} was not placed from the publication in ${published} (${meta.dataset_version} at ${meta.generated_at}): ${why}. Run \`npm run data\` again.`;
-  if (stale.length > 0) return because(`${stale.join(" and ")} missing or of another one`);
-  // The two name the publication. The index and the rows, which do not, are held to them as at the placement.
-  try {
-    verifyModules(readModules(generated));
-    return null;
-  } catch (error) {
-    return because(error instanceof Error ? error.message.replace(/\.$/, "") : String(error));
-  }
+    return !existsSync(file) || !readFileSync(file).equals(Buffer.from(expected[module as keyof WorkerModules]));
+  }).map(([, name]) => name);
+  if (stale.length === 0) return null;
+  const meta = readBuildMeta(published);
+  return `${generated} was not placed from the publication in ${published} (${meta.dataset_version} at ${meta.generated_at}): ${stale.join(", ")} missing or of another one. Run \`npm run data\` again.`;
 }

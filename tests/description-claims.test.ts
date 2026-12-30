@@ -3,7 +3,7 @@
 // data-hygiene.pinned.test.ts.
 import { describe, expect, it } from "vitest";
 import type { PublishedModel } from "../src/core/schema.ts";
-import { contradictions, entryFacts, type EntryFacts } from "./description-claims.ts";
+import { contradictions, entryFacts, isOurs, type EntryFacts } from "./description-claims.ts";
 
 const facts = (stated: Partial<EntryFacts>): EntryFacts => ({ window: null, input: null, output: null, levels: null, canDisable: null, ...stated });
 
@@ -58,11 +58,47 @@ describe("what is read as a claim", () => {
     expect(contradictions("a 1.5M-token context", facts({ window: 1_048_576 }))).toEqual([`"1.5M-token", but the window is 1048576`]);
   });
 
-  it("no window in a price, in a smaller window or in a count of parameters", () => {
+  it("a window of thousands of tokens, where the text names the context, the window or the input", () => {
+    for (const [text, claim] of [
+      ["a 200K context window", "200K context"], ["with 200k context", "200k context"], ["a 200K-token context window", "200K-token context"], ["a 200K window", "200K window"],
+      ["200K input tokens", "200K input tokens"], ["200K tokens of context", "200K tokens of context"], ["a 200,000-token shared context window", "200,000-token shared context"],
+      ["a context window of 200K tokens", "context window of 200K"], ["context is up to 200,000 tokens", "context is up to 200,000"], ["a 200,000-token input limit", "200,000-token input"],
+      ["a 200K input window", "200K input window"], ["a 200K input limit", "200K input limit"], ["200,000-token inputs", "200,000-token inputs"], ["200K tokens of inputs", "200K tokens of inputs"],
+      ["a context window of 200K, with vision", "context window of 200K"], ["a context window of 200,000, shared with the output", "context window of 200,000"], ["its context is 200K.", "context is 200K"],
+    ] as const) {
+      expect(contradictions(text, facts({ window: 128_000 })), text).toEqual([`"${claim}", but the window is 128000`]);
+      expect(contradictions(text, facts({ window: 200_000 })), text).toEqual([]);
+      expect(contradictions(text, facts({})), text).toEqual([`"${claim}", but the window is not stated`]);
+    }
+    // 1,024 tokens to a K or 1,000: a text may say either.
+    for (const [text, window] of [["a 128K context window", 131_072], ["a 256K context window", 262_144], ["a 262K context window", 262_144], ["a 131K context window", 128_000]] as const) {
+      expect(contradictions(text, facts({ window })), text).toEqual([]);
+    }
+  });
+
+  it("a number of millions whole, not its last thousands", () => {
+    for (const text of ["a context window of 1,048,576 tokens", "a 1,048,576-token input limit"]) {
+      expect(contradictions(text, facts({ window: 200_000 })), text).toEqual([`"${text.match(/1,048,576[- ]tokens?/)![0]}", but the window is 200000`]);
+      expect(contradictions(text, facts({ window: 1_048_576 })), text).toEqual([]);
+    }
+  });
+
+  it("every window and every count of levels of a text, not only the first", () => {
+    const text = "a 200K context window, or a 1M-token context window and 2M input tokens on request, with four thinking levels, or six reasoning levels";
+    expect(contradictions(text, facts({ window: 200_000, levels: ["low", "medium", "high", "max"] }))).toEqual([
+      `"1M-token", but the window is 200000`, `"2M input tokens", but the window is 200000`, `"six reasoning levels", but the levels are low, medium, high, max`,
+    ]);
+    expect(contradictions("a 1M context window. The 1M context window is shared", facts({ window: 200_000 }))).toHaveLength(1);
+    // The same text again gives the same answer.
+    expect(contradictions(text, facts({ window: 200_000 }))).toEqual(contradictions(text, facts({ window: 200_000 })));
+  });
+
+  it("no window in a price, in an output, in a size of picture or in a count of parameters", () => {
     for (const text of [
       "$3 per million tokens", "$3 per 1M tokens", "$3 per 1 million tokens", "$3 per 1M input tokens", "$3/1M tokens", "$3 / 1M tokens", "$3/million tokens", "$0.25/1M input tokens",
-      "a 512K-token window", "a 300M-parameter model",
-    ]) expect(contradictions(text, facts({ window: 200_000 })), text).toEqual([]);
+      "$3 per 200K input tokens", "$3 per 200,000 input tokens", "$3/200K input tokens", "$3 / 200K input tokens", "$3 per 200K-token context",
+      "a 300M-parameter model", "up to 384,000 output tokens", "384K max output", "capped at 384K tokens so it responds", "4K output", "2K regeneration", "2,560-dimensional vectors",
+    ]) for (const window of [200_000, null]) expect(contradictions(text, facts({ window })), text).toEqual([]);
   });
 
   it("a kind of input, alone or in a list, each against the entry's input", () => {
@@ -101,6 +137,18 @@ describe("what is read as a claim", () => {
 
   it("nothing where the entry does not state the fact, but for the window", () => {
     expect(contradictions(`${GLM_5_4}, with image input, five thinking levels and a non-thinking mode`, facts({}))).toEqual([]);
+  });
+});
+
+describe("whose description is checked", () => {
+  const entry = (extension: object) => ({ id: "m", name: "M", providers_dev: { origin: "upstream", inherited: null, provenance: [], ...extension } }) as unknown as PublishedModel;
+
+  it("that of an entry we add, with or without another it names, and one an override sets; not models.dev's own", () => {
+    expect(isOurs(entry({ origin: "added", inherited: { from: "lab/m", fields: ["description"] } }))).toBe(true);
+    expect(isOurs(entry({ origin: "added" }))).toBe(true);
+    expect(isOurs(entry({ provenance: [{ path: "description", op: "set" }] }))).toBe(true);
+    expect(isOurs(entry({ provenance: [{ path: "limit.context", op: "set" }] }))).toBe(false);
+    expect(isOurs(entry({}))).toBe(false);
   });
 });
 

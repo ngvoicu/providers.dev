@@ -1,10 +1,12 @@
-// The read-back of a staged publication: every file of it opened again with the readers of the steps that follow
+// The read-back of a staged publication: every file the build made opened again with the readers of the steps that follow
 // (scripts/lib/publication.ts) and held to the others, before it replaces the last publication.
 import { readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { PUBLIC_LICENSE_FILES } from "../../../src/core/v3/routes.ts";
 import { WORKDAY_FILES, type WorkdayBenchmark, type WorkdayRun, type WorkdayScenario } from "../../../src/core/workday.ts";
-import { assetRoot, readBuildMeta, readCatalog, readIndex, readListings, readRequired, readV3Index, readV3Meta, readV3Readings, requireSamePublication, requireSameV3Snapshot } from "../publication.ts";
+import { assetRoot, readBuildMeta, readCatalog, readIndex, readListings, readRequired, readV3Index, readV3Meta, readV3Openapi, readV3Planning, readV3Readings, requireSamePublication, requireSameV3Snapshot, v3Root } from "../publication.ts";
+import { CACHE_REASONS_FILE } from "../proof-cache.ts";
+import { REPLACED_BY_FILE, WITHHELD_FILE } from "../publish-v3.ts";
 
 /** Fails where two lists do not name the same things, each once. */
 function requireSame(what: string, [here, left]: readonly [string, readonly string[]], [there, right]: readonly [string, readonly string[]]): void {
@@ -41,6 +43,10 @@ export function verifyPublication(published: string, v3: boolean): void {
   // The readings are of every provider with an entry or a listing.
   requireSame("provider", ["the v3 directory", v3Meta.directory.providers], ["the catalog and the listings", [...new Set([...Object.keys(catalog), ...listings.map(({ provider }) => provider)])]]);
   for (const provider of v3Meta.directory.providers) requireSameV3Snapshot(`the file of ${provider}'s v3 readings`, readV3Readings(published, provider).meta, meta);
+  requireSameV3Snapshot("the v3 planning file", readV3Planning(published).meta, meta);
+  // These name no publication.
+  readV3Openapi(published);
+  for (const file of [WITHHELD_FILE, "promotion-notes.json", CACHE_REASONS_FILE, REPLACED_BY_FILE]) readRequired(join(v3Root(published), file));
 }
 
 /** The placed files: the licences, the benchmark and each run and scenario it names, and nothing else. */

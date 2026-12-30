@@ -1,5 +1,5 @@
-// One query language for the entry list. The website's URL, /api/v1/entries and the tests all go through
-// parseQuery() and runQuery(), so a filter means the same thing everywhere.
+// One query language for the entry list. The website's URL and /api/v3/entries are both read by parseQuery(), and the
+// order and filters of runQuery() are what the Worker's prepared query is held to, so a filter means the same everywhere.
 import { CACHE_MANAGEMENT_FILTERS, managesCache, type CacheManagementFilter } from "./cache-management.ts";
 import type { Summary } from "./entries.ts";
 
@@ -92,42 +92,6 @@ export const PARAMS: ParamDoc<keyof Query & string>[] = [
   { name: "order", kind: "enum", values: ["asc", "desc"], description: "Sort direction." },
   { name: "limit", kind: "integer", description: `Entries per page, 1 to ${MAX_LIMIT}. Default ${DEFAULT_LIMIT}.` },
   { name: "offset", kind: "integer", description: "Entries to skip. Default 0." },
-];
-
-// Unused since /api/v1/ was retired; still here because their spreads are part of the explorer's built script.
-const PAGING: ParamDoc[] = [
-  { name: "limit", kind: "integer", description: `Items per page, 1 to ${MAX_LIMIT}. Default ${DEFAULT_LIMIT}.` },
-  { name: "offset", kind: "integer", description: "Items to skip. Default 0." },
-];
-export const PROVIDER_PARAMS: ParamDoc[] = [
-  { name: "q", kind: "text", description: "Words to find in the provider's id or name. Every word must match." },
-  { name: "access", kind: "list", values: ["api", "subscription", "unknown"], description: "How the provider is reached." },
-  { name: "origin", kind: "list", values: ["upstream", "added"], description: "upstream = imported from models.dev; added = a provider models.dev does not list." },
-  ...PAGING,
-];
-export const MODEL_PARAMS: ParamDoc[] = [
-  { name: "q", kind: "text", description: "Words to find in the model's id or name. Every word must match." },
-  { name: "lab", kind: "text", description: "Exact lab, the first part of the id, for example anthropic." },
-  ...PAGING,
-];
-const EVALUATION_FILTERS: ParamDoc[] = [
-  { name: "provider", kind: "list", description: "Provider ids, comma-separated." },
-  { name: "entry", kind: "text", description: "Exact entry, provider/model." },
-  { name: "client", kind: "list", description: "Client ids, comma-separated, for example direct or cliproxyapi." },
-];
-export const CACHE_EVALUATION_PARAMS: ParamDoc[] = [
-  ...EVALUATION_FILTERS,
-  { name: "retention_profile", kind: "enum", values: ["short", "long"], description: "Only evaluations with this retention profile." },
-  ...PAGING,
-];
-export const LIMIT_EVALUATION_PARAMS: ParamDoc[] = [...EVALUATION_FILTERS, ...PAGING];
-export const CORRECTION_PARAMS: ParamDoc[] = [
-  { name: "provider", kind: "text", description: "Exact provider id." },
-  ...PAGING,
-];
-export const PI_PROVIDER_PARAMS: ParamDoc[] = [
-  { name: "pi_provider", kind: "list", description: "Pi's provider ids, comma-separated. An item matches any of them." },
-  ...PAGING,
 ];
 
 export interface QueryError {
@@ -318,7 +282,7 @@ export function runQuery<Row extends QueryRow>(entries: readonly Row[], query: Q
   return { total: found.length, limit: query.limit, offset: query.offset, next_offset: next < found.length ? next : null, data };
 }
 
-/** The provider list uses the same filters and order in both API versions. */
+/** The provider list by name, of the providers that match. */
 export function filterProviders<T extends { id: string; name: string; access: string; origin: string }>(providers: readonly T[], values: Record<string, unknown>): T[] {
   const access = values.access as string[] | undefined;
   const origin = values.origin as string[] | undefined;

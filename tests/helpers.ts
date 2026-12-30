@@ -944,3 +944,8 @@ export async function builtPage(path: string, deps: PageDeps): Promise<Response>
   const page = await renderPage(new URL(path, deps.site).pathname, deps);
   return new Response(page.html, { status: page.status, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
+
+/** An introductory period that has not ended, whatever the day of publication, at the price the entry has. */
+export function inIntroductoryPeriod(summary: Summary): void {
+  summary.pricing.introductory = { list_from: "2099-01-01", until: "2098-12-31", price_in: summary.price_in, price_out: summary.price_out };
+}

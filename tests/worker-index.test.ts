@@ -194,33 +194,36 @@ describe("a placed folder beside a publication", () => {
     const generated = join(tempDataDir(), "generated");
     placeBundle(published, generated);
     expect(stalePlacement(published, generated)).toBeNull();
-    // The same data published again, an hour later.
-    const later = edited(BUILD_FILES.meta, (meta) => { meta.generated_at = "2026-11-22T13:00:00.000Z"; });
-    expect(stalePlacement(later, generated)).toMatch(/was not placed from the publication in .* at 2026-11-22T13:00:00\.000Z\): publication\.txt missing or of another one\. Run `npm run data` again\.$/);
-    expect(stalePlacement(edited("v3/meta.json", (meta) => { meta.counts.entries += 1; }), generated)).toContain("v3-meta.txt missing or of another one.");
-    // The index and the rows name no publication: they are read as at the placement.
-    const longer = Buffer.concat([modules.catalog, Buffer.from(" ")]);
-    for (const [name, content, why] of [
-      ["index.txt", withIndex((index) => { index.meta.dataset_version = "0000000000000000"; }).index, "The Worker cannot read its own index"],
-      ["index.txt", withIndex((index) => { [index.entries[0], index.entries[1]] = [index.entries[1], index.entries[0]]; }).index, "is not where the Worker's index says"],
-      ["catalog.bin", modules.catalog.subarray(0, 5), "is not where the Worker's index says"],
-      ["catalog.bin", longer, `The rows end at byte ${modules.catalog.byteLength}, their file at ${longer.byteLength}`],
-    ] as const) {
+    // The same data published again, an hour later: the rows are the same, and every file that names the publication is not.
+    const later = tempDataDir();
+    cpSync(dirname(published), later, { recursive: true });
+    expect(publish({ dataDir: later, rootDir: ROOT, now: () => new Date("2026-11-22T13:00:00Z"), v3: true }).errors).toEqual([]);
+    expect(stalePlacement(join(later, "published"), generated)).toMatch(/was not placed from the publication in .* at 2026-11-22T13:00:00\.000Z\): publication\.txt, index\.txt, v3-meta\.txt missing or of another one\. Run `npm run data` again\.$/);
+    expect(stalePlacement(edited("v3/meta.json", (meta) => { meta.counts.entries += 1; }), generated)).toContain(": v3-meta.txt missing or of another one.");
+    for (const name of Object.values(WORKER_FILES)) {
       const placed = readFileSync(join(generated, name));
-      writeFileSync(join(generated, name), content);
-      expect(stalePlacement(published, generated), why).toContain(`${why}. Run \`npm run data\` again.`);
-      writeFileSync(join(generated, name), placed);
-    }
-    for (const name of ["index.txt", "catalog.bin"]) {
-      const placed = readFileSync(join(generated, name));
+      for (const content of [placed.subarray(0, 5), Buffer.concat([placed, Buffer.from(" ")])]) {
+        writeFileSync(join(generated, name), content);
+        expect(stalePlacement(published, generated), name).toContain(`: ${name} missing or of another one.`);
+      }
       rmSync(join(generated, name));
-      expect(stalePlacement(published, generated), name).toContain(name);
+      expect(stalePlacement(published, generated), name).toContain(`: ${name} missing or of another one.`);
       writeFileSync(join(generated, name), placed);
     }
     expect(stalePlacement(published, generated)).toBeNull();
-    rmSync(join(generated, "publication.txt"));
-    expect(stalePlacement(published, generated)).toContain("publication.txt missing or of another one.");
-    expect(stalePlacement(published, join(tempDataDir(), "generated"))).toContain("publication.txt and v3-meta.txt missing or of another one.");
+    expect(stalePlacement(published, join(tempDataDir(), "generated"))).toContain(": publication.txt, catalog.bin, index.txt, v3-meta.txt missing or of another one.");
+  });
+
+  it("is stale where only the rows are of another publication, each as long as its own", () => {
+    const generated = join(tempDataDir(), "generated");
+    placeBundle(published, generated);
+    const rows = readFileSync(join(generated, "catalog.bin"), "utf8");
+    const foreign = rows.replace('"release_date":"2026-01-01"', '"release_date":"2026-01-02"');
+    expect([foreign === rows, foreign.length]).toEqual([false, rows.length]);
+    writeFileSync(join(generated, "catalog.bin"), foreign);
+    // Every row is where the index says, so the Worker would answer from them.
+    expect(() => verifyModules({ ...modules, catalog: readFileSync(join(generated, "catalog.bin")) })).not.toThrow();
+    expect(stalePlacement(published, generated)).toContain(": catalog.bin missing or of another one.");
   });
 });
 

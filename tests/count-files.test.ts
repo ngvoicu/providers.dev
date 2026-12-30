@@ -270,7 +270,7 @@ describe("the file count", () => {
     publishAt("2026-11-23T12:00:00Z");
     const stale = script();
     expect(stale.status).toBe(1);
-    const message = /^.* was not placed from the publication in .*2026-11-23T12:00:00\.000Z\): publication\.txt and v3-meta\.txt missing or of another one\..*$/m.exec(stale.stderr)?.[0];
+    const message = /^.* was not placed from the publication in .*2026-11-23T12:00:00\.000Z\): publication\.txt, index\.txt, v3-meta\.txt missing or of another one\..*$/m.exec(stale.stderr)?.[0];
     expect(message).toContain(generated);
     expect(stale.stdout).toContain(`::error title=Worker bundle::${message}`);
     expect(readFileSync(join(root, "summary.md"), "utf8")).toContain(`> ${message}`);

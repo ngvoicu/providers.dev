@@ -606,8 +606,8 @@ These are added to `Issue["code"]` in `src/core/schema.ts`. An unmatched pi mode
 
 ### The report
 
-`npm run data` writes `data/published/pi-report.json`: beside the published data, not under `site/`, so it is
-never staged, served or part of the API (`scripts/lib/stage.ts` copies `data/published/site/` only), and not in
+`npm run data` writes `data/published/pi-report.json`: beside the published data, not under `assets/` or `v3/`, so it
+is never placed, served or part of the API (`placeData` in `scripts/lib/build-pages.ts` copies from those only), and not in
 git (`data/published/` is ignored). `publish()` writes it into the temporary directory before the swap. Without a
 readable pi snapshot the file is not written.
 

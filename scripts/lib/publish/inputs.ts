@@ -170,7 +170,7 @@ export function loadPublishInputs(dataDir: string, options: { v3?: boolean }): L
       checked = undefined;
     }
     if (checked?.success) listed = checked.data;
-    // A fixed text: nothing of the file reaches /api/v1/meta.
+    // A fixed text: nothing of the file reaches the build's meta.
     else listedUnread = { level: "warning", code: "listed-sync-failed", target: "data/sources/listed.json", message: `The stored discovery file does not read (${checked ? "refused by its schema" : "not JSON"}). The listings are built without it.` };
   }
 
@@ -235,7 +235,7 @@ export function loadWorkdaySource(dataDir: string, status: Partial<SyncStatus> |
     }
     const why = !checked ? "not JSON" : !checked.success ? "refused by its schema" : workdayProblems(checked.data)[0];
     if (checked?.success && why === undefined) workdayFile = checked.data;
-    // A fixed text: nothing of the file reaches /api/v1/meta.
+    // A fixed text: nothing of the file reaches the build's meta.
     else issues.push({ level: "warning", code: "workday-sync-failed", target: "data/sources/workday.json", message: `The stored benchmark file does not read (${why}). The working-day benchmark is published without runs.` });
   }
   const workdayRecord = ListedSyncRecord.safeParse((status as { workday?: unknown } | undefined)?.workday);

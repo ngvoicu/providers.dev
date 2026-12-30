@@ -36,7 +36,7 @@ export interface PiOfBuild {
   report: string | null;
   /** pi's list of each catalog provider, for the listings, and the day of the import. Empty = no pi data. */
   lists: { date: string | null; lists: PiList[] };
-  /** Each provider of Pi's catalog, for /api/v1/pi-providers. null = no pi data. */
+  /** Each provider of Pi's catalog, for `directory.pi_routes` of /api/v3/meta. null = no pi data. */
   providers: PiProviderFacts[] | null;
   /** How Pi reaches each of its models, for cache_management. Empty = no pi data. */
   model_routes: PiModelRoute[];
@@ -60,7 +60,7 @@ const PiData = z.strictObject({
     }),
   ),
   report: z.string(),
-  // Each provider of pi's catalog, once: plain facts for /api/v1/pi-providers.
+  // Each provider of pi's catalog, once: plain facts for `directory.pi_routes` of /api/v3/meta.
   providers: z.array(z.strictObject({ pi_provider: z.string().min(1), base_urls: z.array(z.string().min(1)), models: z.int().min(0) })),
   // How Pi reaches each of its models: plain facts for cache_management.
   model_routes: z.array(z.strictObject({

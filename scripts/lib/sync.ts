@@ -328,7 +328,7 @@ async function syncListed(options: Required<Pick<SyncOptions, "dataDir" | "fetch
   const headers: Record<string, string> = { "User-Agent": "providers.dev sync" };
   if (previous?.etag && !options.force) headers["If-None-Match"] = previous.etag;
   // Every failure is one of the fixed reasons of LISTED_REASONS: nothing of the file, of the parser or of the network
-  // error reaches data/sync-status.json, and from there /api/v1/meta.
+  // error reaches data/sync-status.json, and from there the build's meta.
   let response: Response;
   let body: string;
   try {

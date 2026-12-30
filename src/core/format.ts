@@ -105,8 +105,8 @@ export function importDate(index: { upstream_fetched_at?: string }): string | un
 }
 
 /**
- * What a page needs to mark providers.dev evidence as stale: today's date (UTC), and the threshold the API publishes,
- * `stale_after_days` of /api/v1/meta. A page has no threshold of its own.
+ * What a page needs to mark providers.dev evidence as stale: today's date (UTC), and the publication's threshold,
+ * `stale_after_days` of the build's meta. A page has no threshold of its own.
  */
 export interface Today {
   date: Date;

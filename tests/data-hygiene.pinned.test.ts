@@ -1,6 +1,6 @@
 // What the published catalog says of named providers and models today: Devin's own prices, the reviewed plan providers,
-// Vercel's Fable, the few entries whose limits are not of the usual shape, and the descriptions of the entries that name
-// a lab's entry.
+// Vercel's Fable, the few entries whose limits are not of the usual shape, and the descriptions we answer for: of the
+// entries we add, and those an override sets.
 import { expect, it } from "vitest";
 import { isObject } from "../src/core/merge.ts";
 import type { ModelExtension, ProviderExtension } from "../src/core/schema.ts";
@@ -130,6 +130,6 @@ it("publishes OpenRouter's prompt cap separately and withholds unverified Kenari
 // Pinned, not an invariant: an import can bring another text of the lab's, and another window, input or level to hold
 // it against, and a sentence must not hold back every price. A wrong text needs one of its own: `description` in the
 // `fields` of the model we add (data/authored/providers/), or in an override. The price stays the lab's reference.
-it("describes no entry that names a lab's entry in words its own window, input or thinking levels contradict", () => {
+it("describes no entry of ours in words its own window, input or thinking levels contradict", () => {
   expect(wrongDescriptions()).toEqual([]);
 });

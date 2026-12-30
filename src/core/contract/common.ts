@@ -45,24 +45,6 @@ export const ProvenanceSchema = z
   })
   .describe("One correction by providers.dev to a field imported from models.dev.") satisfies z.ZodType<Provenance>;
 
-export const BriefMetaSchema = z
-  .strictObject({ dataset_version: z.string(), generated_at: z.string(), upstream_fetched_at: z.string() })
-  .describe("Which dataset the answer is from.");
-
-/** The envelope of every collection. */
-export const pageOf = <T extends z.ZodType>(item: T) =>
-  z.strictObject({
-    meta: BriefMetaSchema,
-    total: z.int().describe("How many items match."),
-    limit: z.int(),
-    offset: z.int(),
-    next_offset: z.int().nullable().describe("The offset of the next page. Null on the last page."),
-    data: z.array(item),
-  });
-
-/** The envelope of every single object. */
-export const one = <T extends z.ZodType>(data: T) => z.strictObject({ meta: BriefMetaSchema, data });
-
 export const ErrorSchema = z.strictObject({
   error: z.strictObject({
     code: z.string().describe("invalid_parameters, provider_not_found, entry_not_found, model_not_found, listing_not_found, run_not_found, scenario_not_found, method_not_allowed, not_found or snapshot_incomplete."),

@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 import { foldIntroductory } from "../src/core/introductory.ts";
-import { summarize } from "../src/core/entries.ts";
+import { CACHE_AGES_S } from "../src/core/cache.ts";
+import { buildIndex, summarize } from "../src/core/entries.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import { priceAt } from "../src/core/price-at.ts";
 import { resolve, type ResolveInput } from "../src/core/resolve.ts";
@@ -14,8 +15,10 @@ import { ext, IntroductoryPrices, type AccessRules, type UpstreamCatalog } from 
 import { openapiHtml, type OpenApiDocument } from "../src/core/docs-view.ts";
 import { openapi } from "../src/core/v3/openapi.ts";
 import { priceWords } from "../src/core/page-meta.ts";
+import { entryHtml } from "../src/core/render/entry.ts";
 import { rowHtml } from "../src/core/render/row.ts";
 import { ROOT, summaryOf } from "./helpers.ts";
+import { pageText } from "./html-text.ts";
 
 const access: AccessRules = { default: "api", default_basis: "default", patterns: [], providers: {} };
 const DAYS = ["2026-11-15T12:00:00Z", "2026-11-30T23:59:59Z", "2026-12-01T00:00:00Z", "2026-12-31T12:00:00Z", "2027-01-01T00:00:00Z", "2027-03-01T00:00:00Z"].map((day) => Date.parse(day));
@@ -226,6 +229,24 @@ describe("introductory prices of imported entries", () => {
     expect(row).toContain("Introductory $0.75 / $3.75 until 31 Dec 2026");
     expect(priceWords(summaryOf({ price_in: 1.5, price_out: 7.5, pricing }))).toBe("price $1.50 / $7.50 per 1M input / output tokens from 1 Jan 2027 (introductory $0.75 / $3.75 until 31 Dec 2026)");
     expect(rowHtml(summaryOf({ price_in: 2, price_out: 6, pricing: pricingOf(run(), "bricks", "grok") }), today)).not.toContain("Introductory");
+  });
+
+  it("says on the entry's page whose list price it is and the introductory price before it, until the list price holds", () => {
+    const { catalog } = run();
+    const page = (at: string) => {
+      const index = buildIndex(catalog, "fixture", at, at);
+      const summary = index.entries.find(({ ref }) => ref === "gate/flash")!;
+      const provider = index.providers.find(({ id }) => id === "gate")!;
+      const today = { date: new Date(`${at.slice(0, 10)}T00:00:00Z`), generated_at: at, stale_after_days: 90 };
+      return pageText(entryHtml({ summary, provider, model: catalog.gate!.models.flash!, today, cache_ages_s: CACHE_AGES_S }));
+    };
+    const line = "providers.dev's list price from 1 Jan 2027, after the introductory price: $0.75 input · $3.75 output until 31 Dec 2026.";
+    const before = page("2026-12-31T23:59:59Z");
+    expect(before).toContain(line);
+    expect(before).toContain("$1.50 input · $7.50 output per 1M tokens · from 1 Jan 2027");
+    const after = page("2027-01-01T00:00:00Z");
+    expect(after).toContain("$1.50 input · $7.50 output per 1M tokens");
+    expect(after).not.toMatch(/after the introductory price|\$0\.75|from 1 Jan 2027/);
   });
 
   it("drops the expired introductory note in the catalog and entry description at the list-price boundary", () => {

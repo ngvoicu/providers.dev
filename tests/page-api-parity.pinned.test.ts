@@ -8,7 +8,7 @@ import { renderedPriceDifferences } from "../scripts/lib/price-parity.ts";
 import type { Summary } from "../src/core/entries.ts";
 import { Reading as ReadingSchema } from "../src/core/v3/contract.ts";
 import { expandCache } from "../src/core/v3/select.ts";
-import { ROOT } from "./helpers.ts";
+import { inIntroductoryPeriod, ROOT } from "./helpers.ts";
 import { changed, fields, isRow, type Reading } from "./page-api-parity-report.ts";
 
 const data = readPagePublication(join(ROOT, "data", "published"));
@@ -51,19 +51,24 @@ describe("fails each price the API changes alone, or the page alone (RRC-01, RRC
   const batch = { service_tier: "standard", batch: true };
   const claude = "claude-subscription/claude-opus-5-5";
   const image = "alibaba-cn/qwen-image-2.0";
-  const introductory = "antigravity/gemini-3.8-flash-high";
+
+  // An entry as it is published, and in an introductory period that no day of publication ends: the page and the
+  // authored price it is checked against both have the period.
+  const asPublished = (ref: string) => ({ summary: data.summaries.get(ref)!, period: undefined, options: data.options });
+  const introductory = (ref: string) => {
+    const summary = structuredClone(data.summaries.get(ref)!);
+    inIntroductoryPeriod(summary);
+    return { summary, period: inIntroductoryPeriod, options: { ...data.options, authored: new Map([[ref, summary.pricing]]) } };
+  };
 
   it("moves only actual nulls into the null counts for introductory and non-requestable charges", () => {
     // The subscription page lists US prices, which its login cannot request. Give the same entry an
     // introductory period to exercise both categories independently of the day the data was published.
-    const intro = (summary: Summary) => {
-      summary.pricing.introductory = { list_from: "2099-01-01", until: "2098-12-31", price_in: 4, price_out: 20 };
-    };
     const options = { generatedAt: data.generated_at, withheld: data.options.withheld };
-    const before = changed(data, claude, () => {}, intro, options).price;
+    const before = changed(data, claude, () => {}, inIntroductoryPeriod, options).price;
     const after = changed(data, claude, (copy) => {
       for (const { value } of copy.price?.text ?? []) if (value) value.cache_read = null;
-    }, intro, options).price;
+    }, inIntroductoryPeriod, options).price;
     for (const category of ["not_requestable", "introductory"] as const) {
       const moved = before.numeric[category] - after.numeric[category];
       expect(moved).toBeGreaterThan(0);
@@ -265,9 +270,10 @@ describe("fails each price the API changes alone, or the page alone (RRC-01, RRC
     [claude, "1 h", "2 h", "cache_long", "tile"],
     [claude, "5 min", "6 min", "cache_short", "tile"],
     [image, "$0.028671", "$9999", "price", "price tile"],
-    [introductory, "introductory price: $0.75 input", "introductory price: $99 input", "price", "introductory answer"],
+    [claude, "introductory price: $4 input", "introductory price: $99 input", "price", "introductory answer"],
   ])("rejects HTML-only and Markdown-only edits to %s %s", (ref, before, after, quantity, field) => {
-    const summary = data.summaries.get(ref)!;
+    const { summary, period, options: intact } = field === "introductory answer" ? introductory(ref) : asPublished(ref);
+    expect(changed(data, ref, () => {}, period, intact).found).toEqual([]);
     const served = reading(ref);
     const html = data.options.page(summary, served)!;
     const markdown = data.options.markdown(summary, served)!;
@@ -277,8 +283,8 @@ describe("fails each price the API changes alone, or the page alone (RRC-01, RRC
     expect(badHtml).not.toBe(html);
     expect(badMarkdown).not.toBe(markdown);
     for (const md of [false, true]) {
-      const options = { ...data.options, page: () => md ? html : badHtml, markdown: () => md ? badMarkdown : markdown };
-      const { found } = changed(data, ref, () => {}, undefined, options);
+      const options = { ...intact, page: () => md ? html : badHtml, markdown: () => md ? badMarkdown : markdown };
+      const { found } = changed(data, ref, () => {}, period, options);
       const format = md ? "Markdown" : quantity === "price" ? "rendered" : "HTML";
       expect(found).toContainEqual(expect.objectContaining({ ref, quantity, field: expect.stringContaining(`${format} ${field}`) }));
     }
@@ -287,11 +293,13 @@ describe("fails each price the API changes alone, or the page alone (RRC-01, RRC
   it.each([
     [image, 'class="amount">$0.028671', 'class="amount">$9999', "rendered price answer"],
     [image, '/ image</span>', '/ second</span>', "rendered price tile"],
-    [introductory, 'Introductory $0.75 /', 'Introductory $99 /', "rendered introductory tile"],
+    [claude, 'Introductory $4 /', 'Introductory $99 /', "rendered introductory tile"],
     [claude, 'title="3,600 s">1 h', 'title="7,200 s">1 h', "HTML tile seconds"],
   ])("checks the HTML answer, units, introductory tile and lifetime title independently (%s %s)", (ref, before, after, field) => {
-    const { found } = changed(data, ref, () => {}, undefined, {
-      ...data.options,
+    const { period, options } = field === "rendered introductory tile" ? introductory(ref) : asPublished(ref);
+    expect(changed(data, ref, () => {}, period, options).found).toEqual([]);
+    const { found } = changed(data, ref, () => {}, period, {
+      ...options,
       page: (summary, served) => data.options.page(summary, served)!.replace(before, () => after),
       markdown: (summary, served) => data.options.markdown(summary, served),
     });

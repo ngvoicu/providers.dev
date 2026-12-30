@@ -1,7 +1,7 @@
 // The read-back of a staged publication (scripts/lib/publish/verify.ts): what is not whole, or of two publications,
 // never replaces the last one. And where a publication keeps its files, with nothing of the layout before it.
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { publicationRoot } from "../scripts/lib/publication.ts";
 import { publish } from "../scripts/lib/publish.ts";
@@ -75,6 +75,8 @@ const broken: [string, Change, string][] = [
   ["a provider the v3 directory lacks", edit("v3/meta.json", (meta) => { meta.directory.providers.pop(); }), "is in the catalog and the listings and not in the v3 directory."],
   ["no readings of a provider", remove("v3/readings/provider-02.json"), "v3/readings/provider-02.json, which is not there."],
   ["readings of another dataset", edit("v3/readings/provider-02.json", (readings) => { readings.meta.dataset_version = OTHER; }), "The publication is mixed: the file of provider-02's v3 readings is of"],
+  ["a planning file of another dataset", edit("v3/planning.json", (planning) => { planning.meta.dataset_version = OTHER; }), `The publication is mixed: the v3 planning file is of ${OTHER}`],
+  ["a planning file of another contract", edit("v3/planning.json", (planning) => { planning.meta.contract_version = 2; }), "the v3 planning file is of contract 2, not 3."],
 ];
 
 describe("a publication read back", () => {
@@ -87,6 +89,21 @@ describe("a publication read back", () => {
 
   it.each(broken)("is refused with %s", (_name, change, message) => {
     expect(() => verifyPublication(changed(change), true)).toThrow(message);
+  });
+
+  it("is refused with any one file of v3/ missing or cut short", () => {
+    const files = readdirSync(join(published, "v3"), { recursive: true, withFileTypes: true }).filter((file) => file.isFile()).map((file) => relative(published, join(file.parentPath, file.name)));
+    expect(files).toEqual(expect.arrayContaining(["meta", "index", "planning", "openapi", "withheld", "promotion-notes", "cache-reasons", "replaced-by"].map((name) => `v3/${name}.json`)));
+    const dir = changed(() => {});
+    for (const file of files) {
+      const whole = readFileSync(join(dir, file));
+      truncate(file)(dir);
+      expect(() => verifyPublication(dir, true), file).toThrow(`${file}, which is not valid JSON.`);
+      remove(file)(dir);
+      expect(() => verifyPublication(dir, true), file).toThrow(`${file}, which is not there.`);
+      writeFileSync(join(dir, file), whole);
+    }
+    expect(() => verifyPublication(dir, true)).not.toThrow();
   });
 
   it("leaves the last publication where it was, and nothing beside it, where the new one is refused", () => {
