@@ -14,7 +14,7 @@ import type { PublishInputs } from "./inputs.ts";
 
 /**
  * providers.dev evidence (a correction, an evaluation, a measured lifetime) whose date is more than this many days before
- * today is shown as stale. Set here once and published as `stale_after_days` of /api/v1/meta: pages read it from there.
+ * today is shown as stale. Set here once and written as `stale_after_days` of the build's meta: pages read it from there.
  */
 export const STALE_AFTER_DAYS = 90;
 
@@ -115,7 +115,7 @@ export function buildVersionedIndex(params: {
     apiKeyHosts,
   }));
   const index = attachPiSummaries(buildIndex(catalog, datasetVersion, generatedAt, upstreamFetchedAt), pi);
-  // A page whose address another page has is not built (scripts/build-pages.ts); /api/v1/meta says which.
+  // A page whose address another page has is not built (scripts/build-pages.ts); the build's meta says which.
   const pageTakenIssues = takenIssues(sitePages(index).taken);
   return { datasetVersion, index, pageTakenIssues };
 }
@@ -138,7 +138,6 @@ export function buildPublishedMeta(params: {
   const observedMeta = readJsonIfExists<SourceMeta>(join(dataDir, "sources", "observed.meta.json"));
 
   return {
-    api_version: "v1",
     upstream_schema: UPSTREAM_SCHEMA,
     dataset_version: datasetVersion,
     generated_at: generatedAt,

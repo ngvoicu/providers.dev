@@ -10,19 +10,20 @@
 // a region, a threshold, a cache rate or lifetime, a billing, a reference or a withheld meter that is not the page's,
 // and a figure the page prints that is not the API's: each fails it, named (the mutations of page-api-parity.pinned.test.ts).
 import { spawnSync } from "node:child_process";
-import { renameSync } from "node:fs";
+import { cpSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { pageApiParity, pageTables, type ParityOptions } from "../scripts/lib/page-api-parity.ts";
-import { isPagePublication, readPagePublication, type PagePublication } from "../scripts/lib/page-publication.ts";
+import { missingPageInputs, readPagePublication, type PagePublication } from "../scripts/lib/page-publication.ts";
 import { priceValueDifferences, renderedPriceDifferences } from "../scripts/lib/price-parity.ts";
+import { BUILD_FILES } from "../scripts/lib/publication.ts";
 import { summarize } from "../src/core/entries.ts";
 import { derivePricing, pricingOf } from "../src/core/policies.ts";
 import type { PricingRuleInput } from "../src/core/policy-contract.ts";
 import { NS, type Catalog, type ModelExtension } from "../src/core/schema.ts";
 import type { ProviderReadingsJSON } from "../src/core/v3/contract.ts";
 import { expandCache } from "../src/core/v3/select.ts";
-import { ROOT } from "./helpers.ts";
+import { ROOT, tempDataDir } from "./helpers.ts";
 import { isRow, summaryOf, type Reading } from "./page-api-parity-report.ts";
 import { initPagesFixture } from "./pages-fixtures.ts";
 
@@ -33,15 +34,26 @@ describe("the page and the API on a fixture's publication", () => {
     data = readPagePublication(join(fixture.dataDir, "published"));
   });
 
-  it("requires the page bundle for --built even when the v3 publication is intact", async () => {
-    const fixture = await initPagesFixture();
-    const dir = join(fixture.dataDir, "published");
-    expect(isPagePublication(dir)).toBe(true);
-    renameSync(join(dir, "bundle"), join(dir, "missing-bundle"));
-    const result = spawnSync(process.execPath, ["scripts/compare-readings.ts", "--built", "--dir", join(dir, "v3")], { cwd: ROOT, encoding: "utf8" });
-    expect(result.status, result.stderr).toBe(1);
-    expect(result.stderr).toContain("--built requires a complete page publication (bundle");
-  });
+  it("needs a complete publication for --built, --page and a published --dir, and only the v3 files for a bare --dir", async () => {
+    const dir = join((await initPagesFixture()).dataDir, "published");
+    const compared = (...args: string[]) => spawnSync(process.execPath, ["scripts/compare-readings.ts", ...args], { cwd: ROOT, encoding: "utf8" });
+    expect(missingPageInputs(dir)).toEqual([]);
+    const v3 = join(dir, "v3");
+    const bare = join(tempDataDir(), "v3");
+    cpSync(v3, bare, { recursive: true });
+    for (const file of [BUILD_FILES.catalog, BUILD_FILES.meta]) {
+      const aside = join(dir, "aside.json");
+      renameSync(join(dir, file), aside);
+      expect(missingPageInputs(dir)).toEqual([file]);
+      for (const args of [["--built", "--dir", v3], ["--page", dir, "--dir", bare], ["--dir", v3]]) {
+        const result = compared(...args);
+        expect([args[0], result.status], result.stderr).toEqual([args[0], 1]);
+        expect(result.stderr).toMatch(new RegExp(`needs a complete publication at .*, which has no ${file}\\. Run \`npm run data\`\\.`));
+      }
+      renameSync(aside, join(dir, file));
+    }
+    expect(compared("--dir", bare).stderr).not.toContain("needs a complete publication");
+  }, 60_000);
 
   it("give every entry the same five values, with the same source and date", () => {
     const report = pageApiParity(data.summaries, data.readings);
@@ -278,7 +290,7 @@ describe("the page and the API on a fixture's publication", () => {
 
 const published = join(ROOT, "data", "published");
 
-describe.skipIf(!isPagePublication(published))("the page and the API on the published dataset", () => {
+describe.skipIf(missingPageInputs(published).length > 0)("the page and the API on the published dataset", () => {
   const data = readPagePublication(published);
   const report = pageApiParity(data.summaries, data.readings, data.options);
 

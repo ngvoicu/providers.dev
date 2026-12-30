@@ -1,15 +1,16 @@
 // The listings (src/core/listings.ts; Provimux's model-lists.md, sections 4.1 and 4.4): every source's list, each model
 // once with the lists that name it (since 1.6.0), each field from the first source that states it, every key on every
 // object.
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse, stringify } from "yaml";
 import { describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
+import { BUILD_FILES, listingsByProvider, readListings } from "../scripts/lib/publication.ts";
 import { ListingSchema } from "../src/core/contract.ts";
 import { ChangedLedger } from "../src/core/changed.ts";
-import { buildListings, kinds, LISTED_PAGE, type Listing, type ListingModel, type ListingsInput } from "../src/core/listings.ts";
+import { buildListings, kinds, LISTED_PAGE, type ListingModel, type ListingsInput } from "../src/core/listings.ts";
 import { matchPi, piLists, type PiCatalog, type PiModel } from "../src/core/pi.ts";
 import { AuthoredListing, type Catalog, type ListedModel, type PublishedModel } from "../src/core/schema.ts";
 import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
@@ -222,13 +223,14 @@ describe("listing source dates", () => {
     expect(listing.evidence.find(({ url }) => url === "https://models.dev/api.json")?.date).toBe("2026-12-01");
   });
 
-  const publishedListings = join(ROOT, "data", "published", "site", "data", "listings");
-  it.skipIf(!existsSync(publishedListings))("keeps both source-date invariants across the built listings", () => {
-    for (const file of readdirSync(publishedListings).filter((name) => name.endsWith(".json"))) {
-      const listing = JSON.parse(readFileSync(join(publishedListings, file), "utf8")) as Listing;
+  const published = join(ROOT, "data", "published");
+  it.skipIf(!existsSync(join(published, BUILD_FILES.listings)))("keeps both source-date invariants across the built listings", () => {
+    const listings = readListings(published);
+    expect(listings.length).toBeGreaterThan(0);
+    for (const listing of listings) {
       for (const model of listing.models ?? []) {
-        expect(model.changed["models.dev"] !== null, `${file}:${model.id}:models.dev`).toBe(model.listed_by.includes("models.dev"));
-        expect(model.changed["pi.dev"] !== null, `${file}:${model.id}:pi.dev`).toBe(model.listed_by.includes("pi.dev"));
+        expect(model.changed["models.dev"] !== null, `${listing.provider}:${model.id}:models.dev`).toBe(model.listed_by.includes("models.dev"));
+        expect(model.changed["pi.dev"] !== null, `${listing.provider}:${model.id}:pi.dev`).toBe(model.listed_by.includes("pi.dev"));
       }
     }
   });
@@ -283,8 +285,8 @@ describe("a model an override leaves out with evidence: in no list of its provid
     writeFileSync(join(dataDir, "sources", "listed.json"), JSON.stringify({ schema: 1, providers: { "provider-03": { date: "2026-11-24", client: "provimux", models: [{ id: "model-1" }, { id: "model-2" }] } } }));
     const report = publish({ dataDir, rootDir: ROOT });
     expect(report.errors).toEqual([]);
-    const file = JSON.parse(readFileSync(join(dataDir, "published", "site", "data", "listings", "provider-03.json"), "utf8")) as { models: ListingModel[] };
-    expect(file.models.map((model) => model.id)).not.toContain("model-1");
+    const { models } = listingsByProvider(join(dataDir, "published")).get("provider-03")!;
+    expect(models!.map((model) => model.id)).not.toContain("model-1");
     expect(report.meta!.issues.filter((issue) => issue.code === "listing-excluded-listed").map((issue) => issue.target)).toEqual(["listings/provider-03/model-1"]);
   });
 
@@ -300,8 +302,8 @@ describe("a model an override leaves out with evidence: in no list of its provid
     writeFileSync(join(dataDir, "sources", "listed.json"), JSON.stringify({ schema: 1, providers: { "provider-03": { date: "2026-11-24", client: "provimux", models: [{ id: "model-1" }, { id: "model-2" }] } } }));
     const report = publish({ dataDir, rootDir: ROOT });
     expect(report.errors).toEqual([]);
-    const file = JSON.parse(readFileSync(join(dataDir, "published", "site", "data", "listings", "provider-03.json"), "utf8")) as { models: ListingModel[] };
-    expect(file.models.map((model) => model.id)).not.toContain("model-1");
+    const { models } = listingsByProvider(join(dataDir, "published")).get("provider-03")!;
+    expect(models!.map((model) => model.id)).not.toContain("model-1");
     expect(report.meta!.exclusions).toContainEqual(expect.objectContaining({ kind: "entry", target: "provider-03/model-1", entries: 0 }));
     expect(report.meta!.issues.filter((issue) => issue.code === "listing-excluded-listed").map((issue) => issue.target)).toEqual(["listings/provider-03/model-1"]);
     expect(report.meta!.issues.filter((issue) => issue.code === "orphan-override")).toEqual([]);

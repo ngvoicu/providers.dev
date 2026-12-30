@@ -13,6 +13,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { storedPi } from "../scripts/lib/pi-sync.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
+import { BUILD_FILES } from "../scripts/lib/publication.ts";
 import type { Listing } from "../src/core/listings.ts";
 import { PI_URL } from "../src/core/schema.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
@@ -154,9 +155,7 @@ describe("Pi's catalog beside the request facts, the routes and the planning", (
   it("(b) stamps every limit Pi's catalog gives a listed model pi.dev, with Pi's date: none is published as the listing's", () => {
     const build = builds.get("repository")!;
     let stamped = 0;
-    for (const path of build.files.keys()) {
-      if (!path.startsWith("site/data/listings/")) continue;
-      const listing = build.json<Listing>(path);
+    for (const listing of build.json<Listing[]>(BUILD_FILES.listings)) {
       for (const row of listing.models ?? []) {
         const ref = `${listing.provider}/${row.entry?.provider === listing.provider ? row.entry.model : row.id}`;
         const reading = build.readings.get(ref);

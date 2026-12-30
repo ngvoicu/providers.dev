@@ -22,6 +22,7 @@ import { OWNER } from "../src/core/structured-data.ts";
 import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 import { htmlText, markdownText } from "./page-text.ts";
+import { readBuildMeta, readIndex } from "../scripts/lib/publication.ts";
 
 /** An evidence link as src/components/articles/Ev.astro writes it. */
 const ev = (text: string, href: string, more = ""): string => `<a class="ev" href="${href}" data-ev="measured"${more}>${text}</a>`;
@@ -145,8 +146,8 @@ beforeAll(async () => {
   writeAuthored(dataDir);
   expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(NOW), v3: true }).errors).toEqual([]);
   published = join(dataDir, "published");
-  index = JSON.parse(readFileSync(join(published, "site", "data", "index.json"), "utf8")) as Index;
-  meta = JSON.parse(readFileSync(join(published, "site", "data", "meta.json"), "utf8")) as Meta;
+  index = readIndex(published);
+  meta = readBuildMeta(published);
 }, 120_000);
 
 describe("the section with no article", () => {

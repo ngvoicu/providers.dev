@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { LISTED_URL, OBSERVED_URL, sync } from "../scripts/lib/sync.ts";
+import { BUILD_FILES, listingsByProvider } from "../scripts/lib/publication.ts";
 import { ListingSchema } from "../src/core/contract.ts";
 import { storedListed, type Listing } from "../src/core/listings.ts";
 import { pretty } from "../scripts/lib/files.ts";
@@ -234,8 +235,8 @@ describe("the build reads it", () => {
     writeFileSync(join(dataDir, "authored", "measurement-labels.yaml"), readFileSync(join(ROOT, "data", "authored", "measurement-labels.yaml")));
     const report = publish({ dataDir, rootDir: ROOT, now: at(23) });
     expect(report.errors).toEqual([]);
-    const file = (id: string) => join(dataDir, "published", "site", "data", "listings", `${id}.json`);
-    return { dataDir, meta: report.meta!, listing: (id) => (existsSync(file(id)) ? (JSON.parse(readFileSync(file(id), "utf8")) as Listing) : null) };
+    const listings = listingsByProvider(join(dataDir, "published"));
+    return { dataDir, meta: report.meta!, listing: (id) => listings.get(id) ?? null };
   }
 
   it("a missing file changes nothing: the listings are models.dev's, meta.listings has no file", async () => {
@@ -275,7 +276,7 @@ describe("the build reads it", () => {
     ]);
   });
 
-  it("a recorded error that is not one of the sync's fixed reasons never reaches /api/v1/meta", async () => {
+  it("a recorded error that is not one of the sync's fixed reasons never reaches the published meta", async () => {
     const dataDir = tempDataDir();
     await sync({ dataDir, fetch: answering(json(listedFile())), now: at(22) });
     const statusPath = join(dataDir, "sync-status.json");
@@ -289,8 +290,8 @@ describe("the build reads it", () => {
   });
 
   // Every private value of both reviews: the file is taken (it is well formed), and nothing of the value is published,
-  // because no text is taken from it. Each case is checked in everything a reader can get: /api/v1/meta, the listing
-  // files and the list of listings.
+  // because no text is taken from it. Each case is checked in everything a reader can get: the meta, the listings and
+  // the list of them.
   const SECRET = /ada@example|team of 3 seats|codex-ada|Morgan Example|202-555-0142|codex-morgan|150 messages|20 USD|sess-cfreview|acct-cfreview|sk-live-CFReviewFixture|cf-review|eyJhbGciOiJIUzI1NiJ9|ghp_|not published|qa\+/;
   const withModel = (more: Record<string, unknown>, top: Record<string, unknown> = {}) => ({ ...listedFile({ providers: { "provider-02": { date: "2026-11-22", client: "provimux", models: [{ id: "model-1", ...more }, { id: "model-3" }] } } }), ...top });
   it.each<[string, Record<string, unknown>]>([
@@ -326,8 +327,7 @@ describe("the build reads it", () => {
     expect(own.basis).toBe("listed");
     // The evidence link is the code's constant, whatever the file's repository says.
     expect(own.evidence).toEqual([{ kind: "listed", url: "https://github.com/ngvoicu/groundtruth/blob/main/listed.json", date: "2026-11-22", note: null }]);
-    const published = join(dataDir, "published", "site", "data");
-    const everything = [JSON.stringify(meta), readFileSync(join(published, "listings.json"), "utf8"), readFileSync(join(published, "listings", "provider-02.json"), "utf8")].join("");
+    const everything = JSON.stringify(meta) + readFileSync(join(dataDir, "published", BUILD_FILES.listings), "utf8");
     expect(everything).not.toMatch(SECRET);
     // What is kept of a list: only the allowed words.
     const row = own.models!.find((model) => model.id === "model-1")!;
@@ -353,8 +353,8 @@ describe("the build reads it", () => {
     const { meta, dataDir, listing } = await built(json(crafted));
     expect(listing("provider-02")!.models!.filter((model) => model.listed_by.includes("listed")).map((model) => model.id)).toEqual(["gpt-6.1-sol", "gpt-6.2-sol", "gpt-7-neon", "gpt-6-astra"]);
     expect(listing("provider-02")!.models!.find((model) => model.id === "gpt-7-neon")).toMatchObject({ name: "gpt-7-neon", aliases: [], hidden: true });
-    const published = join(dataDir, "published", "site", "data");
-    const everything = [JSON.stringify(meta), readFileSync(join(published, "listings.json"), "utf8"), ...ids.map((id) => readFileSync(join(published, "listings", `${id}.json`), "utf8"))].join("");
+    const everything = JSON.stringify(meta) + readFileSync(join(dataDir, "published", BUILD_FILES.listings), "utf8");
+    for (const id of ids) expect(listing(id), id).not.toBeNull();
     for (const words of ["ada@example.com", "team of 3 seats", "codex-ada", "not published"]) expect(everything).not.toContain(words);
   });
 
@@ -365,7 +365,7 @@ describe("the build reads it", () => {
     const { meta, listing } = await built(json(file));
     expect(listing("nobody")).toBeNull();
     expect(listing("provider-02")).toMatchObject({ client: "other", client_label: "Another client" });
-    // Counted, not named: no key and no client of the file reaches /api/v1/meta.
+    // Counted, not named: no key and no client of the file reaches the meta.
     expect(meta.issues.filter((issue) => issue.code.startsWith("listed") || issue.code === "unmapped-listing-client").map((issue) => [issue.code, issue.target, issue.message])).toEqual([
       ["listed-provider-unknown", "listed", "The discovery file lists 1 provider the catalog does not have. Its list is not published."],
       ["unmapped-listing-client", "listed", 'The discovery file names 1 client that data/authored/measurement-labels.yaml does not describe. It is published as "other".'],

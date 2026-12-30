@@ -37,12 +37,6 @@ export const SITE_DEFAULT = "sort=verified&order=desc";
 export const MAX_LIMIT = 200;
 export const MAX_AGE_MONTHS = 600;
 export const DEFAULT_LIMIT = 50;
-/**
- * The most listings, and the default, of one page of /api/v1/listings?view=full (since 1.5.1). Each listing in full
- * is a file of its own, and each read of a file is a subrequest of the Worker, which may make 50 in one request; the
- * others of the request take the rest (tests/work.test.ts holds every route to 45).
- */
-export const FULL_LISTING_LIMIT = 40;
 
 export interface Query {
   q?: string;
@@ -100,11 +94,11 @@ export const PARAMS: ParamDoc<keyof Query & string>[] = [
   { name: "offset", kind: "integer", description: "Entries to skip. Default 0." },
 ];
 
+// Unused since /api/v1/ was retired; still here because their spreads are part of the explorer's built script.
 const PAGING: ParamDoc[] = [
   { name: "limit", kind: "integer", description: `Items per page, 1 to ${MAX_LIMIT}. Default ${DEFAULT_LIMIT}.` },
   { name: "offset", kind: "integer", description: "Items to skip. Default 0." },
 ];
-/** The parameters of the other lists. Every list pages the same way. */
 export const PROVIDER_PARAMS: ParamDoc[] = [
   { name: "q", kind: "text", description: "Words to find in the provider's id or name. Every word must match." },
   { name: "access", kind: "list", values: ["api", "subscription", "unknown"], description: "How the provider is reached." },
@@ -127,14 +121,6 @@ export const CACHE_EVALUATION_PARAMS: ParamDoc[] = [
   ...PAGING,
 ];
 export const LIMIT_EVALUATION_PARAMS: ParamDoc[] = [...EVALUATION_FILTERS, ...PAGING];
-/** The parameters of /api/v1/listings. Since 1.5.0. */
-export const LISTING_PARAMS: ParamDoc[] = [
-  { name: "provider", kind: "list", description: "Provider ids, comma-separated. A listing matches any of them." },
-  { name: "basis", kind: "list", values: ["listed", "providers.dev", "models.dev", "pi.dev"], description: "basis of a listing: the highest-ranked source that has a list for the provider." },
-  { name: "view", kind: "enum", values: ["summary", "full"], description: `summary (default) = each listing without its models; models is null. full = each listing with its models, at most ${FULL_LISTING_LIMIT} a page.` },
-  { name: "limit", kind: "integer", description: `Listings per page. With view=summary 1 to ${MAX_LIMIT}, default ${DEFAULT_LIMIT}; with view=full 1 to ${FULL_LISTING_LIMIT}, default ${FULL_LISTING_LIMIT} (since 1.5.1: a larger limit returns 400).` },
-  { name: "offset", kind: "integer", description: "Listings to skip. Default 0." },
-];
 export const CORRECTION_PARAMS: ParamDoc[] = [
   { name: "provider", kind: "text", description: "Exact provider id." },
   ...PAGING,
@@ -164,7 +150,7 @@ export function parseQuery(params: URLSearchParams, strict = true): ParseResult 
 export type ParamsResult = { ok: true; values: Record<string, unknown> } | { ok: false; errors: QueryError[] };
 
 /** Validate query parameters against their description. The same rules for every list of the API. */
-export function parseParams(params: URLSearchParams, docs: readonly ParamDoc[], strict = true): ParamsResult {
+function parseParams(params: URLSearchParams, docs: readonly ParamDoc[], strict = true): ParamsResult {
   const errors: QueryError[] = [];
   const query: Record<string, unknown> = {};
   const known = new Map(docs.map((param) => [param.name as string, param]));

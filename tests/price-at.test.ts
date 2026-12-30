@@ -8,7 +8,7 @@ import { parse as parseYaml, stringify } from "yaml";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { buildIndex, summarize, type Summary } from "../src/core/entries.ts";
+import { buildIndex, summarize } from "../src/core/entries.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { derivePricing, pricingOf } from "../src/core/policies.ts";
@@ -18,7 +18,7 @@ import { conditionText, instantText } from "../src/core/conditions.ts";
 import { OverrideFile } from "../src/core/schema.ts";
 import { foldIntroductory } from "../src/core/introductory.ts";
 import type { PriceTier } from "../src/core/safe.ts";
-import { askApi, builtPage, depsFrom, type Deps, extensionOf, fetchReturning, fixtureUpstream, pageDataFrom, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { builtPage, depsFrom, type Deps, extensionOf, fetchReturning, fixtureUpstream, pageDataFrom, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const at = (instant: string): number => Date.parse(instant);
 const date = (op: "gte" | "gt" | "lt" | "lte" | "eq", value: string): Condition => ({ kind: "predicate", field: "request.date", op, value });
@@ -348,7 +348,6 @@ async function builtAt(instant: string): Promise<Deps> {
   expect(publish({ dataDir: dir, rootDir: ROOT, now, v3: true }).errors).toEqual([]);
   return depsFrom(join(dir, "published"));
 }
-const api = (deps: Deps, path: string) => askApi(path, deps, SITE);
 const page = async (deps: Deps, path: string, instant: string): Promise<string> =>
   (await builtPage(path, { data: pageDataFrom(deps.publishedDir!), shell: async () => new Response(shell), site: SITE, now: () => new Date(instant) })).text();
 const plain = (html: string): string => html.replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/\s+/g, " ");
@@ -408,16 +407,16 @@ describe("devin/swe-2's schedule, built on several days", () => {
 
   it.each(DAYS.map((day) => [day.instant, day] as const))("on %s: the API, the table, the price tile and the description agree", async (instant, day) => {
     const deps = builds.get(instant)!;
-    const answer = (await (await api(deps, `/api/v1/entries/${REF}`)).json()) as { data: { summary: Summary } };
-    expect([answer.data.summary.price_in, answer.data.summary.price_out]).toEqual([...day.price]);
+    const summary = deps.index.entries.find((entry) => entry.ref === REF)!;
+    expect([summary.price_in, summary.price_out]).toEqual([...day.price]);
     // Every charge in effect, beside the headline: the rows of the page print these.
-    const rates = answer.data.summary.price_at_publication.rates;
+    const rates = summary.price_at_publication.rates;
     expect(rates.map((item) => item.meter)).toEqual(["text.input", "text.output", "text.cache_read"]);
     expect([rates[0]!.amount, rates[1]!.amount]).toEqual([...day.price]);
     expect(rates[2]!.amount).toBe(day.price[0] === 0 ? 0 : day.price[0] === 0.5 ? 0.05 : 0.3);
-    expect(answer.data.summary.price_at_publication.next_change?.at ?? null).toBe(day.price[0] === 0 ? "2026-12-01T08:00:00.000Z" : day.price[0] === 0.5 ? "2027-01-01T08:00:00.000Z" : null);
+    expect(summary.price_at_publication.next_change?.at ?? null).toBe(day.price[0] === 0 ? "2026-12-01T08:00:00.000Z" : day.price[0] === 0.5 ? "2027-01-01T08:00:00.000Z" : null);
     // The rules themselves are the same on every day: only the price in effect moves.
-    expect(answer.data.summary.pricing.rules?.length).toBe(9);
+    expect(summary.pricing.rules?.length).toBe(9);
     const entry = await page(deps, `/entries/${REF}`, instant);
     const tile = plain(entry.slice(entry.indexOf("Price</"), entry.indexOf("Cache lifetime, short")));
     expect(tile).toContain(day.tile);

@@ -13,7 +13,7 @@
 // printed. `--json` holds every change of both kinds, in `against`.
 //
 //   npm run compare:readings -- [--api <url>] [--dir <v3-dir> | --built] [--against <v3-dir>] [--page <published-dir>] [--json <file>]
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import type { z } from "zod";
@@ -27,7 +27,8 @@ import { expandCache, price, select } from "../src/core/v3/select.ts";
 import { observeCacheBody } from "../src/core/v3/wire-facts.ts";
 import { fetchV3Answers, loadV3Published, type V3Answers } from "./lib/clients-check/answers.ts";
 import { pageApiParity, type PriceParity } from "./lib/page-api-parity.ts";
-import { isPagePublication, readPagePublication } from "./lib/page-publication.ts";
+import { missingPageInputs, readPagePublication } from "./lib/page-publication.ts";
+import { buildRoot } from "./lib/publication.ts";
 import { changeLines, readingsChanges, type ReadingsChange } from "./lib/readings-diff.ts";
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..");
@@ -116,9 +117,11 @@ function verifyExamples(answers: V3Answers, push: (diff: Difference) => void): n
 
 async function main(): Promise<number> {
   const sourceDir = args.dir ? resolve(args.dir) : args.built ? join(ROOT, "data", "published", "v3") : undefined;
-  const pageDir = args.page ? resolve(args.page) : sourceDir && (args.built || isPagePublication(dirname(sourceDir))) ? dirname(sourceDir) : undefined;
-  if (pageDir && !isPagePublication(pageDir)) {
-    log(`compare:readings: ${args.built ? "--built" : "--page"} requires a complete page publication (bundle, v3, site/data/entries and index) at ${pageDir}`);
+  // A v3 folder with the build's own files beside it is part of a publication: its pages are compared too, or nothing is.
+  const pageDir = args.page ? resolve(args.page) : sourceDir && (args.built || existsSync(buildRoot(dirname(sourceDir)))) ? dirname(sourceDir) : undefined;
+  const missing = pageDir ? missingPageInputs(pageDir) : [];
+  if (missing.length > 0) {
+    log(`compare:readings: ${args.built ? "--built" : args.page ? "--page" : "--dir"} needs a complete publication at ${pageDir}, which has no ${missing.join(", ")}. Run \`npm run data\`.`);
     return 1;
   }
   const answers = sourceDir

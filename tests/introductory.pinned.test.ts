@@ -7,10 +7,11 @@ import { publish } from "../scripts/lib/publish.ts";
 import { SITE } from "../src/core/crawl.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { renderPage } from "../src/core/pages.ts";
-import { ext, type Catalog } from "../src/core/schema.ts";
+import { ext } from "../src/core/schema.ts";
 import { One, ProviderReadings } from "../src/core/v3/contract.ts";
 import { entryBuilder, evidenceOf } from "../src/core/v3/entries.ts";
 import { publishedWorker, ROOT, tempDataDir } from "./helpers.ts";
+import { readCatalog } from "../scripts/lib/publication.ts";
 
 const expiredPage = join(ROOT, "dist/entries/opencode/gemini-4-argon.html");
 it("keeps expired promotional language out of the built detail page", () => {
@@ -47,7 +48,7 @@ it("expires authored promo notes and folds past-start guards on a scheduled rebu
   const render = async (at: string, models: readonly string[]) => {
     const snapshot = rebuild(at);
     const worker = publishedWorker(snapshot);
-    const catalog = JSON.parse(readFileSync(join(snapshot, "site", "api.json"), "utf8")) as Catalog;
+    const catalog = readCatalog(snapshot);
     const { data, promotionNotes, withheld, proofDataset } = publicationDeps(snapshot, join(ROOT, "dist"));
     const shell = () => Promise.resolve(new Response(`<html><head>${MARK.head}</head><body>${MARK.html}</body></html>`));
     return Promise.all(models.map(async (ref) => {

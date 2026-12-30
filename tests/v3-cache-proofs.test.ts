@@ -8,7 +8,7 @@ import { cacheLifetime, cacheResult, documentedCaching, staleReplacement, type C
 import { MeasuredLimitSchema } from "../src/core/contract.ts";
 import { resolve } from "../src/core/resolve.ts";
 import type { EntryAccess } from "../src/core/safe.ts";
-import { ext, ObservedFile, type Catalog, type MeasuredLimit, type ObservedFile as ObservedFileType } from "../src/core/schema.ts";
+import { ext, ObservedFile, type MeasuredLimit, type ObservedFile as ObservedFileType } from "../src/core/schema.ts";
 import { cacheOf } from "../src/core/v3/cache.ts";
 import { Examples } from "../src/core/v3/contract.ts";
 import { evaluationsOf } from "../src/core/v3/entries.ts";
@@ -16,6 +16,7 @@ import { Evaluations, InternalProfile } from "../src/core/v3/internal-contract.t
 import { openapi, OPENAPI_BUDGET } from "../src/core/v3/openapi.ts";
 import type { ExpandedEntry } from "../src/core/v3/proof-report.ts";
 import { COUNTING_RULES, NO_CACHE, ROOT, countedEvaluation, extensionOf, observedRun } from "./helpers.ts";
+import { readCatalog } from "../scripts/lib/publication.ts";
 
 const EMPTY_TOOLS: EvaluationTools = {
   probe: null,
@@ -372,7 +373,7 @@ describe("published /api/v3/ OpenAPI, build-time proofs, and pinned examples.jso
   it("retains complete cache client-default and gateway citations in build-time evidence on Claude subscription entries", () => {
     const dataset = loadProofDataset(published, { providers: ["claude-subscription"] });
     const entries = dataset.entries as ReadonlyMap<string, ExpandedEntry>;
-    const catalog = JSON.parse(readFileSync(join(published, "site", "api.json"), "utf8")) as Catalog;
+    const catalog = readCatalog(published);
     const claude = ["claude-fable-5-2", "claude-haiku-5-5", "claude-opus-5-5", "claude-sonnet-5-5"];
     let records = 0;
     for (const model of claude) {

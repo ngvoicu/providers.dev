@@ -4,15 +4,14 @@
 // pi's items of `safe` with `withoutPi` and the copies of `safe` made again with `mirror`, meta.pi, meta.license.pi
 // and pi_notice, the issues whose code starts with "pi-", the counts of meta.listings that pi's lists add to) and what
 // every build renews (dataset_version, generated_at).
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { basePrice, type Index, type Summary } from "../../src/core/entries.ts";
 import { priceAtPublication } from "../../src/core/price-at.ts";
 import { pricingOf } from "../../src/core/policies.ts";
 import { withoutPi, type SafeValues } from "../../src/core/safe.ts";
-import { canonicalModels } from "../../src/core/resources.ts";
+import { canonicalModels, listCorrections, listEvaluations, type Correction, type EvaluationRecord } from "../../src/core/resources.ts";
 import type { Catalog, JsonObject, Meta, ModelExtension } from "../../src/core/schema.ts";
+import { readBuildMeta, readCatalog, readIndex } from "./publication.ts";
 
 export interface Comparison {
   /** Why the two cannot be compared, or null. */
@@ -28,19 +27,14 @@ interface Published {
   meta: Meta;
   catalog: Catalog;
   index: Index;
-  evaluations: unknown;
-  corrections: unknown;
+  evaluations: EvaluationRecord[];
+  corrections: Correction[];
 }
 
 function read(dir: string): Published {
-  const json = <T>(path: string): T => JSON.parse(readFileSync(join(dir, "site", path), "utf8")) as T;
-  return {
-    meta: json<Meta>(join("data", "meta.json")),
-    catalog: json<Catalog>("api.json"),
-    index: json<Index>(join("data", "index.json")),
-    evaluations: json<{ data: unknown }>(join("data", "evaluations.json")).data,
-    corrections: json<{ data: unknown }>(join("data", "corrections.json")).data,
-  };
+  const catalog = readCatalog(dir);
+  const index = readIndex(dir);
+  return { meta: readBuildMeta(dir), catalog, index, evaluations: listEvaluations(catalog, index), corrections: listCorrections(catalog, index) };
 }
 
 /** The path of the first place where `a` and `b` differ, or null where they are equal. */

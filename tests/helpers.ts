@@ -6,31 +6,27 @@ import { join } from "node:path";
 import { stringify } from "yaml";
 import type { z } from "zod";
 import { NO_CACHE_MANAGEMENT } from "../src/core/cache-management.ts";
-import { handleApi } from "../src/core/api.ts";
-import type { ApiData, AssetBinding } from "../src/core/http.ts";
-import { modelsFor } from "../src/core/resources.ts";
-import { handleCatalogEntries, handleV3, isV3 } from "../src/core/v3/api.ts";
+import type { AssetBinding } from "../src/core/http.ts";
+import { DOCUMENTS, facets, listCorrections, listEvaluations, modelsFor, withoutEntries } from "../src/core/resources.ts";
+import { handleCatalogEntries, handleV3 } from "../src/core/v3/api.ts";
 import type { WithheldJSON } from "../src/core/v3/internal-contract.ts";
 import { INTERNAL_CATALOG_ENTRIES, V3_ASSETS, v3Generation } from "../src/core/v3/routes.ts";
 import type { PublishedSnapshot } from "../src/core/v3/worker-index.ts";
-import { bundleData, openBundle, packBundle, type WorkerBundle } from "../scripts/lib/bundle-files.ts";
+import { openBundle, packBundle, type WorkerBundle } from "../scripts/lib/bundle-files.ts";
+import { assetRoot, readBuildMeta, readCatalog, readIndex, readListings, readRequired } from "../scripts/lib/publication.ts";
 import {
   CacheEvaluationRecordSchema,
-  CanonicalModelDetailSchema,
   CanonicalModelSchema,
-  EntryDetailSchema,
+  CorrectionSchema,
   EntrySummarySchema,
+  FacetsSchema,
   LimitEvaluationRecordSchema,
   ListingSchema,
   MetaSchema,
-  one,
-  pageOf,
-  ProviderDetailSchema,
   ProviderSchema,
   ProviderSummarySchema,
 } from "../src/core/contract.ts";
-import { WorkdayBenchmarkSchema, WorkdayRunSchema, WorkdayScenarioSchema } from "../src/core/workday.ts";
-import { entryHref } from "../src/core/format.ts";
+import { WORKDAY_FILES, WorkdayBenchmarkSchema, WorkdayRunSchema, WorkdayScenarioSchema, type WorkdayBenchmark } from "../src/core/workday.ts";
 import { addResults, cacheResult, documentedCache, emptyCacheLifetime, RETENTION_PROFILES, type CacheDocumentation, type CacheEvaluation, type CacheLifetimeRecord, type CacheResult, type EntryCache } from "../src/core/cache.ts";
 import type { Index, Summary } from "../src/core/entries.ts";
 import { controlsOf, pricingOf } from "../src/core/policies.ts";
@@ -38,7 +34,7 @@ import { emptyInputWindow, type InputWindow } from "../src/core/limits.ts";
 import { activePool, bindingPool, pooledLifetime, type Pool } from "../src/core/pooled.ts";
 import { countingKind, emptySafeValues, layPi, measuredLifetime, measuredWindow, mirror, piStatements, SAFE_QUANTITIES, safeNumber, VALUE_SOURCES, type EntryAccess, type SafeValue, type SafeValues, type SourceValue } from "../src/core/safe.ts";
 import { priceParts } from "../src/core/policies.ts";
-import { ext, type Catalog, type MeasuredLimit, type ModelExtension, type ObservedRun, type UpstreamCatalog } from "../src/core/schema.ts";
+import { ext, type Catalog, type MeasuredLimit, type Meta, type ModelExtension, type ObservedRun, type UpstreamCatalog } from "../src/core/schema.ts";
 import { piPart, type PiBlock, type PiCatalog, type PiModel, type PiReport, type PiSummary } from "../src/core/pi.ts";
 import { resolve, type ResolveInput, type ResolveResult } from "../src/core/resolve.ts";
 import { pretty, ROOT } from "../scripts/lib/files.ts";
@@ -46,7 +42,6 @@ import { buildPages, type BuildPagesReport } from "../scripts/lib/build-pages.ts
 import { loadPageData } from "../scripts/lib/page-data.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { renderPage, type PageData, type PageDeps } from "../src/core/pages.ts";
-import { DOCUMENTS } from "../src/core/resources.ts";
 import { workdayRunHref } from "../src/core/workday-view.ts";
 import { piProviderFile } from "../scripts/lib/pi-sync.ts";
 import { siteWorker } from "../worker/app.ts";
@@ -760,36 +755,13 @@ export function fetchReturning(body: string, init: ResponseInit = { status: 200,
   }) as typeof fetch;
 }
 
-/**
- * A publication for the tests: what the retired v1 handler answers from, the Worker's own bundle, and the index in full.
- * One published without v3 has no Worker.
- */
-export type Deps = ApiData & {
+/** A publication for the tests: the build's meta and index, and the Worker's own bundle, which one published without v3 has not. */
+export interface Deps {
+  publishedDir: string;
+  meta: Meta;
   index: Index;
   worker: WorkerBundle | null;
   withheld?: Record<string, WithheldJSON[]>;
-  publishedDir?: string;
-};
-
-/** The files of a published folder as the Worker reads them, the reference documents as stand-ins. */
-export function publishedAsset(publishedDir: string, generation?: string): ApiData["asset"] {
-  const v3Dir = join(publishedDir, "v3");
-  const v3Prefix = generation ? `${V3_ASSETS}/${generation}/` : null;
-  return async (path) => {
-    if ((DOCUMENTS as readonly string[]).some((name) => path === `/reference-content/docs/${name}.json`)) {
-      return new Response(JSON.stringify(FIXTURE_DOCUMENT));
-    }
-    if (path === `${V3_ASSETS}/examples.json`) {
-      const file = join(v3Dir, "examples.json");
-      return existsSync(file) ? new Response(readFileSync(file)) : null;
-    }
-    if (v3Prefix && path.startsWith(v3Prefix)) {
-      const file = join(v3Dir, path.slice(v3Prefix.length));
-      return existsSync(file) ? new Response(readFileSync(file)) : null;
-    }
-    const file = join(publishedDir, "site", path);
-    return existsSync(file) ? new Response(readFileSync(file)) : null;
-  };
 }
 
 /** ASSETS as a deploy has it for the API: the v3 files of a publication at their addresses, and no other file. */
@@ -814,24 +786,30 @@ export function publishedWorker(publishedDir: string): WorkerBundle & { ask(path
   return { ...bundle, ask: (path, init, assets = files) => worker.fetch(new Request(`https://providers.dev${path}`, init), { ASSETS: assets }) };
 }
 
-/** A published folder as the API reads it: the bundle it wrote, and its files. */
 export function depsFrom(publishedDir: string): Deps {
-  const index = JSON.parse(readFileSync(join(publishedDir, "site", "data", "index.json"), "utf8")) as Index;
-  const v3Withheld = join(publishedDir, "v3", "withheld.json");
-  const worker = existsSync(join(publishedDir, "v3", "meta.json")) ? openBundle(packBundle(publishedDir)) : null;
-  const withheld = existsSync(v3Withheld) ? (JSON.parse(readFileSync(v3Withheld, "utf8")) as Record<string, WithheldJSON[]>) : undefined;
-  return { ...bundleData(publishedDir), asset: publishedAsset(publishedDir, v3Generation(index)), index, worker, withheld, publishedDir };
+  const v3 = existsSync(join(publishedDir, "v3", "meta.json"));
+  return {
+    publishedDir,
+    meta: readBuildMeta(publishedDir),
+    index: readIndex(publishedDir),
+    worker: v3 ? openBundle(packBundle(publishedDir)) : null,
+    ...(v3 ? { withheld: readRequired<Record<string, WithheldJSON[]>>(join(publishedDir, "v3", "withheld.json")) } : {}),
+  };
 }
 
-/** Dispatch `/api/v3/`, internal `/_catalog/entries`, or build-time `/api/v1/` against a test publication's `Deps`. */
-export function askApi(path: string, deps: Deps, site = "https://providers.dev", init?: RequestInit): Promise<Response> {
+/** The answer of `/api/v3/` or of the internal `/_catalog/entries` over a test publication. */
+export function askApi(path: string, { publishedDir, worker }: Deps, site = "https://providers.dev", init?: RequestInit): Promise<Response> {
+  if (!worker) throw new Error(`${path} needs a publication with v3.`);
   const request = new Request(`${site}${path}`, init);
-  const { pathname } = new URL(request.url);
-  const catalog = pathname === INTERNAL_CATALOG_ENTRIES;
-  if (!catalog && !isV3(pathname)) return handleApi(request, deps);
-  if (!deps.worker) throw new Error(`${path} needs a publication with v3.`);
-  const { data, directory } = deps.worker;
-  return (catalog ? handleCatalogEntries : handleV3)(request, { ...data, asset: deps.asset }, directory);
+  const files = v3Assets(publishedDir);
+  const data = {
+    ...worker.data,
+    asset: async (file: string) => {
+      const answer = await files.fetch(`${site}${file}`);
+      return answer.ok ? answer : null;
+    },
+  };
+  return (new URL(request.url).pathname === INTERNAL_CATALOG_ENTRIES ? handleCatalogEntries : handleV3)(request, data, worker.directory);
 }
 
 /** A published folder as its pages read it (scripts/lib/page-data.ts), with one stand-in text for each document. */
@@ -892,59 +870,35 @@ export function layPiOver(catalog: Catalog, day: string | null): Catalog {
 /** The pi block in short, as the build writes it into a summary. */
 export const piShort = (block: PiBlock | null): PiSummary | null => (block ? { ref: block.ref, api: block.api, match: block.match, difference_count: block.differences.length } : null);
 
-/**
- * Every answer of the API from a published snapshot, checked against the definition the OpenAPI document is generated
- * from: the problems found, none = the snapshot fits the contract. The check of "the contract" in tests/api.test.ts.
- */
-export async function contractProblems(dir: string): Promise<string[]> {
-  const local = depsFrom(dir);
-  const ask = async (path: string): Promise<unknown> => (await handleApi(new Request(`https://providers.dev${path}`), local)).json();
+/** Everything a publication holds, checked against the contract (src/core/contract.ts): the problems found, none = it fits. */
+export function contractProblems(dir: string): string[] {
   const problems: string[] = [];
   const valid = (schema: z.ZodType, value: unknown, what: string): void => {
     const result = schema.safeParse(value);
     if (!result.success) problems.push(...result.error.issues.slice(0, 3).map((issue) => `${what}: ${issue.path.join(".")}: ${issue.message}`));
   };
-  valid(one(MetaSchema), await ask("/api/v1/meta"), "meta");
-  for (const entry of local.index.entries) valid(EntrySummarySchema, entry, entry.ref);
-  for (const provider of local.index.providers) valid(ProviderSummarySchema, provider, provider.id);
-  valid(pageOf(EntrySummarySchema), await ask("/api/v1/entries?limit=200"), "entries");
-  valid(pageOf(ProviderSummarySchema), await ask("/api/v1/providers?limit=200"), "providers");
-  valid(pageOf(CanonicalModelSchema), await ask("/api/v1/models?limit=200"), "models");
-  valid(pageOf(CacheEvaluationRecordSchema), await ask("/api/v1/evaluations/cache?limit=200"), "cache evaluations");
-  valid(pageOf(LimitEvaluationRecordSchema), await ask("/api/v1/evaluations/limits?limit=200"), "limit evaluations");
-  // The listings, in both views, and each one alone (since 1.5.0).
-  // In full a page holds at most 40 listings (since 1.5.1): every page, to the end.
-  const listings: { data: { provider: string }[] } = { data: [] };
-  for (let offset: number | null = 0; offset !== null;) {
-    const shown = (await ask(`/api/v1/listings?view=full&offset=${offset}`)) as { data: { provider: string }[]; next_offset: number | null };
-    valid(pageOf(ListingSchema), shown, `listings, view=full, offset ${offset}`);
-    listings.data.push(...shown.data);
-    offset = shown.next_offset;
-  }
-  valid(pageOf(ListingSchema), await ask("/api/v1/listings?limit=200"), "listings");
-  for (const listing of listings.data) valid(one(ListingSchema), await ask(`/api/v1/listings/${encodeURIComponent(listing.provider)}`), `listing ${listing.provider}`);
-  // The working-day benchmark (since 1.23.0): the benchmark, every run and every scenario it names.
-  const benchmark = (await ask("/api/v1/benchmarks/working-day")) as { data: { index: { run: string }[]; scenarios: { version: string }[] } };
-  valid(one(WorkdayBenchmarkSchema), benchmark, "working-day benchmark");
-  for (const row of benchmark.data.index) valid(one(WorkdayRunSchema), await ask(`/api/v1/benchmarks/working-day/runs/${row.run}`), `working-day run ${row.run}`);
-  for (const scenario of benchmark.data.scenarios) valid(one(WorkdayScenarioSchema), await ask(`/api/v1/benchmarks/working-day/scenarios/${scenario.version}`), `working-day scenario ${scenario.version}`);
-  const model = modelsFor(local.index)[0]!;
-  valid(one(CanonicalModelDetailSchema), await ask(`/api/v1/models/${model.id}`), model.id);
-  // Every entry in full, straight from the export: thousands of them, so no request each.
-  const exported = JSON.parse(readFileSync(join(dir, "site", "api.json"), "utf8")) as Catalog;
-  for (const [id, provider] of Object.entries(exported)) valid(ProviderSchema, provider, id);
-  // The entries that carry the most: one with evaluations where there is one, and the first.
-  const picks = [local.index.entries.find((entry) => entry.evaluation_count > 0), local.index.entries.find((entry) => entry.measured_limit_count > 0), local.index.entries[0]].filter((entry) => entry !== undefined);
-  for (const entry of picks) {
-    valid(one(EntryDetailSchema), await ask(`/api/v1${entryHref(entry.ref)}`), entry.ref);
-    valid(one(ProviderDetailSchema), await ask(`/api/v1/providers/${entry.provider}`), entry.provider);
-  }
+  const index = readIndex(dir);
+  const catalog = readCatalog(dir);
+  valid(MetaSchema, readBuildMeta(dir), "meta");
+  for (const entry of index.entries) valid(EntrySummarySchema, entry, entry.ref);
+  for (const provider of index.providers) valid(ProviderSummarySchema, provider, provider.id);
+  for (const [id, provider] of Object.entries(catalog)) valid(ProviderSchema, provider, id);
+  for (const model of modelsFor(index)) valid(CanonicalModelSchema, withoutEntries(model), model.id);
+  valid(FacetsSchema, facets(index), "facets");
+  for (const item of listCorrections(catalog, index)) valid(CorrectionSchema, item, `correction of ${item.provider}`);
+  for (const item of listEvaluations(catalog, index)) valid(item.kind === "cache" ? CacheEvaluationRecordSchema : LimitEvaluationRecordSchema, item, `${item.kind} evaluation of ${item.entry_ref}`);
+  for (const listing of readListings(dir)) valid(ListingSchema, listing, `listing ${listing.provider}`);
+  const asset = <T>(path: string): T => readRequired<T>(join(assetRoot(dir), path));
+  const benchmark = asset<WorkdayBenchmark>(WORKDAY_FILES.benchmark);
+  valid(WorkdayBenchmarkSchema, benchmark, "working-day benchmark");
+  for (const { run } of benchmark.index) valid(WorkdayRunSchema, asset(WORKDAY_FILES.run(run)), `working-day run ${run}`);
+  for (const { version } of benchmark.scenarios) valid(WorkdayScenarioSchema, asset(WORKDAY_FILES.scenario(version)), `working-day scenario ${version}`);
   return problems;
 }
 
 export { ROOT };
 
-/** The documents of a site built for a test: one stand-in text each, as `depsFrom` gives them. */
+/** The documents of a site built for a test: one stand-in text each, as `pageDataFrom` gives them. */
 export const FIXTURE_DOCUMENT = { title: "Reference fixture", description: "Reference", lead: "Reference", toc: [], body_html: "<p>Reference fixture</p>" };
 
 /**
@@ -952,7 +906,7 @@ export const FIXTURE_DOCUMENT = { title: "Reference fixture", description: "Refe
  * shell and the documents a template build would have left there (a test's own where `dist` has them already), then
  * the data, every page and twin, 404.html, the sitemaps, llms.txt and _headers.
  */
-/** The published folder each folder built by buildSite was made from: the Worker of tests/edge.ts answers from its bundle. */
+/** The published folder each folder built by buildSite was made from: the Worker of tests/edge.ts is packed from it. */
 export const builtFrom = new Map<string, string>();
 
 /** The published folder a built folder was made from: buildSite's, or data/published for the build in dist/. */
@@ -960,15 +914,12 @@ export const publishedOf = (dist: string): string => builtFrom.get(dist) ?? join
 
 /** The pages of the working-day benchmark's runs in the publication a built folder was made from, as the build lists them. */
 export function runPagesOfBuild(dist: string): string[] {
-  const file = join(publishedOf(dist), "site", "data", "benchmarks", "working-day.json");
-  if (!existsSync(file)) return [];
-  return (JSON.parse(readFileSync(file, "utf8")) as { index: { run: string }[] }).index.map((row) => workdayRunHref(row.run));
+  const file = join(assetRoot(publishedOf(dist)), WORKDAY_FILES.benchmark);
+  return existsSync(file) ? readRequired<WorkdayBenchmark>(file).index.map((row) => workdayRunHref(row.run)) : [];
 }
 
 /** The index in full of the publication a built folder was made from. */
-export function indexOfBuild(dist: string): Index {
-  return JSON.parse(readFileSync(join(publishedOf(dist), "site", "data", "index.json"), "utf8")) as Index;
-}
+export const indexOfBuild = (dist: string): Index => readIndex(publishedOf(dist));
 
 export async function buildSite(published: string, dist: string, options: { shell?: string; now?: () => Date; workdayListed?: boolean } = {}): Promise<BuildPagesReport> {
   builtFrom.set(dist, published);

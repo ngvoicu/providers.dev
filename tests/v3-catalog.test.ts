@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Listing } from "../src/core/listings.ts";
+import { readListings } from "../scripts/lib/publication.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import { resolve } from "../src/core/resolve.ts";
 import { ext, IntroductoryPrices, NoReference, type UpstreamCatalog } from "../src/core/schema.ts";
@@ -21,7 +21,7 @@ describe("v3 snapshot schemas", () => {
     expect(direct).not.toHaveProperty("api_version");
     expect(direct).not.toHaveProperty("upstream_schema");
     expect(direct).not.toHaveProperty("meta");
-    const listingHeaders = read<Listing[]>("site/data/listings.json");
+    const listingHeaders = readListings(published);
     expect(direct.directory.providers).toEqual([...new Set([...Object.keys(catalog), ...listingHeaders.map(({ provider }) => provider)])].sort());
     expect(direct.directory.pi_routes.some(({ api_key, login }) => api_key === null || login === null)).toBe(true);
     expect(direct.directory.pi_routes.some(({ api_key, login }) => api_key?.length === 0 || login?.length === 0)).toBe(true);

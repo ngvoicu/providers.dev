@@ -1,9 +1,8 @@
 // The Worker's own modules: packed from the files of a publication, placed in worker/generated/, from where Wrangler
 // takes them (worker/bundle.ts, worker/index.ts), and opened with the Worker's own readers, by the local server and the
-// tests too. Below them is the older bundle of data/published/bundle/ (src/core/bundle.ts), which no Worker reads.
+// tests too.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { BUNDLE_FILES, fromBundle, type BundleData, type BundleParts } from "../../src/core/bundle.ts";
 import { catalogRow } from "../../src/core/catalog-row.ts";
 import { noticeText } from "../../src/core/notice.ts";
 import { byProviderAndModel, queryRow } from "../../src/core/query.ts";
@@ -124,29 +123,13 @@ export function stalePlacement(published: string, generated: string): string | n
     const file = join(generated, name);
     return !existsSync(file) || readFileSync(file, "utf8") !== text;
   }).map(([name]) => name);
-  if (stale.length === 0) return null;
-  return `${generated} was not placed from the publication in ${published} (${meta.dataset_version} at ${meta.generated_at}): ${stale.join(" and ")} missing or of another one. Run \`npm run data\` again.`;
-}
-
-/** The folder of the older bundle's parts in a published folder. */
-export const bundleDir = (published: string): string => join(published, "bundle");
-
-/** The parts as a published folder holds them. */
-export function readBundle(published: string): BundleParts {
-  const dir = bundleDir(published);
-  const text = (name: string): string => readFileSync(join(dir, name), "utf8");
-  const summaries = readFileSync(join(dir, BUNDLE_FILES.summaries));
-  return {
-    meta: text(BUNDLE_FILES.meta),
-    rows: text(BUNDLE_FILES.rows),
-    providers: text(BUNDLE_FILES.providers),
-    models: text(BUNDLE_FILES.models),
-    exports: text(BUNDLE_FILES.exports),
-    summaries: new Uint8Array(summaries.buffer, summaries.byteOffset, summaries.byteLength),
-  };
-}
-
-/** The data of a published folder, as the older bundle gives it. */
-export function bundleData(published: string): BundleData {
-  return fromBundle(readBundle(published));
+  const because = (why: string): string => `${generated} was not placed from the publication in ${published} (${meta.dataset_version} at ${meta.generated_at}): ${why}. Run \`npm run data\` again.`;
+  if (stale.length > 0) return because(`${stale.join(" and ")} missing or of another one`);
+  // The two name the publication. The index and the rows, which do not, are held to them as at the placement.
+  try {
+    verifyModules(readModules(generated));
+    return null;
+  } catch (error) {
+    return because(error instanceof Error ? error.message.replace(/\.$/, "") : String(error));
+  }
 }

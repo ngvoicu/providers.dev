@@ -26,6 +26,14 @@ const baseInput = (): DatasetFactsInput => ({
 });
 
 describe("buildDatasetFacts and datasetVersionOf", () => {
+  it("gives known facts their known version: the same data keeps its version, its ETags and its addresses from build to build", () => {
+    const entry = { ref: "p/m", provider: "p", model: "m", shard: 0, name: "Modèle" } as unknown as DatasetFactsInput["entries"][number];
+    const version = (shard: number): string => datasetVersionOf(buildDatasetFacts({ ...baseInput(), entries: [{ ...entry, shard }] }));
+    expect(version(0)).toBe("31dbef6084fb1133");
+    // The shard of an entry is part of the facts, though no file is cut by it any more.
+    expect(version(1)).not.toBe(version(0));
+  });
+
   it("preserves exact baseline key order, omits empty optional maps, and matches the raw JSON SHA-256 prefix", () => {
     const input = baseInput();
     const facts = buildDatasetFacts(input);

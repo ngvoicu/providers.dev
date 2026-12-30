@@ -13,7 +13,6 @@ import { MARK } from "../src/core/page-shell.ts";
 import { cacheWords, documentMeta, entryMeta, HOME_TITLE, modelMeta, plain, providerLabels, providerMeta, UNNAMED, type PageMeta } from "../src/core/page-meta.ts";
 import type { SafeValue } from "../src/core/safe.ts";
 import type { PageDeps } from "../src/core/pages.ts";
-import type { Meta } from "../src/core/schema.ts";
 import { askApi, builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, pageDataFrom, ROOT, tempDataDir, writeAuthored, indexOfBuild } from "./helpers.ts";
 import type { UpstreamCatalog } from "../src/core/schema.ts";
 
@@ -384,7 +383,7 @@ function checkEntry(summary: Summary, meta: PageMeta, label: string): void {
 describe("structured data", () => {
   it("describes the home page as the site, its publisher and the catalog as a dataset, from the same meta", async () => {
     const result = await read("/");
-    const meta = (await (await api("/api/v1/meta")).json() as { data: Meta }).data;
+    const { meta } = deps;
     expect(result.scripts).toHaveLength(1);
     expect(result.scripts[0]).not.toMatch(/[<>]/);
     const [organization] = byType(result.graph, "Organization");
@@ -543,7 +542,7 @@ async function answers(graph: Node[]): Promise<void> {
   for (const address of addresses) {
     const { pathname, search } = new URL(address);
     let status: number;
-    if (pathname.startsWith("/api/v1/") || pathname.startsWith("/api/v3/") || pathname === "/api.json") status = (await api(`${pathname}${search}`)).status;
+    if (pathname.startsWith("/api/")) status = (await api(`${pathname}${search}`)).status;
     else if (/\.[a-z]+$/.test(pathname)) status = existsSync(join(ROOT, "public", pathname)) ? 200 : 404;
     else status = (await page(`${pathname}${search}`)).status;
     expect([address, status]).toEqual([address, 200]);

@@ -994,15 +994,15 @@ nothing.
 After `npm run data`:
 
 ```
-jq '.openai.models."gpt-6.1-sol".providers_dev.cache.lifetime' data/published/site/api.json
-jq '.entries[] | select(.ref == "meta-subscription/muse-wonder-1.0") | .cache_lifetime' data/published/site/data/index.json
-jq '[.entries[] | .cache_lifetime.short.basis] | group_by(.) | map({(.[0]): length}) | add' data/published/site/data/index.json
-jq '[.entries[] | .cache_lifetime.lifetimes[] | .basis] | group_by(.) | map({(.[0]): length}) | add' data/published/site/data/index.json
-jq -r '.entries[] | . as $e | ("short","long") | . as $p | $e.cache_lifetime[$p] | select(.documented_s != null and .measured_s != null) | [$e.ref, $p, .documented_s, .measured_s, .hits_inside, .checks_inside, .safe_s, .basis] | @tsv' data/published/site/data/index.json
+jq '.openai.models."gpt-6.1-sol".providers_dev.cache.lifetime' data/published/build/catalog.json
+jq '.entries[] | select(.ref == "meta-subscription/muse-wonder-1.0") | .cache_lifetime' data/published/build/index.json
+jq '[.entries[] | .cache_lifetime.short.basis] | group_by(.) | map({(.[0]): length}) | add' data/published/build/index.json
+jq '[.entries[] | .cache_lifetime.lifetimes[] | .basis] | group_by(.) | map({(.[0]): length}) | add' data/published/build/index.json
+jq -r '.entries[] | . as $e | ("short","long") | . as $p | $e.cache_lifetime[$p] | select(.documented_s != null and .measured_s != null) | [$e.ref, $p, .documented_s, .measured_s, .hits_inside, .checks_inside, .safe_s, .basis] | @tsv' data/published/build/index.json
 ```
 
 ```
-jq -r '.entries[] | . as $e | ("short","long") | . as $p | $e.cache_lifetime[$p] | select(.documented_status != null) | [$e.ref, $p, .documented_status, .basis] | @tsv' data/published/site/data/index.json
+jq -r '.entries[] | . as $e | ("short","long") | . as $p | $e.cache_lifetime[$p] | select(.documented_status != null) | [$e.ref, $p, .documented_status, .basis] | @tsv' data/published/build/index.json
 ```
 
 On the dataset of this document the third gives `{"documented": 821, "measured": 35, "none": 9668}` (with `long`:

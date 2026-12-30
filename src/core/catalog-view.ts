@@ -12,7 +12,6 @@ import { WORKDAY } from "./workday-view.ts";
 import { TEAM_OFFER } from "./owner.ts";
 
 export interface Envelope<T> extends Page<T> { meta: { dataset_version: string; generated_at: string; upstream_fetched_at: string } }
-export interface One<T> { meta: Envelope<never>["meta"]; data: T }
 
 export function pageLinks(result: Page<unknown>, url: URL, prefix = ""): string {
   const href = (offset: number): string => {

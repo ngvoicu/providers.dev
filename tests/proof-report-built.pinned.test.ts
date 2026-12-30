@@ -1,8 +1,8 @@
 // The proof report's cells of named entries, as the published dataset proves or explains them today.
-import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { ext, type PublishedModel } from "../src/core/schema.ts";
+import { readCatalog } from "../scripts/lib/publication.ts";
+import { ext } from "../src/core/schema.ts";
 import type { ExpandedEntry } from "../src/core/v3/proof-report.ts";
 import { ROOT } from "./helpers.ts";
 import { dataset, report, rows } from "./published-proof.ts";
@@ -131,13 +131,12 @@ it("explains all 20 unknown short lifetimes without assigning seconds, using eac
     ],
   };
   expect(Object.values(models).flat()).toHaveLength(20);
+  const catalog = readCatalog(join(ROOT, "data/published"));
   for (const [provider, ids] of Object.entries(models)) {
-    const dir = join(ROOT, "data/published/site/data/entries", provider);
-    const resolved = new Map(readdirSync(dir).flatMap((file) =>
-      Object.entries(JSON.parse(readFileSync(join(dir, file), "utf8")) as Record<string, PublishedModel>)));
+    const resolved = catalog[provider]!.models;
     for (const model of ids) {
       const ref = `${provider}/${model}`;
-      const { safe } = ext(resolved.get(model)!);
+      const { safe } = ext(resolved[model]!);
       for (const quantity of ["cache_short", "cache_long"] as const) {
         const { value, unknown_reason } = safe[quantity];
         expect(value, ref).toBeNull();

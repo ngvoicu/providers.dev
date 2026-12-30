@@ -17,14 +17,14 @@ import {
   pureSha256,
   type ProviderDocsSetCheck,
 } from "../src/core/provider-docs.ts";
+import { readBuildMeta, readCatalog, readIndex } from "../scripts/lib/publication.ts";
 import { checkProviderDocsSet, thinkingCell, thinkingMatrix } from "../src/core/provider-docs/anthropic.ts";
 import { checkOpenAiDocsSet } from "../src/core/provider-docs/openai.ts";
 import { detectBotChallenge, extractTable, htmlToMarkdown, parseDollars, parseFrontMatter, parseTokenSize, type FetchedDocPage } from "../src/core/provider-docs/page-text.ts";
 import { fetchDocPage, formatDocsCheckSummary, runProviderDocsCheck } from "../scripts/lib/provider-docs-check.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync, writeStepOutputs } from "../scripts/lib/sync.ts";
-import type { Index } from "../src/core/entries.ts";
-import type { Meta, ModelExtension } from "../src/core/schema.ts";
+import type { ModelExtension } from "../src/core/schema.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
 
 const ANTHROPIC_FIXTURES = join(ROOT, "tests/fixtures/provider-docs/anthropic");
@@ -108,13 +108,9 @@ function smallAnthropicDataDir(options: { withClaudeCode?: boolean; checkFile?: 
 }
 
 function readPublished(dataDir: string) {
-  const site = join(dataDir, "published", "site", "data");
-  const index = JSON.parse(readFileSync(join(site, "index.json"), "utf8")) as Index;
-  const rawMeta = JSON.parse(readFileSync(join(site, "meta.json"), "utf8")) as Meta | { data: Meta };
-  const meta = "data" in rawMeta ? rawMeta.data : rawMeta;
-  const entries = (provider: string) =>
-    JSON.parse(readFileSync(join(site, "entries", provider, "0.json"), "utf8")) as Record<string, { providers_dev: ModelExtension }>;
-  return { index, meta, entries };
+  const published = join(dataDir, "published");
+  const catalog = readCatalog(published);
+  return { index: readIndex(published), meta: readBuildMeta(published), entries: (provider: string) => catalog[provider]!.models as unknown as Record<string, { providers_dev: ModelExtension }> };
 }
 
 describe("pure helpers and strict cell parsers", () => {

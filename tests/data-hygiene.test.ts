@@ -4,15 +4,14 @@ import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { handleApi } from "../src/core/api.ts";
-import { EntryDetailSchema, one } from "../src/core/contract.ts";
-import type { Summary } from "../src/core/entries.ts";
+import { EntrySchema, EntrySummarySchema } from "../src/core/contract.ts";
 import { isObject } from "../src/core/merge.ts";
 import { priceParts, pricingOf } from "../src/core/policies.ts";
 import { splitRef } from "../src/core/resolve.ts";
-import { RetiredObservations, type Catalog, type Issue, type ModelExtension, type PublishedModel } from "../src/core/schema.ts";
+import { RetiredObservations, type Issue, type ModelExtension } from "../src/core/schema.ts";
 import { One, ProviderReadings } from "../src/core/v3/contract.ts";
-import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { readBuildMeta, readCatalog, readIndex } from "../scripts/lib/publication.ts";
 
 const limitFields = ["context", "input", "output"] as const;
 const nonPositive = (value: unknown): boolean => typeof value === "number" && value <= 0;
@@ -27,22 +26,11 @@ function staleMetaIssues(issues: readonly Issue[], env: NodeJS.ProcessEnv = proc
   return issues.filter(({ code }) => stale.has(code));
 }
 
-function api(dir: string) {
-  const deps = depsFrom(dir);
-  return async <T>(path: string): Promise<T> => {
-    const response = await handleApi(new Request(`https://providers.dev${path}`), deps);
-    expect(response.status, path).toBe(200);
-    return response.json() as Promise<T>;
-  };
-}
-
 describe("the published catalog's data hygiene", () => {
   const publishedDir = join(ROOT, "data", "published");
-  const get = api(publishedDir);
-  const readCatalog = (): Catalog => JSON.parse(readFileSync(join(publishedDir, "site", "api.json"), "utf8")) as Catalog;
 
   it("publishes only positive numeric limits and providers with at least one entry", async () => {
-    const catalog = readCatalog();
+    const catalog = readCatalog(publishedDir);
     const empty: string[] = [];
     const invalid: string[] = [];
     for (const [id, provider] of Object.entries(catalog)) {
@@ -55,21 +43,16 @@ describe("the published catalog's data hygiene", () => {
     expect(invalid).toEqual([]);
     expect(empty).toEqual([]);
 
-    const indexed: string[] = [];
-    for (let offset: number | null = 0; offset !== null;) {
-      const page: { data: { id: string; entry_count: number }[]; next_offset: number | null } = await get(`/api/v1/providers?limit=200&offset=${offset}`);
-      for (const provider of page.data) {
-        expect(provider.entry_count, provider.id).toBeGreaterThan(0);
-        expect(provider.entry_count, provider.id).toBe(Object.keys(catalog[provider.id]!.models).length);
-        indexed.push(provider.id);
-      }
-      offset = page.next_offset;
+    const { providers } = readIndex(publishedDir);
+    for (const provider of providers) {
+      expect(provider.entry_count, provider.id).toBeGreaterThan(0);
+      expect(provider.entry_count, provider.id).toBe(Object.keys(catalog[provider.id]!.models).length);
     }
-    expect(indexed.sort()).toEqual(Object.keys(catalog).sort());
+    expect(providers.map(({ id }) => id).sort()).toEqual(Object.keys(catalog).sort());
   });
 
   it("publishes the API twin's entire cost for every subscription reference without a zero placeholder", async () => {
-    const catalog = readCatalog();
+    const catalog = readCatalog(publishedDir);
     const placeholders: string[] = [];
     let references = 0;
     for (const [provider, entry] of Object.entries(catalog)) {
@@ -97,7 +80,7 @@ describe("the published catalog's data hygiene", () => {
   });
 
   it("publishes Devin's own metered rates consistently across cost, billing and safe.price", async () => {
-    const catalog = readCatalog();
+    const catalog = readCatalog(publishedDir);
     for (const [id, model] of Object.entries(catalog.devin!.models)) {
       const extension = model.providers_dev as unknown as ModelExtension;
       expect(extension.access, id).toBe("subscription");
@@ -116,7 +99,7 @@ describe("the published catalog's data hygiene", () => {
   });
 
   it("has no stale introductory rules, redundant overrides, unused unknown reasons, or acknowledged retired orphans in meta", async () => {
-    const { data: meta } = await get<{ data: { issues: Issue[] } }>("/api/v1/meta");
+    const meta = readBuildMeta(publishedDir);
     expect(staleMetaIssues(meta.issues)).toEqual([]);
     const retired = RetiredObservations.parse(parseYaml(readFileSync(join(ROOT, "data", "authored", "retired-observations.yaml"), "utf8")));
     const retiredTargets = new Set(retired.entries.map((item) => item.entry));
@@ -167,17 +150,18 @@ it("keeps unknown limits optional on the full entry and serializes them as null 
   writeAuthored(dataDir);
   const report = publish({ dataDir, rootDir: ROOT, v3: true });
   expect(report.errors).toEqual([]);
-  const get = api(join(dataDir, "published"));
-  const unknown = one(EntryDetailSchema).parse(await get("/api/v1/entries/limits/unknown"));
-  expect(unknown.data.entry.limit).toEqual({});
-  expect(unknown.data.entry).toMatchObject({
+  const published = join(dataDir, "published");
+  const { models } = readCatalog(published)["limits"]!;
+  const summaries = new Map(readIndex(published).entries.map((entry) => [entry.ref, entry]));
+  const unknown = EntrySchema.parse(models["unknown"]);
+  expect(unknown.limit).toEqual({});
+  expect(unknown).toMatchObject({
     cost: { text: { input: { price: 0 } } },
     providers_dev: { limits: { input_window: { tokens: null } }, safe: { input_window: { value: null }, max_output: { value: null } } },
   });
-  expect(unknown.data.summary).toMatchObject({ context: null, input: null, max_output: null, input_window: { tokens: null } });
-  const inputOnly = await get<{ data: { entry: PublishedModel; summary: Summary } }>("/api/v1/entries/limits/input-only");
-  expect(inputOnly.data.entry.limit).toEqual({ input: 4500 });
-  expect(inputOnly.data.summary).toMatchObject({ context: null, input: 4500, max_output: null, input_window: { tokens: 4500, scope: "input" } });
+  expect(EntrySummarySchema.parse(summaries.get("limits/unknown"))).toMatchObject({ context: null, input: null, max_output: null, input_window: { tokens: null } });
+  expect(models["input-only"]!.limit).toEqual({ input: 4500 });
+  expect(summaries.get("limits/input-only")).toMatchObject({ context: null, input: 4500, max_output: null, input_window: { tokens: 4500, scope: "input" } });
   const readings = One(ProviderReadings).parse(JSON.parse(readFileSync(join(dataDir, "published", "v3", "readings", "limits.json"), "utf8"))).data;
   expect(readings.readings.map((row) => [row.model, row.limits?.input_window?.value ?? null, row.limits?.max_output?.value ?? null]).sort()).toEqual([
     ["input-only", 4500, null], ["unknown", null, null],

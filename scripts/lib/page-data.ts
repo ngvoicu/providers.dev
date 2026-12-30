@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import type { DevinPageCheckSnapshot } from "../../src/core/devin-check.ts";
 import type { Index, Summary } from "../../src/core/entries.ts";
 import type { PromotionNote } from "../../src/core/introductory.ts";
+import type { Listing } from "../../src/core/listings.ts";
 import type { PageData } from "../../src/core/pages.ts";
 import { byProviderAndModel, filterProviders, queryRow } from "../../src/core/query.ts";
 import { facets, listCorrections, listEvaluations, modelsFor } from "../../src/core/resources.ts";
@@ -16,7 +17,7 @@ import { isRunId, isScenarioVersion, WORKDAY_FILES } from "../../src/core/workda
 import { loadDevinPageCheck } from "./devin-check.ts";
 import { readJsonIfExists } from "./files.ts";
 import { loadProofDataset } from "./proof-dataset.ts";
-import { assetRoot, readBuildMeta, readCatalog, readIndex, readListings, readRequired, readV3Index, readV3Meta, readV3Openapi, readV3Readings, requireSamePublication, requireSameV3Snapshot, v3Root } from "./publication.ts";
+import { assetRoot, listingsByProvider, readBuildMeta, readCatalog, readIndex, readRequired, readV3Index, readV3Meta, readV3Openapi, readV3Readings, requireSamePublication, requireSameV3Snapshot, v3Root } from "./publication.ts";
 import { WITHHELD_FILE } from "./publish-v3.ts";
 
 /** A value worked out at its first use and kept; a failure is not kept. */
@@ -40,7 +41,7 @@ export function indexViews(index: Index): Pick<PageData, "facets" | "providers" 
 }
 
 /** What the pages read, and the parsed files behind it that another reader of the build shares. */
-type LoadedPageData = PageData & { index: Index; catalog: () => Catalog; v3Index: () => V3Index };
+type LoadedPageData = PageData & { index: Index; catalog: () => Catalog; listings: () => ReadonlyMap<string, Listing>; v3Index: () => V3Index };
 
 /** The data of a publication; the reference documents are the template build's, in `dist`. */
 export function loadPageData(published: string, dist: string): LoadedPageData {
@@ -57,12 +58,13 @@ export function loadPageData(published: string, dist: string): LoadedPageData {
     requireSameV3Snapshot("the v3 index", read.meta, meta);
     return read;
   });
-  const listings = once(() => new Map(readListings(published).map((listing) => [listing.provider, listing])));
+  const listings = once(() => listingsByProvider(published));
   const asset = (path: string): string => join(assetRoot(published), path);
   return {
     meta,
     index,
     catalog,
+    listings,
     v3Index,
     ...views,
     browse: once(() => browseIndex(v3Index(), [...views.summaries.values()].map(queryRow))),
@@ -98,6 +100,6 @@ export function publicationDeps(published: string, dist: string, devinCheck: Dev
     promotionNotes: readRequired<PromotionNote[]>(join(v3Root(published), "promotion-notes.json")),
     withheld: readRequired<Record<string, WithheldJSON[]>>(join(v3Root(published), WITHHELD_FILE)),
     devinCheck,
-    proofDataset: () => loadProofDataset(published, { providers: scopeProviders(DEFAULT_PROOF_SCOPE), devinCheck, catalog: data.catalog(), v3Index: data.v3Index() }),
+    proofDataset: () => loadProofDataset(published, { providers: scopeProviders(DEFAULT_PROOF_SCOPE), devinCheck, catalog: data.catalog(), listings: data.listings(), v3Index: data.v3Index() }),
   };
 }

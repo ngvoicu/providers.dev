@@ -199,7 +199,7 @@ export const EntrySummarySchema = z
     overridden_fields: z.array(z.string()).describe("The imported fields providers.dev corrected."),
     verified: date.nullable().describe("The newest date of providers.dev evidence. Null = the entry has none."),
     changed: SourceDatesSchema,
-    shard: z.int().min(0).describe("Which file under /data/entries/<provider>/ holds the full entry."),
+    shard: z.int().min(0).describe("The entry's shard among its provider's entries. Part of what dataset_version hashes; no file is named by it."),
     pi: PiSummarySchema.nullable().describe("The Pi block of the entry in short: providers_dev.pi of the full entry. Null = Pi's catalog does not list the entry. Since 1.2.0."),
     cache_management: CacheManagement,
   })

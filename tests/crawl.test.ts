@@ -22,6 +22,7 @@ import { siteWorker } from "../worker/app.ts";
 import { openBundle, packBundle } from "../scripts/lib/bundle-files.ts";
 import { buildSite, builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, pageDataFrom, ROOT, runPagesOfBuild, tempDataDir, writeAuthored } from "./helpers.ts";
 import { pageFiles } from "../src/core/site-files.ts";
+import { readBuildMeta } from "../scripts/lib/publication.ts";
 
 const shell = `<html><head><title>${MARK.title}</title>${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
 const now = () => new Date("2026-11-14T12:00:00Z");
@@ -235,7 +236,7 @@ describe("sitemaps", () => {
   // The publication `npm run build` made: the real counts.
   const built = join(ROOT, "dist");
   it.skipIf(!existsSync(join(built, "sitemap.xml")))("list every page of the publication in dist/, each built with its twin, as many as meta counts", () => {
-    const meta = JSON.parse(readFileSync(join(ROOT, "data", "published", "site", "data", "meta.json"), "utf8")) as Meta;
+    const meta = readBuildMeta(join(ROOT, "data", "published"));
     expect(meta.counts.models).toBeGreaterThan(0);
     const files = read(built);
     // The articles as the build compiled them; and no draft in any sitemap, in dist/ or kept outside it (DRAFTS_KEPT).

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { DocumentationSchema, one } from "../src/core/contract.ts";
+import { DocumentationSchema } from "../src/core/contract.ts";
 import type { OpenApiDocument } from "../src/core/docs-view.ts";
 import type { PageData } from "../src/core/pages.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
@@ -15,7 +15,6 @@ beforeAll(async () => {
   fixture = await initPagesFixture();
 });
 
-const api = (path: string) => fixture.api(path);
 const page = (path: string, data?: PageData) => fixture.page(path, data);
 
 /** The publication with another meta, and the methodology with another text. */
@@ -46,13 +45,12 @@ describe("API response boundary", () => {
     expect(source).not.toContain("limit-value");
   });
 
-  it("serves the five reference documents, and only those, in the API and on the site", async () => {
+  it("has the five reference documents, and only those, and serves the three with a page here", async () => {
     expect([...DOCUMENTS]).toEqual(["methodology", "licensing", "contributing", "support", "working-day"]);
-    for (const name of DOCUMENTS) expect((await api(`/api/v1/docs/${name}`)).status, name).toBe(200);
+    for (const name of DOCUMENTS) DocumentationSchema.parse(fixture.data.document(name));
     // Two have their page elsewhere: support on provimux.providers.dev, working-day with the benchmark's pages.
     expect((await page("/docs/working-day/")).status).toBe(404);
     for (const name of DOCUMENTS.filter((name) => name !== "support" && name !== "working-day")) {
-      expect((await api(`/api/v1/docs/${name}`)).status, name).toBe(200);
       const response = await page(`/docs/${name}/`);
       expect(response.status, name).toBe(200);
       // A reference document sits under Methodology in the main navigation; no item of its own.
@@ -60,13 +58,12 @@ describe("API response boundary", () => {
       expect(nav).toContain('<a href="/docs/methodology/" aria-current="page">Methodology</a>');
       expect(nav).not.toContain("Contributing");
     }
-    for (const name of ["api", "contributors", "CONTRIBUTING"]) expect((await api(`/api/v1/docs/${name}`)).status, name).toBe(404);
     expect((await page("/docs/contributors/")).status).toBe(404);
   });
 
-  it("keeps the support document in the API and renders no support page on providers.dev: its page is on provimux.providers.dev", async () => {
+  it("keeps the support document and renders no support page on providers.dev: its page is on provimux.providers.dev", async () => {
     // The Worker sends /support/ and /docs/support/ to https://provimux.providers.dev/support/ (tests/provimux-site.test.ts).
-    one(DocumentationSchema).parse(await (await api("/api/v1/docs/support")).json());
+    DocumentationSchema.parse(fixture.data.document("support"));
     for (const path of ["/support/", "/docs/support/", "/support/plans/"]) expect((await page(path)).status, path).toBe(404);
   });
 

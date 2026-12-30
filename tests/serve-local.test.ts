@@ -7,8 +7,8 @@ import { describe, expect, it } from "vitest";
 import { FORBIDDEN_PORTS, parseServeArgs, startLocalServer } from "../scripts/serve-local.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
+import { readBuildMeta } from "../scripts/lib/publication.ts";
 import { noticeText } from "../src/core/notice.ts";
-import type { Meta } from "../src/core/schema.ts";
 import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const SCRIPT = join(ROOT, "scripts", "serve-local.ts");
@@ -230,7 +230,7 @@ describe("scripts/serve-local.ts", () => {
         };
         expect(await answer("/api/v3/meta")).toBe(file("v3/meta.json"));
         expect(await answer("/api/v3/readings/provider-02")).toBe(file("v3/readings/provider-02.json"));
-        expect(await answer("/data/NOTICE.txt")).toBe(noticeText(JSON.parse(file("site/data/meta.json")) as Meta));
+        expect(await answer("/data/NOTICE.txt")).toBe(noticeText(readBuildMeta(root)));
         const total = (JSON.parse(file("v3/index.json")) as { entries: unknown[] }).entries.length;
         for (const path of ["/api/v3/entries", "/_catalog/entries"]) expect(JSON.parse(await answer(path)), path).toMatchObject({ total });
       } finally {
@@ -247,7 +247,7 @@ describe("scripts/serve-local.ts", () => {
       await expect(startLocalServer({ port: 0, root })).rejects.toThrow(`No published dataset found under ${root}`);
       const published = join(root, "data", "published");
       mkdirSync(join(published, "v3"), { recursive: true });
-      symlinkSync(join(ROOT, "data", "published", "site"), join(published, "site"), "dir");
+      for (const part of ["build", "assets"]) symlinkSync(join(ROOT, "data", "published", part), join(published, part), "dir");
       copyFileSync(join(ROOT, "data", "published", "v3", "meta.json"), join(published, "v3", "meta.json"));
       await expect(startLocalServer({ port: 0, root })).rejects.toThrow("v3/index.json, which is not there.");
     } finally {
@@ -260,7 +260,7 @@ describe("scripts/serve-local.ts", () => {
     const published = join(tempRoot, "data", "published");
     const v3Dir = join(published, "v3");
     mkdirSync(v3Dir, { recursive: true });
-    symlinkSync(join(ROOT, "data", "published", "site"), join(published, "site"), "dir");
+    for (const part of ["build", "assets"]) symlinkSync(join(ROOT, "data", "published", part), join(published, part), "dir");
     copyFileSync(join(ROOT, "data", "published", "v3", "meta.json"), join(v3Dir, "meta.json"));
     copyFileSync(join(ROOT, "data", "published", "v3", "index.json"), join(v3Dir, "index.json"));
     const earlier = join(tempRoot, "dist", "data", "v3", "0000000000000000-20260101T000000000Z", "readings");

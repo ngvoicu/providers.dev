@@ -1,7 +1,7 @@
 // The build that writes the pages (scripts/lib/build-pages.ts, src/core/site-files.ts; docs/design/static-at-deploy.md,
 // task 3), on the fixture: the data placed at /data/ with no snapshot folder and no pointer; every page and its twin,
 // each answered at its address with its file; the not-found page, the sitemaps, llms.txt and _headers; a page whose address
-// another has, left out and listed in /api/v1/meta; and two builds of one dataset at two instants, the same page files.
+// another has, left out and listed in the build's meta; and two builds of one dataset at two instants, the same page files.
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -19,6 +19,7 @@ import { v3Generation } from "../src/core/v3/routes.ts";
 import { WORKDAY, WORKDAY_METHOD, WORKDAY_RUNS } from "../src/core/workday-view.ts";
 import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, summaryOf, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { listingsByProvider, readBuildMeta, readIndex } from "../scripts/lib/publication.ts";
 
 /** Every file under a folder, by its path in it. */
 function files(dir: string, at = dir): string[] {
@@ -60,8 +61,8 @@ beforeAll(async () => {
   const report = await buildSite(first, site, { now: () => new Date(FIRST) });
   expect(report.seconds).toBeGreaterThan(0);
   expect(report.peak_mb).toBeGreaterThan(0);
-  index = JSON.parse(readFileSync(join(first, "site", "data", "index.json"), "utf8")) as Index;
-  meta = JSON.parse(readFileSync(join(first, "site", "data", "meta.json"), "utf8")) as Meta;
+  index = readIndex(first);
+  meta = readBuildMeta(first);
 }, 120_000);
 
 describe("the files of a page", () => {
@@ -73,7 +74,7 @@ describe("the files of a page", () => {
 });
 
 describe("a page whose address another page has", () => {
-  it("is left out, the page that came first is built, and /api/v1/meta says so", () => {
+  it("is left out, the page that came first is built, and the build's meta says so", () => {
     const { taken } = sitePages(index);
     // In the order of the index (provider, then model id as a string: upper case first), pages before twins.
     expect(taken.map(({ kind, address, by }) => [kind, address, by])).toEqual([
@@ -126,7 +127,7 @@ describe("the built site", () => {
       "data/index.json", "data/index.json.deflate", "data/catalog.json", "data/catalog.json.deflate",
       "data/listings.json", "data/listings", "data/readings", "data/entries", "data/provider-models",
       "data/corrections.json", "data/evaluations.json", "data/facets.json", "data/openapi.json", "data/pi-providers.json",
-      "data/sitemaps", "data/meta.json", "data/NOTICE.txt", "data/index-parts", "data/providers", "bundle",
+      "data/sitemaps", "data/meta.json", "data/NOTICE.txt", "data/index-parts", "data/providers", "bundle", "build", "assets", "data/build", "data/assets",
     ]) expect([file, existsSync(join(site, file))]).toEqual([file, false]);
   });
 
@@ -245,12 +246,12 @@ it("keeps every untouched entry, provider, and model page plus twin byte-stable 
   const firstPublished = join(dataDir, "published");
   const firstSite = tempDataDir();
   await buildSite(firstPublished, firstSite, { now: firstNow });
-  const firstIndex = JSON.parse(readFileSync(join(firstPublished, "site", "data", "index.json"), "utf8")) as Index;
+  const firstIndex = readIndex(firstPublished);
 
   const entry = (index: Index, ref: string) => index.entries.find((item) => item.ref === ref)!;
   expect(entry(firstIndex, "openai/gpt-stable").effort.default_from).toEqual({ source: "models.dev", date: "2026-11-22", evidence_url: "https://models.dev" });
   expect(entry(firstIndex, "added-login/lab/model-2").pricing.billing).toBe("reference");
-  const inherited = JSON.parse(readFileSync(join(firstPublished, "site", "data", "listings", "added-login.json"), "utf8")) as { evidence: { date: string; note: string | null }[] };
+  const inherited = listingsByProvider(firstPublished).get("added-login")!;
   expect(inherited.evidence).toContainEqual(expect.objectContaining({ date: "2026-11-22", note: expect.stringContaining("lab/model-2 from provider-00/lab/model-2") }));
 
   const changed = structuredClone(upstream);
@@ -260,7 +261,7 @@ it("keeps every untouched entry, provider, and model page plus twin byte-stable 
   const secondPublished = join(dataDir, "published");
   const secondSite = tempDataDir();
   await buildSite(secondPublished, secondSite, { now: secondNow });
-  const secondIndex = JSON.parse(readFileSync(join(secondPublished, "site", "data", "index.json"), "utf8")) as Index;
+  const secondIndex = readIndex(secondPublished);
 
   expect(entry(secondIndex, "provider-02/lab/model-4").changed["models.dev"]).toBe("2026-11-23");
   expect(entry(secondIndex, "openai/gpt-stable").effort.default_from).toEqual(entry(firstIndex, "openai/gpt-stable").effort.default_from);

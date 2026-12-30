@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { linkHeader } from "../agents.ts";
-import { apiHeaders, etagMatches, representationTag } from "../http.ts";
+import { apiHeaders, etagMatches, representationTag, type PublicationMeta } from "../http.ts";
 import { runPrepared } from "../prepared-query.ts";
 import { parseQuery, serializeQuery, utcToday } from "../query.ts";
 import { RETRY_AFTER_S, SITE } from "../site.ts";
@@ -94,6 +94,10 @@ export function readingDirectory(bytes: string, indexText: string) {
 
 export type ReadingDirectory = ReturnType<typeof readingDirectory>;
 
+/** Whether the Worker's v3 meta is of the publication its data names, and of the contract this code answers by. */
+const isOfPublication = (directory: ReadingDirectory | undefined, { dataset_version, generated_at }: PublicationMeta): directory is ReadingDirectory =>
+  directory !== undefined && sameSnapshot(directory.snapshot, { contract_version: CONTRACT_VERSION, dataset_version, generated_at });
+
 export async function handleV3(request: Request, data: RequestData, directory?: ReadingDirectory): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "");
@@ -126,10 +130,7 @@ export async function handleV3(request: Request, data: RequestData, directory?: 
 
   if (!entries && url.searchParams.size > 0) return invalid("This resource accepts no query parameters.");
 
-  const snapshot = directory?.snapshot;
-  if (!examples && (!snapshot || snapshot.contract_version !== CONTRACT_VERSION || snapshot.dataset_version !== data.meta.dataset_version || snapshot.generated_at !== data.meta.generated_at)) {
-    return incomplete();
-  }
+  if (!examples && !isOfPublication(directory, data.meta)) return incomplete();
 
   const asset = (piece: string) => data.asset(`${V3_ASSETS}/${v3Generation(data.meta)}/${piece}`);
   const send = async (key: string, body: () => BodyInit | null, file?: Response): Promise<Response> => {
@@ -171,7 +172,7 @@ export async function handleV3(request: Request, data: RequestData, directory?: 
   const today = query.query.max_age_months === undefined ? undefined : utcToday();
   return send(`${path}?${serializeQuery(query.query)}:${today ?? ""}`, () => {
     const { data: rows, ...counts } = runPrepared(catalog.prepared, query.query, today);
-    return JSON.stringify({ meta: snapshot, ...counts, data: rows.map((row) => row.summary) });
+    return JSON.stringify({ meta: directory!.snapshot, ...counts, data: rows.map((row) => row.summary) });
   });
 }
 
@@ -218,7 +219,7 @@ export async function handleCatalogEntries(request: Request, data: RequestData, 
   const url = new URL(request.url);
   const query = parseQuery(url.searchParams);
   if (!query.ok) return fail(400, "invalid_parameters", "One or more query parameters are not valid.");
-  const catalog = directory?.catalog();
+  const catalog = isOfPublication(directory, data.meta) ? directory.catalog() : null;
   if (!catalog) return incomplete();
   const today = query.query.max_age_months === undefined ? undefined : utcToday();
   const { data: rows, ...counts } = runPrepared(catalog.prepared, query.query, today);

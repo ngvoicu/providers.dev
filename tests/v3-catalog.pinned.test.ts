@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
-import type { Listing } from "../src/core/listings.ts";
+import { listingsByProvider } from "../scripts/lib/publication.ts";
 import { ext, IntroductoryPrices } from "../src/core/schema.ts";
 import type { ReadingJSON } from "../src/core/v3/contract.ts";
 import { entryBuilder, evidenceOf, offerOf, piInput, registration } from "../src/core/v3/entries.ts";
@@ -11,7 +11,7 @@ import { projectPrice } from "../src/core/v3/projection.ts";
 import { select } from "../src/core/v3/rules.ts";
 import { expandCache } from "../src/core/v3/select.ts";
 import { ROOT } from "./helpers.ts";
-import { catalog, defaultFacts, get, index, meta, quote, read, withheldAll } from "./v3-published.ts";
+import { catalog, defaultFacts, get, index, meta, published, quote, read, withheldAll } from "./v3-published.ts";
 
 const astra = "openai/gpt-6.2-astra";
 
@@ -209,9 +209,7 @@ describe("v3 claims and catalog coverage", () => {
     expect(devinFable.effort_levels).toEqual(["low", "medium", "high", "xhigh", "max"]);
     expect(piInput(devinFable.modalities?.input ?? null)).toEqual(["text", "image"]);
     expect(quote(devinFable).rates).toEqual([8, 40, 0.2, 10]);
-    const listings = new Set(read<Listing[]>("site/data/listings.json").map(({ provider }) => provider));
-    expect(listings.has("devin")).toBe(true);
-    const devinListing = read<Listing>("site/data/listings/devin.json");
+    const devinListing = listingsByProvider(published).get("devin")!;
     const offers = devinListing.models?.map((row, position) => offerOf(row, position, devinListing)) ?? [];
     const built = entryBuilder(catalog, meta)({ provider: "devin", model: catalog.devin!.models["claude-fable-5-2"]!, listing: null }).data;
     expect(registration(built, offers, null).effort_levels).toEqual(["low", "medium", "high", "xhigh", "max"]);

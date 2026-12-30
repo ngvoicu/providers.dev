@@ -11,6 +11,7 @@ import { checkDevinDetailed, devinCheckSummary, devinCheckWarnings, DevinCheckFi
 import { DEVIN_PAGE_URL, DevinPageError, parseDevinPage, type DevinPage } from "../../src/core/devin-page.ts";
 import { pretty, writeFileAtomic } from "./files.ts";
 import { cancelBody, readBodyCapped, REDIRECT_STATUSES } from "./provider-docs-check.ts";
+import { BUILD_FILES } from "./publication.ts";
 
 /** A page larger than this is not read (the page is about 0.7 MB). */
 export const DEVIN_MAX_BYTES = 8 * 1024 * 1024;
@@ -23,7 +24,7 @@ export const DEVIN_CHECK_FILE = join("authored", "devin-page-check.yaml");
 /** Stored verification snapshot read by the /docs/proof/ report builder (never alters published prices). */
 export const DEVIN_SNAPSHOT_FILE = join("sources", "devin-page-check.json");
 /** The published catalog built by `npm run data` (holds `devin.models`). */
-export const DEVIN_BUILT = join("published", "site", "api.json");
+export const DEVIN_BUILT = join("published", BUILD_FILES.catalog);
 
 /** Safely load and validate `<dataDir>/sources/devin-page-check.json` (`null` when absent or invalid). */
 export function loadDevinPageCheck(dataDir: string): DevinPageCheckSnapshot | null {

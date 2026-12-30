@@ -7,15 +7,18 @@
 // - a long-context rate is a rule on the size of the request, never free text (Devin);
 // - what a source says of a price that no rule can say is pricing.conditions (API 1.19.0), printed with the
 //   conditional rates (OpenAI's promotional healthcare price).
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
+import { BUILD_FILES, readCatalog } from "../scripts/lib/publication.ts";
 import { rowHtml } from "../src/core/render/row.ts";
 import { derivePricing } from "../src/core/policies.ts";
-import { OverrideFile } from "../src/core/schema.ts";
+import { ext, OverrideFile } from "../src/core/schema.ts";
 import { ROOT, summaryOf } from "./helpers.ts";
 
+const PUBLISHED = join(ROOT, "data/published");
+const published = existsSync(join(PUBLISHED, BUILD_FILES.catalog));
 const OR_LIST = "https://openrouter.ai/api/v1/models";
 const overrides = (provider: string) => OverrideFile.parse(parseYaml(readFileSync(join(ROOT, `data/authored/overrides/${provider}.yaml`), "utf8")));
 const perMillion = (text: string): number => Number((Number(text) * 1_000_000).toPrecision(12));
@@ -57,26 +60,19 @@ describe("OpenRouter: an entry's list price is the price its own model list stat
     if (quoted!.input_cache_read !== undefined) expect(cost.text?.input?.cache?.read).toBe(perMillion(quoted!.input_cache_read as string));
   });
 
-  const published = join(ROOT, "data/published/site/data/entries/openrouter");
-  type Rule = { meter: string; when: unknown; amount: number; period: string | null };
-  const entry = (id: string): { providers_dev: { pricing: { rules: Rule[] } } } => {
-    for (const name of readdirSync(published)) {
-      const shard = JSON.parse(readFileSync(join(published, name), "utf8")) as Record<string, { providers_dev: { pricing: { rules: Rule[] } } }>;
-      if (shard[id]) return shard[id];
-    }
-    throw new Error(`${id} is not published`);
-  };
-  const base = (id: string) => Object.fromEntries(entry(id).providers_dev.pricing.rules.filter((rule) => rule.when === null && rule.meter.startsWith("text.")).map((rule) => [rule.meter, rule.amount]));
+  const openrouter = published ? readCatalog(PUBLISHED)["openrouter"]!.models : {};
+  const rulesOf = (id: string) => ext(openrouter[id]!).pricing.rules ?? [];
+  const base = (id: string) => Object.fromEntries(rulesOf(id).filter((rule) => rule.when === null && rule.meter.startsWith("text.")).map((rule) => [rule.meter, rule.amount]));
 
-  it.skipIf(!existsSync(published))("published: the three at the list's base price", () => {
+  it.skipIf(!published)("published: the three at the list's base price", () => {
     expect(base("minimax/minimax-m3.1-flash")).toEqual({ "text.input": 0.15, "text.cache_read": 0.015, "text.output": 0.6 });
     expect(base("minimax/minimax-m3")).toEqual({ "text.input": 0.3, "text.cache_read": 0.06, "text.output": 1.2 });
     expect(base("google/gemini-3.8-flash")).toMatchObject({ "text.input": 0.825, "text.cache_read": 0.0825, "text.output": 4.125, "text.reasoning_output": 4.125 });
   });
 
-  it.skipIf(!existsSync(published))("published: MiniMax M3.1 Flash's half price from 15:00 to 01:00 UTC is an off-peak rule, not its base", () => {
+  it.skipIf(!published)("published: MiniMax M3.1 Flash's half price from 15:00 to 01:00 UTC is an off-peak rule, not its base", () => {
     const window = { kind: "any", conditions: [{ kind: "predicate", field: "request.utc_hours", op: "gte", value: "15:00" }, { kind: "predicate", field: "request.utc_hours", op: "lt", value: "01:00" }] };
-    const timed = entry("minimax/minimax-m3.1-flash").providers_dev.pricing.rules.filter((rule) => rule.when !== null);
+    const timed = rulesOf("minimax/minimax-m3.1-flash").filter((rule) => rule.when !== null);
     expect(timed.map((rule) => [rule.meter, rule.amount, rule.period, rule.when])).toEqual([
       ["text.input", 0.075, "off_peak", window],
       ["text.cache_read", 0.0075, "off_peak", window],
@@ -86,20 +82,13 @@ describe("OpenRouter: an entry's list price is the price its own model list stat
 });
 
 describe("Azure: Claude in Microsoft Foundry at Anthropic's standard per-model rates", () => {
-  const dir = (provider: string) => join(ROOT, "data/published/site/data/entries", provider);
-  type Rule = { meter: string; when: unknown; amount: number; operation: string };
-  const rulesOf = (provider: string, id: string): Rule[] => {
-    for (const name of readdirSync(dir(provider))) {
-      const shard = JSON.parse(readFileSync(join(dir(provider), name), "utf8")) as Record<string, { providers_dev: { pricing: { rules: Rule[] } } }>;
-      if (shard[id]) return shard[id].providers_dev.pricing.rules;
-    }
-    throw new Error(`${provider}/${id} is not published`);
-  };
+  const catalog = published ? readCatalog(PUBLISHED) : {};
+  const rulesOf = (provider: string, id: string) => ext(catalog[provider]!.models[id]!).pricing.rules ?? [];
   // The rates of text, each with its condition (size of the request, cache lifetime); multipliers (Anthropic's US-only
   // inference, Fast) are a matter of each platform's own terms and are not compared.
-  const textRates = (rules: Rule[]) => rules.filter((rule) => rule.operation === "set" && rule.meter.startsWith("text.")).map((rule) => [rule.meter, JSON.stringify(rule.when), rule.amount]).sort();
+  const textRates = (rules: ReturnType<typeof rulesOf>) => rules.filter((rule) => rule.operation === "set" && rule.meter.startsWith("text.")).map((rule) => [rule.meter, JSON.stringify(rule.when), rule.amount]).sort();
 
-  it.skipIf(!existsSync(dir("azure"))).each(["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"])("azure/%s has the text rates of anthropic/%s, cache writes by lifetime included", (id) => {
+  it.skipIf(!published).each(["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"])("azure/%s has the text rates of anthropic/%s, cache writes by lifetime included", (id) => {
     expect(textRates(rulesOf("azure", id))).toEqual(textRates(rulesOf("anthropic", id)));
   });
 });

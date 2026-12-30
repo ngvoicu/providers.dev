@@ -94,7 +94,7 @@ function formatHost(host: string): string {
 function resolveRoots(root: string): { published: string; dist: string | null } {
   const published = publicationRoot(root);
   if (!published) {
-    throw new Error(`No published dataset found under ${root} (expected data/published/ of a checkout, or its site/ and v3/). Run "npm run data" first or pass --root.`);
+    throw new Error(`No published dataset found under ${root} (expected data/published/ of a checkout, or its build/, assets/ and v3/). Run "npm run data" first or pass --root.`);
   }
   const distCandidate = join(root, "dist");
   const dist = published !== root && existsSync(distCandidate) ? distCandidate : null;
@@ -111,7 +111,7 @@ function safeFile(base: string, relativePath: string): string | null {
 
 function createAssetBinding(published: string, dist: string | null, generation: string): AssetBinding {
   const v3Dir = v3Root(published);
-  const siteDir = assetRoot(published);
+  const assetsDir = assetRoot(published);
   const distDir = dist ? resolve(dist) : null;
 
   return {
@@ -131,7 +131,7 @@ function createAssetBinding(published: string, dist: string | null, generation: 
       } else if (decoded === `${V3_ASSETS}/examples.json`) {
         file = safeFile(v3Dir, "examples.json");
       } else {
-        file = safeFile(siteDir, decoded);
+        file = safeFile(assetsDir, decoded);
         if (!file && distDir) {
           file = safeFile(distDir, decoded)
             ?? (decoded.endsWith("/") ? safeFile(distDir, `${decoded}index.html`) : safeFile(distDir, `${decoded}.html`));

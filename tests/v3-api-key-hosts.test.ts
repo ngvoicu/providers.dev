@@ -24,10 +24,11 @@ import {
 } from "../src/core/v3/contract.ts";
 import { PI_CACHE_KEEPER_RELEASES } from "../src/core/v3/cache-management.ts";
 import { openapi } from "../src/core/v3/openapi.ts";
-import { ApiKeyHostsFile, type Catalog } from "../src/core/schema.ts";
+import { ApiKeyHostsFile } from "../src/core/schema.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { loadUpstream } from "../scripts/lib/sync.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
+import { readCatalog } from "../scripts/lib/publication.ts";
 
 const DATA = join(ROOT, "data");
 const PUBLISHED = join(DATA, "published");
@@ -214,7 +215,7 @@ describe("2. Pre-normalization raw origin validation & cross-catalog collision d
 
   it("fails closed on every shared host of the repo catalog, and on a conflict, protected host, or lost evidence", () => {
     const upstream = loadUpstream(DATA)!.catalog;
-    const catalog = JSON.parse(readFileSync(join(PUBLISHED, "site/api.json"), "utf8")) as Catalog;
+    const catalog = readCatalog(PUBLISHED);
     const before = {
       providers: Object.keys(catalog),
       entries: Object.entries(catalog).flatMap(([provider, p]) =>

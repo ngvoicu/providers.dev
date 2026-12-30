@@ -22,14 +22,14 @@ import { publicationDeps } from "./page-data.ts";
 import { assetRoot, readV3Meta, v3Root } from "./publication.ts";
 
 /** Public files of the publication (assetRoot) still linked by live pages (licences and working-day benchmark JSON). */
-const PLACED_SITE_DATA = ["data/LICENSE-models.dev.txt", "data/LICENSE-pi.txt", "data/benchmarks"] as const;
+const PLACED_ASSETS = ["data/LICENSE-models.dev.txt", "data/LICENSE-pi.txt", "data/benchmarks"] as const;
 /** What a former build placed (legacy v1/v2 data, snapshot folder and pointer) or this one places again. */
 const PLACED_BEFORE = ["data", "api.json", "api.json.gz", "api.json.deflate", "snapshots", "current.json", "_headers", "404.html", "llms.txt"];
 
 /** Place only the live Worker assets into dist/: private /data/v3/…, licences, and working-day benchmark JSON. */
 export function placeData(published: string, dist: string): void {
   for (const name of PLACED_BEFORE) rmSync(join(dist, name), { recursive: true, force: true });
-  for (const item of PLACED_SITE_DATA) {
+  for (const item of PLACED_ASSETS) {
     const source = join(assetRoot(published), item);
     if (!existsSync(source)) continue;
     const destination = join(dist, item);

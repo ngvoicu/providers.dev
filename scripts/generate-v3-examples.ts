@@ -3,13 +3,13 @@ import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync,
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { z } from "zod";
-import type { Listing } from "../src/core/listings.ts";
-import { ext, type Catalog } from "../src/core/schema.ts";
+import { ext } from "../src/core/schema.ts";
 import { Examples, Meta, One, ProviderReadings } from "../src/core/v3/contract.ts";
 import { entryBuilder, matchingListing } from "../src/core/v3/entries.ts";
 import { projectProviderReadings } from "../src/core/v3/projection.ts";
 import { buildReadings, groupOffers } from "../src/core/v3/readings.ts";
 import { DATA, ROOT } from "./lib/files.ts";
+import { listingsByProvider, readCatalog } from "./lib/publication.ts";
 import { publish } from "./lib/publish.ts";
 import { cases, dates, FIXTURE_DATASET_VERSION, FIXTURE_GENERATED_AT, standardFacts } from "./lib/v3-example-cases.ts";
 
@@ -26,7 +26,7 @@ try {
   if (dataset_version !== FIXTURE_DATASET_VERSION) {
     throw new Error(`Build the contract's source pin (${FIXTURE_DATASET_VERSION}) before regenerating examples (got ${dataset_version}).`);
   }
-  const catalog = read("site/api.json") as Catalog;
+  const catalog = readCatalog(join(temp, "published"));
   const all = new Map(directory.providers.map((provider) => [provider, schema.parse(read(`v3/readings/${provider}.json`)).data]));
   const chosen = new Set(cases.map(({ route }) => route.provider));
   const inventory = [];
@@ -55,7 +55,7 @@ try {
   // Alternate OpenAI snapshots at key UTC boundary instants for date-pruning vectors.
   const openai = all.get("openai")!;
   const promotionalRefs = new Set(openai.readings.filter((r) => r.price?.promotional).map((r) => `openai/${r.model}`));
-  const listing = read("site/data/listings/openai.json") as Listing;
+  const listing = listingsByProvider(join(temp, "published")).get("openai")!;
   const models = Object.values(catalog.openai!.models);
   const offers = groupOffers("openai", new Set(models.map(({ id }) => id)), listing);
   const alternatives = new Map<string, z.infer<typeof schema>>();

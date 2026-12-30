@@ -1,17 +1,10 @@
-// Shared HTTP header, validator and asset-binding helpers for the Worker and build-time API.
-import type { BundleData } from "./bundle.ts";
+// Shared HTTP header, validator and asset-binding helpers for the Worker.
 
 /** What an answer's headers say of its publication. */
 export interface PublicationMeta {
   dataset_version: string;
   generated_at: string;
   upstream: { fetched_at: string };
-}
-
-/** What the retired v1 handler (src/core/api.ts) answers its tests from: the old bundle's data, and the files of the build. */
-export interface ApiData extends BundleData {
-  /** A file of the build, such as /data/v3/… or /data/benchmarks/working-day.json. Null when missing. */
-  asset(path: string): Promise<Response | null>;
 }
 
 /** The binding of the build's files, as the Worker has it (env.ASSETS). */

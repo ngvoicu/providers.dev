@@ -1,13 +1,14 @@
 // The whole-dataset comparison (docs/design/pi-source.md, section j), on two copies of the fixture's published dataset.
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { comparePublished } from "../scripts/lib/compare-published.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import type { Index } from "../src/core/entries.ts";
-import type { Catalog, JsonObject, Meta } from "../src/core/schema.ts";
+import type { Catalog, JsonObject, Meta, ModelExtension } from "../src/core/schema.ts";
 import { fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import { BUILD_FILES, readBuildMeta, readCatalog, readIndex } from "../scripts/lib/publication.ts";
 
 let original: string;
 /** The same data with pi's catalog: blocks, and pi's statements laid over the safe values. */
@@ -35,16 +36,9 @@ beforeAll(async () => {
 function copy(change: (files: { catalog: Catalog; index: Index; meta: Meta }) => void = () => {}): string {
   const dir = join(tempDataDir(), "published");
   cpSync(original, dir, { recursive: true });
-  const path = (name: string) => join(dir, "site", name);
-  const files = {
-    catalog: JSON.parse(readFileSync(path("api.json"), "utf8")) as Catalog,
-    index: JSON.parse(readFileSync(path("data/index.json"), "utf8")) as Index,
-    meta: JSON.parse(readFileSync(path("data/meta.json"), "utf8")) as Meta,
-  };
+  const files = { catalog: readCatalog(dir), index: readIndex(dir), meta: readBuildMeta(dir) };
   change(files);
-  writeFileSync(path("api.json"), JSON.stringify(files.catalog));
-  writeFileSync(path("data/index.json"), JSON.stringify(files.index));
-  writeFileSync(path("data/meta.json"), JSON.stringify(files.meta));
+  for (const name of ["catalog", "index", "meta"] as const) writeFileSync(join(dir, BUILD_FILES[name]), JSON.stringify(files[name]));
   return dir;
 }
 
@@ -64,7 +58,7 @@ describe("compare:published", () => {
     expect(counted("entries with a pi block")).toBeGreaterThan(0);
     expect(counted("items of safe.*.sources from pi.dev")).toBeGreaterThan(0);
     expect(counted("safe values from pi.dev")).toBeGreaterThanOrEqual(2);
-    const catalog = JSON.parse(readFileSync(join(withPi, "site", "api.json"), "utf8")) as Catalog;
+    const catalog = readCatalog(withPi);
     expect(extension(catalog, "provider-03", "model-7").safe).toMatchObject({ input_window: { value: 777000, source: "pi.dev" }, max_output: { value: 8000, source: "pi.dev" } });
     expect((extension(catalog, "provider-03", "model-7").limits as JsonObject).input_window).toMatchObject({ tokens: 777000, basis: "documented", source: "pi.dev" });
   });
@@ -72,11 +66,10 @@ describe("compare:published", () => {
   it("fails where pi's data changed a value another source states", () => {
     const changed = join(tempDataDir(), "published");
     cpSync(withPi, changed, { recursive: true });
-    const path = join(changed, "site", "api.json");
-    const catalog = JSON.parse(readFileSync(path, "utf8")) as Catalog;
+    const catalog = readCatalog(changed);
     const safe = extension(catalog, "provider-02", "lab/model-4").safe as { input_window: { value: number; sources: { source: string; value: number }[] } };
     safe.input_window.value = 1;
-    writeFileSync(path, JSON.stringify(catalog));
+    writeFileSync(join(changed, BUILD_FILES.catalog), JSON.stringify(catalog));
     expect(comparePublished(withPi, changed).ok).toBe(false);
     expect(comparePublished(original, changed).differences.some((line) => line.startsWith("entry provider-02/lab/model-4"))).toBe(true);
   });
@@ -108,6 +101,23 @@ describe("compare:published", () => {
     expect(result.ok).toBe(false);
     expect(result.differences.some((line) => words.test(line)), result.differences.join("\n")).toBe(true);
     expect(result.lines).toContain(`differing objects: ${result.differences.length}`);
+  });
+
+  it("compares the evaluations and the corrections made from the catalog: one changed, or one left out, is named", () => {
+    const ref = "provider-02/lab/model-4";
+    const evaluated = (accepted: number | null) => copy(({ catalog, index }) => {
+      const { limits } = extension(catalog, "provider-02", "lab/model-4") as unknown as ModelExtension;
+      if (accepted !== null) limits.measured.push({ id: "one", date: "2026-11-10", input_accepted: accepted } as unknown as ModelExtension["limits"]["measured"][number]);
+      index.entries.find((entry) => entry.ref === ref)!.measured_limit_count = 1;
+    });
+    const before = evaluated(1000);
+    expect(comparePublished(before, evaluated(1000)).differences).toEqual([]);
+    expect(comparePublished(before, evaluated(2000)).differences).toContain("evaluations: .0.input_accepted");
+    expect(comparePublished(before, evaluated(null)).differences).toContain("evaluations: .length");
+
+    const corrected = (change: (provenance: ModelExtension["provenance"]) => void) => copy(({ catalog }) => change((extension(catalog, "provider-01", "model-1") as unknown as ModelExtension).provenance));
+    expect(comparePublished(original, corrected((provenance) => { provenance[0]!.reason = "Another reason."; })).differences).toContain("corrections: .0.change.reason");
+    expect(comparePublished(original, corrected((provenance) => { provenance.length = 0; })).differences).toContain("corrections: .length");
   });
 
   it("refuses two datasets built from different models.dev snapshots or measurements", () => {

@@ -1,7 +1,7 @@
 // pi's catalog in the dataset (docs/design/pi-source.md, sections c to f and i): the block, its differences, /meta.pi.
 import { noticeText } from "../src/core/notice.ts";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { parse as parseYaml, stringify } from "yaml";
 import { describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
@@ -14,8 +14,9 @@ import { PiBlockSchema, PiDifferenceSchema, PiSummarySchema, PiValueSchema } fro
 import { PI_DIFFERENCE_FIELDS, PI_VALUE_FIELDS, piBlock, piDifferences, PiFeed, piValues, type PiCatalog, type PiEntryFacts, type PiModel, type PiReport, type PiValue } from "../src/core/pi.ts";
 import type { ResolveInput } from "../src/core/resolve.ts";
 import { blockPairs } from "../src/core/pi-providers.ts";
-import { ext, PiProvidersFile, UpstreamModel, type AccessRules, type Catalog, type CatalogRules, type Evidence, type Meta, type OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
+import { ext, PiProvidersFile, UpstreamModel, type AccessRules, type Catalog, type CatalogRules, type Evidence, type OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
 import { fetchReturning, fixturePi, fixtureUpstream, piShort, resolveWithPi, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { BUILD_FILES, assetRoot, readBuildMeta, readCatalog, readIndex } from "../scripts/lib/publication.ts";
 
 /** The publication time a summary is made at (generated_at); nothing in these tests has a price that changes by date. */
 const PUBLISHED = "2026-11-14T00:00:00Z";
@@ -494,9 +495,9 @@ function writePi(dir: string, catalog: PiCatalog, status: object = { last_attemp
   writeFileSync(path, pretty({ ...JSON.parse(readFileSync(path, "utf8")), pi: status }));
 }
 const published = (dir: string) => ({
-  meta: JSON.parse(readFileSync(join(dir, "published", "site", "data", "meta.json"), "utf8")) as Meta,
-  catalog: JSON.parse(readFileSync(join(dir, "published", "site", "api.json"), "utf8")) as Catalog,
-  index: JSON.parse(readFileSync(join(dir, "published", "site", "data", "index.json"), "utf8")) as { entries: Summary[] },
+  meta: readBuildMeta(join(dir, "published")),
+  catalog: readCatalog(join(dir, "published")),
+  index: readIndex(join(dir, "published")) as { entries: Summary[] },
 });
 const blocks = (catalog: Catalog) => Object.values(catalog).flatMap((provider) => Object.values(provider.models)).filter((model) => (model.providers_dev as JsonObject).pi !== null).length;
 
@@ -545,7 +546,7 @@ describe("the pi snapshot in the data build (step 4)", () => {
     expect(counts).toEqual({ entries_with_block: 240, left_out_models: 0, unmatched_models: 120 });
     expect(out.meta.pi.snapshot).toMatchObject({ fetched_at: "2026-11-20T14:19:45.000Z", etag: '"p1"', last_modified: null, revision: "sha256-dd93eb27", providers: 12, models: 360 });
     expect(out.meta.pi.sync).toEqual({ last_attempt_at: "2026-11-20T14:19:45.000Z", last_attempt_ok: true, last_error: null });
-    expect(readFileSync(join(dir, "published", "site", "data", "LICENSE-pi.txt"), "utf8")).toContain("Copyright (c) 2025 Mario Zechner");
+    expect(readFileSync(join(assetRoot(join(dir, "published")), "data/LICENSE-pi.txt"), "utf8")).toContain("Copyright (c) 2025 Mario Zechner");
     // The notice the Worker writes at /data/NOTICE.txt from the meta.
     expect(noticeText(out.meta)).toMatch(/pi\.dev\/api\/models[\s\S]*Imported 2026-11-20T14:19:45\.000Z at catalog revision sha256-dd93eb27[\s\S]*not affiliated with or endorsed by Pi/);
     // One credit per part (release review, blocker 8): the providers.dev statement excepts providers_dev.pi.
@@ -641,7 +642,7 @@ describe("the pairing and the report (step 5)", () => {
     expect(result.pi!.providers).toEqual([{ pi_provider: "radius", state: "absent", catalog_provider: null, models: 2, matched: 0, left_out: 0, unmatched: 2, same_host: [] }]);
   });
 
-  it("18. the report adds up, sits beside site/, is named by nothing under it, and is not written without a pi snapshot", async () => {
+  it("18. the report adds up, sits beside the build and the assets, is named by nothing in them, and is not written without a pi snapshot", async () => {
     const dir = await dataDir();
     expect(publish({ dataDir: dir, rootDir: ROOT }).errors).toEqual([]);
     expect(existsSync(join(dir, "published", "pi-report.json"))).toBe(false);
@@ -661,10 +662,11 @@ describe("the pairing and the report (step 5)", () => {
     expect(report.unmatched.length).toBe(totals.unmatched);
     const sorted = [...report.unmatched].sort((a, b) => (a.pi_provider === b.pi_provider ? (a.pi_model < b.pi_model ? -1 : 1) : a.pi_provider < b.pi_provider ? -1 : 1));
     expect(report.unmatched).toEqual(sorted);
-    // Nothing under site/ is the report or names it.
-    const files = readdirSync(join(dir, "published", "site"), { recursive: true }).map(String);
-    expect(files.some((file) => file.includes("pi-report"))).toBe(false);
-    for (const file of ["api.json", "data/meta.json", "data/index.json", "data/listings.json"]) expect(readFileSync(join(dir, "published", "site", file), "utf8")).not.toContain("pi-report");
+    // No file of the build or of the assets is the report or names it.
+    const root = join(dir, "published");
+    const others = readdirSync(root, { recursive: true, withFileTypes: true }).filter((file) => file.isFile()).map((file) => relative(root, join(file.parentPath, file.name))).filter((file) => file !== "pi-report.json");
+    expect(others).toEqual(expect.arrayContaining(Object.values(BUILD_FILES)));
+    for (const file of others) expect([file, file.includes("pi-report") || readFileSync(join(root, file), "utf8").includes("pi-report")]).toEqual([file, false]);
   });
 
   it("19. the folded pi-providers.yaml gives the eight pairings of the former alias file to the Pi import", () => {

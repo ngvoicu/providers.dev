@@ -1,12 +1,13 @@
 // The effort of an entry (src/core/effort.ts, API 1.28.0): the switch as the entry states it, the default by the order a
 // hand correction, the provider's documentation, models.dev, and the APIs that state their own.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { BUILD_FILES, readIndex } from "../scripts/lib/publication.ts";
 import { ROOT } from "./helpers.ts";
 import { defaultOf, effortFor, effortOf, evidenceFor, FIRST_PARTY_APIS, type EffortInput } from "../src/core/effort.ts";
 
-const INDEX = join(ROOT, "data", "published", "site", "data", "index.json");
+const published = join(ROOT, "data", "published");
 const of = (more: Partial<EffortInput>) => effortOf({ model: {}, provenance: [], origin: "upstream", importedDate: "2026-12-01", documented: null, provider: "google", modelId: "m", stated: null, ...more });
 const MODELS_DEV = { source: "models.dev", date: "2026-12-01", evidence_url: "https://models.dev" };
 
@@ -116,7 +117,7 @@ describe("effortOf", () => {
 });
 
 describe("the effort the build publishes", () => {
-  const index = existsSync(INDEX) ? (JSON.parse(readFileSync(INDEX, "utf8")) as { entries: Array<{ ref: string; provider: string; effort: { default: string | null; default_from: { source: string; evidence_url: string | null } | null } }> }) : null;
+  const index = existsSync(join(published, BUILD_FILES.index)) ? readIndex(published) : null;
 
   it.skipIf(!index)("names models.dev for a default on a lab's own API only", () => {
     expect(index!.entries.filter((one) => !FIRST_PARTY_APIS.has(one.provider) && one.effort.default_from?.source === "models.dev").map((one) => one.ref)).toEqual([]);

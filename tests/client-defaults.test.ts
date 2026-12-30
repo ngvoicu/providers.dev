@@ -4,12 +4,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
+import { BUILD_FILES, readCatalog, readIndex } from "../scripts/lib/publication.ts";
 import { entryHtml } from "../src/core/render/entry.ts";
 import { CACHE_AGES_S } from "../src/core/cache.ts";
-import type { Index } from "../src/core/entries.ts";
-import type { JsonObject } from "../src/core/merge.ts";
 import { RequestControlDeclarationSchema, type RequestControl } from "../src/core/policy-contract.ts";
-import { OverrideFile } from "../src/core/schema.ts";
+import { ext, OverrideFile } from "../src/core/schema.ts";
 import { ROOT } from "./helpers.ts";
 
 const LOGIN = ["claude-fable-5-2", "claude-opus-5-5", "claude-opus-5-6", "claude-sonnet-5-5", "claude-sonnet-5-6", "claude-haiku-5-5"].map((model) => `claude-subscription/${model}`);
@@ -58,17 +57,16 @@ describe("client_defaults as authored", () => {
   });
 });
 
-const INDEX = join(ROOT, "data/published/site/data/index.json");
-const API = join(ROOT, "data/published/site/api.json");
-describe.skipIf(!existsSync(INDEX) || !existsSync(API))("client_defaults as published", () => {
-  const index = JSON.parse(readFileSync(INDEX, "utf8")) as Index;
-  const catalog = JSON.parse(readFileSync(API, "utf8")) as Record<string, { models: Record<string, JsonObject & { providers_dev: { request_controls: { items: RequestControl[] } } }> }>;
+const published = join(ROOT, "data/published");
+describe.skipIf(!existsSync(join(published, BUILD_FILES.index)) || !existsSync(join(published, BUILD_FILES.catalog)))("client_defaults as published", () => {
+  const index = readIndex(published);
+  const catalog = readCatalog(published);
   const summaryOf = (ref: string) => index.entries.find((entry) => entry.ref === ref)!;
 
   it.each(LOGIN)("carries the rule in the summary and the full entry of %s", (ref) => {
     expectLoginRule(summaryOf(ref).request_controls.items.find((control) => control.id === "cache.retention"));
     const [provider, model] = ref.split("/") as [string, string];
-    expectLoginRule(catalog[provider]!.models[model]!.providers_dev.request_controls.items.find((control) => control.id === "cache.retention"));
+    expectLoginRule(ext(catalog[provider]!.models[model]!).request_controls.items.find((control) => control.id === "cache.retention"));
   });
 
   it("states it on no other control", () => {

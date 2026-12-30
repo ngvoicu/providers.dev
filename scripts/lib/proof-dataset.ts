@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import type { DevinPageCheckSnapshot } from "../../src/core/devin-check.ts";
 import type { PromotionNote } from "../../src/core/introductory.ts";
 import type { Listing } from "../../src/core/listings.ts";
-import { ext, type Catalog, type Meta as PublishedMeta } from "../../src/core/schema.ts";
+import { ext, type Catalog } from "../../src/core/schema.ts";
 import { Examples, Meta } from "../../src/core/v3/contract.ts";
 import { entryBuilder, evaluationsOf, evidenceOf, matchingListing } from "../../src/core/v3/entries.ts";
 import { groupOffers } from "../../src/core/v3/readings.ts";
@@ -15,36 +15,37 @@ import type { V3Index } from "../../src/core/v3/worker-index.ts";
 import { loadDevinPageCheck } from "./devin-check.ts";
 import { readJsonIfExists } from "./files.ts";
 import { loadCacheReasons } from "./proof-cache.ts";
+import { BUILD_FILES, listingsByProvider, readBuildMeta, readCatalog } from "./publication.ts";
 import { REPLACED_BY_FILE } from "./publish-v3.ts";
 
 function resolvePublishedRoot(dir: string): { root: string; v3Dir: string } {
   const full = resolve(dir);
-  if (existsSync(join(full, "site", "api.json")) && existsSync(join(full, "v3", "meta.json"))) {
+  if (existsSync(join(full, BUILD_FILES.catalog)) && existsSync(join(full, "v3", "meta.json"))) {
     return { root: full, v3Dir: join(full, "v3") };
   }
   const parent = resolve(full, "..");
-  if (existsSync(join(parent, "site", "api.json")) && existsSync(join(full, "meta.json"))) {
+  if (existsSync(join(parent, BUILD_FILES.catalog)) && existsSync(join(full, "meta.json"))) {
     return { root: parent, v3Dir: full };
   }
-  throw new Error(`No built publication found at ${full} (expected site/api.json and v3/meta.json). Run \`npm run data\` first.`);
+  throw new Error(`No built publication found at ${full} (expected ${BUILD_FILES.catalog} and v3/meta.json). Run \`npm run data\` first.`);
 }
 
 /**
  * Load a built publication (`data/published` or `data/published/v3`) into the pure `ProofDataset` structure
- * directly from build artifacts (`site/api.json`, `site/data/meta.json`, `site/data/listings/`, and `v3/`).
+ * directly from build artifacts (the catalog, the meta and the listings of `build/`, and `v3/`).
  * Optionally restrict provider loading via `providers` (defaults to every catalog provider present). A caller that has
- * this publication's `catalog` or `v3Index` parsed already gives it, so that the build never holds two of them.
+ * this publication's `catalog`, `listings` or `v3Index` parsed already gives it, so that the build never holds two of them.
  */
 export function loadProofDataset(
   publishedDir: string,
-  options: { providers?: readonly string[]; devinCheck?: DevinPageCheckSnapshot | null; catalog?: Catalog; v3Index?: V3Index } = {},
+  options: { providers?: readonly string[]; devinCheck?: DevinPageCheckSnapshot | null; catalog?: Catalog; listings?: ReadonlyMap<string, Listing>; v3Index?: V3Index } = {},
 ): ProofDataset {
   const { root, v3Dir } = resolvePublishedRoot(publishedDir);
-  const siteDir = join(root, "site");
 
   const v3Meta = Meta.parse(JSON.parse(readFileSync(join(v3Dir, "meta.json"), "utf8")));
-  const publishedMeta = JSON.parse(readFileSync(join(siteDir, "data", "meta.json"), "utf8")) as PublishedMeta;
-  const catalog = options.catalog ?? (JSON.parse(readFileSync(join(siteDir, "api.json"), "utf8")) as Catalog);
+  const publishedMeta = readBuildMeta(root);
+  const catalog = options.catalog ?? readCatalog(root);
+  const allListings = options.listings ?? listingsByProvider(root);
 
   const meta: ProofMeta = {
     contract_version: v3Meta.contract_version,
@@ -78,10 +79,10 @@ export function loadProofDataset(
   const entries = new Map<string, ExpandedEntry>();
   const listings = new Map<string, Listing>();
   for (const provider of targetProviders) {
-    const listing = readJsonIfExists<Listing>(join(siteDir, "data", "listings", `${provider}.json`)) ?? null;
+    const listing = allListings.get(provider);
     if (listing) listings.set(provider, listing);
     const models = Object.values(catalog[provider]!.models);
-    const offers = groupOffers(provider, new Set(models.map(({ id }) => id)), listing ?? undefined);
+    const offers = groupOffers(provider, new Set(models.map(({ id }) => id)), listing);
     for (const model of models) {
       const ref = `${provider}/${model.id}`;
       const { data, raw } = buildEntry({

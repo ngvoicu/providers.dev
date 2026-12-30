@@ -12,6 +12,7 @@ import { IMMUTABLE_CACHE, PUBLICATION_CACHE } from "../src/core/cache-control.ts
 import { MARK } from "../src/core/page-shell.ts";
 import { edge, FILE_CACHE } from "./edge.ts";
 import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, builtFrom } from "./helpers.ts";
+import { readBuildMeta } from "../scripts/lib/publication.ts";
 
 const shell = `<html><head><title>${MARK.title}</title>${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
 const HOSTS = ["providers.dev", "provimux.providers.dev", "pi-cache-keeper.providers.dev"] as const;
@@ -192,7 +193,7 @@ describe("what is made from the publication", () => {
     expect(sitemap).toBe(readFileSync(join(destination, "sitemap-providers.xml"), "utf8"));
     const llms = await get("https://providers.dev/llms.txt");
     expect(llms.headers.get("X-Dataset-Version")).not.toBe(before.llms.headers.get("X-Dataset-Version"));
-    const meta = JSON.parse(readFileSync(join(second, "site", "data", "meta.json"), "utf8")) as { dataset_version: string; generated_at: string };
+    const meta = readBuildMeta(second) as { dataset_version: string; generated_at: string };
     expect(await llms.text()).toContain(`Dataset ${meta.dataset_version}, published ${meta.generated_at}: `);
     const gone = await get("https://providers.dev/providers/provider-29/");
     expect([gone.status, gone.headers.get("Cache-Control")]).toEqual([404, "no-store"]);

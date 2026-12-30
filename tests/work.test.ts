@@ -5,14 +5,14 @@
 // failed above 48): no route may read more than READS. No route parses more than PARSED, and none reads the summaries
 // from a file: they are in the bundle.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { openBundle, packBundle, type WorkerBundle } from "../scripts/lib/bundle-files.ts";
-import { readIndex } from "../scripts/lib/publication.ts";
-import { SHARD_BYTES, SHARD_SIZE, shardsOf, type Index } from "../src/core/entries.ts";
+import { readCatalog, readIndex } from "../scripts/lib/publication.ts";
+import { SHARD_SIZE, shardsOf, type Index } from "../src/core/entries.ts";
 import type { AssetBinding } from "../src/core/http.ts";
 import { runPrepared } from "../src/core/prepared-query.ts";
 import { MAX_LIMIT, parseQuery } from "../src/core/query.ts";
@@ -289,26 +289,24 @@ describe("the product hosts", () => {
   });
 });
 
-describe("the shards of /data/entries/", () => {
-  it("close at 40 entries or 256 KB, whichever comes first; an entry larger alone is a shard of its own", () => {
+describe("the shard of a summary, which the dataset version covers", () => {
+  it("closes at 40 entries or 256 KB, whichever comes first; an entry larger alone is a shard of its own", () => {
     const big = { text: "x".repeat(100 * 1024) };
     const small = { text: "y" };
     expect(shardsOf(Array.from({ length: 81 }, (_, i) => [`m${i}`, small] as const))).toEqual(Array.from({ length: 81 }, (_, i) => Math.floor(i / SHARD_SIZE)));
     expect(shardsOf([["a", big], ["b", big], ["c", big], ["d", small], ["e", { text: "z".repeat(300 * 1024) }], ["f", small]])).toEqual([0, 0, 1, 1, 2, 3]);
   });
 
-  it("are written as each summary names them, each within its cap", () => {
-    const dir = join(dataDir, "published", "site", "data", "entries");
-    for (const provider of readdirSync(dir)) {
-      for (const name of readdirSync(join(dir, provider))) {
-        const text = readFileSync(join(dir, provider, name));
-        const shard = JSON.parse(text.toString("utf8")) as Record<string, unknown>;
-        const count = Object.keys(shard).length;
-        expect(count).toBeLessThanOrEqual(SHARD_SIZE);
-        expect(text.length <= SHARD_BYTES || count === 1, `${provider}/${name}`).toBe(true);
-        for (const model of Object.keys(shard)) expect(index.entries.find((entry) => entry.ref === `${provider}/${model}`)!.shard).toBe(Number(name.slice(0, -".json".length)));
-      }
+  it("is the one of the entry's place among its provider's models in the catalog", () => {
+    const catalog = readCatalog(join(dataDir, "published"));
+    const shards = new Map(index.entries.map((entry) => [entry.ref, entry.shard]));
+    let entries = 0;
+    for (const [provider, { models }] of Object.entries(catalog)) {
+      const ids = Object.keys(models);
+      expect(ids.map((id) => shards.get(`${provider}/${id}`)), provider).toEqual(shardsOf(Object.entries(models)));
+      entries += ids.length;
     }
+    expect(entries).toBe(shards.size);
   });
 });
 
@@ -318,7 +316,6 @@ describe("the Worker runtime import fence", () => {
     "src/core/contract.ts",
     "src/core/v3/contract.ts",
     "src/core/openapi.ts",
-    "src/core/api.ts",
     "src/core/pages.ts",
     "src/core/render.ts",
     "src/core/resolve.ts",
@@ -326,7 +323,6 @@ describe("the Worker runtime import fence", () => {
     "src/core/workday.ts",
     "src/core/calculator-page.ts",
     "src/core/resources.ts",
-    "src/core/bundle.ts",
     "src/core/llms.ts",
   ]);
 
@@ -339,7 +335,7 @@ describe("the Worker runtime import fence", () => {
   function isForbiddenRuntimeUrl(url: string): boolean {
     return url.includes("/node_modules/")
       || /\/src\/core\/(?:v3\/)?(?:schema|contract|openapi)(?:\.ts$|\/)/.test(url)
-      || /\/src\/core\/(?:pages|render|resolve|crawl|workday|calculator-page|resources|bundle|llms|api)(?:\.ts$|\/)/.test(url);
+      || /\/src\/core\/(?:pages|render|resolve|crawl|workday|calculator-page|resources|llms)(?:\.ts$|\/)/.test(url);
   }
 
   function valueImportsOf(file: string): string[] {

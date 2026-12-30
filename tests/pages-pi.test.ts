@@ -10,7 +10,7 @@ import type { Summary } from "../src/core/entries.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import type { PageData } from "../src/core/pages.ts";
 import type { Meta } from "../src/core/schema.ts";
-import { askApi, builtPage, depsFrom, type Deps, fetchReturning, fixturePi, fixtureUpstream, pageDataFrom, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import { builtPage, depsFrom, type Deps, fetchReturning, fixturePi, fixtureUpstream, pageDataFrom, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 import { initPagesFixture, now, shell, type PagesFixture } from "./pages-fixtures.ts";
 
 let fixture: PagesFixture;
@@ -28,7 +28,8 @@ const page = (path: string) => fixture.page(path);
 describe("pi's catalog on the pages", () => {
   let piDeps: Deps;
   let piData: PageData;
-  const piApi = (path: string) => askApi(path, piDeps);
+  const summaryOf = (ref: string): Summary => piData.summaries.get(ref)!;
+  const entryOf = (ref: string): JsonObject => piData.entry(summaryOf(ref));
   const built = (path: string, data: PageData = piData) => builtPage(path, { data, shell: async () => new Response(shell), site: "https://providers.dev", now });
   const piPage = async (path: string) => {
     const response = await built(path);
@@ -79,7 +80,7 @@ describe("pi's catalog on the pages", () => {
   });
 
   it("an entry page with a block: the request format, the address, each stated flag and level, whose data it is and when its record last changed", async () => {
-    const { entry, summary } = (await (await piApi("/api/v1/entries/provider-02/lab/model-0")).json() as { data: { entry: JsonObject; summary: Summary } }).data;
+    const [entry, summary] = [entryOf("provider-02/lab/model-0"), summaryOf("provider-02/lab/model-0")];
     const block = (entry.providers_dev as JsonObject).pi as JsonObject;
     expect(block).toMatchObject({ api: "anthropic-messages", base_url: "https://api.provider-02.example/v1", differences: [] });
     const html = await piPage("/entries/provider-02/lab/model-0");
@@ -119,7 +120,7 @@ describe("pi's catalog on the pages", () => {
   });
 
   it("an entry page with differences: the entry's own value in each row, a warning on it, pi's figure in its list; pi's price of 0 states nothing, never free", async () => {
-    const { entry, summary } = (await (await piApi("/api/v1/entries/provider-02/lab/model-4")).json() as { data: { entry: JsonObject; summary: Summary } }).data;
+    const [entry, summary] = [entryOf("provider-02/lab/model-4"), summaryOf("provider-02/lab/model-4")];
     const block = (entry.providers_dev as JsonObject).pi as JsonObject;
     const differences = block.differences as { field: string; pi: number; published: number }[];
     expect(differences.map((item) => [item.field, item.pi, item.published])).toEqual([["context_window", 450000, 500000], ["max_tokens", 4000, 5000], ["cost.input", 4, 2]]);
@@ -147,8 +148,7 @@ describe("pi's catalog on the pages", () => {
   });
 
   it("every entry page with a block warns where safe.differing says so and nowhere else; a value only pi states is the value, with pi.dev as its source", async () => {
-    const { data } = (await (await piApi("/api/v1/entries?provider=provider-02&limit=200")).json() as { data: Summary[] });
-    const listed = data.filter((summary) => summary.pi !== null);
+    const listed = piData.entriesOf.get("provider-02")!.filter((summary) => summary.pi !== null);
     expect(listed.length).toBeGreaterThan(10);
     for (const summary of listed) {
       const html = await piPage(`/entries/${summary.ref}`);
@@ -188,7 +188,7 @@ describe("pi's catalog on the pages", () => {
   });
 
   it("an entry page without a block: one line, the same section, no mark", async () => {
-    const { entry } = (await (await piApi("/api/v1/entries/provider-20/lab/model-4")).json() as { data: { entry: JsonObject } }).data;
+    const entry = entryOf("provider-20/lab/model-4");
     expect((entry.providers_dev as JsonObject).pi).toBeNull();
     const html = await piPage("/entries/provider-20/lab/model-4");
     const { section, head } = parts(html);
@@ -201,10 +201,10 @@ describe("pi's catalog on the pages", () => {
   });
 
   it("a catalog row with a block has the pi.dev badge with its own source date and nothing about differences; a row without one has neither", async () => {
-    const { snapshot } = (await (await piApi("/api/v1/meta")).json() as { data: Meta }).data.pi;
+    const { snapshot } = piData.meta.pi;
     const checked = snapshot!.checked_at.slice(0, 10);
     // The home page draws its rows with the same rowHtml, in the browser too (tests/render.test.ts).
-    const { summary: sourceSummary } = (await (await piApi("/api/v1/entries/provider-02/lab/model-4")).json() as { data: { summary: Summary } }).data;
+    const sourceSummary = summaryOf("provider-02/lab/model-4");
     const modelsChanged = sourceSummary.changed["models.dev"];
     const providersChanged = sourceSummary.changed["providers.dev"];
     const piChanged = sourceSummary.changed["pi.dev"];

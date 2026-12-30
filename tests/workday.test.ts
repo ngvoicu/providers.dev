@@ -1,18 +1,17 @@
 // The working-day benchmark (src/core/workday.ts, API 1.23.0): the schema that mirrors groundtruth's, the sync of its
-// workday.json, the build's three kinds of file, and the three paths of the API. tests/fixtures/workday.json is
+// workday.json, and the build's three kinds of file. tests/fixtures/workday.json is
 // groundtruth's published file as its commit cde9805 built it, run 1 (2026-12-01, GPT-6.2 Astra on the OpenAI key) and
 // scenario 1.0; tests/fixtures/workday-schema/ holds that commit's schemas of the file, a run and a scenario. Both are
 // copied again from groundtruth when its format changes.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync, WORKDAY_REASONS } from "../scripts/lib/sync.ts";
-import { handleApi } from "../src/core/api.ts";
-import { one } from "../src/core/contract.ts";
-import { ARM_REASON, FAILURE, quotaKeys, STEP_REASON, WORKDAY_URL, WorkdayBenchmarkSchema, WorkdayFile, workdayProblems, WorkdayRunSchema, WorkdayScenarioSchema, type WorkdayBenchmark, type WorkdayRun } from "../src/core/workday.ts";
-import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { assetRoot, readRequired } from "../scripts/lib/publication.ts";
+import { ARM_REASON, FAILURE, quotaKeys, STEP_REASON, WORKDAY_FILES, WORKDAY_URL, WorkdayBenchmarkSchema, WorkdayFile, workdayProblems, WorkdayRunSchema, WorkdayScenarioSchema, type WorkdayBenchmark } from "../src/core/workday.ts";
+import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const FIXTURES = join(ROOT, "tests", "fixtures");
 const fixtureText = readFileSync(join(FIXTURES, "workday.json"), "utf8");
@@ -192,68 +191,42 @@ async function published(file?: unknown, record?: object): Promise<{ dir: string
   return { dir: join(dataDir, "published"), issues: report.issues };
 }
 
-describe("/api/v1/benchmarks/working-day", () => {
+describe("the working-day benchmark as published", () => {
   let full: string;
   let empty: string;
   beforeAll(async () => {
     full = (await published(fixture())).dir;
     empty = (await published()).dir;
   }, 120_000);
-  const ask = (dir: string, path: string, init?: RequestInit): Promise<Response> => handleApi(new Request(`https://providers.dev${path}`, init), depsFrom(dir));
+  const file = <T>(dir: string, path: string): T => readRequired<T>(join(assetRoot(dir), path));
+  const benchmarkOf = (dir: string): WorkdayBenchmark => WorkdayBenchmarkSchema.parse(file(dir, WORKDAY_FILES.benchmark));
 
-  it("serves an empty benchmark while no file is published: every list empty, no error", async () => {
-    const answer = await ask(empty, "/api/v1/benchmarks/working-day");
-    expect(answer.status).toBe(200);
-    const body = (await answer.json()) as { data: WorkdayBenchmark };
-    expect(one(WorkdayBenchmarkSchema).safeParse(body).success).toBe(true);
-    expect(body.data).toMatchObject({ benchmark: { id: "working-day", title: null, design: null }, source: { url: WORKDAY_URL, generated_at: null, built_from: null, fetched_at: null }, scenarios: [], noise: [], index: [], standing: [] });
-    expect((await ask(empty, "/api/v1/benchmarks/working-day/scenarios/1.0")).status).toBe(404);
+  it("is an empty benchmark while no file is synced: every list empty, and no run or scenario beside it", () => {
+    expect(benchmarkOf(empty)).toMatchObject({ benchmark: { id: "working-day", title: null, design: null }, source: { url: WORKDAY_URL, generated_at: null, built_from: null, fetched_at: null }, scenarios: [], noise: [], index: [], standing: [] });
+    expect(readdirSync(join(assetRoot(empty), "data", "benchmarks"))).toEqual(["working-day.json"]);
   });
 
-  it("serves the file's benchmark, the scenarios in short and its rows as they are, with where it came from", async () => {
-    const body = (await (await ask(full, "/api/v1/benchmarks/working-day")).json()) as { data: WorkdayBenchmark };
-    expect(one(WorkdayBenchmarkSchema).safeParse(body).success).toBe(true);
+  it("has the file's benchmark, the scenarios in short and its rows as they are, with where it came from", () => {
+    const published = benchmarkOf(full);
     const file = fixture();
-    expect(body.data.benchmark).toEqual(file.benchmark);
-    expect(body.data.source).toEqual({ url: WORKDAY_URL, generated_at: file.generated_at, built_from: file.built_from, fetched_at: "2026-12-02T06:05:00.000Z" });
-    expect(body.data.index).toEqual(file.index);
-    expect(body.data.noise).toEqual(file.noise);
-    expect(body.data.standing).toEqual(file.standing);
-    expect(body.data.scenarios).toEqual([{ id: "working-day", version: "1.0", title: file.scenarios[0]!.title, first_run: "2026-12-01", arms: file.scenarios[0]!.arms.map(({ id, label, baseline, variant_of }) => ({ id, label, baseline, variant_of })) }]);
+    expect(published.benchmark).toEqual(file.benchmark);
+    expect(published.source).toEqual({ url: WORKDAY_URL, generated_at: file.generated_at, built_from: file.built_from, fetched_at: "2026-12-02T06:05:00.000Z" });
+    expect(published.index).toEqual(file.index);
+    expect(published.noise).toEqual(file.noise);
+    expect(published.standing).toEqual(file.standing);
+    expect(published.scenarios).toEqual([{ id: "working-day", version: "1.0", title: file.scenarios[0]!.title, first_run: "2026-12-01", arms: file.scenarios[0]!.arms.map(({ id, label, baseline, variant_of }) => ({ id, label, baseline, variant_of })) }]);
   });
 
-  it("gives run 1's totals as groundtruth published them, to the cent, and C as not run", async () => {
-    const body = (await (await ask(full, "/api/v1/benchmarks/working-day")).json()) as { data: WorkdayBenchmark };
-    const row = body.data.index[0]!;
+  it("gives run 1's totals as groundtruth published them, to the cent, and C as not run", () => {
+    const row = benchmarkOf(full).index[0]!;
     expect([row.run, row.latest, row.through_provimux_holds]).toEqual(["2026-12-01-openai-api-gpt-6.2-astra", true, false]);
     expect(row.arms.map((arm) => [arm.id, arm.usd === null ? null : Math.round(arm.usd * 100) / 100, arm.status])).toEqual([["A", 12.74, "ran"], ["N", 8.59, "ran"], ["K", 7.39, "ran"], ["KP", 8.91, "ran"], ["C", null, "not_run"]]);
   });
 
-  it("serves a run whole and a scenario whole by their ids; anything else is 404 with its own code", async () => {
-    const file = fixture();
-    const run = (await (await ask(full, `/api/v1/benchmarks/working-day/runs/${file.runs[0]!.id}`)).json()) as { data: WorkdayRun };
-    expect(one(WorkdayRunSchema).safeParse(run).success).toBe(true);
-    expect(run.data).toEqual(file.runs[0]);
-    const scenario = (await (await ask(full, "/api/v1/benchmarks/working-day/scenarios/1.0")).json()) as { data: unknown };
-    expect(one(WorkdayScenarioSchema).safeParse(scenario).success).toBe(true);
-    expect(scenario.data).toEqual(file.scenarios[0]);
-    for (const [path, code] of [
-      ["/api/v1/benchmarks/working-day/runs/2026-12-09-nothing-here", "run_not_found"],
-      ["/api/v1/benchmarks/working-day/runs/..%2Fworking-day", "run_not_found"],
-      ["/api/v1/benchmarks/working-day/scenarios/2.0", "scenario_not_found"],
-      ["/api/v1/benchmarks/working-day/scenarios/latest", "scenario_not_found"],
-    ] as const) {
-      const answer = await ask(full, path);
-      expect([path, answer.status, ((await answer.json()) as { error: { code: string } }).error.code]).toEqual([path, 404, code]);
-    }
-    expect((await ask(full, "/api/v1/benchmarks/working-day?x=1")).status).toBe(400);
-  });
-
-  it("answers 304 to its own ETag and HEAD with no body", async () => {
-    const path = `/api/v1/benchmarks/working-day/runs/${fixture().runs[0]!.id}`;
-    const etag = (await ask(full, path)).headers.get("etag")!;
-    expect((await ask(full, path, { headers: { "If-None-Match": etag } })).status).toBe(304);
-    expect(await (await ask(full, path, { method: "HEAD" })).text()).toBe("");
+  it("has each run whole and each scenario whole in a file of its own", () => {
+    const { runs, scenarios } = fixture();
+    expect(WorkdayRunSchema.parse(file(full, WORKDAY_FILES.run(runs[0]!.id)))).toEqual(runs[0]);
+    expect(WorkdayScenarioSchema.parse(file(full, WORKDAY_FILES.scenario("1.0")))).toEqual(scenarios[0]);
   });
 
   it("has no field for a plan's quota: a file whose run carries a meter reading, even null, is refused whole", async () => {
@@ -263,8 +236,7 @@ describe("/api/v1/benchmarks/working-day", () => {
       const dataDir = tempDataDir();
       expect((await sync({ dataDir, fetch: withWorkday(() => new Response(JSON.stringify(file))) })).workday).toEqual({ status: "failed", error: WORKDAY_REASONS.schema });
     }
-    const run = (await (await ask(full, `/api/v1/benchmarks/working-day/runs/${fixture().runs[0]!.id}`)).json()) as { data: Record<string, unknown> };
-    expect(Object.keys(run.data)).not.toContain("meter");
+    expect(Object.keys(file<object>(full, WORKDAY_FILES.run(fixture().runs[0]!.id)))).not.toContain("meter");
     expect(Object.keys(WorkdayRunSchema.shape)).not.toContain("meter");
   });
 
@@ -319,11 +291,9 @@ describe("/api/v1/benchmarks/working-day", () => {
   it("publishes a stored file that does not read as an empty benchmark with a warning, and a failed fetch with its fixed reason", async () => {
     const broken = await published("{");
     expect(broken.issues.find((issue) => issue.code === "workday-sync-failed")?.message).toBe("The stored benchmark file does not read (not JSON). The working-day benchmark is published without runs.");
-    const body = (await (await ask(broken.dir, "/api/v1/benchmarks/working-day")).json()) as { data: WorkdayBenchmark };
-    expect(body.data.index).toEqual([]);
+    expect(benchmarkOf(broken.dir).index).toEqual([]);
     const failed = await published(fixture(), { last_attempt_at: "2026-12-02T06:00:00.000Z", status: "failed", error: "something the file said" });
     expect(failed.issues.find((issue) => issue.code === "workday-sync-failed")?.message).toBe("The last attempt to fetch the benchmark file failed (workday.json: refused). The last good copy is used.");
-    const kept = (await (await ask(failed.dir, "/api/v1/benchmarks/working-day")).json()) as { data: WorkdayBenchmark };
-    expect(kept.data.index).toHaveLength(1);
+    expect(benchmarkOf(failed.dir).index).toHaveLength(1);
   });
 });

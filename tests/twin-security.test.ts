@@ -18,6 +18,7 @@ import { v3Generation } from "../src/core/v3/routes.ts";
 import { siteWorker } from "../worker/app.ts";
 import { edge, fileLayer } from "./edge.ts";
 import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { readBuildMeta } from "../scripts/lib/publication.ts";
 
 const NOW = "2026-12-07T12:00:00Z";
 
@@ -46,7 +47,7 @@ beforeAll(async () => {
   mkdirSync(join(root, "provimux", "not-found"), { recursive: true });
   writeFileSync(join(root, "provimux", "not-found", "index.html"), "<html><body><h1>Provimux not found</h1></body></html>");
   await buildSite(join(dataDir, "published"), root, { now: () => new Date(NOW) });
-  meta = JSON.parse(readFileSync(join(dataDir, "published", "site", "data", "meta.json"), "utf8")) as Meta;
+  meta = readBuildMeta(join(dataDir, "published"));
   generation = v3Generation(meta);
   PRIVATE = `/data/v3/${generation}/openapi.json`;
   PRIVATE_MARKER = readFileSync(join(root, PRIVATE), "utf8").slice(0, 48);

@@ -18,6 +18,7 @@ import {
   type OpenRouterCheckResult,
 } from "../../src/core/openrouter-check.ts";
 import { cancelBody, readBodyCapped, REDIRECT_STATUSES } from "./provider-docs-check.ts";
+import { BUILD_FILES } from "./publication.ts";
 
 /** Refuse responses larger than this. */
 export const OPENROUTER_MAX_BYTES = 16 * 1024 * 1024;
@@ -26,7 +27,7 @@ export const OPENROUTER_MAX_REDIRECTS = 5;
 /** Request and body read timeout. */
 export const OPENROUTER_TIMEOUT_MS = 30_000;
 /** Published catalog built by `npm run data` (holds `openrouter.models`). */
-export const OPENROUTER_BUILT = join("published", "site", "api.json");
+export const OPENROUTER_BUILT = join("published", BUILD_FILES.catalog);
 
 /** True when the caller opted out of the OpenRouter drift check. */
 export function shouldSkipOpenRouterCheck(env: NodeJS.ProcessEnv = process.env, argv: readonly string[] = []): boolean {

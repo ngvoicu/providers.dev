@@ -8,6 +8,7 @@ import { ObservedFile } from "../src/core/schema.ts";
 import { loadUpstream, sync, SyncBusyError, UPSTREAM_URL } from "../scripts/lib/sync.ts";
 import { stringify } from "yaml";
 import { COUNTING_RULES, fetchReturning, fixtureUpstream, observedRun, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { BUILD_FILES, readBuildMeta, readCatalog, readIndex } from "../scripts/lib/publication.ts";
 
 const good = JSON.stringify(fixtureUpstream());
 
@@ -276,13 +277,13 @@ describe("publish", () => {
     writeAuthored(dataDir);
     const first = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-13T01:00:00Z") });
     expect(first.ok).toBe(true);
-    const before = readFileSync(join(dataDir, "published", "site", "data", "meta.json"), "utf8");
+    const before = readFileSync(join(dataDir, "published", BUILD_FILES.meta), "utf8");
 
     writeFileSync(join(dataDir, "authored", "overrides", "provider-01.yaml"), "provider: provider-01\nrules:\n  - models: [model-1]\n    set: { limit: { context: 1 } }\n");
     const second = publish({ dataDir, rootDir: ROOT });
     expect(second.ok).toBe(false);
     expect(second.errors.join(" ")).toMatch(/reason|evidence/);
-    expect(readFileSync(join(dataDir, "published", "site", "data", "meta.json"), "utf8")).toBe(before);
+    expect(readFileSync(join(dataDir, "published", BUILD_FILES.meta), "utf8")).toBe(before);
   });
 
   it("publishes one exclusions item per catalog rule, with the count of the entries it removed", async () => {
@@ -297,10 +298,10 @@ describe("publish", () => {
     expect(after.meta?.exclusions).toEqual([{ kind: "rule", target: "family-0-before-9", leaves_out: "Family 0 before 9", reason: "Editorial choice.", date: "2026-11-16", evidence: [], entries: 90 }]);
     expect(after.meta!.counts.entries).toBe(before.meta!.counts.entries - 90);
     expect(after.meta?.issues).toEqual([]);
-    const meta = JSON.parse(readFileSync(join(dataDir, "published", "site", "data", "meta.json"), "utf8"));
+    const meta = readBuildMeta(join(dataDir, "published"));
     expect(MetaSchema.parse(meta).exclusions).toHaveLength(1);
-    expect(existsSync(join(dataDir, "published", "site", "data", "entries", "provider-00"))).toBe(true);
-    const index = JSON.parse(readFileSync(join(dataDir, "published", "site", "data", "index.json"), "utf8"));
+    expect(Object.keys(readCatalog(join(dataDir, "published")))).toContain("provider-00");
+    const index = readIndex(join(dataDir, "published"));
     expect(index.entries.some((entry: { ref: string }) => entry.ref === "provider-00/lab/model-6")).toBe(false);
     expect(index.entries.some((entry: { ref: string }) => entry.ref === "provider-00/model-9")).toBe(true);
   });
@@ -324,13 +325,13 @@ describe("publish", () => {
     const labels = (clients: Record<string, { id: string; label: string; kind: string }>) => writeFileSync(join(dataDir, "authored", "measurement-labels.yaml"), stringify({ clients }));
     labels({ direct: { id: "direct", label: "Straight to the provider", kind: "direct" }, "direct-2": { id: "direct", label: "Straight to the provider", kind: "direct" }, "tool-x": { id: "gateway", label: "Through a gateway", kind: "direct" } });
     expect(publish({ dataDir, rootDir: ROOT }).errors).toEqual([]);
-    const before = readFileSync(join(dataDir, "published", "site", "data", "meta.json"), "utf8");
+    const before = readFileSync(join(dataDir, "published", BUILD_FILES.meta), "utf8");
 
     labels({ "cli-a": { id: "direct", label: "Label A", kind: "direct" }, "cli-z": { id: "direct", label: "Label Z", kind: "direct" } });
     const report = publish({ dataDir, rootDir: ROOT });
     expect(report.ok).toBe(false);
     expect(report.errors).toEqual([expect.stringMatching(/measurement-labels\.yaml: clients\.cli-z\.label: Public client id "direct" has two labels: "cli-a" \("Label A"\) and "cli-z" \("Label Z"\)/)]);
-    expect(readFileSync(join(dataDir, "published", "site", "data", "meta.json"), "utf8")).toBe(before);
+    expect(readFileSync(join(dataDir, "published", BUILD_FILES.meta), "utf8")).toBe(before);
 
     // `other` is what an undescribed client is published as, with its own label.
     labels({ "cli-a": { id: "other", label: "Label A", kind: "direct" } });
@@ -346,13 +347,13 @@ describe("publish", () => {
     const observed = (ages: number[]) => writeFileSync(join(dataDir, "sources", "observed.json"), observedWith(ages));
     observed([150, 300]);
     expect(publish({ dataDir, rootDir: ROOT }).errors).toEqual([]);
-    const before = readFileSync(join(dataDir, "published", "site", "data", "meta.json"), "utf8");
+    const before = readFileSync(join(dataDir, "published", BUILD_FILES.meta), "utf8");
 
     observed([150, 150]);
     const report = publish({ dataDir, rootDir: ROOT });
     expect(report.ok).toBe(false);
     expect(report.errors).toEqual([expect.stringMatching(new RegExp(`observed\\.json: ${REPEATED_AGE.source}$`))]);
-    expect(readFileSync(join(dataDir, "published", "site", "data", "meta.json"), "utf8")).toBe(before);
+    expect(readFileSync(join(dataDir, "published", BUILD_FILES.meta), "utf8")).toBe(before);
   });
 
   it.each(REFUSED_LIMITS)("fails the build on a measurements file with %s, names the row, and keeps the last published dataset", async (_name, limits, words) => {
@@ -361,13 +362,13 @@ describe("publish", () => {
     mkdirSync(join(dataDir, "sources"), { recursive: true });
     writeFileSync(join(dataDir, "sources", "observed.json"), observedWithLimits(GOOD_LIMITS));
     expect(publish({ dataDir, rootDir: ROOT }).errors).toEqual([]);
-    const before = readFileSync(join(dataDir, "published", "site", "data", "meta.json"), "utf8");
+    const before = readFileSync(join(dataDir, "published", BUILD_FILES.meta), "utf8");
 
     writeFileSync(join(dataDir, "sources", "observed.json"), observedWithLimits([...GOOD_LIMITS.slice(1), ...limits]));
     const report = publish({ dataDir, rootDir: ROOT });
     expect(report.ok).toBe(false);
     expect(report.errors).toEqual([expect.stringMatching(new RegExp(`observed\\.json: ${ROW_NAME.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} ${words.source}`))]);
-    expect(readFileSync(join(dataDir, "published", "site", "data", "meta.json"), "utf8")).toBe(before);
+    expect(readFileSync(join(dataDir, "published", BUILD_FILES.meta), "utf8")).toBe(before);
   });
 
   it("says so when there is no upstream snapshot yet", () => {

@@ -6,18 +6,18 @@ import { CACHE_AGES_S } from "../src/core/cache.ts";
 import { buildIndex } from "../src/core/entries.ts";
 import { parseDocsYaml, ProviderDocsFile } from "../src/core/provider-docs.ts";
 import { entryHtml } from "../src/core/render/entry.ts";
-import type { Catalog } from "../src/core/schema.ts";
 import type { ReadingJSON } from "../src/core/v3/contract.ts";
 import { entryBuilder } from "../src/core/v3/entries.ts";
 import { projectReading } from "../src/core/v3/projection.ts";
 import { evaluateReading } from "../src/core/v3/readings.ts";
 import { ROOT } from "./helpers.ts";
+import { readCatalog } from "../scripts/lib/publication.ts";
 
 const before = "2027-01-11T23:59:59Z";
 const transition = "2027-01-12T00:00:00Z";
 // Compile the published catalog at a fixed instant. Later builds prune expired discounts and past start dates.
 const generatedAt = "2026-12-21T00:00:00Z";
-const catalog = JSON.parse(readFileSync(join(ROOT, "data/published/site/api.json"), "utf8")) as Catalog;
+const catalog = readCatalog(join(ROOT, "data", "published"));
 
 function readingOf(provider: string, model: string, at = generatedAt) {
   const build = entryBuilder(catalog, { contract_version: 3, dataset_version: "fixture", generated_at: at });

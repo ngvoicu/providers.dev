@@ -30,4 +30,4 @@ worker/generated/
 # leftovers of an interrupted write (scripts/lib/files.ts)
 *.tmp
 *.tmp-*
-data/*.old-*
+*.old-*

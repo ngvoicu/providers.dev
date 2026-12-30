@@ -4,7 +4,7 @@
 // exact `docsCost` parity against imported models.dev OpenAI models, schema/factor refusal guards, surgical
 // `differs` withdrawal (including `max_input` and `30m`/`12h` cache TTLs), HTML fallback, and PDS-03 one-rule
 // compliance with existing hand overrides. Zero network requests.
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml, stringify } from "yaml";
 import { describe, expect, it } from "vitest";
@@ -26,10 +26,10 @@ import {
 } from "../src/core/provider-docs/openai.ts";
 import { runProviderDocsCheck } from "../scripts/lib/provider-docs-check.ts";
 import { publish } from "../scripts/lib/publish.ts";
-import type { Index } from "../src/core/entries.ts";
 import { resolve } from "../src/core/resolve.ts";
-import { OverrideFile, type Meta, type ModelExtension, type UpstreamCatalog } from "../src/core/schema.ts";
+import { OverrideFile, type ModelExtension, type UpstreamCatalog } from "../src/core/schema.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
+import { readBuildMeta, readCatalog, readIndex } from "../scripts/lib/publication.ts";
 
 const OPENAI_FIXTURES = join(ROOT, "tests/fixtures/provider-docs/openai");
 const openaiFile = ProviderDocsFile.parse(
@@ -518,20 +518,19 @@ describe("OpenAI drift detection, unreadable formats, warnings, and HTML fallbac
   });
 });
 
+/** A provider's entries as published, by model id. */
+const entriesOf = (dataDir: string, provider: string) =>
+  readCatalog(join(dataDir, "published"))[provider]!.models as unknown as Record<string, { providers_dev: ModelExtension }>;
+
 describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsCheck integration", () => {
   it("applies provider-docs to unoverridden entries (and subscription references), silences hand-overridden entries, and withdraws cleanly", () => {
     const dataDir = smallOpenAiDataDir();
     const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-17T15:00:00Z") });
     expect(report.ok).toBe(true);
-    const site = join(dataDir, "published", "site", "data");
-    const index = JSON.parse(readFileSync(join(site, "index.json"), "utf8")) as Index;
-    const rawMeta = JSON.parse(readFileSync(join(site, "meta.json"), "utf8")) as Meta | { data: Meta };
-    const meta = "data" in rawMeta ? rawMeta.data : rawMeta;
-    const entries = Object.assign(
-      {},
-      JSON.parse(readFileSync(join(site, "entries/openai/0.json"), "utf8")) as Record<string, { providers_dev: ModelExtension }>,
-      JSON.parse(readFileSync(join(site, "entries/openai/1.json"), "utf8")) as Record<string, { providers_dev: ModelExtension }>,
-    );
+    const published = join(dataDir, "published");
+    const index = readIndex(published);
+    const meta = readBuildMeta(published);
+    const entries = entriesOf(dataDir, "openai");
 
     // Zero disagreements, zero unrecorded warnings, and zero warnings overall (only the release-date correction notice).
     expect(meta.issues.filter((i) => i.code === "provider-docs-differs")).toEqual([]);
@@ -641,7 +640,7 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
     const withdrawnDir = smallOpenAiDataDir({ checkFile: { schema: 1, sets: { "openai-docs": checkSet } } });
     const wReport = publish({ dataDir: withdrawnDir, rootDir: ROOT, now: () => new Date("2026-12-17T12:00:00Z") });
     expect(wReport.ok).toBe(true);
-    const wIndex = JSON.parse(readFileSync(join(withdrawnDir, "published/site/data/index.json"), "utf8")) as Index;
+    const wIndex = readIndex(join(withdrawnDir, "published"));
     expect(wIndex.entries.find((e) => e.ref === "openai/gpt-6.2-astra")!.safe.price.source).toBe("models.dev");
     expect(wIndex.entries.find((e) => e.ref === "openai-codex/gpt-6.2-astra")!.safe.price.source).toBe("models.dev");
     expect(wIndex.entries.find((e) => e.ref === "openai/gpt-6.2-sol")!.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-17" });
@@ -671,8 +670,7 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
 
     const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-08T12:00:00Z") });
     expect(report.ok).toBe(true);
-    const rawMeta = JSON.parse(readFileSync(join(dataDir, "published/site/data/meta.json"), "utf8")) as Meta | { data: Meta };
-    const meta = "data" in rawMeta ? rawMeta.data : rawMeta;
+    const meta = readBuildMeta(join(dataDir, "published"));
     expect(meta.issues.filter((i) => i.code === "provider-docs-unrecorded").map((i) => i.target)).toEqual(["openai/gpt-6.3-test"]);
     expect(meta.issues.filter((i) => i.code === "provider-docs-unrecorded-orphan")).toEqual([
       {
@@ -908,16 +906,12 @@ describe("GPT-6.3 Astra's audio input: the two rates the pricing page prints", (
     );
     const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-17T15:00:00Z") });
     expect(report.ok).toBe(true);
-    const site = join(dataDir, "published", "site", "data");
-    const rawMeta = JSON.parse(readFileSync(join(site, "meta.json"), "utf8")) as Meta | { data: Meta };
-    const meta = "data" in rawMeta ? rawMeta.data : rawMeta;
+    const published = join(dataDir, "published");
+    const meta = readBuildMeta(published);
     expect(meta.issues.filter((issue) => issue.target?.includes("gpt-6.3-astra"))).toEqual([]);
-    const index = JSON.parse(readFileSync(join(site, "index.json"), "utf8")) as Index;
+    const index = readIndex(published);
     for (const provider of ["openai", "openai-codex", "github-copilot"]) {
-      const entry = Object.assign(
-        {},
-        ...readdirSync(join(site, "entries", provider)).map((file) => JSON.parse(readFileSync(join(site, "entries", provider, file), "utf8")) as Record<string, { providers_dev: ModelExtension }>),
-      ) as Record<string, { providers_dev: ModelExtension }>;
+      const entry = entriesOf(dataDir, provider);
       const pricing = entry["gpt-6.3-astra"]!.providers_dev.pricing;
       const audio = (pricing.rules ?? []).filter((rule) => rule.meter.startsWith("audio."));
       expect(audio.filter((rule) => rule.operation === "set").map((rule) => [rule.meter, rule.when, rule.amount]), provider).toEqual([
@@ -1044,14 +1038,10 @@ describe("the healthcare configurations of December 11, 2026", () => {
     const dataDir = smallOpenAiDataDir();
     const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-17T15:00:00Z") });
     expect(report.ok).toBe(true);
-    const site = join(dataDir, "published", "site", "data");
-    const index = JSON.parse(readFileSync(join(site, "index.json"), "utf8")) as Index;
-    const rawMeta = JSON.parse(readFileSync(join(site, "meta.json"), "utf8")) as Meta | { data: Meta };
-    const meta = "data" in rawMeta ? rawMeta.data : rawMeta;
-    const entries = Object.assign(
-      {},
-      ...readdirSync(join(site, "entries/openai")).map((file) => JSON.parse(readFileSync(join(site, "entries/openai", file), "utf8")) as Record<string, { providers_dev: ModelExtension }>),
-    ) as Record<string, { providers_dev: ModelExtension }>;
+    const published = join(dataDir, "published");
+    const index = readIndex(published);
+    const meta = readBuildMeta(published);
+    const entries = entriesOf(dataDir, "openai");
     for (const id of ids) {
       expect(meta.issues.filter((issue) => issue.target?.startsWith(`openai/${id}`)), id).toEqual([]);
       const row = index.entries.find((entry) => entry.ref === `openai/${id}`)!;

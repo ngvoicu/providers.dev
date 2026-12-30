@@ -1,7 +1,7 @@
 // meta.directory.pi_routes of /api/v3/meta: which providers.dev provider each of Pi's
 // providers is, from data/authored/pi-providers.yaml. A Pi provider is published exactly when the file has a line for it,
 // and no route changes with Pi's catalog, which gives the base URLs and model counts and is read for warnings only.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { stringify } from "yaml";
 import { describe, expect, it } from "vitest";
@@ -92,21 +92,21 @@ describe("piProviders", () => {
 });
 
 describe("meta.directory.pi_routes in published v3", () => {
-  it("is built into v3/meta.json without writing retired site/data/pi-providers.json; the dataset version does not cover it", async () => {
+  it("is built into v3/meta.json, and in no file of its own; the dataset version does not cover it", async () => {
     const dir = tempDataDir();
     await sync({ dataDir: dir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
     writeAuthored(dir);
     const now = () => new Date("2026-11-29T00:00:00Z");
     const before = publish({ dataDir: dir, rootDir: ROOT, now, v3: true });
     expect(before.ok).toBe(true);
-    const retiredFile = join(dir, "published", "site", "data", "pi-providers.json");
-    expect(existsSync(retiredFile)).toBe(false);
+    const ownFile = () => readdirSync(join(dir, "published"), { recursive: true }).map(String).filter((path) => path.includes("pi-providers"));
+    expect(ownFile()).toEqual([]);
     const evidence = [{ kind: "documented" as const, url: "https://example.com/pi", date: "2026-11-29" }];
     const authored = { providers: { "provider-00": { api_key: "same_id" as const }, "pi-only": { api_key: { providers: [], reason: "Pi's own.", evidence } } } };
     writeFileSync(join(dir, "authored", "pi-providers.yaml"), stringify(authored));
     const after = publish({ dataDir: dir, rootDir: ROOT, now, v3: true });
     expect(after.ok).toBe(true);
-    expect(existsSync(retiredFile)).toBe(false);
+    expect(ownFile()).toEqual([]);
     // The version covers the catalog, the summaries, the listings and the request facts: a reader of this list asks for it again.
     expect(after.meta!.dataset_version).toBe(before.meta!.dataset_version);
     const v3Meta = V3Meta.parse(JSON.parse(readFileSync(join(dir, "published", "v3", "meta.json"), "utf8")));

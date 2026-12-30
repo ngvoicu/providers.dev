@@ -85,7 +85,7 @@ export interface Summary {
   verified: string | null;
   /** Last-changed day of the data each source contributes to this entry. */
   changed: SourceDates;
-  /** Which file under /data/entries/<provider>/ holds the full entry. */
+  /** Its shard among the provider's entries (shardsOf): no file's any more, but part of what `dataset_version` hashes. */
   shard: number;
   /** The pi block of the entry in short. Null = pi's catalog does not list the entry. */
   pi: PiSummary | null;
@@ -120,20 +120,19 @@ export interface Index {
   entries: Summary[];
 }
 
-/** The most entries one file of /data/entries/{provider}/ holds. */
-export const SHARD_SIZE = 40;
 /**
- * The most bytes one such file holds: a shard closes at SHARD_SIZE entries or at this size, whichever comes first, so
- * that /api/v1/entries/{ref} never reads and parses more (docs/design/static-at-deploy.md, section 2.2). An entry
- * larger than this alone is a shard of its own.
+ * The most entries and the most bytes of one shard. No file is cut by them any more, but every summary's `shard` is
+ * hashed into `dataset_version`, which names the publication in each address and ETag: another limit, another way to
+ * count the bytes or another place of the key among the summary's would rename every publication whose data did not change.
  */
+export const SHARD_SIZE = 40;
 export const SHARD_BYTES = 256 * 1024;
 
 const utf8 = new TextEncoder();
 
 /**
- * The shard of each of a provider's models, in their order: the file `/data/entries/{provider}/{n}.json` that holds it,
- * written as `{"id":model,…}`. A shard closes at SHARD_SIZE entries or SHARD_BYTES, whichever comes first.
+ * The shard of each of a provider's models, in their order, by their size as members of `{"id":model,…}`. A shard closes
+ * at SHARD_SIZE entries or SHARD_BYTES, whichever comes first; an entry larger than that alone is a shard of its own.
  */
 export function shardsOf(models: readonly (readonly [string, unknown])[]): number[] {
   const shards: number[] = [];

@@ -80,7 +80,7 @@ data/pi/          last good Pi catalog import and changed.json ledger        wri
 data/authored/    providers, overrides, provider-docs, rules, listings, APIs written by people
         │
         ▼  npm run data   (src/core/resolve.ts + scripts/lib/publish-v3.ts: deterministic, offline)
-data/published/   build-time publication + data/published/v3/*               not in git
+data/published/   build/, assets/ and v3/: one publication, see below         not in git
 worker/generated/ publication.txt, v3-meta.txt, index.txt, catalog.bin       not in git
         │
         ▼  npm run build:site, then node scripts/build-pages.ts
@@ -612,10 +612,17 @@ pre-built at deploy time and ships atomically with the Worker bundle and its gen
 
 `npm run build` runs five steps in order (`package.json`):
 
-1. **`npm run data`** (`scripts/build-data.ts`): validates the OpenAPI v3 document, resolves the catalog into
-   `data/published/` (including `data/published/v3/*`), and places the Worker's four generated modules in
-   `worker/generated/` (`scripts/lib/bundle-files.ts`), packed from the full index, the build meta, and `v3/{meta,index}.json`
-   and read back with the Worker's own decoder before they replace the last ones:
+1. **`npm run data`** (`scripts/build-data.ts`): validates the OpenAPI v3 document and resolves the catalog into
+   `data/published/`, read back whole (`scripts/lib/publish/verify.ts`) before it replaces the last publication:
+   - `build/{catalog,index,meta,listings}.json` — what the next steps and the checks read, through
+     `scripts/lib/publication.ts`; never placed or served;
+   - `assets/data/` — the two licences and the working-day benchmark, served as they are;
+   - `v3/` — the files of API v3;
+   - `pi-report.json` — the match report of Pi's catalog, where there is one; for people, never served.
+
+   It then places the Worker's four generated modules in `worker/generated/` (`scripts/lib/bundle-files.ts`), packed from
+   `build/{index,meta}.json` and `v3/{meta,index}.json` and read back with the Worker's own decoder before they replace
+   the last ones:
    - `publication.txt` — dataset version and times for response headers and `/llms.txt`, and the text of `/data/NOTICE.txt`;
    - `v3-meta.txt` — `/api/v3/meta` payload served verbatim;
    - `index.txt` — unified `WorkerIndex` (`src/core/v3/worker-index.ts`) holding v3 `EntrySummary` rows (with `defaults`)

@@ -4,20 +4,21 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { indexViews } from "../scripts/lib/page-data.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
+import { readCatalog } from "../scripts/lib/publication.ts";
 import { LIFETIME_KNOWN, lifetimeChoice, lifetimeOptions } from "../src/core/catalog-filters.ts";
 import { catalogHtml, type Envelope } from "../src/core/catalog-view.ts";
-import { CorrectionSchema, DocumentationSchema, FacetsSchema, one, pageOf } from "../src/core/contract.ts";
+import { CorrectionSchema, DocumentationSchema, FacetsSchema } from "../src/core/contract.ts";
 import { FIXED_PAGES, WORKDAY_LISTED } from "../src/core/crawl.ts";
 import type { Index, Summary } from "../src/core/entries.ts";
 import { escapeHtml, modelHref, providerHref } from "../src/core/format.ts";
 import { PROOF } from "../src/core/proof-view.ts";
 import { renderPage, type PageData } from "../src/core/pages.ts";
 import { fillShell, MARK } from "../src/core/page-shell.ts";
-import { DEFAULT_LIMIT, parseQuery, serializeQuery, SITE_DEFAULT } from "../src/core/query.ts";
+import { DEFAULT_LIMIT, filterProviders, parseQuery, serializeQuery, SITE_DEFAULT } from "../src/core/query.ts";
 import { INTERNAL_CATALOG_ENTRIES } from "../src/core/v3/routes.ts";
 import { edge, fileLayer } from "./edge.ts";
 import type { Listing } from "../src/core/listings.ts";
-import type { Meta } from "../src/core/schema.ts";
+import { listCorrections, listEvaluations, modelsFor } from "../src/core/resources.ts";
 import { TEAM_OFFER } from "../src/core/owner.ts";
 import { askApi, buildSite, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 import { initPagesFixture, now, shell, type PagesFixture } from "./pages-fixtures.ts";
@@ -47,19 +48,15 @@ function frozen(data: PageData): PageData {
   return Object.fromEntries(Object.entries(data).map(([name, item]) => [name, typeof item === "function" ? (...given: unknown[]) => freeze(item(...given)) : freeze(item)])) as unknown as PageData;
 }
 
-describe("API response boundary", () => {
-  it("serves filter options, grouped corrections, provider search and reference content through documented contracts", async () => {
-    const facets = one(FacetsSchema).parse(await (await api("/api/v1/facets")).json()).data;
-    expect(facets.providers).toHaveLength(31);
+describe("the pages' data", () => {
+  it("has the filter options and the grouped corrections, and the pages are made from it", () => {
+    const { facets } = fixture.data;
+    expect(FacetsSchema.parse(facets).providers).toHaveLength(31);
     expect(facets.types).toEqual(["chat", "embedding"]);
-    const corrections = pageOf(CorrectionSchema).parse(await (await api("/api/v1/corrections?provider=provider-01")).json());
-    expect(corrections.data[0]?.entry_refs).toEqual(["provider-01/model-1"]);
-    expect(corrections.data[0]?.change.value).toBe(5000000);
-    expect((await (await api("/api/v1/providers?q=Provider%202&limit=200")).json() as { data: { id: string }[] }).data.every((item) => item.id.includes("2"))).toBe(true);
-    one(DocumentationSchema).parse(await (await api("/api/v1/docs/methodology")).json());
-    one(DocumentationSchema).parse(await (await api("/api/v1/docs/contributing")).json());
-    expect((await api("/api/v1/docs/missing")).status).toBe(404);
-    expect((await api("/api/v1/corrections?limit=0")).status).toBe(400);
+    const [correction] = fixture.data.corrections().filter((item) => item.provider === "provider-01");
+    expect(CorrectionSchema.parse(correction).entry_refs).toEqual(["provider-01/model-1"]);
+    expect(correction!.change.value).toBe(5000000);
+    for (const name of ["methodology", "contributing"] as const) DocumentationSchema.parse(fixture.data.document(name));
   });
 
   it("renders every public page family from the publication's data, and changes nothing of it", async () => {
@@ -200,10 +197,9 @@ describe("API response boundary", () => {
   });
 
 
-  it("the home page's lead names no count, and its facts line carries the counts from /api/v1/meta and the facets", async () => {
-    const { data: meta } = (await (await api("/api/v1/meta")).json()) as { data: Meta };
+  it("the home page's lead names no count, and its facts line carries the counts of the publication and the facets", async () => {
+    const { meta, facets } = fixture.data;
     expect(meta.pi.snapshot).toBeNull();
-    const facets = one(FacetsSchema).parse(await (await api("/api/v1/facets")).json()).data;
     const html = await (await page("/")).text();
     const lead = html.match(/<p class="lead">([\s\S]*?)<\/p>/)![1]!;
     expect(lead).toBe('Context window, maximum output, price and prompt caching for every model, at every provider and for each way in. Built on <a href="https://models.dev">models.dev</a>, with our own <a href="/?origin=modified,added">corrections and measurements</a> on top. Each quantity has one value; <a href="/docs/methodology/#safe-values">a warning</a> marks where its sources disagree.');
@@ -228,8 +224,7 @@ describe("API response boundary", () => {
     const parsed = parseQuery(new URLSearchParams(search));
     if (!parsed.ok) throw new Error(`not a valid query: ${search}`);
     const result = await (await api(`${INTERNAL_CATALOG_ENTRIES}?${serializeQuery(parsed.query)}`)).json() as Envelope<Summary>;
-    const facets = one(FacetsSchema).parse(await (await api("/api/v1/facets")).json()).data;
-    const { data: meta } = (await (await api("/api/v1/meta")).json()) as { data: Meta };
+    const { meta, facets } = fixture.data;
     const html = catalogHtml(result, parsed.query, facets, meta, new URL(`/?${search}`, "https://providers.dev"), { date: now(), generated_at: meta.generated_at, stale_after_days: meta.stale_after_days, docs: meta.provider_docs });
     return { html, api: `/api/v3/entries?${serializeQuery(parsed.query)}`, total: result.total };
   };
@@ -481,11 +476,9 @@ it("keeps listing-only providers in listings and readings after pruning them fro
 // The lists are built whole (docs/design/static-at-deploy.md, D2): the page shows every row, with no page links.
 describe("the lists, whole", () => {
   const rows = (html: string): string[] => [...html.matchAll(/<tr><th scope="row"><a href="([^"]+)"/g)].map((match) => match[1]!);
-  const all = async <T>(path: string): Promise<T[]> => (await (await api(`${path}${path.includes("?") ? "&" : "?"}limit=200`)).json() as { data: T[] }).data;
-
-  it("/providers/ and /models/ have every row, in the API's order", async () => {
-    const providers = await all<{ id: string }>("/api/v1/providers");
-    const models = await all<{ id: string }>("/api/v1/models");
+  it("/providers/ and /models/ have every row, in the order of the publication's lists", async () => {
+    const providers = filterProviders(deps.index.providers, {});
+    const models = modelsFor(deps.index);
     expect(providers.length).toBeGreaterThan(3);
     const providersPage = await (await page("/providers/")).text();
     expect(rows(providersPage)).toEqual(providers.map((provider) => providerHref(provider.id)));
@@ -496,9 +489,9 @@ describe("the lists, whole", () => {
 
   it("/evidence/ has every correction and every evaluation", async () => {
     const html = await (await page("/evidence/")).text();
-    const corrections = await all<{ change: { reason: string } }>("/api/v1/corrections");
-    const cache = await all<{ entry_ref: string }>("/api/v1/evaluations/cache");
-    const limits = await all<{ entry_ref: string }>("/api/v1/evaluations/limits");
+    const catalog = readCatalog(deps.publishedDir);
+    const corrections = listCorrections(catalog, deps.index);
+    const [cache, limits] = (["cache", "limit"] as const).map((kind) => listEvaluations(catalog, deps.index).filter((item) => item.kind === kind)) as [unknown[], unknown[]];
     // The fixture has few; tests/render.test.ts shows 250 of each on one page.
     expect(corrections.length + cache.length + limits.length).toBeGreaterThan(0);
     expect(html.split('<div class="change !max-w-none">').length - 1).toBe(corrections.length);

@@ -1,10 +1,11 @@
 // The prices of Devin's own entries. SWE-2 and SWE-2.1 are free in Devin Desktop and CLI for a time, then reduced, then
 // at list price; the entries show the list price only (the owner's word, 2026-11-30), name Devin's page, and say the
 // free and reduced prices are not shown.
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
+import { readCatalog } from "../scripts/lib/publication.ts";
 import { OverrideFile } from "../src/core/schema.ts";
 import { ROOT } from "./helpers.ts";
 
@@ -17,11 +18,8 @@ const ENTRIES = {
 } as const;
 
 type Published = { canonical_id?: string; cost?: unknown; providers_dev: { origin: string; pricing: { billing: string; reference_ref: string | null; rules: { meter: string; when: unknown; amount: number }[]; evidence: { url: string }[] }; safe: { price: { source: string | null; agreement: string; sources: { input: number | null; output: number | null; evidence_url: string | null }[] } } } };
-/** Devin's published entries, from every shard of the provider. */
-const devinEntries = (): Record<string, Published> => {
-  const dir = join(ROOT, "data/published/site/data/entries/devin");
-  return Object.assign({}, ...readdirSync(dir).filter((name) => name.endsWith(".json")).map((name) => JSON.parse(readFileSync(join(dir, name), "utf8")) as Record<string, Published>));
-};
+/** Devin's published entries. */
+const devinEntries = () => readCatalog(join(ROOT, "data/published"))["devin"]!.models as unknown as Record<string, Published>;
 
 describe("devin/swe-2 and devin/swe-2-1: Devin's list price, from Devin's models page", () => {
   const overrides = OverrideFile.parse(parseYaml(readFileSync(join(ROOT, "data/authored/overrides/devin.yaml"), "utf8")));

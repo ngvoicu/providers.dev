@@ -12,10 +12,10 @@ import { join } from "node:path";
 import { parse as parseYaml, stringify } from "yaml";
 import { describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
+import { readBuildMeta, readCatalog, readIndex } from "../scripts/lib/publication.ts";
 import { product } from "../src/core/policies.ts";
 import { parseDocsYaml } from "../src/core/provider-docs.ts";
-import type { Index } from "../src/core/entries.ts";
-import type { Meta, ModelExtension } from "../src/core/schema.ts";
+import { ext } from "../src/core/schema.ts";
 import { One, ProviderReadings } from "../src/core/v3/contract.ts";
 import { evaluateReading } from "../src/core/v3/readings.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
@@ -66,18 +66,15 @@ function built(change: Case, ref = REF) {
   const withV3 = change.v3 !== false;
   const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-02T08:00:00Z"), ...(withV3 ? { v3: true } : {}) });
   if (!report.ok) return { report, summary: undefined, reading: undefined, meta: undefined, entry: undefined };
-  const site = join(dataDir, "published", "site", "data");
-  const index = JSON.parse(readFileSync(join(site, "index.json"), "utf8")) as Index;
-  const readings = withV3 ? One(ProviderReadings).parse(JSON.parse(readFileSync(join(dataDir, "published", "v3", "readings", "anthropic.json"), "utf8"))).data : undefined;
-  const meta = JSON.parse(readFileSync(join(site, "meta.json"), "utf8")) as Meta | { data: Meta };
-  const entries = JSON.parse(readFileSync(join(site, "entries", "anthropic", "0.json"), "utf8")) as Record<string, { providers_dev: ModelExtension }>;
+  const published = join(dataDir, "published");
+  const readings = withV3 ? One(ProviderReadings).parse(JSON.parse(readFileSync(join(published, "v3", "readings", "anthropic.json"), "utf8"))).data : undefined;
   const model = ref.slice(ref.indexOf("/") + 1);
   return {
-    entry: entries[model]!.providers_dev,
+    entry: ext(readCatalog(published)["anthropic"]!.models[model]!),
     report,
-    summary: index.entries.find((entry) => entry.ref === ref)!,
+    summary: readIndex(published).entries.find((entry) => entry.ref === ref)!,
     reading: readings?.readings.find((reading) => reading.model === model),
-    meta: "data" in meta ? meta.data : meta,
+    meta: readBuildMeta(published),
   };
 }
 const priceOf = (file: Json, model: string): Json => (file.models as Record<string, Json>)[model]!.price as Json;

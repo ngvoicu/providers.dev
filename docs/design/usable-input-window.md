@@ -609,10 +609,10 @@ Over all 6,105 entries:
 After `npm run data`:
 
 ```
-jq '."openai-codex".models."gpt-6.1-sol".providers_dev.limits.input_window' data/published/site/api.json
-jq '.entries[] | select(.ref == "openai-codex/gpt-6-astra") | .input_window' data/published/site/data/index.json
-jq '[.entries[] | .input_window.basis] | group_by(.) | map({(.[0]): length}) | add' data/published/site/data/index.json
-jq -r '.entries[] | select(.input_window.evaluations > 0) | [.ref, .input_window.tokens, .input_window.basis, .input_window.bound, .input_window.documented_status] | @tsv' data/published/site/data/index.json
+jq '."openai-codex".models."gpt-6.1-sol".providers_dev.limits.input_window' data/published/build/catalog.json
+jq '.entries[] | select(.ref == "openai-codex/gpt-6-astra") | .input_window' data/published/build/index.json
+jq '[.entries[] | .input_window.basis] | group_by(.) | map({(.[0]): length}) | add' data/published/build/index.json
+jq -r '.entries[] | select(.input_window.evaluations > 0) | [.ref, .input_window.tokens, .input_window.basis, .input_window.bound, .input_window.documented_status] | @tsv' data/published/build/index.json
 ```
 
 On the dataset of this document the third gives `{"documented": 5744, "measured": 7, "none": 354}` and the fourth 17

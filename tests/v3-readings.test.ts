@@ -2,9 +2,9 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import type { Listing } from "../src/core/listings.ts";
+import { listingsByProvider, readCatalog } from "../scripts/lib/publication.ts";
 import { resolve } from "../src/core/resolve.ts";
-import { ext, type Catalog, type UpstreamCatalog } from "../src/core/schema.ts";
+import { ext, type UpstreamCatalog } from "../src/core/schema.ts";
 import { captureBlockTtls, forecastClaudeBlock, observeClaudeAnswer, settleClaudeWrite, type Attempt } from "../src/core/v3/claude.ts";
 import { AnsweredAttempt, Examples, Facts, Meta, One, PlanningResponse, ProviderReadings, Snapshot, type ExampleCase, type ReadingJSON } from "../src/core/v3/contract.ts";
 import type { InternalProviderReadingsJSON, InternalReadingJSON } from "../src/core/v3/internal-contract.ts";
@@ -114,14 +114,14 @@ describe("v3 worked readings", () => {
 });
 
 it("validates every emitted v3 provider shard, derived Pi pairs, and planning.json", () => {
-  const catalog = JSON.parse(read("site/api.json")) as Catalog;
+  const catalog = readCatalog(published);
   const files = readdirSync(join(published, "v3/readings")).map((file) => file.slice(0, -5)).sort();
   expect(files).toEqual(meta.directory.providers);
   let entries = 0;
   let listingOnly = 0;
   let subscriptions = 0;
   let unknownEquivalent = 0;
-  const listings = new Set((JSON.parse(read("site/data/listings.json")) as Listing[]).map(({ provider }) => provider));
+  const listings = listingsByProvider(published);
   const snapshot = Snapshot.parse({ contract_version: meta.contract_version, dataset_version: meta.dataset_version, generated_at: meta.generated_at });
   const all = new Map(files.map((file) => {
     const result = providerSchema.parse(JSON.parse(read(`v3/readings/${file}.json`)));
@@ -134,7 +134,7 @@ it("validates every emitted v3 provider shard, derived Pi pairs, and planning.js
   const pairs = new Map<string, Set<boolean>>();
 
   for (const [provider, data] of all) {
-    const listing = listings.has(provider) ? JSON.parse(read(`site/data/listings/${provider}.json`)) as Listing : null;
+    const listing = listings.get(provider);
     const entriesByModel = new Map(data.readings.map((row) => [row.model, row]));
     expect(entriesByModel.size, provider).toBe(data.readings.length);
     if (listing?.models) {

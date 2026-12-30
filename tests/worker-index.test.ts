@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { dirname, join } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { loadWorkerBundle, openBundle, packBundle, placeBundle, stalePlacement, verifyModules, WORKER_FILES, type WorkerModules } from "../scripts/lib/bundle-files.ts";
-import { readBuildMeta, readIndex, readV3Index } from "../scripts/lib/publication.ts";
+import { BUILD_FILES, readBuildMeta, readIndex, readV3Index } from "../scripts/lib/publication.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { catalogRow } from "../src/core/catalog-row.ts";
@@ -129,7 +129,7 @@ describe("the Worker's modules", () => {
 
   it("are read from the index, the build meta and the v3 meta and index alone", () => {
     const only = join(tempDataDir(), "published");
-    for (const file of ["site/data/index.json", "site/data/meta.json", "v3/meta.json", "v3/index.json"]) {
+    for (const file of [BUILD_FILES.index, BUILD_FILES.meta, "v3/meta.json", "v3/index.json"]) {
       mkdirSync(dirname(join(only, file)), { recursive: true });
       cpSync(join(published, file), join(only, file));
     }
@@ -140,8 +140,8 @@ describe("the Worker's modules", () => {
 describe("files that do not belong together", () => {
   it("are not packed: another publication, contract or import", () => {
     for (const [file, edit, message] of [
-      ["site/data/index.json", (index) => { index.dataset_version = "0000000000000000"; }, "The publication is mixed: the index is of 0000000000000000"],
-      ["site/data/index.json", (index) => { index.upstream_fetched_at = "2026-01-01T00:00:00.000Z"; }, "the index has the models.dev import of 2026-01-01T00:00:00.000Z"],
+      [BUILD_FILES.index, (index) => { index.dataset_version = "0000000000000000"; }, "The publication is mixed: the index is of 0000000000000000"],
+      [BUILD_FILES.index, (index) => { index.upstream_fetched_at = "2026-01-01T00:00:00.000Z"; }, "the index has the models.dev import of 2026-01-01T00:00:00.000Z"],
       ["v3/meta.json", (meta) => { meta.generated_at = "2026-11-13T12:00:00.000Z"; }, "The publication is mixed: the v3 meta is of"],
       ["v3/meta.json", (meta) => { meta.sources.models.fetched_at = "2026-01-01T00:00:00.000Z"; }, "the v3 meta has the models.dev import of 2026-01-01T00:00:00.000Z"],
       ["v3/index.json", (index) => { index.meta.dataset_version = "0000000000000000"; }, "The publication is mixed: the v3 index is of 0000000000000000"],
@@ -154,11 +154,11 @@ describe("files that do not belong together", () => {
   it("are not packed: an entry missing on either side, twice on either side, or with another access", () => {
     const { ref } = readIndex(published).entries[0]!;
     for (const [file, edit, message] of [
-      ["site/data/index.json", (index) => { index.entries.shift(); }, `missing in the index: ${ref} (1 in all)`],
-      ["site/data/index.json", (index) => { index.entries.push(index.entries[0]); }, `Missing v3 summary ${ref}, or the index has the entry twice.`],
+      [BUILD_FILES.index, (index) => { index.entries.shift(); }, `missing in the index: ${ref} (1 in all)`],
+      [BUILD_FILES.index, (index) => { index.entries.push(index.entries[0]); }, `Missing v3 summary ${ref}, or the index has the entry twice.`],
       ["v3/index.json", (index) => { index.entries = index.entries.filter((entry: SummaryJSON) => `${entry.provider}/${entry.model}` !== ref); }, `Missing v3 summary ${ref}`],
       ["v3/index.json", (index) => { index.entries.push(index.entries[0]); }, "The v3 index has 1 entries twice."],
-      ["site/data/index.json", (index) => { index.entries[0].access = "other"; }, `Entry access mismatch for ${ref}: index=other`],
+      [BUILD_FILES.index, (index) => { index.entries[0].access = "other"; }, `Entry access mismatch for ${ref}: index=other`],
     ] as [string, (value: any) => void, string][]) { // eslint-disable-line @typescript-eslint/no-explicit-any
       expect(() => packBundle(edited(file, edit)), message).toThrow(message);
     }
@@ -195,9 +195,29 @@ describe("a placed folder beside a publication", () => {
     placeBundle(published, generated);
     expect(stalePlacement(published, generated)).toBeNull();
     // The same data published again, an hour later.
-    const later = edited("site/data/meta.json", (meta) => { meta.generated_at = "2026-11-22T13:00:00.000Z"; });
+    const later = edited(BUILD_FILES.meta, (meta) => { meta.generated_at = "2026-11-22T13:00:00.000Z"; });
     expect(stalePlacement(later, generated)).toMatch(/was not placed from the publication in .* at 2026-11-22T13:00:00\.000Z\): publication\.txt missing or of another one\. Run `npm run data` again\.$/);
     expect(stalePlacement(edited("v3/meta.json", (meta) => { meta.counts.entries += 1; }), generated)).toContain("v3-meta.txt missing or of another one.");
+    // The index and the rows name no publication: they are read as at the placement.
+    const longer = Buffer.concat([modules.catalog, Buffer.from(" ")]);
+    for (const [name, content, why] of [
+      ["index.txt", withIndex((index) => { index.meta.dataset_version = "0000000000000000"; }).index, "The Worker cannot read its own index"],
+      ["index.txt", withIndex((index) => { [index.entries[0], index.entries[1]] = [index.entries[1], index.entries[0]]; }).index, "is not where the Worker's index says"],
+      ["catalog.bin", modules.catalog.subarray(0, 5), "is not where the Worker's index says"],
+      ["catalog.bin", longer, `The rows end at byte ${modules.catalog.byteLength}, their file at ${longer.byteLength}`],
+    ] as const) {
+      const placed = readFileSync(join(generated, name));
+      writeFileSync(join(generated, name), content);
+      expect(stalePlacement(published, generated), why).toContain(`${why}. Run \`npm run data\` again.`);
+      writeFileSync(join(generated, name), placed);
+    }
+    for (const name of ["index.txt", "catalog.bin"]) {
+      const placed = readFileSync(join(generated, name));
+      rmSync(join(generated, name));
+      expect(stalePlacement(published, generated), name).toContain(name);
+      writeFileSync(join(generated, name), placed);
+    }
+    expect(stalePlacement(published, generated)).toBeNull();
     rmSync(join(generated, "publication.txt"));
     expect(stalePlacement(published, generated)).toContain("publication.txt missing or of another one.");
     expect(stalePlacement(published, join(tempDataDir(), "generated"))).toContain("publication.txt and v3-meta.txt missing or of another one.");
@@ -226,6 +246,26 @@ describe("the Worker on an index that cannot answer for its publication", () => 
       expect(await response.json(), route).toMatchObject({ error: { code: "snapshot_incomplete" } });
     }
     for (const route of ["/api/v3/meta", "/api/v3/readings/provider-02", "/api/v3/planning", "/data/NOTICE.txt"]) expect([route, (await ask(route)).status]).toEqual([route, 200]);
+  });
+
+  it("answers 503 on every route of the publication, GET and HEAD, where its v3 meta is of another", async () => {
+    const other = "0000000000000000";
+    const renamed = (text: string): string => text.replace(readIndex(published).dataset_version, other);
+    for (const of of [{ ...modules, publication: renamed(modules.publication) }, { ...modules, v3Meta: renamed(modules.v3Meta), index: renamed(modules.index) }]) {
+      // The index is of the v3 meta: only the publication's own name tells them apart.
+      expect(openBundle(of).directory.catalog()).not.toBeNull();
+      const ask = asker(of);
+      for (const route of ["/api/v3/meta", "/api/v3/entries", "/api/v3/readings/provider-02", "/_catalog/entries", "/_catalog/entries?limit=1"]) {
+        for (const method of ["GET", "HEAD"]) {
+          const response = await ask(route, { method });
+          expect([route, method, response.status, response.headers.get("Cache-Control")]).toEqual([route, method, 503, "no-store"]);
+          expect(response.headers.get("Retry-After"), route).toBeTruthy();
+          const text = await response.text();
+          if (method === "HEAD") expect(text).toBe("");
+          else expect(JSON.parse(text), route).toMatchObject({ error: { code: "snapshot_incomplete" } });
+        }
+      }
+    }
   });
 
   it.each(broken.slice(1))("decodes it only once: %s", (_label, of) => {

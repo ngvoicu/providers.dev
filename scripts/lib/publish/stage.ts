@@ -2,22 +2,21 @@
 // Reports and snapshots are written to a staging directory only after all facts are validated,
 // verified on disk, and swapped into data/published/ only when every step succeeds.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { z } from "zod";
-import { BUNDLE_FILES, bundleParts } from "../../../src/core/bundle.ts";
-import { shardsOf, type Index } from "../../../src/core/entries.ts";
+import type { Index } from "../../../src/core/entries.ts";
 import type { PromotionNote } from "../../../src/core/introductory.ts";
 import type { Listing } from "../../../src/core/listings.ts";
 import type { PiModelRoute } from "../../../src/core/pi.ts";
 import type { PiProvider } from "../../../src/core/pi-providers.ts";
-import { facets, listCorrections, listEvaluations } from "../../../src/core/resources.ts";
 import type { Catalog, IntroductoryFold, Issue, Meta, ObservedFile, UpstreamCatalog } from "../../../src/core/schema.ts";
 import type { RequestFactsJSON } from "../../../src/core/v3/contract.ts";
 import { WORKDAY_FILES, type WorkdayPublication } from "../../../src/core/workday.ts";
-import { bundleDir } from "../bundle-files.ts";
 import { fenced } from "../fenced.ts";
 import { swapDir } from "../files.ts";
+import { assetRoot, BUILD_FILES, buildRoot } from "../publication.ts";
 import { writeV3Snapshot } from "../publish-v3.ts";
+import { verifyPublication } from "./verify.ts";
 
 const compact = (value: unknown): string => JSON.stringify(value);
 
@@ -26,7 +25,7 @@ export type StagePublishResult =
   | { ok: false; errors: string[] };
 
 /**
- * Write build-only private reports beside the published data (never under site/: never staged, served or part of the
+ * Write build-only private reports beside the published data (never under assets/: never placed, served or part of the
  * API). Pi's report goes through the guard before meta.json is assembled so a write failure is recorded as a warning
  * while the dataset still publishes as usual.
  */
@@ -52,77 +51,28 @@ function writePrivateReports(
   }
 }
 
-/**
- * The publication's files. site/ is what the build places in dist/ (scripts/lib/build-pages.ts), but for the raw copies
- * of what is stored as gzip and the meta, which the Worker has from its bundle; bundle/ is the Worker's own
- * (src/core/bundle.ts). No file of site/ names the publication (its time, or anything else that changes when the data
- * does not): the Worker writes the envelope `{ meta, data }` around a stored list or listing, the head of an export,
- * /data/meta.json and /data/NOTICE.txt (src/core/api.ts). Two builds of the same data give the same files.
- */
-function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, listings: Listing[], workday: WorkdayPublication, rootDir: string): void {
-  const site = join(dir, "site");
-  const data = join(site, "data");
-  mkdirSync(data, { recursive: true });
-
-  // Not placed: the export and the index in full, and the meta, for the scripts and the tests that read them.
-  writeFileSync(join(site, "api.json"), compact(catalog));
-  writeFileSync(join(data, "index.json"), compact(index));
-  writeFileSync(join(data, "meta.json"), compact(meta));
-  // Every evaluation with the entry it was made on: what build-time pages and checks answer from.
-  writeFileSync(join(data, "evaluations.json"), compact(listEvaluations(catalog, index)));
-  writeFileSync(join(data, "corrections.json"), compact(listCorrections(catalog, index)));
-  // What every page reads during static site build.
-  writeFileSync(join(data, "facets.json"), compact(facets(index)));
-  // The listings: every one without its models in one file, and each one in full in a file of its own, so that no
-  // answer reads more than the listings it gives (all of them in full are some 10 MB).
-  writeFileSync(join(data, "listings.json"), compact(listings.map((listing) => ({ ...listing, models: null }))));
-  mkdirSync(join(data, "listings"), { recursive: true });
-  for (const listing of listings) writeFileSync(join(data, "listings", `${listing.provider}.json`), compact(listing));
-  // The working-day benchmark: the benchmark, written also with no run (every list empty), each run and each scenario
-  // in a file of its own, placed under dist/data/benchmarks/ and read by build-time pages.
-  mkdirSync(join(site, "data", "benchmarks", "working-day", "runs"), { recursive: true });
-  mkdirSync(join(site, "data", "benchmarks", "working-day", "scenarios"), { recursive: true });
-  writeFileSync(join(site, WORKDAY_FILES.benchmark), compact(workday.benchmark));
-  for (const run of workday.runs) writeFileSync(join(site, WORKDAY_FILES.run(run.id)), compact(run));
-  for (const scenario of workday.scenarios) writeFileSync(join(site, WORKDAY_FILES.scenario(scenario.version)), compact(scenario));
-  for (const [id, provider] of Object.entries(catalog)) {
-    // Its entries in shards of at most SHARD_SIZE entries or SHARD_BYTES, as each summary's `shard` names them.
-    const models = Object.entries(provider.models);
-    const shards = shardsOf(models);
-    mkdirSync(join(data, "entries", id), { recursive: true });
-    for (let start = 0; start < models.length;) {
-      let end = start;
-      while (end < models.length && shards[end] === shards[start]) end += 1;
-      writeFileSync(join(data, "entries", id, `${shards[start]}.json`), compact(Object.fromEntries(models.slice(start, end))));
-      start = end;
-    }
-  }
-
-  writeFileSync(join(data, "LICENSE-models.dev.txt"), readFileSync(join(rootDir, "LICENSES", "models.dev-MIT.txt"), "utf8"));
-  writeFileSync(join(data, "LICENSE-pi.txt"), readFileSync(join(rootDir, "LICENSES", "pi-MIT.txt"), "utf8"));
-
-  // The Worker's bundle: the index and the meta, in the parts it imports.
-  const parts = bundleParts(index, meta);
-  mkdirSync(bundleDir(dir), { recursive: true });
-  for (const [part, name] of Object.entries(BUNDLE_FILES)) writeFileSync(join(bundleDir(dir), name), parts[part as keyof typeof parts]);
+/** The build's own files, each in one piece (BUILD_FILES of scripts/lib/publication.ts). No step serves or places them. */
+function writeBuildFiles(dir: string, files: Record<keyof typeof BUILD_FILES, unknown>): void {
+  mkdirSync(buildRoot(dir), { recursive: true });
+  for (const [name, file] of Object.entries(BUILD_FILES)) writeFileSync(join(dir, file), compact(files[name as keyof typeof BUILD_FILES]));
 }
 
-/** Read the snapshot back the way a client would: every entry of the index must be found in its file. */
-function verifySnapshot(dir: string, index: Index): void {
-  const site = join(dir, "site");
-  const exported = JSON.parse(readFileSync(join(site, "api.json"), "utf8")) as Catalog;
-  const shards = new Map<string, Record<string, unknown>>();
-  for (const entry of index.entries) {
-    const key = `${entry.provider}/${entry.shard}`;
-    let shard = shards.get(key);
-    if (!shard) {
-      shard = JSON.parse(readFileSync(join(site, "data", "entries", entry.provider, `${entry.shard}.json`), "utf8")) as Record<string, unknown>;
-      shards.set(key, shard);
-    }
-    if (!shard[entry.model] || !exported[entry.provider]?.models[entry.model]) {
-      throw new Error(`entry ${entry.ref} is in the index but not in the written files`);
-    }
-  }
+/**
+ * The files the site serves as they are, at their own addresses: the licences and the working-day benchmark, which is
+ * written also with no run (every list empty), with each run and each scenario in a file of its own. None names the
+ * publication: two builds of the same data give the same files. scripts/lib/build-pages.ts places them in dist/.
+ */
+function writeAssets(dir: string, workday: WorkdayPublication, rootDir: string): void {
+  const write = (path: string, content: string): void => {
+    const file = join(assetRoot(dir), path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, content);
+  };
+  write("data/LICENSE-models.dev.txt", readFileSync(join(rootDir, "LICENSES", "models.dev-MIT.txt"), "utf8"));
+  write("data/LICENSE-pi.txt", readFileSync(join(rootDir, "LICENSES", "pi-MIT.txt"), "utf8"));
+  write(WORKDAY_FILES.benchmark, compact(workday.benchmark));
+  for (const run of workday.runs) write(WORKDAY_FILES.run(run.id), compact(run));
+  for (const scenario of workday.scenarios) write(WORKDAY_FILES.scenario(scenario.version), compact(scenario));
 }
 
 export function stageAndPublishSnapshot(params: {
@@ -194,8 +144,9 @@ export function stageAndPublishSnapshot(params: {
       );
       for (const summary of index.entries) summary.cache_management = cacheManagement.get(summary.ref)!;
     }
-    writeSnapshot(next, catalog, index, meta, listings, workday, rootDir);
-    verifySnapshot(next, index);
+    writeBuildFiles(next, { catalog, index, meta, listings });
+    writeAssets(next, workday, rootDir);
+    verifyPublication(next, v3 === true);
     const examples = join(dataDir, "examples/examples.json");
     if (v3 && existsSync(examples)) copyFileSync(examples, join(next, "v3/examples.json"));
   } catch (error) {

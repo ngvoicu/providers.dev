@@ -1,10 +1,10 @@
 // The fence around pi's part (docs/design/pi-source.md, section k, 5): the tables of faults, generated from the functions
 // the fence calls, and what the dataset is after each; the dataset complete without pi; own properties; being seen.
+import { BUILD_FILES } from "../scripts/lib/publication.ts";
 import { noticeText } from "../src/core/notice.ts";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type * as fs from "node:fs";
 import { join } from "node:path";
-import { constants, gunzipSync, inflateRawSync } from "node:zlib";
 import { stringify } from "yaml";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { EntrySummarySchema, MetaSchema, PiBlockSchema, ProviderSchema } from "../src/core/contract.ts";
@@ -294,19 +294,17 @@ function variant(pi: PiCatalog | null, record: unknown): string {
 
 const build = (dir: string): PublishReport => publish({ dataDir: dir, rootDir: ROOT, now: NOW });
 
-/** Every file under published/, by path. The bundle's meta is site/data/meta.json again, and counted once, as that. */
+/** Every file under published/, by path. */
 function filesOf(dir: string): Map<string, Buffer> {
   const root = join(dir, "published");
   const out = new Map<string, Buffer>();
   for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
     if (entry.isFile()) out.set(join(entry.parentPath, entry.name).slice(root.length + 1), readFileSync(join(entry.parentPath, entry.name)));
   }
-  expect(out.get("bundle/meta.txt")!.equals(out.get("site/data/meta.json")!)).toBe(true);
-  out.delete("bundle/meta.txt");
   return out;
 }
 
-const metaOf = (files: Map<string, Buffer>): Meta => JSON.parse(files.get("site/data/meta.json")!.toString("utf8")) as Meta;
+const metaOf = (files: Map<string, Buffer>): Meta => JSON.parse(files.get(BUILD_FILES.meta)!.toString("utf8")) as Meta;
 
 /** The paths whose bytes differ between two builds, and those only one has. */
 function differing(a: Map<string, Buffer>, b: Map<string, Buffer>): string[] {
@@ -314,7 +312,7 @@ function differing(a: Map<string, Buffer>, b: Map<string, Buffer>): string[] {
 }
 
 const blocksOf = (files: Map<string, Buffer>): Map<string, unknown> => {
-  const catalog = JSON.parse(files.get("site/api.json")!.toString("utf8")) as Catalog;
+  const catalog = JSON.parse(files.get(BUILD_FILES.catalog)!.toString("utf8")) as Catalog;
   const out = new Map<string, unknown>();
   for (const [id, provider] of Object.entries(catalog)) for (const [model, entry] of Object.entries(provider.models)) if (ext(entry).pi !== null) out.set(`${id}/${model}`, ext(entry).pi);
   return out;
@@ -418,7 +416,7 @@ describe("1. the table of faults of the build, generated from what the fence cal
       const fired = state.fault.fired;
       state.fault = null;
       const files = filesOf(dir);
-      const problems = await contractProblems(join(dir, "published"));
+      const problems = contractProblems(join(dir, "published"));
       const compared = comparePublished(join(healthyDir, "published"), join(dir, "published")).differences.length;
       // Every file is the without build's, but meta.json, which gains one warning for data/pi.
       const meta = metaOf(files);
@@ -428,8 +426,8 @@ describe("1. the table of faults of the build, generated from what the fence cal
       const sameMeta = JSON.stringify(meta) === JSON.stringify(expected);
       const why = warnings[0]?.message.match(/^Pi's data is left out of this dataset \((.*)\)\. No entry has a Pi block\.$/s)?.[1] ?? null;
       const oneLine = why !== null && !/[\r\n]/.test(why) && [...why].length <= 300;
-      const otherFiles = differing(files, without).filter((path) => path !== "site/data/meta.json");
-      results.push({ row: `${fault.name}: ${fault.label}`, fired, ok: report.ok, pi: report.pi, problems, compared, files: [...otherFiles, ...(sameMeta && warnings.length === 1 && warnings[0]!.target === "data/pi" && oneLine ? [] : ["site/data/meta.json"])], why });
+      const otherFiles = differing(files, without).filter((path) => path !== BUILD_FILES.meta);
+      results.push({ row: `${fault.name}: ${fault.label}`, fired, ok: report.ok, pi: report.pi, problems, compared, files: [...otherFiles, ...(sameMeta && warnings.length === 1 && warnings[0]!.target === "data/pi" && oneLine ? [] : [BUILD_FILES.meta])], why });
     }
     if (process.env.PI_FENCE_ROWS) writeFileSync(process.env.PI_FENCE_ROWS, JSON.stringify(results, null, 1));
     console.log(`the build's table: ${new Set(fenceRows.map((row) => row.name)).size} boundary functions (${[...new Set(fenceRows.map((row) => row.name))].join(", ")}), ${fenceRows.length} rows, ${results.filter((row) => row.fired).length} fired, ${results.filter((row) => row.pi === "turned_away").length} turned away`);
@@ -460,18 +458,16 @@ describe("1. the table of faults of the build, generated from what the fence cal
     expect(state.fault.fired).toBe(true);
     state.fault = null;
     expect(report).toMatchObject({ ok: true, pi: "published" });
-    expect(await contractProblems(join(dir, "published"))).toEqual([]);
+    expect(contractProblems(join(dir, "published"))).toEqual([]);
     expect(comparePublished(join(healthyDir, "published"), join(dir, "published")).differences).toEqual([]);
     // The files differ from the healthy build's only where that block and the version are.
     const files = filesOf(dir);
     const version = metaOf(files).dataset_version;
     const healthyVersion = metaOf(healthy).dataset_version;
     expect(version).not.toBe(healthyVersion);
-    const text = (bytes: Buffer, path: string): string => (path.endsWith(".gz") ? gunzipSync(bytes) : path.endsWith(".deflate") ? inflateRawSync(bytes, { finishFlush: constants.Z_SYNC_FLUSH }) : bytes).toString("utf8");
-    // The frames of the exports hold the CRC of each export's text: they follow the stored exports, compared as text here.
-    const changed = differing(files, healthy).filter((path) => path !== "bundle/exports.txt");
-    expect(changed).toContain("site/data/entries/provider-00/0.json");
-    for (const path of changed) expect(back(text(files.get(path)!, path).replaceAll(version, healthyVersion)), path).toBe(text(healthy.get(path)!, path));
+    const changed = differing(files, healthy);
+    expect(changed).toContain(BUILD_FILES.catalog);
+    for (const path of changed) expect(back(files.get(path)!.toString("utf8").replaceAll(version, healthyVersion)), path).toBe(healthy.get(path)!.toString("utf8"));
   });
 
   /** The rows of piStatements: a throw, and a result its schema refuses. Each turns the part away, whole. */
@@ -493,10 +489,10 @@ describe("1. the table of faults of the build, generated from what the fence cal
     state.statementsFault = null;
     expect(fired).toBe(true);
     expect(report).toMatchObject({ ok: true, pi: "turned_away" });
-    expect(await contractProblems(join(dir, "published"))).toEqual([]);
+    expect(contractProblems(join(dir, "published"))).toEqual([]);
     expect(comparePublished(join(withoutDir, "published"), join(dir, "published")).differences).toEqual([]);
     const files = filesOf(dir);
-    expect(differing(files, without)).toEqual(["site/data/meta.json"]);
+    expect(differing(files, without)).toEqual([BUILD_FILES.meta]);
     const meta = metaOf(files);
     const warning = meta.issues.at(-1)!;
     expect(warning).toMatchObject({ level: "warning", code: "pi-snapshot-unreadable", target: "data/pi" });
@@ -522,8 +518,8 @@ describe("1. the table of faults of the build, generated from what the fence cal
     expect(state.fault.fired).toBe(true);
     state.fault = null;
     expect(report).toMatchObject({ ok: true, pi: "published" });
-    expect(await contractProblems(join(dir, "published"))).toEqual([]);
-    const catalog = JSON.parse(filesOf(dir).get("site/api.json")!.toString("utf8")) as Catalog;
+    expect(contractProblems(join(dir, "published"))).toEqual([]);
+    const catalog = JSON.parse(filesOf(dir).get(BUILD_FILES.catalog)!.toString("utf8")) as Catalog;
     expect(ext(catalog["provider-00"]!.models["model-7"]!).safe.input_window).toMatchObject({ value: 999999, source: "pi.dev", agreement: "single" });
     expect(ext(catalog["provider-00"]!.models["model-7"]!).limits.input_window).toMatchObject({ tokens: 999999, source: "pi.dev" });
     // Taken off on both sides, the two builds are the same: no value another source states differs.
@@ -560,8 +556,8 @@ describe("1. the table of faults of the build, generated from what the fence cal
     };
     const kept: string[] = [];
     const seen = new Set<string>();
-    const a = read<Catalog>(without, "site/api.json");
-    const b = read<Catalog>(healthy, "site/api.json");
+    const a = read<Catalog>(without, BUILD_FILES.catalog);
+    const b = read<Catalog>(healthy, BUILD_FILES.catalog);
     for (const [id, provider] of Object.entries(b)) {
       for (const [model, entry] of Object.entries(provider.models)) {
         const found: string[] = [];
@@ -572,8 +568,8 @@ describe("1. the table of faults of the build, generated from what the fence cal
         }
       }
     }
-    const summaries = new Map(read<Index>(without, "site/data/index.json").entries.map((entry) => [entry.ref, entry]));
-    for (const entry of read<Index>(healthy, "site/data/index.json").entries) {
+    const summaries = new Map(read<Index>(without, BUILD_FILES.index).entries.map((entry) => [entry.ref, entry]));
+    for (const entry of read<Index>(healthy, BUILD_FILES.index).entries) {
       const found: string[] = [];
       paths(summaries.get(entry.ref), entry, "summary", found);
       for (const path of found) if (!allowed(path, entry.safe as never)) kept.push(`${entry.ref} ${path}`);
@@ -596,11 +592,11 @@ describe("1. the table of faults of the build, generated from what the fence cal
       expect(state.reportWrites).toBe(1);
       state.reportWriteFails = false;
       expect(report).toMatchObject({ ok: true, pi: "published" });
-      expect(await contractProblems(join(dir, "published"))).toEqual([]);
+      expect(contractProblems(join(dir, "published"))).toEqual([]);
       expect(comparePublished(join(healthyDir, "published"), join(dir, "published")).differences).toEqual([]);
       const files = filesOf(dir);
       expect(files.has("pi-report.json")).toBe(false);
-      expect(differing(files, healthy)).toEqual(["pi-report.json", "site/data/meta.json"]);
+      expect(differing(files, healthy)).toEqual([BUILD_FILES.meta, "pi-report.json"]);
       const meta = metaOf(files);
       const expected = metaOf(healthy);
       const warning = meta.issues.at(-1)!;
@@ -654,10 +650,10 @@ describe("1. the table of faults of the build, generated from what the fence cal
       const dir = variant(piCatalog(), record);
       const report = build(dir);
       expect(report).toMatchObject({ ok: true, pi: "turned_away" });
-      expect(await contractProblems(join(dir, "published"))).toEqual([]);
+      expect(contractProblems(join(dir, "published"))).toEqual([]);
       expect(comparePublished(join(recordHealthyDir, "published"), join(dir, "published")).differences).toEqual([]);
       const files = filesOf(dir);
-      expect(differing(files, recordHealthy)).toEqual(["site/data/meta.json"]);
+      expect(differing(files, recordHealthy)).toEqual([BUILD_FILES.meta]);
       const meta = metaOf(files);
       const expected = metaOf(recordHealthy);
       const warning = meta.issues.at(-1)!;
@@ -819,7 +815,7 @@ describe("6. a part that fits and has no block is published whole, with the fenc
 
     expect(report).toMatchObject({ ok: true, pi: "published_without_blocks" });
     // The contract fits, and the reference is untouched.
-    expect(await contractProblems(join(dir, "published"))).toEqual([]);
+    expect(contractProblems(join(dir, "published"))).toEqual([]);
     expect(comparePublished(join(healthyDir, "published"), join(dir, "published")).differences).toEqual([]);
 
     const files = filesOf(dir);
@@ -849,7 +845,7 @@ describe("6. a part that fits and has no block is published whole, with the fenc
     // No entry has a block or a paired Pi list, so the dataset's version is the without build's.
     expect(meta.dataset_version).toBe(metaOf(without).dataset_version);
     expect(noticeText(meta)).toBe(noticeText(healthyMeta).replaceAll(healthyMeta.dataset_version, meta.dataset_version));
-    expect(differing(files, without)).toEqual(["pi-report.json", "site/data/meta.json"]);
+    expect(differing(files, without)).toEqual([BUILD_FILES.meta, "pi-report.json"]);
     // meta.json is the without build's but for meta.pi and the issues.
     const withoutMeta = metaOf(without);
     expect({ ...meta, pi: null, issues: null }).toEqual({ ...withoutMeta, pi: null, issues: null });

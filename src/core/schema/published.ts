@@ -236,7 +236,6 @@ export interface Exclusion {
 }
 
 export interface Meta {
-  api_version: "v1";
   upstream_schema: string;
   dataset_version: string;
   generated_at: string;

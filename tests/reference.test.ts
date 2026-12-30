@@ -5,12 +5,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
+import { BUILD_FILES, readBuildMeta, readCatalog } from "../scripts/lib/publication.ts";
 import { resolve, type ResolveInput } from "../src/core/resolve.ts";
 import { entryHtml } from "../src/core/render/entry.ts";
 import { buildIndex, summarize } from "../src/core/entries.ts";
 import { CACHE_AGES_S } from "../src/core/cache.ts";
 import { ChangedLedger } from "../src/core/changed.ts";
-import type { JsonObject } from "../src/core/merge.ts";
 import { NoReference, ext, type AccessRules, type Catalog, type Evidence, type UpstreamCatalog } from "../src/core/schema.ts";
 import { ROOT } from "./helpers.ts";
 
@@ -134,13 +134,13 @@ describe("data/authored/no-reference.yaml", () => {
 });
 
 type PublishedRecord = ReturnType<typeof ext>;
-const API = join(ROOT, "data/published/site/api.json");
-describe.skipIf(!existsSync(API))("what every published subscription entry is counted at", () => {
-  const catalog = JSON.parse(readFileSync(API, "utf8")) as Record<string, { models: Record<string, JsonObject & { providers_dev: PublishedRecord }> }>;
-  const records = Object.entries(catalog).flatMap(([provider, item]) => Object.entries(item.models).map(([model, one]) => [`${provider}/${model}`, one.providers_dev] as const));
+const published = join(ROOT, "data/published");
+describe.skipIf(!existsSync(join(published, BUILD_FILES.catalog)))("what every published subscription entry is counted at", () => {
+  const catalog = readCatalog(published);
+  const records = Object.entries(catalog).flatMap(([provider, item]) => Object.entries(item.models).map(([model, one]) => [`${provider}/${model}`, ext(one)] as const));
   const byRef = new Map<string, PublishedRecord>(records);
   const subscription = records.filter(([, record]) => record.access === "subscription");
-  const generatedAt = (JSON.parse(readFileSync(join(ROOT, "data/published/site/data/meta.json"), "utf8")) as { generated_at: string }).generated_at;
+  const generatedAt = readBuildMeta(published).generated_at;
   const summaryOf = (ref: string) => {
     const at = ref.indexOf("/");
     return summarize(ref.slice(0, at), catalog[ref.slice(0, at)]!.models[ref.slice(at + 1)]!, 0, generatedAt);

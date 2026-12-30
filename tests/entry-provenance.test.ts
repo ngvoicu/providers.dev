@@ -63,9 +63,13 @@ describe("an entry page's origins, labels and Used by, on a publication", () => 
   let fixture: PagesFixture;
   let entry: { provider: ProviderSummary; summary: Summary; entry: JsonObject };
   let reading: Reading;
+  const entryOf = (ref: string): typeof entry => {
+    const summary = fixture.data.summaries.get(ref)!;
+    return { provider: fixture.data.providers.get(summary.provider)!, summary, entry: fixture.data.entry(summary) };
+  };
   beforeAll(async () => {
     fixture = await initPagesFixture();
-    entry = (await (await fixture.api("/api/v1/entries/provider-02/lab/model-4")).json() as { data: typeof entry }).data;
+    entry = entryOf("provider-02/lab/model-4");
     const readings = (await (await fixture.api("/api/v3/readings/provider-02")).json() as { data: ProviderReadingsJSON }).data;
     reading = readings.readings.find((item) => item.model === "lab/model-4")!;
   });
@@ -163,9 +167,10 @@ describe("an entry page's origins, labels and Used by, on a publication", () => 
   // An added entry can inherit from an entry the publication does not list, whose address answers 404 (two Devin
   // entries did): Inherited from links that entry's page where it is built, else its model's page, else prints the id.
   it("links Inherited from to a built page only: the inherited entry's, else its model's, else none, on the page and its twin", async () => {
-    const path = "/entries/added-login/lab/model-2";
+    const ref = "added-login/lab/model-2";
     const from = "provider-00/lab/model-2";
-    const { summary } = (await (await fixture.api(`/api/v1${path}`)).json() as { data: typeof entry }).data;
+    const added = entryOf(ref);
+    const { summary } = added;
     expect(summary.canonical_id).not.toBeNull();
     const model = modelHref(summary.canonical_id!);
     const { data } = fixture;
@@ -177,7 +182,7 @@ describe("an entry page's origins, labels and Used by, on a publication", () => 
       return { ...data, summaries: kept(data.summaries), models: kept(data.models), meta: { ...data.meta, issues: [...data.meta.issues, ...issues] } };
     };
     const row = async (given?: PageData): Promise<{ html: string; markdown: string }> => {
-      const page = await renderPage(path, fixture.pageDeps(given));
+      const page = await renderPage(entryHref(ref), fixture.pageDeps(given));
       expect(page.status).toBe(200);
       const html = sectionOf(page.html, "provenance").split('<th scope="row">Inherited from</th>')[1]!.split("</tr>")[0]!;
       return { html, markdown: page.markdown.split("\n").find((line) => line.startsWith("| Inherited from |"))! };
@@ -200,7 +205,6 @@ describe("an entry page's origins, labels and Used by, on a publication", () => 
       expect(markdown).not.toContain("](");
     }
     // Rendered with no address given, the id is text too: never a link to an entry that may not be built.
-    const added = (await (await fixture.api(`/api/v1${path}`)).json() as { data: typeof entry }).data;
     const alone = entryHtml({ summary: added.summary, provider: added.provider, model: added.entry, today, cache_ages_s: CACHE_AGES_S });
     expect(sectionOf(alone, "provenance").split('<th scope="row">Inherited from</th>')[1]!.split("</tr>")[0]).not.toContain("<a ");
   });
