@@ -10,22 +10,20 @@ import { dirname, join, relative, resolve } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { bundleData } from "../scripts/lib/bundle-files.ts";
-import type { BundleData } from "../src/core/bundle.ts";
+import { openBundle, packBundle, type WorkerBundle } from "../scripts/lib/bundle-files.ts";
+import { readIndex } from "../scripts/lib/publication.ts";
 import { SHARD_BYTES, SHARD_SIZE, shardsOf, type Index } from "../src/core/entries.ts";
 import type { AssetBinding } from "../src/core/http.ts";
 import { runPrepared } from "../src/core/prepared-query.ts";
 import { MAX_LIMIT, parseQuery } from "../src/core/query.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import { FILES_FIRST } from "../src/core/served-pages.ts";
-import { readingDirectory } from "../src/core/v3/api.ts";
-type ReadingDirectory = ReturnType<typeof readingDirectory>;
 import { V3_PATHS, v3Generation } from "../src/core/v3/routes.ts";
 import { siteWorker } from "../worker/app.ts";
 import { PI_CACHE_KEEPER } from "../src/core/pi-cache-keeper-site.ts";
 import { PROVIMUX } from "../src/core/provimux-site.ts";
 import { TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
-import { buildSite, depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, type Deps } from "./helpers.ts";
+import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 /** The most ASSETS reads one request may make: Cloudflare's cap is 50, and 5 are left for what comes next. */
 const READS = 45;
@@ -68,19 +66,11 @@ function counting(root: string): { assets: AssetBinding; work: Omit<Work, "statu
   return { assets, work };
 }
 
-/** Load the v3 directory (meta + index) from a published directory. */
-function directoryOf(publishedDir: string): ReadingDirectory {
-  return readingDirectory(
-    readFileSync(join(publishedDir, "v3", "meta.json"), "utf8"),
-    readFileSync(join(publishedDir, "v3", "index.json"), "utf8"),
-  );
-}
-
-/** One request through the Worker, over a bundle, v3 directory and built folder: its status and its work. */
-async function ask(root: string, bundle: BundleData, directory: ReadingDirectory, path: string, headers: Record<string, string> = {}): Promise<Work> {
+/** One request through the Worker, over a bundle and a built folder: its status and its work. */
+async function ask(root: string, { data, directory }: WorkerBundle, path: string, headers: Record<string, string> = {}): Promise<Work> {
   const { assets, work } = counting(root);
   const started = performance.now();
-  const response = await siteWorker(() => bundle, directory).fetch(new Request(`https://providers.dev${path}`, { headers }), { ASSETS: assets });
+  const response = await siteWorker(() => data, directory).fetch(new Request(`https://providers.dev${path}`, { headers }), { ASSETS: assets });
   await response.arrayBuffer();
   return { status: response.status, ...work, ms: performance.now() - started };
 }
@@ -133,11 +123,11 @@ function routes(index: Index, root: string): string[] {
 }
 
 /** Every route's work, and what breaks the rules. */
-async function workOf(root: string, bundle: BundleData, directory: ReadingDirectory, index: Index): Promise<{ work: Map<string, Work>; broken: string[] }> {
+async function workOf(root: string, bundle: WorkerBundle, index: Index): Promise<{ work: Map<string, Work>; broken: string[] }> {
   const work = new Map<string, Work>();
   const broken: string[] = [];
   for (const path of routes(index, root)) {
-    const done = await ask(root, bundle, directory, path, { "Accept-Encoding": "gzip" });
+    const done = await ask(root, bundle, path, { "Accept-Encoding": "gzip" });
     work.set(path, done);
     if (done.reads.length > READS) broken.push(`${path}: ${done.reads.length} reads`);
     if (parsedBytes(done) > PARSED) broken.push(`${path}: parses ${parsedBytes(done)} bytes (${Object.keys(done.parsed).join(", ")})`);
@@ -148,8 +138,8 @@ async function workOf(root: string, bundle: BundleData, directory: ReadingDirect
 
 let dataDir: string;
 let root: string;
-let deps: Deps;
-let directory: ReadingDirectory;
+let index: Index;
+let bundle: WorkerBundle;
 beforeAll(async () => {
   dataDir = tempDataDir();
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
@@ -162,13 +152,13 @@ beforeAll(async () => {
   mkdirSync(join(root, "reference-content", "docs"), { recursive: true });
   for (const document of DOCUMENTS) writeFileSync(join(root, "reference-content", "docs", `${document}.json`), JSON.stringify({ title: document, description: document, lead: document, toc: [], body_html: "<p>…</p>" }));
   await buildSite(join(dataDir, "published"), root, { shell: "<html><head><title>%%PAGE_TITLE%%</title></head><body>%%PAGE_HTML%%</body></html>" });
-  deps = depsFrom(join(dataDir, "published"));
-  directory = directoryOf(join(dataDir, "published"));
+  index = readIndex(join(dataDir, "published"));
+  bundle = openBundle(packBundle(join(dataDir, "published")));
 }, 120_000);
 
 describe("the work of every route", () => {
   it("covers every path of API v3", () => {
-    const asked = routes(deps.index, root).map((path) => path.split("?")[0]!);
+    const asked = routes(index, root).map((path) => path.split("?")[0]!);
     for (const path of Object.values(V3_PATHS)) {
       const pattern = new RegExp(`^${path.replace(/\{model\}/g, ".+").replace(/\{[a-z]+\}/g, "[^/]+")}$`);
       expect(asked.some((item) => pattern.test(item)), path).toBe(true);
@@ -176,7 +166,7 @@ describe("the work of every route", () => {
   });
 
   it("no route reads more than 45 files, parses more than 512 KB, or reads a legacy summary file", async () => {
-    const { work, broken } = await workOf(root, deps, directory, deps.index);
+    const { work, broken } = await workOf(root, bundle, index);
     expect(broken).toEqual([]);
     const hasExamples = existsSync(join(root, "data", "v3", "examples.json"));
     for (const [path, done] of work) {
@@ -191,28 +181,28 @@ describe("the work of every route", () => {
   });
 
   it("answers v3 meta, entries, NOTICE.txt, retired v1, eliminated v2, and private /data/v3/ with zero asset reads", async () => {
-    const provider = deps.index.providers[0]!.id;
-    const generation = v3Generation(deps.meta);
+    const provider = index.providers[0]!.id;
+    const generation = v3Generation(index);
     for (const path of [
       "/api/v3/meta", "/data/NOTICE.txt", "/api/v3/entries?limit=200", "/_catalog/entries?limit=50",
       `/api/v3/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: "0" })}`,
       `/api/v3/entries?provider=${provider}&limit=200&offset=0`,
     ]) {
-      const done = await ask(root, deps, directory, path);
+      const done = await ask(root, bundle, path);
       expect([path, done.status, done.reads]).toEqual([path, 200, []]);
     }
     for (const path of RETIRED) {
-      const done = await ask(root, deps, directory, path);
+      const done = await ask(root, bundle, path);
       expect([path, done.status, done.reads]).toEqual([path, 410, []]);
     }
     for (const path of ["/data/v3/meta.json", `/data/v3/${generation}/openapi.json`, "/api/v2/meta", "/data/v2/meta.json"]) {
-      const done = await ask(root, deps, directory, path);
+      const done = await ask(root, bundle, path);
       expect([path, done.status, done.reads]).toEqual([path, 404, []]);
     }
   });
 
   it("serves entry queries with zero Array/TypedArray sorts and at most one pass over prepared rows", async () => {
-    const catalog = directory.catalog(deps)!;
+    const catalog = bundle.directory.catalog()!;
     const arrSort = vi.spyOn(Array.prototype, "sort");
     const i32Sort = vi.spyOn(Int32Array.prototype, "sort");
     try {
@@ -225,7 +215,7 @@ describe("the work of every route", () => {
         "/api/v3/entries?limit=50&provider=provider-01&q=model",
         "/_catalog/entries?sort=verified&order=desc&limit=50",
       ]) {
-        const done = await ask(root, deps, directory, path);
+        const done = await ask(root, bundle, path);
         expect(done.status, path).toBe(200);
       }
       expect(arrSort).not.toHaveBeenCalled();
@@ -261,17 +251,17 @@ describe("the work of every route", () => {
   });
 
   it("passes v3 readings, planning, openapi, and public benchmark/licence assets through unparsed", async () => {
-    const provider = deps.index.providers[0]!.id;
+    const provider = index.providers[0]!.id;
     for (const path of [`/api/v3/readings/${provider}`, "/api/v3/planning", "/api/v3/openapi.json", "/data/LICENSE-pi.txt", "/data/benchmarks/working-day.json"]) {
-      const done = await ask(root, deps, directory, path, { "Accept-Encoding": "gzip" });
+      const done = await ask(root, bundle, path, { "Accept-Encoding": "gzip" });
       expect([path, done.status, done.reads.length, done.parsed]).toEqual([path, 200, 1, {}]);
     }
   });
 
   it("never answers a markdown twin itself: a twin address that reaches it (no file there) reads /404 alone and parses nothing", async () => {
-    const provider = deps.index.providers[0]!.id;
-    const model = deps.index.entries.find((e) => e.canonical_id)?.canonical_id;
-    const entry = deps.index.entries[0]!;
+    const provider = index.providers[0]!.id;
+    const model = index.entries.find((e) => e.canonical_id)?.canonical_id;
+    const entry = index.entries[0]!;
     for (const path of [
       "/providers/index.html.md",
       `/providers/${encodeURIComponent(provider)}/index.html.md`,
@@ -279,7 +269,7 @@ describe("the work of every route", () => {
       ...(model ? [`/models/${model.split("/").map(encodeURIComponent).join("/")}/index.html.md`] : []),
       `/entries/${entry.ref.split("/").map(encodeURIComponent).join("/")}.md`,
     ]) {
-      const done = await ask(root, deps, directory, path);
+      const done = await ask(root, bundle, path);
       expect([path, done.status, done.reads, done.parsed]).toEqual([path, 404, ["/404"], {}]);
     }
   });
@@ -316,7 +306,7 @@ describe("the shards of /data/entries/", () => {
         const count = Object.keys(shard).length;
         expect(count).toBeLessThanOrEqual(SHARD_SIZE);
         expect(text.length <= SHARD_BYTES || count === 1, `${provider}/${name}`).toBe(true);
-        for (const model of Object.keys(shard)) expect(deps.index.entries.find((entry) => entry.ref === `${provider}/${model}`)!.shard).toBe(Number(name.slice(0, -".json".length)));
+        for (const model of Object.keys(shard)) expect(index.entries.find((entry) => entry.ref === `${provider}/${model}`)!.shard).toBe(Number(name.slice(0, -".json".length)));
       }
     }
   });
@@ -447,12 +437,10 @@ describe("the Worker runtime import fence", () => {
 // The build `npm run build` made (Publish and Check build before they check): the real data, files and bundle.
 const built = join(ROOT, "dist");
 const published = join(ROOT, "data", "published");
-describe.skipIf(!existsSync(join(built, "data", "v3")) || !existsSync(join(published, "bundle")))("the work of every route on the build in dist/", () => {
+describe.skipIf(!existsSync(join(built, "data", "v3")) || !existsSync(join(published, "v3", "index.json")))("the work of every route on the build in dist/", () => {
   it("holds: no route reads more than 45 files, parses more than 512 KB, or reads a legacy summary file; retired v1, eliminated v2, and private v3 do zero reads", async () => {
-    const index = JSON.parse(readFileSync(join(published, "site", "data", "index.json"), "utf8")) as Index;
-    const bundle = bundleData(published);
-    const liveDirectory = directoryOf(published);
-    const { work, broken } = await workOf(built, bundle, liveDirectory, index);
+    const bundle = openBundle(packBundle(published));
+    const { work, broken } = await workOf(built, bundle, readIndex(published));
     expect(broken).toEqual([]);
     for (const [path, done] of work) {
       if (RETIRED.includes(path)) expect([path, done.status, done.reads]).toEqual([path, 410, []]);
@@ -460,7 +448,7 @@ describe.skipIf(!existsSync(join(built, "data", "v3")) || !existsSync(join(publi
       else if (!MISSING.includes(path)) expect(done.status, path).toBeLessThan(400);
     }
     for (const provider of PROVIMUX_LISTINGS) {
-      const done = await ask(built, bundle, liveDirectory, `/api/v3/readings/${provider}`, { "Accept-Encoding": "gzip" });
+      const done = await ask(built, bundle, `/api/v3/readings/${provider}`, { "Accept-Encoding": "gzip" });
       expect([provider, done.status, done.reads.length, done.parsed]).toEqual([provider, 200, 1, {}]);
     }
     for (const offset of ["0", "200"]) expect(work.get(`/api/v3/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset })}`)!.reads).toEqual([]);

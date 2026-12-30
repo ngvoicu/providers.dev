@@ -3,18 +3,14 @@ import { existsSync, readFileSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { publicationDeps } from "../scripts/lib/page-data.ts";
-import { bundleData } from "../scripts/lib/bundle-files.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { SITE } from "../src/core/crawl.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { renderPage } from "../src/core/pages.ts";
 import { ext, type Catalog } from "../src/core/schema.ts";
-import { readingDirectory } from "../src/core/v3/api.ts";
 import { One, ProviderReadings } from "../src/core/v3/contract.ts";
 import { entryBuilder, evidenceOf } from "../src/core/v3/entries.ts";
-import { v3Generation } from "../src/core/v3/routes.ts";
-import { siteWorker } from "../worker/app.ts";
-import { ROOT, tempDataDir } from "./helpers.ts";
+import { publishedWorker, ROOT, tempDataDir } from "./helpers.ts";
 
 const expiredPage = join(ROOT, "dist/entries/opencode/gemini-4-argon.html");
 it("keeps expired promotional language out of the built detail page", () => {
@@ -44,34 +40,13 @@ it("expires authored promo notes and folds past-start guards on a scheduled rebu
     expect(report.ok, report.errors.join("\n")).toBe(true);
     return join(temporary, "published");
   };
-  const localSnapshot = (snapshot: string) => {
-    const bundle = bundleData(snapshot);
-    const read = (file: string) => readFileSync(join(snapshot, "v3", file), "utf8");
-    const worker = siteWorker(() => bundle, readingDirectory(read("meta.json"), read("index.json")));
-    const generation = `/data/v3/${v3Generation(bundle.meta)}/`;
-    const ask = async (path: string): Promise<unknown> => {
-      const response = await worker.fetch(new Request(new URL(path, SITE)), {
-        ASSETS: { async fetch(input) {
-          const { pathname } = new URL(input instanceof Request ? input.url : input);
-          const file = pathname.startsWith(generation)
-            ? join(snapshot, "v3", pathname.slice(generation.length))
-            : join(snapshot, "site", pathname);
-          return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
-        } },
-      });
-      expect(response.status, path).toBe(200);
-      return response.json();
-    };
-    return { ask };
-  };
-
   const active = "2026-12-04T16:00:00Z";
   const reduced = "2026-12-09T08:00:00Z";
   const future = "2027-05-18T00:00:00Z";
   const refs = ["devin/swe-2", "devin/swe-2-1", "github-copilot/mai-code-2", "openai/gpt-6.2-astra"];
   const render = async (at: string, models: readonly string[]) => {
     const snapshot = rebuild(at);
-    const { ask } = localSnapshot(snapshot);
+    const worker = publishedWorker(snapshot);
     const catalog = JSON.parse(readFileSync(join(snapshot, "site", "api.json"), "utf8")) as Catalog;
     const { data, promotionNotes, withheld, proofDataset } = publicationDeps(snapshot, join(ROOT, "dist"));
     const shell = () => Promise.resolve(new Response(`<html><head>${MARK.head}</head><body>${MARK.html}</body></html>`));
@@ -79,7 +54,9 @@ it("expires authored promo notes and folds past-start guards on a scheduled rebu
       const slash = ref.indexOf("/");
       const provider = ref.slice(0, slash);
       const modelId = ref.slice(slash + 1);
-      const answer = readingsResponse.parse(await ask(`/api/v3/readings/${provider}`));
+      const response = await worker.ask(`/api/v3/readings/${provider}`);
+      expect(response.status, provider).toBe(200);
+      const answer = readingsResponse.parse(await response.json());
       const reading = answer.data.readings.find((item) => item.model === modelId);
       expect(reading, ref).toBeDefined();
       const page = await renderPage(`/entries/${ref}`, { data, promotionNotes, withheld, proofDataset, shell, now: () => new Date(at), site: SITE });

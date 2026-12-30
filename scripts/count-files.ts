@@ -1,21 +1,32 @@
 // node scripts/count-files.ts: the last step of `npm run build`, so it runs in Publish, in Check and on a laptop alike.
 // It states the number of files a deploy would upload and the size of the Worker's bundle (uncompressed, one-stream
 // gzip, code, and metafile inputs), in the log and, on GitHub, in the run's summary; it warns and stops on the gates
-// in scripts/lib/count-files.ts. `--dist <folder>` counts another folder; `--no-bundle` leaves the bundle out.
+// in scripts/lib/count-files.ts, and where the bundle is not of the publication the pages were built from.
+// `--dist <folder>` counts another folder; `--no-bundle` leaves the bundle out.
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { stalePlacement } from "./lib/bundle-files.ts";
 import { bundleCheck, bundleFailureMessage, bundleWarningCommand, countFiles, countLine, countSummary, measureBundleDir, stopMessage, verdictOf, warningCommand, type BundleSize } from "./lib/count-files.ts";
-import { ROOT } from "./lib/files.ts";
+import { DATA, ROOT } from "./lib/files.ts";
 import { uncoveredFiles, uncoveredMessage } from "./lib/worker-first.ts";
 
 const at = process.argv.indexOf("--dist");
 const dist = at > 0 ? process.argv[at + 1]! : join(ROOT, "dist");
+const withBundle = !process.argv.includes("--no-bundle");
+
+/** A gate that stops the build: plain in the log, as an error annotation on GitHub and in the run's summary. */
+function stop(title: string, message: string): void {
+  console.error(message);
+  if (process.env.GITHUB_ACTIONS === "true") console.log(`::error title=${title}::${message}`);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n> ${message}\n`);
+  process.exitCode = 1;
+}
 
 /** The entry count of the current publication, or 0 when no published v3 meta is present. */
 function publishedEntries(): number {
-  const file = join(ROOT, "data", "published", "v3", "meta.json");
+  const file = join(DATA, "published", "v3", "meta.json");
   if (!existsSync(file)) return 0;
   try {
     const meta = JSON.parse(readFileSync(file, "utf8")) as { counts?: { entries?: number } };
@@ -35,7 +46,7 @@ type BundleOutcome =
  * modules (worker/generated/), single-stream gzip, and esbuild metafile inputs.
  */
 function bundle(): BundleOutcome {
-  if (process.argv.includes("--no-bundle")) return { ok: false, skipped: true, reason: "left out of this run" };
+  if (!withBundle) return { ok: false, skipped: true, reason: "left out of this run" };
   const work = mkdtempSync(join(tmpdir(), "providers-dev-bundle-"));
   const out = join(work, "out");
   const metafile = join(work, "meta.json");
@@ -77,33 +88,13 @@ if (measured.ok) {
     console.log(bundleWarningCommand(warning));
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n> Warning: ${warning}\n`);
   }
-  for (const stop of check.stops) {
-    console.error(stop);
-    if (process.env.GITHUB_ACTIONS === "true") console.log(`::error title=Worker bundle::${stop}`);
-    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n> ${stop}\n`);
-    process.exitCode = 1;
-  }
+  for (const message of check.stops) stop("Worker bundle", message);
 } else if (!measured.skipped) {
-  const message = bundleFailureMessage(measured.detail ? `${measured.reason}: ${measured.detail}` : measured.reason);
-  console.error(message);
-  if (process.env.GITHUB_ACTIONS === "true") console.log(`::error title=Worker bundle::${message}`);
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n> ${message}\n`);
-  process.exitCode = 1;
+  stop("Worker bundle", bundleFailureMessage(measured.detail ? `${measured.reason}: ${measured.detail}` : measured.reason));
 }
+const stale = withBundle ? stalePlacement(join(DATA, "published"), join(ROOT, "worker", "generated")) : null;
+if (stale) stop("Worker bundle", stale);
 if (verdict === "warn") console.log(warningCommand(count.total));
-if (verdict === "stop") {
-  const message = stopMessage(count.total);
-  // Plain in the log, and as an error annotation on GitHub.
-  console.error(message);
-  if (process.env.GITHUB_ACTIONS === "true") console.log(`::error title=File count::${message}`);
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n> ${message}\n`);
-  process.exitCode = 1;
-}
+if (verdict === "stop") stop("File count", stopMessage(count.total));
 const uncovered = uncoveredFiles(dist);
-if (uncovered.length > 0) {
-  const message = uncoveredMessage(uncovered);
-  console.error(message);
-  if (process.env.GITHUB_ACTIONS === "true") console.log(`::error title=Worker-first routing::${message}`);
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n> ${message}\n`);
-  process.exitCode = 1;
-}
+if (uncovered.length > 0) stop("Worker-first routing", uncoveredMessage(uncovered));

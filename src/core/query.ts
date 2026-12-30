@@ -4,8 +4,8 @@ import { CACHE_MANAGEMENT_FILTERS, managesCache, type CacheManagementFilter } fr
 import type { Summary } from "./entries.ts";
 
 /**
- * What runQuery reads of an entry, under the names of the summary. A summary is one; a row of the Worker's bundle is
- * exactly one, with where its summary is (src/core/bundle.ts). Other readers of a row: the provider's entries (name,
+ * What runQuery reads of an entry, under the names of the summary. A summary is one; a row of the Worker's index is
+ * exactly one, with its v3 summary (src/core/v3/worker-index.ts). Other readers of a row: the provider's entries (name,
  * model), an entry by its ref (ref, provider, model, shard) and the facets (type, origin).
  */
 export type QueryRow = Pick<Summary,
@@ -298,6 +298,10 @@ function sortValue(entry: QueryRow, key: SortKey): string | number | null {
 
 const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
+/** The default order of entries: by provider id, then by model id. */
+export const byProviderAndModel = (a: Pick<QueryRow, "provider" | "model">, b: Pick<QueryRow, "provider" | "model">): number =>
+  compareText(a.provider, b.provider) || compareText(a.model, b.model);
+
 export interface QueryResult<Row extends QueryRow = Summary> {
   total: number;
   limit: number;
@@ -321,7 +325,7 @@ export function runQuery<Row extends QueryRow>(entries: readonly Row[], query: Q
       const result = typeof left === "number" && typeof right === "number" ? left - right : compareText(String(left), String(right));
       if (result !== 0) return result * direction;
     }
-    return compareText(a.provider, b.provider) || compareText(a.model, b.model);
+    return byProviderAndModel(a, b);
   });
   const data = found.slice(query.offset, query.offset + query.limit);
   const next = query.offset + data.length;

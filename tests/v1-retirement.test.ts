@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { bundleData } from "../scripts/lib/bundle-files.ts";
+import { openBundle, packBundle } from "../scripts/lib/bundle-files.ts";
+import { readBuildMeta, readIndex } from "../scripts/lib/publication.ts";
 import type { Envelope } from "../src/core/catalog-view.ts";
 import { SITE } from "../src/core/crawl.ts";
 import type { Summary } from "../src/core/entries.ts";
@@ -10,7 +11,7 @@ import type { AssetBinding } from "../src/core/http.ts";
 import { SITE_DEFAULT } from "../src/core/query.ts";
 import { rowHtml } from "../src/core/render/row.ts";
 import { workerFirst } from "../src/core/served-pages.ts";
-import { readingDirectory, RETIRED_V1_BODY } from "../src/core/v3/api.ts";
+import { RETIRED_V1_BODY } from "../src/core/v3/api.ts";
 import type { SummaryJSON } from "../src/core/v3/contract.ts";
 import { INTERNAL_CATALOG_ENTRIES, publicDataAsset, v3Generation } from "../src/core/v3/routes.ts";
 import { siteWorker } from "../worker/app.ts";
@@ -210,7 +211,6 @@ const published = join(ROOT, "data", "published");
 const dist = join(ROOT, "dist");
 const builtReady = existsSync(join(published, "v3", "meta.json"))
   && existsSync(join(published, "v3", "index.json"))
-  && existsSync(join(published, "bundle"))
   && existsSync(join(dist, "index.html"));
 
 const unescapeAttr = (value: string): string =>
@@ -218,12 +218,8 @@ const unescapeAttr = (value: string): string =>
 
 describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_catalog/entries, and rich homepage parity on dist/", () => {
   function liveWorker() {
-    const bundle = bundleData(published);
-    const directory = readingDirectory(
-      readFileSync(join(published, "v3", "meta.json"), "utf8"),
-      readFileSync(join(published, "v3", "index.json"), "utf8"),
-    );
-    const worker = siteWorker(() => bundle, directory);
+    const { data, directory } = openBundle(packBundle(published));
+    const worker = siteWorker(() => data, directory);
     const reads: string[] = [];
     const assets: AssetBinding = {
       async fetch(input) {
@@ -236,13 +232,13 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
       },
     };
     const ask = (path: string, init?: RequestInit) => worker.fetch(new Request(`${SITE}${path}`, init), { ASSETS: assets });
-    return { bundle, directory, ask, reads };
+    return { data, directory, ask, reads };
   }
 
   it("blocks double/triple-encoded traversal, query smuggling, backslashes, and encoded internal paths with 404 and zero asset reads", async () => {
     expect(existsSync(join(dist, "reading-examples.json"))).toBe(false);
-    const { bundle, ask, reads } = liveWorker();
-    const generation = v3Generation(bundle.meta);
+    const { data, ask, reads } = liveWorker();
+    const generation = v3Generation(data.meta);
     const attacks = [
       `/data/benchmarks/%252e%252e/v3/${generation}/readings/openai.json`,
       `/data/benchmarks/%252e%252e/v3/${generation}/planning.json`,
@@ -297,7 +293,8 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
 
   it("enforces /_catalog/entries internal same-origin contract, headers, methods, 304, 503, and non-discoverability", async () => {
     expect(workerFirst(INTERNAL_CATALOG_ENTRIES)).toBe(true);
-    const { bundle, directory, ask, reads } = liveWorker();
+    const { data, directory, ask, reads } = liveWorker();
+    const meta = readBuildMeta(published);
 
     const res = await ask(`${INTERNAL_CATALOG_ENTRIES}?limit=5&sort=verified&order=desc`);
     expect(res.status).toBe(200);
@@ -309,9 +306,9 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
     expect(etag).toMatch(/^"[0-9a-f]{64}"$/);
     const body = await res.json() as Envelope<Summary>;
     expect(body.meta).toEqual({
-      dataset_version: bundle.meta.dataset_version,
-      generated_at: bundle.meta.generated_at,
-      upstream_fetched_at: bundle.meta.upstream.fetched_at,
+      dataset_version: meta.dataset_version,
+      generated_at: meta.generated_at,
+      upstream_fetched_at: meta.upstream.fetched_at,
     });
     expect(body.data).toHaveLength(5);
 
@@ -333,9 +330,9 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
     expect([bad.status, bad.headers.get("Cache-Control"), bad.headers.get("X-Robots-Tag")]).toEqual([400, "no-store", "noindex"]);
     expect(reads).toEqual([]);
 
-    // Empty summaries slab fails closed with 503 + Retry-After.
-    const emptySummaries = siteWorker(() => ({ ...bundle, summary: () => new Uint8Array(0) }), directory);
-    const broken = await emptySummaries.fetch(new Request(`${SITE}${INTERNAL_CATALOG_ENTRIES}?limit=1`), {
+    // A row that catalog.bin does not hold fails closed with 503 + Retry-After.
+    const withoutRows = siteWorker(() => ({ ...data, slice: () => null }), directory);
+    const broken = await withoutRows.fetch(new Request(`${SITE}${INTERNAL_CATALOG_ENTRIES}?limit=1`), {
       ASSETS: { async fetch() { return new Response(null, { status: 404 }); } },
     });
     expect([broken.status, broken.headers.get("Cache-Control"), broken.headers.get("X-Robots-Tag")]).toEqual([503, "no-store", "noindex"]);
@@ -351,7 +348,7 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
   });
 
   it("matches dist/index.html SSR rich rows byte-for-byte with rowHtml over /_catalog/entries", async () => {
-    const { bundle, ask } = liveWorker();
+    const { ask } = liveWorker();
     const html = readFileSync(join(dist, "index.html"), "utf8");
     const tableTag = /<table[^>]*id="entries"[^>]*>/.exec(html)![0];
     const attr = (name: string) => unescapeAttr(new RegExp(`${name}="([^"]*)"`).exec(tableTag)![1]!);
@@ -360,7 +357,7 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
       stale_after_days: Number(attr("data-stale-after-days")),
       docs: JSON.parse(attr("data-docs")) as Today["docs"],
     };
-    const providerNames = Object.fromEntries(bundle.providers.map((provider) => [provider.id, provider.name]));
+    const providerNames = Object.fromEntries(readIndex(published).providers.map((provider) => [provider.id, provider.name]));
 
     const expectedHref = `/api/v3/entries?${SITE_DEFAULT}`;
     const escapedHref = escapeHtml(expectedHref);
@@ -376,7 +373,8 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
   });
 
   it("keeps /_catalog/entries and /api/v3/entries identical across 44 filters/sorts, renders rich rows, and handles singular entry count", async () => {
-    const { bundle, ask } = liveWorker();
+    const { ask } = liveWorker();
+    const meta = readBuildMeta(published);
     const makeEl = () => {
       const attributes = new Map<string, string>();
       return {
@@ -400,17 +398,17 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
       };
     };
 
-    const docs = JSON.stringify(bundle.meta.provider_docs.map((set) => ({ name: set.name, pages: set.pages.map((p) => ({ url: p.url })) })));
-    const pi = JSON.stringify(bundle.meta.pi);
+    const docs = JSON.stringify(meta.provider_docs.map((set) => ({ name: set.name, pages: set.pages.map((p) => ({ url: p.url })) })));
+    const pi = JSON.stringify(meta.pi);
 
     const open = async (search: string) => {
       const elements = new Map<string, ReturnType<typeof makeEl>>();
       const byId = (id: string) => elements.get(id) ?? elements.set(id, makeEl()).get(id)!;
       Object.assign(byId("entries").dataset, {
-        now: bundle.meta.generated_at.slice(0, 10),
-        staleAfterDays: String(bundle.meta.stale_after_days),
-        version: bundle.meta.dataset_version,
-        publication: bundle.meta.generated_at,
+        now: meta.generated_at.slice(0, 10),
+        staleAfterDays: String(meta.stale_after_days),
+        version: meta.dataset_version,
+        publication: meta.generated_at,
         pi,
         docs,
       });

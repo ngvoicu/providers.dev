@@ -16,11 +16,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join, resolve as resolvePath, sep } from "node:path";
 import type { AssetBinding } from "../src/core/http.ts";
-import { fromBundle } from "../src/core/bundle.ts";
 import { workerFirst } from "../src/core/served-pages.ts";
-import { bundleDir, readBundle } from "../scripts/lib/bundle-files.ts";
-import { BUNDLE_FILES } from "../src/core/bundle.ts";
-import { readingDirectory } from "../src/core/v3/api.ts";
+import { openBundle, packBundle } from "../scripts/lib/bundle-files.ts";
 import { siteWorker } from "../worker/app.ts";
 import { builtFrom, ROOT } from "./helpers.ts";
 
@@ -153,23 +150,19 @@ export function fileLayer(root: string): (request: Request) => Promise<Response>
  * is of data/published/), reloaded when the publication changes, as a deploy would put the new one live.
  */
 function workerOf(root: string): () => ReturnType<typeof siteWorker> {
-  let kept: { meta: string; worker: ReturnType<typeof siteWorker> } | null = null;
+  let kept: { publication: string; worker: ReturnType<typeof siteWorker> } | null = null;
   return () => {
     const published = builtFrom.get(root) ?? join(ROOT, "data", "published");
-    const metaPath = join(bundleDir(published), BUNDLE_FILES.meta);
+    const metaPath = join(published, "v3", "meta.json");
     if (!existsSync(metaPath)) {
       kept = null;
-      return siteWorker(() => { throw new Error(`Missing bundle at ${metaPath}`); });
+      return siteWorker(() => { throw new Error(`Missing publication at ${metaPath}`); });
     }
-    const meta = readFileSync(metaPath, "utf8");
-    if (kept?.meta !== meta) {
-      const data = fromBundle(readBundle(published));
-      const v3Meta = join(published, "v3", "meta.json");
-      const v3Index = join(published, "v3", "index.json");
-      const directory = existsSync(v3Meta)
-        ? readingDirectory(readFileSync(v3Meta, "utf8"), existsSync(v3Index) ? readFileSync(v3Index, "utf8") : undefined)
-        : undefined;
-      kept = { meta, worker: siteWorker(() => data, directory) };
+    // The v3 meta names the publication: its version and when it was generated.
+    const publication = `${published}\n${readFileSync(metaPath, "utf8")}`;
+    if (kept?.publication !== publication) {
+      const { data, directory } = openBundle(packBundle(published));
+      kept = { publication, worker: siteWorker(() => data, directory) };
     }
     return kept.worker;
   };

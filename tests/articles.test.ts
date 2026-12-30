@@ -389,7 +389,7 @@ describe("a draft and the build", () => {
 // without drafts; a writer's own may hold them.
 describe("the articles of the build in dist/", () => {
   const built = join(ROOT, "dist");
-  const ready = existsSync(join(built, "articles", "index.html")) && existsSync(join(built, "site-shell", "index.html")) && existsSync(join(ROOT, "data", "published", "bundle"));
+  const ready = existsSync(join(built, "articles", "index.html")) && existsSync(join(built, "site-shell", "index.html")) && existsSync(join(ROOT, "data", "published", "v3", "index.json"));
   const articles = ready ? compiledArticles(built) : [];
   /** The drafts as the build kept them, outside dist/. */
   const drafts = ready ? articleRecords(join(ROOT, DRAFTS_KEPT)) : [];

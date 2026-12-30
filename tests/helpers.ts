@@ -7,12 +7,13 @@ import { stringify } from "yaml";
 import type { z } from "zod";
 import { NO_CACHE_MANAGEMENT } from "../src/core/cache-management.ts";
 import { handleApi } from "../src/core/api.ts";
-import type { ApiData } from "../src/core/http.ts";
+import type { ApiData, AssetBinding } from "../src/core/http.ts";
 import { modelsFor } from "../src/core/resources.ts";
-import { handleCatalogEntries, handleV3, isV3, readingDirectory } from "../src/core/v3/api.ts";
+import { handleCatalogEntries, handleV3, isV3 } from "../src/core/v3/api.ts";
 import type { WithheldJSON } from "../src/core/v3/internal-contract.ts";
 import { INTERNAL_CATALOG_ENTRIES, V3_ASSETS, v3Generation } from "../src/core/v3/routes.ts";
-import { bundleData } from "../scripts/lib/bundle-files.ts";
+import type { PublishedSnapshot } from "../src/core/v3/worker-index.ts";
+import { bundleData, openBundle, packBundle, type WorkerBundle } from "../scripts/lib/bundle-files.ts";
 import {
   CacheEvaluationRecordSchema,
   CanonicalModelDetailSchema,
@@ -48,6 +49,7 @@ import { renderPage, type PageData, type PageDeps } from "../src/core/pages.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import { workdayRunHref } from "../src/core/workday-view.ts";
 import { piProviderFile } from "../scripts/lib/pi-sync.ts";
+import { siteWorker } from "../worker/app.ts";
 
 // ---- groundtruth's counting rules, redone for the runs the tests make
 // groundtruth decides how a cache run counts (its docs/counting-rules.md, section 2.5) and writes it into observed.json;
@@ -758,10 +760,13 @@ export function fetchReturning(body: string, init: ResponseInit = { status: 200,
   }) as typeof fetch;
 }
 
-/** The API's data as the Worker has it (its bundle and the build's files), with the index in full for the tests to read. */
+/**
+ * A publication for the tests: what the retired v1 handler answers from, the Worker's own bundle, and the index in full.
+ * One published without v3 has no Worker.
+ */
 export type Deps = ApiData & {
   index: Index;
-  v3?: ReturnType<typeof readingDirectory> | undefined;
+  worker: WorkerBundle | null;
   withheld?: Record<string, WithheldJSON[]>;
   publishedDir?: string;
 };
@@ -787,25 +792,46 @@ export function publishedAsset(publishedDir: string, generation?: string): ApiDa
   };
 }
 
+/** ASSETS as a deploy has it for the API: the v3 files of a publication at their addresses, and no other file. */
+export function v3Assets(publishedDir: string): AssetBinding {
+  const meta = JSON.parse(readFileSync(join(publishedDir, "v3", "meta.json"), "utf8")) as PublishedSnapshot;
+  const generation = `${V3_ASSETS}/${v3Generation(meta)}/`;
+  return {
+    async fetch(request) {
+      const { pathname } = new URL(typeof request === "string" ? request : request.url);
+      const name = pathname === `${V3_ASSETS}/examples.json` ? "examples.json" : pathname.startsWith(generation) ? pathname.slice(generation.length) : null;
+      const file = join(publishedDir, "v3", name ?? "");
+      return name && existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
+    },
+  };
+}
+
+/** The Worker over a publication, with its v3 files as ASSETS where a request brings no others. */
+export function publishedWorker(publishedDir: string): WorkerBundle & { ask(path: string, init?: RequestInit, assets?: AssetBinding): Promise<Response> } {
+  const bundle = openBundle(packBundle(publishedDir));
+  const worker = siteWorker(() => bundle.data, bundle.directory);
+  const files = v3Assets(publishedDir);
+  return { ...bundle, ask: (path, init, assets = files) => worker.fetch(new Request(`https://providers.dev${path}`, init), { ASSETS: assets }) };
+}
+
 /** A published folder as the API reads it: the bundle it wrote, and its files. */
 export function depsFrom(publishedDir: string): Deps {
   const index = JSON.parse(readFileSync(join(publishedDir, "site", "data", "index.json"), "utf8")) as Index;
-  const v3Meta = join(publishedDir, "v3", "meta.json");
-  const v3Index = join(publishedDir, "v3", "index.json");
   const v3Withheld = join(publishedDir, "v3", "withheld.json");
-  const v3 = existsSync(v3Meta)
-    ? readingDirectory(readFileSync(v3Meta, "utf8"), existsSync(v3Index) ? readFileSync(v3Index, "utf8") : undefined)
-    : undefined;
+  const worker = existsSync(join(publishedDir, "v3", "meta.json")) ? openBundle(packBundle(publishedDir)) : null;
   const withheld = existsSync(v3Withheld) ? (JSON.parse(readFileSync(v3Withheld, "utf8")) as Record<string, WithheldJSON[]>) : undefined;
-  return { ...bundleData(publishedDir), asset: publishedAsset(publishedDir, v3Generation(index)), index, v3, withheld, publishedDir };
+  return { ...bundleData(publishedDir), asset: publishedAsset(publishedDir, v3Generation(index)), index, worker, withheld, publishedDir };
 }
 
 /** Dispatch `/api/v3/`, internal `/_catalog/entries`, or build-time `/api/v1/` against a test publication's `Deps`. */
-export function askApi(path: string, deps: Deps, site = "https://providers.dev"): Promise<Response> {
-  const request = new Request(`${site}${path}`);
+export function askApi(path: string, deps: Deps, site = "https://providers.dev", init?: RequestInit): Promise<Response> {
+  const request = new Request(`${site}${path}`, init);
   const { pathname } = new URL(request.url);
-  if (pathname === INTERNAL_CATALOG_ENTRIES) return handleCatalogEntries(request, deps, deps.v3);
-  return isV3(pathname) ? handleV3(request, deps, deps.v3) : handleApi(request, deps);
+  const catalog = pathname === INTERNAL_CATALOG_ENTRIES;
+  if (!catalog && !isV3(pathname)) return handleApi(request, deps);
+  if (!deps.worker) throw new Error(`${path} needs a publication with v3.`);
+  const { data, directory } = deps.worker;
+  return (catalog ? handleCatalogEntries : handleV3)(request, { ...data, asset: deps.asset }, directory);
 }
 
 /** A published folder as its pages read it (scripts/lib/page-data.ts), with one stand-in text for each document. */

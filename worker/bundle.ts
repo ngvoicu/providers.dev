@@ -1,11 +1,8 @@
-// The publication metadata and trimmed CatalogRow byte slab in the Worker's own bundle
-// (src/core/bundle-read.ts), written by `npm run data` into worker/generated/ and imported once
-// when the isolate starts. Entry rows and provider headers live in the unified worker/generated/index.txt.
-import { fromWorkerBundle, type BundleData } from "../src/core/bundle-read.ts";
-import meta from "./generated/meta.txt";
-import summaries from "./generated/summaries.bin";
+// The Worker's own data beside its index (src/core/v3/worker-data.ts): what names the publication, its notice and the
+// rows of the homepage's table, written by `npm run data` into worker/generated/ and imported once when the isolate
+// starts. The entries themselves are in the unified worker/generated/index.txt (worker/index.ts).
+import { workerData, type WorkerData } from "../src/core/v3/worker-data.ts";
+import catalog from "./generated/catalog.bin";
+import publication from "./generated/publication.txt";
 
-export const bundle: BundleData = fromWorkerBundle({
-  meta,
-  summaries: new Uint8Array(summaries),
-});
+export const data: WorkerData = workerData(publication, new Uint8Array(catalog));

@@ -3,7 +3,8 @@
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { loadPageData } from "../scripts/lib/page-data.ts";
+import { loadPageData, publicationDeps } from "../scripts/lib/page-data.ts";
+import { loadProofDataset } from "../scripts/lib/proof-dataset.ts";
 import { buildSite, tempDataDir } from "./helpers.ts";
 import { initPagesFixture, now, type PagesFixture } from "./pages-fixtures.ts";
 
@@ -57,7 +58,7 @@ describe("a publication that is not whole", () => {
     }
     expect(() => load(edited("site/data/index.json", (index) => { index.dataset_version = "0000000000000000"; }))).toThrow("The publication is mixed: the index is of 0000000000000000");
     expect(() => load(edited("v3/meta.json", (meta) => { meta.generated_at = "2026-11-13T12:00:00.000Z"; }))).toThrow("The publication is mixed: the v3 meta is of");
-    expect(() => load(edited("v3/meta.json", (meta) => { meta.contract_version = 2; }))).toThrow("The v3 meta is of contract 2, not 3.");
+    expect(() => load(edited("v3/meta.json", (meta) => { meta.contract_version = 2; }))).toThrow("The publication is mixed: the v3 meta is of contract 2, not 3.");
   });
 
   it("fails at the first page that needs what it lacks, and is never taken for one that has less in it", () => {
@@ -70,11 +71,20 @@ describe("a publication that is not whole", () => {
     expect(fixture.data.listing("added-login")).toBeNull();
     expect(() => load(without("v3/index.json")).browse()).toThrow("v3/index.json, which is not there.");
     expect(() => load(edited("v3/index.json", (index) => { index.meta.dataset_version = "0000000000000000"; })).browse()).toThrow("The publication is mixed: the v3 index is of");
+    expect(() => load(edited("v3/index.json", (index) => { index.meta.contract_version = 2; })).browse()).toThrow("The publication is mixed: the v3 index is of contract 2, not 3.");
     expect(() => load(without("v3/openapi.json")).openapi()).toThrow("v3/openapi.json, which is not there.");
     expect(() => load(without("v3/readings/provider-02.json")).readings("provider-02")).toThrow("readings/provider-02.json, which is not there.");
     expect(() => load(edited("v3/readings/provider-02.json", (readings) => { readings.meta.dataset_version = "0000000000000000"; })).readings("provider-02")).toThrow("The publication is mixed: the file of provider-02's v3 readings is of");
+    expect(() => load(edited("v3/readings/provider-02.json", (readings) => { readings.meta.contract_version = 2; })).readings("provider-02")).toThrow("The publication is mixed: the file of provider-02's v3 readings is of contract 2, not 3.");
     for (const id of ["no-provider", "../index"]) expect(() => fixture.data.readings(id)).toThrow(`no v3 readings of ${id}.`);
     expect(() => load(published).document("methodology")).toThrow("reference-content/docs/methodology.json, which is not there.");
+  });
+
+  it("is not built without the build's own notes: a page would leave out what they say", () => {
+    for (const file of ["v3/promotion-notes.json", "v3/withheld.json"]) {
+      expect(() => publicationDeps(without(file), tempDataDir(), null), file).toThrow(`${file}, which is not there.`);
+      expect(() => publicationDeps(changed((dir) => writeFileSync(join(dir, file), "{")), tempDataDir(), null), file).toThrow(`${file}, which is not valid JSON.`);
+    }
   });
 
   it("stops the build at the page, with the reason", async () => {
@@ -83,4 +93,14 @@ describe("a publication that is not whole", () => {
     expect((failed as Error).message).toMatch(/^The page \/entries\/provider-02\/\S+ answered 503\.$/);
     expect(((failed as Error).cause as Error).message).toContain("readings/provider-02.json, which is not there.");
   }, 60_000);
+});
+
+describe("the proof's dataset", () => {
+  it("is the same of the catalog and the v3 index a build has parsed, whose files are then not read again", () => {
+    const { catalog, v3Index } = load(published);
+    const unread = changed((dir) => { for (const file of ["site/api.json", "v3/index.json"]) writeFileSync(join(dir, file), "not read"); });
+    const dataset = loadProofDataset(unread, { devinCheck: null, catalog: catalog(), v3Index: v3Index() });
+    expect([...dataset.entries]).toHaveLength(fixture.data.index.entries.length);
+    expect(dataset).toEqual(loadProofDataset(published, { devinCheck: null }));
+  });
 });

@@ -401,7 +401,7 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
 // real data, the docs, and the products' pages as built.
 describe("the build in dist/", () => {
   const built = join(ROOT, "dist");
-  const ready = existsSync(join(built, "data", "v3")) && existsSync(join(ROOT, "data", "published", "bundle")) && existsSync(join(built, "index.html.md"));
+  const ready = existsSync(join(built, "data", "v3")) && existsSync(join(ROOT, "data", "published", "v3", "index.json")) && existsSync(join(built, "index.html.md"));
 
   it.skipIf(!ready)("gives every page a markdown twin that says what the page's file says: every entry, provider and model, the lists and the docs", { timeout: 600_000 }, async () => {
     const index = indexOfBuild(built);

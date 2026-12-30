@@ -2,11 +2,9 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { bundleData } from "../scripts/lib/bundle-files.ts";
 import type { Listing } from "../src/core/listings.ts";
 import { resolve } from "../src/core/resolve.ts";
 import { ext, type Catalog, type UpstreamCatalog } from "../src/core/schema.ts";
-import { readingDirectory } from "../src/core/v3/api.ts";
 import { captureBlockTtls, forecastClaudeBlock, observeClaudeAnswer, settleClaudeWrite, type Attempt } from "../src/core/v3/claude.ts";
 import { AnsweredAttempt, Examples, Facts, Meta, One, PlanningResponse, ProviderReadings, Snapshot, type ExampleCase, type ReadingJSON } from "../src/core/v3/contract.ts";
 import type { InternalProviderReadingsJSON, InternalReadingJSON } from "../src/core/v3/internal-contract.ts";
@@ -18,8 +16,7 @@ import { v3Generation } from "../src/core/v3/routes.ts";
 import { normalizeFacts } from "../src/core/v3/rules.ts";
 import { expandCache } from "../src/core/v3/select.ts";
 import { observeCacheBody } from "../src/core/v3/wire-facts.ts";
-import { siteWorker } from "../worker/app.ts";
-import { ROOT } from "./helpers.ts";
+import { publishedWorker, ROOT, v3Assets } from "./helpers.ts";
 
 const published = join(ROOT, "data/published");
 const read = (file: string): string => readFileSync(join(published, file), "utf8");
@@ -605,19 +602,17 @@ describe("v3 publisher projection invariant halts", () => {
 });
 
 it("serves v3 readings, planning, metadata, and byte-identical examples through the Worker", async () => {
-  const bundle = bundleData(published);
-  const worker = siteWorker(() => bundle, readingDirectory(metaText));
+  const worker = publishedWorker(published);
+  const files = v3Assets(published);
   const fetched: string[] = [];
   let miss = false;
   const assets = `/data/v3/${v3Generation(meta)}/`;
-  const send = (path: string, init?: RequestInit) => worker.fetch(new Request(`https://providers.dev${path}`, init), { ASSETS: {
+  const send = (path: string, init?: RequestInit) => worker.ask(path, init, {
     async fetch(input) {
-      const url = new URL(input instanceof Request ? input.url : input);
-      fetched.push(url.pathname);
-      if (miss || !url.pathname.startsWith("/data/v3/")) return new Response(null, { status: 404 });
-      return new Response(read(url.pathname.replace(assets, "/data/v3/").replace("/data/", "")));
+      fetched.push(new URL(input instanceof Request ? input.url : input).pathname);
+      return miss ? new Response(null, { status: 404 }) : files.fetch(input);
     },
-  } });
+  });
   const path = "/api/v3/readings/openai";
   const response = await send(path);
   expect(response.status).toBe(200);

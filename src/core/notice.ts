@@ -1,6 +1,6 @@
 // /data/NOTICE.txt: the dataset's notice of where its parts come from. It names the publication (its version and time),
-// so it is written by the Worker from /api/v1/meta, never stored as a file: a data file carries nothing that changes
-// when the data does not.
+// so `npm run data` writes it into the Worker's own bundle (publication.txt), never as a file of the site: a data file
+// carries nothing that changes when the data does not.
 import type { Meta } from "./schema.ts";
 
 export function noticeText(meta: Meta): string {

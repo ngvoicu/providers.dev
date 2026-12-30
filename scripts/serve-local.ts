@@ -8,12 +8,11 @@ import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { etagMatches, type AssetBinding } from "../src/core/http.ts";
-import { BUNDLE_FILES } from "../src/core/bundle.ts";
-import { readingDirectory } from "../src/core/v3/api.ts";
 import { V3_ASSETS, v3Generation } from "../src/core/v3/routes.ts";
 import { siteWorker } from "../worker/app.ts";
-import { bundleData } from "./lib/bundle-files.ts";
+import { openBundle, packBundle } from "./lib/bundle-files.ts";
 import { ROOT } from "./lib/files.ts";
+import { assetRoot, publicationRoot, v3Root } from "./lib/publication.ts";
 
 export const DEFAULT_HOST = "127.0.0.1";
 export const FORBIDDEN_PORTS: ReadonlySet<number> = new Set([8317, 8787]);
@@ -93,17 +92,12 @@ function formatHost(host: string): string {
 }
 
 function resolveRoots(root: string): { published: string; dist: string | null } {
-  const candidate = join(root, "data", "published");
-  const published = existsSync(candidate) ? candidate : existsSync(join(root, "bundle")) ? root : null;
+  const published = publicationRoot(root);
   if (!published) {
-    throw new Error(`No published dataset found under ${root} (expected data/published/bundle). Run "npm run data" first or pass --root.`);
-  }
-  const metaFile = join(published, "bundle", BUNDLE_FILES.meta);
-  if (!existsSync(metaFile)) {
-    throw new Error(`Missing bundle metadata at ${metaFile}. Run "npm run data" first.`);
+    throw new Error(`No published dataset found under ${root} (expected data/published/ of a checkout, or its site/ and v3/). Run "npm run data" first or pass --root.`);
   }
   const distCandidate = join(root, "dist");
-  const dist = published === candidate && existsSync(distCandidate) ? distCandidate : null;
+  const dist = published !== root && existsSync(distCandidate) ? distCandidate : null;
   return { published, dist };
 }
 
@@ -116,8 +110,8 @@ function safeFile(base: string, relativePath: string): string | null {
 }
 
 function createAssetBinding(published: string, dist: string | null, generation: string): AssetBinding {
-  const v3Dir = resolve(published, "v3");
-  const siteDir = resolve(published, "site");
+  const v3Dir = v3Root(published);
+  const siteDir = assetRoot(published);
   const distDir = dist ? resolve(dist) : null;
 
   return {
@@ -226,21 +220,11 @@ export async function startLocalServer(options: { port: number; host?: string; r
   const root = resolve(options.root ?? ROOT);
 
   const { published, dist } = resolveRoots(root);
-  const bundle = bundleData(published);
-  const v3MetaPath = join(published, "v3", "meta.json");
-  const v3IndexPath = join(published, "v3", "index.json");
-  const directory = existsSync(v3MetaPath)
-    ? readingDirectory(readFileSync(v3MetaPath, "utf8"), existsSync(v3IndexPath) ? readFileSync(v3IndexPath, "utf8") : undefined)
-    : undefined;
-  if (directory) {
-    try {
-      directory.catalog(bundle);
-    } catch {
-      // Allow the Worker to serve 503 for incomplete or incompatible v3 snapshots.
-    }
-  }
-  const worker = siteWorker(() => bundle, directory);
-  const generation = `${V3_ASSETS}/${v3Generation(bundle.meta)}/`;
+  // Packed in memory from the publication itself: the root may be read-only, and no checkout's worker/generated/ counts.
+  const { data, directory } = openBundle(packBundle(published));
+  directory.catalog(); // Decoded before the first request, as worker/index.ts does.
+  const worker = siteWorker(() => data, directory);
+  const generation = `${V3_ASSETS}/${v3Generation(data.meta)}/`;
   const assets = createAssetBinding(published, dist, generation);
 
   let fallbackHost = `${formatHost(host)}:${options.port}`;

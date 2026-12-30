@@ -7,10 +7,11 @@ import type { DevinPageCheckSnapshot } from "../../src/core/devin-check.ts";
 import type { PromotionNote } from "../../src/core/introductory.ts";
 import type { Listing } from "../../src/core/listings.ts";
 import { ext, type Catalog, type Meta as PublishedMeta } from "../../src/core/schema.ts";
-import { Examples, Meta, type SummaryJSON } from "../../src/core/v3/contract.ts";
+import { Examples, Meta } from "../../src/core/v3/contract.ts";
 import { entryBuilder, evaluationsOf, evidenceOf, matchingListing } from "../../src/core/v3/entries.ts";
 import { groupOffers } from "../../src/core/v3/readings.ts";
 import type { ExpandedEntry, ProofDataset, ProofMeta } from "../../src/core/v3/proof-report.ts";
+import type { V3Index } from "../../src/core/v3/worker-index.ts";
 import { loadDevinPageCheck } from "./devin-check.ts";
 import { readJsonIfExists } from "./files.ts";
 import { loadCacheReasons } from "./proof-cache.ts";
@@ -31,18 +32,19 @@ function resolvePublishedRoot(dir: string): { root: string; v3Dir: string } {
 /**
  * Load a built publication (`data/published` or `data/published/v3`) into the pure `ProofDataset` structure
  * directly from build artifacts (`site/api.json`, `site/data/meta.json`, `site/data/listings/`, and `v3/`).
- * Optionally restrict provider loading via `providers` (defaults to every catalog provider present).
+ * Optionally restrict provider loading via `providers` (defaults to every catalog provider present). A caller that has
+ * this publication's `catalog` or `v3Index` parsed already gives it, so that the build never holds two of them.
  */
 export function loadProofDataset(
   publishedDir: string,
-  options: { providers?: readonly string[]; devinCheck?: DevinPageCheckSnapshot | null } = {},
+  options: { providers?: readonly string[]; devinCheck?: DevinPageCheckSnapshot | null; catalog?: Catalog; v3Index?: V3Index } = {},
 ): ProofDataset {
   const { root, v3Dir } = resolvePublishedRoot(publishedDir);
   const siteDir = join(root, "site");
 
   const v3Meta = Meta.parse(JSON.parse(readFileSync(join(v3Dir, "meta.json"), "utf8")));
   const publishedMeta = JSON.parse(readFileSync(join(siteDir, "data", "meta.json"), "utf8")) as PublishedMeta;
-  const catalog = JSON.parse(readFileSync(join(siteDir, "api.json"), "utf8")) as Catalog;
+  const catalog = options.catalog ?? (JSON.parse(readFileSync(join(siteDir, "api.json"), "utf8")) as Catalog);
 
   const meta: ProofMeta = {
     contract_version: v3Meta.contract_version,
@@ -53,8 +55,8 @@ export function loadProofDataset(
     issues: publishedMeta.issues,
   };
 
-  const indexRaw = readJsonIfExists<{ entries?: SummaryJSON[] }>(join(v3Dir, "index.json"));
-  const summaryByRef = new Map((indexRaw?.entries ?? []).map((item) => [`${item.provider}/${item.model}`, item]));
+  const v3Index = options.v3Index ?? readJsonIfExists<V3Index>(join(v3Dir, "index.json"));
+  const summaryByRef = new Map((v3Index?.entries ?? []).map((item) => [`${item.provider}/${item.model}`, item]));
 
   const promotionNotes = readJsonIfExists<PromotionNote[]>(join(v3Dir, "promotion-notes.json")) ?? [];
   const cacheReasons = loadCacheReasons(v3Dir);

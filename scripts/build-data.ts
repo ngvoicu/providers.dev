@@ -1,6 +1,6 @@
 // npm run data
-// Resolve upstream + our additions + our overrides + our measurements into data/published/, and place the Worker's
-// bundle of it (the index and the meta, src/core/bundle.ts) in worker/generated/, from where the Worker imports it.
+// Resolve upstream + our additions + our overrides + our measurements into data/published/, and place the Worker's own
+// modules of it (scripts/lib/bundle-files.ts) in worker/generated/, from where the Worker imports them.
 import { join } from "node:path";
 import { placeBundle } from "./lib/bundle-files.ts";
 import { openapi } from "../src/core/v3/openapi.ts";

@@ -3,22 +3,21 @@
 // markdown twins included, directly without invoking the Worker; missing addresses fall through to the Worker
 // (`not_found_handling: "none"`). It renders no page.
 //
-// The API answers from the index in the Worker's own bundle (src/core/bundle.ts), loaded when the isolate starts
-// (worker/index.ts), and from the build's files, read through ASSETS. siteWorker is the Worker over any such bundle: the
-// tests give it one read from a published folder.
+// The API answers from the Worker's own bundle, its index and its data (src/core/v3/worker-index.ts, worker-data.ts),
+// loaded when the isolate starts (worker/index.ts), and from the build's files, read through ASSETS. siteWorker is the
+// Worker over any such bundle: the local server and the tests give it one packed from a published folder.
 import { API_CATALOG_TYPE, apiCatalog, CONTENT_SIGNAL, linkHeader, MARKDOWN_TYPE, markdownHref, prefersMarkdown } from "../src/core/agents.ts";
-import type { BundleData } from "../src/core/bundle.ts";
 import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
-import type { ApiData, AssetBinding } from "../src/core/http.ts";
+import type { AssetBinding, PublicationMeta } from "../src/core/http.ts";
 import { isPage, RETRY_AFTER_S, SITE, SITEMAP_PATH, withPublication } from "../src/core/site.ts";
 import { movedToPiCacheKeeper, PI_CACHE_KEEPER } from "../src/core/pi-cache-keeper-site.ts";
 import { isSitePage, siteRoute, type ProductSite } from "../src/core/product-site.ts";
 import { movedToProvimux, PROVIMUX } from "../src/core/provimux-site.ts";
 import { pageRoute } from "../src/core/served-pages.ts";
 import { movedToTeamVsSolo, TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
-import { handleCatalogEntries, handlePublicData, handleV3, isV3, retiredV1Response, type readingDirectory } from "../src/core/v3/api.ts";
+import { handleCatalogEntries, handlePublicData, handleV3, isV3, retiredV1Response, type ReadingDirectory } from "../src/core/v3/api.ts";
 import { INTERNAL_CATALOG_ENTRIES, isEliminatedV2, isPrivateV3Asset, isRetiredV1, normalizeAssetPath } from "../src/core/v3/routes.ts";
-import type { Meta } from "../src/core/schema.ts";
+import type { RequestData, WorkerData } from "../src/core/v3/worker-data.ts";
 
 export interface Env { ASSETS: AssetBinding }
 const SITE_HOST = new URL(SITE).hostname;
@@ -96,7 +95,7 @@ async function productSite(request: Request, env: Env, site: ProductSite): Promi
  * headers the Worker gave it when it rendered it, a redirect, or the not-found page with status 404. The file layer's
  * ETag is the page's, and a request that holds it gets 304.
  */
-async function servedPage(request: Request, env: Env, meta: Meta): Promise<Response> {
+async function servedPage(request: Request, env: Env, meta: PublicationMeta): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   const url = new URL(request.url);
   const route = pageRoute(url.pathname, url.searchParams, request.headers.get("Accept"));
@@ -126,10 +125,6 @@ async function servedPage(request: Request, env: Env, meta: Meta): Promise<Respo
   return new Response(request.method === "HEAD" || file.status === 304 ? null : file.body, { status: file.status, headers });
 }
 
-/**
- * The API's data for one request: the bundle, and the build's files through ASSETS. A file missing is null; a read
- * that fails otherwise is an error, answered 503 below.
- */
 // eslint-disable-next-line no-control-regex
 const UNSAFE_INTERNAL_ASSET_PATH = /[%?#\\\x00-\x1f\x7f]/;
 
@@ -140,9 +135,13 @@ function isInternalBuildPath(path: string): boolean {
     || path === "/current.json";
 }
 
-function apiData(bundle: BundleData, env: Env, origin: string): ApiData {
+/**
+ * The data for one request: the Worker's own, and the build's files through ASSETS. A file missing is null; a read
+ * that fails otherwise is an error, answered 503 below.
+ */
+function requestData(data: WorkerData, env: Env, origin: string): RequestData {
   return {
-    ...bundle,
+    ...data,
     async asset(path) {
       // Defense in depth: reject any encoded, query, fragment, backslash, control, or non-canonical path.
       if (!path.startsWith("/") || UNSAFE_INTERNAL_ASSET_PATH.test(path)) return null;
@@ -156,12 +155,12 @@ function apiData(bundle: BundleData, env: Env, origin: string): ApiData {
   };
 }
 
-/** The Worker over a bundle, which `bundle` gives the first time a request needs it. */
-export function siteWorker(bundle: () => BundleData, directory?: ReturnType<typeof readingDirectory>): { fetch(request: Request, env: Env): Promise<Response> } {
-  return { fetch: (request, env) => answer(request, env, bundle, directory) };
+/** The Worker over its data, which `own` gives when a request needs it: a redirect, a product site or a retired address never does. */
+export function siteWorker(own: () => WorkerData, directory?: ReadingDirectory): { fetch(request: Request, env: Env): Promise<Response> } {
+  return { fetch: (request, env) => answer(request, env, own, directory) };
 }
 
-async function answer(request: Request, env: Env, bundle: () => BundleData, directory?: ReturnType<typeof readingDirectory>): Promise<Response> {
+async function answer(request: Request, env: Env, own: () => WorkerData, directory?: ReadingDirectory): Promise<Response> {
   const url = new URL(request.url);
   // The zone redirects nothing; the Worker sends www and plain http to https, before anything else.
   const location = canonicalLocation(request);
@@ -200,7 +199,7 @@ async function answer(request: Request, env: Env, bundle: () => BundleData, dire
     return new Response(request.method === "HEAD" ? null : apiCatalog(SITE), { headers: { "Content-Type": API_CATALOG_TYPE, "Cache-Control": "public, max-age=3600", "Access-Control-Allow-Origin": "*", Link: linkHeader(SITE, [{ href: "/.well-known/api-catalog", rel: "api-catalog" }]) } });
   }
   try {
-    const snapshot = apiData(bundle(), env, url.origin);
+    const snapshot = requestData(own(), env, url.origin);
     if (v3) return await handleV3(request, snapshot, directory);
     if (catalog) return await handleCatalogEntries(request, snapshot, directory);
     if (url.pathname === "/llms.txt" || sitemap) {

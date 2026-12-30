@@ -9,7 +9,7 @@ import { compiledArticles } from "../scripts/lib/build-pages.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { ARTICLES_COMPILED, finishArticle, type Article, type ArticleSource } from "../src/core/articles.ts";
-import type { BundleData } from "../src/core/bundle.ts";
+import { workerData } from "../src/core/v3/worker-data.ts";
 import { SITE, WORKDAY_LISTED } from "../src/core/crawl.ts";
 import { WORKDAY } from "../src/core/workday-view.ts";
 import type { Index } from "../src/core/entries.ts";
@@ -277,7 +277,7 @@ describe("what a search engine reads, on the fixture with articles", () => {
 
 describe("what a search engine reads, on the build in dist/", () => {
   const built = join(ROOT, "dist");
-  it.skipIf(!(existsSync(join(built, "data", "v3")) && existsSync(join(ROOT, "data", "published", "bundle"))) || !existsSync(join(built, "404.html")))("finds every page at its address with its canonical, title and description, in the sitemaps; robots.txt; 404 with noindex", async () => {
+  it.skipIf(!(existsSync(join(built, "data", "v3")) && existsSync(join(ROOT, "data", "published", "v3", "index.json"))) || !existsSync(join(built, "404.html")))("finds every page at its address with its canonical, title and description, in the sitemaps; robots.txt; 404 with noindex", async () => {
     const index = indexOfBuild(built);
     expect(await seoProblems(built, index)).toEqual([]);
   }, 600_000);
@@ -285,13 +285,8 @@ describe("what a search engine reads, on the build in dist/", () => {
 
 describe("expandEntry promotionNotes and servedPage canonical redirect", () => {
   it("redirects servedPage paths against SITE rather than the request origin", async () => {
-    const bundle = {
-      meta: { dataset_version: "test", generated_at: "2026-12-08T00:00:00Z" },
-      rows: [],
-      providers: [],
-      summary: () => new Uint8Array(),
-    } as unknown as BundleData;
-    const worker = siteWorker(() => bundle);
+    const meta = { dataset_version: "test", generated_at: "2026-12-08T00:00:00Z", upstream: { fetched_at: "2026-12-07T00:00:00Z" } };
+    const worker = siteWorker(() => workerData(JSON.stringify({ meta, notice: "" }), new Uint8Array()));
     const res = await worker.fetch(new Request("http://untrusted.example/providers?q=1"), {
       ASSETS: { fetch: async () => new Response(null, { status: 404 }) },
     });

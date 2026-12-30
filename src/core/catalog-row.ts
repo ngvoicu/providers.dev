@@ -1,6 +1,6 @@
 // The 18 top-level fields of a Summary that `rowHtml` reads to draw a row of the homepage's table
-// (docs/design/worker-bundle-reduction.md, sections 4 and 6.2). Trimming `worker/generated/summaries.bin`
-// to `CatalogRow` drops ~17.6 MiB of unread fields while keeping `data/published/bundle/` untouched.
+// (docs/design/worker-bundle-reduction.md, sections 4 and 6.2). `worker/generated/catalog.bin` holds each entry as its
+// `CatalogRow`: a full Summary would add ~17.6 MiB of unread fields.
 import type { Summary } from "./entries.ts";
 
 export const CATALOG_ROW_FIELDS = [

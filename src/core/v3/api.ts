@@ -1,14 +1,13 @@
 import type { z } from "zod";
 import { linkHeader } from "../agents.ts";
-import type { BundleData } from "../bundle.ts";
-import { apiHeaders, etagMatches, representationTag, type ApiData } from "../http.ts";
-import { noticeText } from "../notice.ts";
-import { prepare, runPrepared } from "../prepared-query.ts";
-import { parseQuery, serializeQuery, utcToday, type QueryRow } from "../query.ts";
+import { apiHeaders, etagMatches, representationTag } from "../http.ts";
+import { runPrepared } from "../prepared-query.ts";
+import { parseQuery, serializeQuery, utcToday } from "../query.ts";
 import { RETRY_AFTER_S, SITE } from "../site.ts";
 import type { Meta } from "./contract.ts";
 import { API_VERSION, CONTRACT_VERSION, INTERNAL_CATALOG_ENTRIES, normalizeAssetPath, publicDataAsset, V3_ASSETS, V3_BASE, V3_PATHS, v3Generation } from "./routes.ts";
-import { decodeWorkerIndex, isWorkerIndex, type BrowseRow, type Catalog, type PublishedSnapshot, type V3Index, type WorkerIndex } from "./worker-index.ts";
+import type { RequestData } from "./worker-data.ts";
+import { decodeWorkerIndex, type Catalog, type PublishedSnapshot, type WorkerIndex, type WorkerRow } from "./worker-index.ts";
 
 export const isV3 = (path: string): boolean => path === V3_BASE || path.startsWith(`${V3_BASE}/`);
 
@@ -43,7 +42,7 @@ export function retiredV1Response(request: Request): Response {
 }
 
 /** Serve the remaining public /data/* assets linked by live pages (licences, NOTICE.txt, and working-day benchmark JSON). */
-export async function handlePublicData(request: Request, data: ApiData): Promise<Response> {
+export async function handlePublicData(request: Request, data: RequestData): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   }
@@ -51,7 +50,7 @@ export async function handlePublicData(request: Request, data: ApiData): Promise
   const target = publicDataAsset(new URL(request.url).pathname);
   if (!target) return new Response(head ? null : "Not found", { status: 404 });
   if (target.kind === "notice") {
-    return new Response(head ? null : noticeText(data.meta), {
+    return new Response(head ? null : data.notice, {
       headers: apiHeaders(data.meta, { "Content-Type": "text/plain; charset=utf-8" }),
     });
   }
@@ -67,93 +66,35 @@ const providerId = /^[a-z0-9][a-z0-9._-]*$/;
 const sameSnapshot = (a: PublishedSnapshot, b: PublishedSnapshot): boolean =>
   a.contract_version === b.contract_version && a.generated_at === b.generated_at && a.dataset_version === b.dataset_version;
 
-/** Compile the v3 index once per isolate (either unified `WorkerIndex` or raw published `V3Index`). */
-export function readingDirectory(bytes: string, indexText?: string) {
+/** The index of a snapshot, or null where it cannot answer for it: no JSON, another version, another snapshot. */
+function openIndex(text: string, snapshot: PublishedSnapshot): Catalog<WorkerRow> | null {
+  try {
+    const index = JSON.parse(text) as WorkerIndex;
+    return sameSnapshot(index.meta, snapshot) ? decodeWorkerIndex(index) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The v3 meta and the unified index of the Worker. The index is decoded once, at its first use, also where that fails. */
+export function readingDirectory(bytes: string, indexText: string) {
   const meta = JSON.parse(bytes) as z.infer<typeof Meta>;
   const snapshot = { contract_version: meta.contract_version, dataset_version: meta.dataset_version, generated_at: meta.generated_at };
-  const byBundle = new WeakMap<BundleData["rows"], Catalog | null>();
-  let decoded: Catalog | null | undefined;
-  let rawIndex: V3Index | undefined;
-  let parsedOnce = false;
+  let decoded: Catalog<WorkerRow> | null | undefined;
   return {
     bytes,
     snapshot,
     providers: new Set(meta.directory.providers),
-    catalog(data: BundleData): Catalog | null {
-      if (decoded !== undefined) return decoded;
-      const cached = byBundle.get(data.rows);
-      if (cached !== undefined) return cached;
-      if (!parsedOnce) {
-        parsedOnce = true;
-        if (indexText === undefined) return decoded = null;
-        let parsed: unknown;
-        try {
-          parsed = JSON.parse(indexText);
-        } catch {
-          return decoded = null;
-        }
-        if (typeof parsed !== "object" || parsed === null) return decoded = null;
-        const candidate = parsed as Partial<WorkerIndex & V3Index>;
-        if (typeof candidate.meta !== "object" || candidate.meta === null || !sameSnapshot(candidate.meta, snapshot)) return decoded = null;
-        if (isWorkerIndex(candidate)) {
-          try {
-            return decoded = decodeWorkerIndex(candidate);
-          } catch {
-            return decoded = null;
-          }
-        }
-        if ("v" in candidate) return decoded = null;
-        if (!Array.isArray(candidate.entries)) return decoded = null;
-        rawIndex = candidate as V3Index;
-      }
-      if (!rawIndex || data.rows.length === 0) {
-        byBundle.set(data.rows, null);
-        return null;
-      }
-      try {
-        const result = browseIndex(rawIndex, data.rows);
-        byBundle.set(data.rows, result);
-        return result;
-      } catch {
-        byBundle.set(data.rows, null);
-        return null;
-      }
+    catalog(): Catalog<WorkerRow> | null {
+      if (decoded === undefined) decoded = openIndex(indexText, snapshot);
+      return decoded;
     },
   };
 }
 
-/** Join each query row to its v3 summary, whose published values the query then filters and sorts by. */
-export function browseIndex(index: V3Index, queryRows: readonly QueryRow[]): Catalog {
-  const summaries = new Map(index.entries.map((summary) => [`${summary.provider}/${summary.model}`, summary]));
-  const rows: BrowseRow[] = queryRows.map((row) => {
-    const summary = summaries.get(row.ref);
-    if (!summary) throw new Error(`Missing v3 summary ${row.ref}.`);
-    return {
-      ...row,
-      summary,
-      bundleRow: row,
-      name: summary.name,
-      family: summary.family,
-      canonical_id: summary.canonical_id,
-      type: summary.type,
-      origin: summary.origin,
-      cache: summary.cache,
-      release_date: summary.release_date,
-      verified: summary.verified,
-      changed: summary.changed,
-      context: summary.limits.context,
-      max_output: summary.limits.max_output,
-      evaluation_count: summary.evaluation_count,
-      price_in: summary.price.input,
-      price_out: summary.price.output,
-      safe: { differing: summary.source_conflicts, input_window: { value: summary.limits.input_window } },
-      cache_management: summary.cache_management,
-    };
-  });
-  return { rows, prepared: prepare(rows), byRef: new Map(rows.map((row) => [row.ref, row])) };
-}
+export type ReadingDirectory = ReturnType<typeof readingDirectory>;
 
-export async function handleV3(request: Request, data: ApiData, directory?: ReturnType<typeof readingDirectory>): Promise<Response> {
+export async function handleV3(request: Request, data: RequestData, directory?: ReadingDirectory): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "");
   const head = request.method === "HEAD";
@@ -225,7 +166,7 @@ export async function handleV3(request: Request, data: ApiData, directory?: Retu
 
   const query = parseQuery(url.searchParams);
   if (!query.ok) return invalid("One or more query parameters are not valid.");
-  const catalog = directory!.catalog(data);
+  const catalog = directory!.catalog();
   if (!catalog) return incomplete();
   const today = query.query.max_age_months === undefined ? undefined : utcToday();
   return send(`${path}?${serializeQuery(query.query)}:${today ?? ""}`, () => {
@@ -252,9 +193,9 @@ function concatBytes(chunks: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
 /**
  * Internal same-origin endpoint (`GET /_catalog/entries`) powering the interactive homepage table.
  * Queries and orders via the exact same v3 catalog index as `/api/v3/entries` so counts and row order
- * match `#api-link`/`#api-copy` 100%, then hydrates each entry's rich Summary bytes from `summaries.bin`.
+ * match `#api-link`/`#api-copy` 100%, then sends each entry's row as `catalog.bin` holds it.
  */
-export async function handleCatalogEntries(request: Request, data: ApiData, directory?: ReturnType<typeof readingDirectory>): Promise<Response> {
+export async function handleCatalogEntries(request: Request, data: RequestData, directory?: ReadingDirectory): Promise<Response> {
   const head = request.method === "HEAD";
   const baseHeaders = (extra: Record<string, string> = {}) => new Headers({
     "Content-Type": "application/json; charset=utf-8",
@@ -270,27 +211,22 @@ export async function handleCatalogEntries(request: Request, data: ApiData, dire
     new Response(head ? null : JSON.stringify({ error: { code, message } }), {
       status, headers: baseHeaders({ "Cache-Control": "no-store", ...extra }),
     });
+  const incomplete = () => fail(503, "snapshot_incomplete", "The published snapshot is unavailable. Try again shortly.", { "Retry-After": String(RETRY_AFTER_S) });
   if (request.method !== "GET" && !head) {
     return fail(405, "method_not_allowed", "Method not allowed. Use GET or HEAD.", { Allow: "GET, HEAD" });
   }
   const url = new URL(request.url);
   const query = parseQuery(url.searchParams);
   if (!query.ok) return fail(400, "invalid_parameters", "One or more query parameters are not valid.");
-  const catalog = directory?.catalog(data);
-  if (!catalog) {
-    return fail(503, "snapshot_incomplete", "The published snapshot is unavailable. Try again shortly.", { "Retry-After": String(RETRY_AFTER_S) });
-  }
+  const catalog = directory?.catalog();
+  if (!catalog) return incomplete();
   const today = query.query.max_age_months === undefined ? undefined : utcToday();
   const { data: rows, ...counts } = runPrepared(catalog.prepared, query.query, today);
-  const slices = rows.map((row) => {
-    const slice = data.summary(row.bundleRow);
-    const expected = row.bytes;
-    return slice.byteLength === 0 || (expected !== undefined && (!Number.isInteger(expected) || expected <= 0 || slice.byteLength !== expected))
-      ? null
-      : slice;
-  });
-  if (slices.some((slice) => slice === null)) {
-    return fail(503, "snapshot_incomplete", "The published snapshot is unavailable. Try again shortly.", { "Retry-After": String(RETRY_AFTER_S) });
+  const slices: Uint8Array[] = [];
+  for (const row of rows) {
+    const slice = data.slice(row);
+    if (!slice) return incomplete();
+    slices.push(slice);
   }
   const etag = await representationTag(`${data.meta.dataset_version}:${data.meta.generated_at}:${API_VERSION}:${INTERNAL_CATALOG_ENTRIES}?${serializeQuery(query.query)}:${today ?? ""}`);
   const headers = baseHeaders({ ETag: etag });
@@ -303,9 +239,9 @@ export async function handleCatalogEntries(request: Request, data: ApiData, dire
   };
   const prefix = encoder.encode(`{"meta":${JSON.stringify(metaEnvelope)},"total":${counts.total},"limit":${counts.limit},"offset":${counts.offset},"next_offset":${counts.next_offset},"data":[`);
   const chunks: Uint8Array[] = [prefix];
-  for (let i = 0; i < slices.length; i++) {
+  for (const [i, slice] of slices.entries()) {
     if (i > 0) chunks.push(COMMA);
-    chunks.push(slices[i]!);
+    chunks.push(slice);
   }
   chunks.push(ENTRIES_TAIL);
   return new Response(concatBytes(chunks), { status: 200, headers });

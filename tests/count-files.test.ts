@@ -11,7 +11,10 @@ import {
   foreignInputs, gzipOfModules, ignoredBy, measureBundleDir, stopMessage,
   verdictOf, warningCommand, type BundleSize,
 } from "../scripts/lib/count-files.ts";
-import { ROOT, tempDataDir } from "./helpers.ts";
+import { placeBundle } from "../scripts/lib/bundle-files.ts";
+import { publish } from "../scripts/lib/publish.ts";
+import { sync } from "../scripts/lib/sync.ts";
+import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const write = (dir: string, path: string, content = "x") => {
   mkdirSync(join(dir, path, ".."), { recursive: true });
@@ -241,4 +244,36 @@ describe("the file count", () => {
     const optedOut = spawnSync(process.execPath, [join(ROOT, "scripts", "count-files.ts"), "--dist", dir, "--no-bundle"], { encoding: "utf8", env });
     expect(optedOut.status).toBe(0);
   });
+
+  it("fails where worker/generated/ is not of the publication in data/published/, so that no deploy mixes two", async () => {
+    // A checkout of its own: the code by links, a publication and the Worker's modules of it beside them.
+    const root = tempDataDir();
+    for (const name of ["scripts", "src", "node_modules"]) symlinkSync(join(ROOT, name), join(root, name));
+    const dataDir = join(root, "data");
+    await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+    writeAuthored(dataDir);
+    const publishAt = (at: string) => expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(at), v3: true }).errors).toEqual([]);
+    write(join(root, "dist"), "robots.txt", "User-agent: *\n");
+    write(join(root, "bin"), "npx", "#!/bin/sh\nexit 1\n");
+    chmodSync(join(root, "bin", "npx"), 0o755);
+    const script = (...args: string[]) => spawnSync(process.execPath, ["--preserve-symlinks", "--preserve-symlinks-main", join(root, "scripts", "count-files.ts"), ...args], {
+      encoding: "utf8", env: { ...process.env, PATH: `${join(root, "bin")}:${process.env.PATH ?? ""}`, GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: join(root, "summary.md") },
+    });
+    const generated = join(root, "worker", "generated");
+    mkdirSync(join(root, "worker"));
+
+    publishAt("2026-11-22T12:00:00Z");
+    placeBundle(join(dataDir, "published"), generated);
+    expect(script().stderr).not.toContain("was not placed from");
+
+    // Published again without placing: the same data, at another time.
+    publishAt("2026-11-23T12:00:00Z");
+    const stale = script();
+    expect(stale.status).toBe(1);
+    const message = /^.* was not placed from the publication in .*2026-11-23T12:00:00\.000Z\): publication\.txt and v3-meta\.txt missing or of another one\..*$/m.exec(stale.stderr)?.[0];
+    expect(message).toContain(generated);
+    expect(stale.stdout).toContain(`::error title=Worker bundle::${message}`);
+    expect(readFileSync(join(root, "summary.md"), "utf8")).toContain(`> ${message}`);
+    expect(script("--no-bundle").status).toBe(0);
+  }, 60_000);
 });

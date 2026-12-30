@@ -1,36 +1,30 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { bundleData } from "../scripts/lib/bundle-files.ts";
 import { openapiBytes, responseValidators, validateV3Openapi, v3Structure, type V3Document } from "../scripts/lib/openapi-v3.ts";
-import { readingDirectory } from "../src/core/v3/api.ts";
 import { OPENAPI_BUDGET } from "../src/core/v3/openapi.ts";
 import { V3_PATHS, v3Generation } from "../src/core/v3/routes.ts";
-import { siteWorker } from "../worker/app.ts";
-import { ROOT } from "./helpers.ts";
+import type { V3Index } from "../src/core/v3/worker-index.ts";
+import { publishedWorker, ROOT, v3Assets } from "./helpers.ts";
 
 const published = join(ROOT, "data/published");
 const read = (file: string): string => readFileSync(join(published, "v3", file), "utf8");
 const bytes = read("openapi.json");
 const document = JSON.parse(bytes) as V3Document;
-const bundle = bundleData(published);
-const directory = readingDirectory(read("meta.json"), read("index.json"));
-const worker = siteWorker(() => bundle, directory);
-const generation = `/data/v3/${v3Generation(bundle.meta)}/`;
+const index = JSON.parse(read("index.json")) as V3Index;
+const generation = `/data/v3/${v3Generation(index.meta)}/`;
+const files = v3Assets(published);
+const { ask: request } = publishedWorker(published);
 
 function binding(missing?: string) {
   const fetched: string[] = [];
-  const ask = (path: string, init?: RequestInit) => worker.fetch(new Request(`https://providers.dev${path}`, init), { ASSETS: {
+  const ask = (path: string, init?: RequestInit) => request(path, init, {
     async fetch(input) {
       const { pathname } = new URL(input instanceof Request ? input.url : input);
       fetched.push(pathname);
-      if (pathname === missing) return new Response(null, { status: 404 });
-      const file = pathname.startsWith(generation) ? join(published, "v3", pathname.slice(generation.length))
-        : pathname === "/data/v3/examples.json" ? join(published, "v3/examples.json")
-        : join(published, "site", pathname);
-      return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
+      return pathname === missing ? new Response(null, { status: 404 }) : files.fetch(input);
     },
-  } });
+  });
   return { ask, fetched };
 }
 
@@ -106,8 +100,8 @@ describe("v3 structure and publication budgets", () => {
       expect(response.status).toBe(200);
       const body = await response.text();
       const page = JSON.parse(body) as { meta: unknown; next_offset: number | null; total: number; data: { provider: string; model: string }[] };
-      expect(page.meta).toEqual(directory.snapshot);
-      expect(page.total).toBe(bundle.rows.length);
+      expect(page.meta).toEqual(index.meta);
+      expect(page.total).toBe(index.entries.length);
       offset = page.next_offset;
       pageBytes += Buffer.byteLength(body);
       rows += page.data.length;
@@ -116,8 +110,8 @@ describe("v3 structure and publication budgets", () => {
         rowBytes += Buffer.byteLength(JSON.stringify(row));
       }
     }
-    expect(found.size).toBe(bundle.rows.length);
-    expect(rows).toBe(bundle.rows.length);
+    expect(found.size).toBe(index.entries.length);
+    expect(rows).toBe(index.entries.length);
     expect(Math.max(rowBytes, pageBytes) / rows).toBeLessThanOrEqual(2500);
   });
 });

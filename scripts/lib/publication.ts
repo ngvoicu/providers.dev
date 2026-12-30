@@ -9,7 +9,8 @@ import type { Index } from "../../src/core/entries.ts";
 import type { Listing } from "../../src/core/listings.ts";
 import type { Catalog, Meta } from "../../src/core/schema.ts";
 import type { Meta as V3Meta, ProviderReadingResponseJSON } from "../../src/core/v3/contract.ts";
-import type { V3Index } from "../../src/core/v3/worker-index.ts";
+import { CONTRACT_VERSION } from "../../src/core/v3/routes.ts";
+import type { PublishedSnapshot, V3Index } from "../../src/core/v3/worker-index.ts";
 import { readJson } from "./files.ts";
 
 type V3MetaJSON = z.infer<typeof V3Meta>;
@@ -20,6 +21,12 @@ export const assetRoot = (published: string): string => join(published, "site");
 /** The folder of the v3 API's files. */
 export const v3Root = (published: string): string => join(published, "v3");
 
+/** The publication of a folder: a checkout's data/published/, or the folder itself. Null where neither holds one. */
+export function publicationRoot(dir: string): string | null {
+  const holdsOne = (candidate: string): boolean => existsSync(join(candidate, "site/data/index.json")) && existsSync(join(v3Root(candidate), "meta.json"));
+  return [join(dir, "data/published"), dir].find(holdsOne) ?? null;
+}
+
 /** A file that must be there, parsed. */
 export function readRequired<T>(file: string): T {
   if (!existsSync(file)) throw new Error(`The build needs ${file}, which is not there.`);
@@ -28,6 +35,21 @@ export function readRequired<T>(file: string): T {
   } catch (error) {
     throw new Error(`The build needs ${file}, which is not valid JSON.`, { cause: error });
   }
+}
+
+type Stamp = Pick<PublishedSnapshot, "dataset_version" | "generated_at">;
+
+/** Files of two publications beside each other contradict each other: nothing is made of them. */
+export function requireSamePublication(what: string, stamp: Stamp, meta: Stamp): void {
+  if (stamp.dataset_version !== meta.dataset_version || stamp.generated_at !== meta.generated_at) {
+    throw new Error(`The publication is mixed: ${what} is of ${stamp.dataset_version} at ${stamp.generated_at}, the build's meta of ${meta.dataset_version} at ${meta.generated_at}. Run \`npm run data\` again.`);
+  }
+}
+
+/** The same for a v3 file, which also says the contract it is written to. */
+export function requireSameV3Snapshot(what: string, snapshot: PublishedSnapshot, meta: Stamp): void {
+  requireSamePublication(what, snapshot, meta);
+  if (snapshot.contract_version !== CONTRACT_VERSION) throw new Error(`The publication is mixed: ${what} is of contract ${String(snapshot.contract_version)}, not ${CONTRACT_VERSION}.`);
 }
 
 /** The build's own facts: counts, issues, sources, Pi's import. The public ones are in readV3Meta. */

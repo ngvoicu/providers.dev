@@ -1,21 +1,15 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { bundleData } from "../scripts/lib/bundle-files.ts";
-import { SITE } from "../src/core/crawl.ts";
 import type { Listing } from "../src/core/listings.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import { resolve } from "../src/core/resolve.ts";
 import { ext, IntroductoryPrices, NoReference, type UpstreamCatalog } from "../src/core/schema.ts";
-import { readingDirectory } from "../src/core/v3/api.ts";
 import { Cache, EntrySummary, Meta, Page, Price, Reading, When } from "../src/core/v3/contract.ts";
 import { entryBuilder } from "../src/core/v3/entries.ts";
 import { projectPrice } from "../src/core/v3/projection.ts";
-import { v3Generation } from "../src/core/v3/routes.ts";
 import { select, structuralKey } from "../src/core/v3/rules.ts";
 import { flagsOf } from "../src/core/v3/safe.ts";
 import { expandCache } from "../src/core/v3/select.ts";
-import { siteWorker } from "../worker/app.ts";
+import { publishedWorker } from "./helpers.ts";
 import { catalog, get, index, meta, published, quote, read, withheldAll } from "./v3-published.ts";
 
 describe("v3 snapshot schemas", () => {
@@ -198,20 +192,9 @@ describe("v3 source_conflicts on folded introductory prices", () => {
 });
 
 it("partitions the entire v3 catalog by source conflicts", async () => {
-  const bundle = bundleData(published);
-  const readV3 = (file: string) => readFileSync(join(published, "v3", file), "utf8");
-  const worker = siteWorker(() => bundle, readingDirectory(readV3("meta.json"), readV3("index.json")));
-  const generation = `/data/v3/${v3Generation(bundle.meta)}/`;
+  const worker = publishedWorker(published);
   const ask = async (path: string): Promise<unknown> => {
-    const response = await worker.fetch(new Request(new URL(path, SITE)), {
-      ASSETS: { async fetch(input) {
-        const { pathname } = new URL(input instanceof Request ? input.url : input);
-        const file = pathname.startsWith(generation)
-          ? join(published, "v3", pathname.slice(generation.length))
-          : join(published, "site", pathname);
-        return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
-      } },
-    });
+    const response = await worker.ask(path);
     expect(response.status, path).toBe(200);
     return response.json();
   };
@@ -232,5 +215,5 @@ it("partitions the entire v3 catalog by source conflicts", async () => {
     expect(count).toBe(total);
     expect(count).toBeGreaterThan(0);
   }
-  expect(found.size).toBe(bundle.rows.length);
+  expect(found.size).toBe(index.entries.length);
 });

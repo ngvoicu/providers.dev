@@ -1,5 +1,4 @@
-// Runtime bundle reader and types with zero value imports, so the Worker never pulls in build-time resources or Zod.
-// Re-exported by src/core/bundle.ts.
+// The reader and the types of the older bundle, re-exported by src/core/bundle.ts.
 import type { ProviderSummary } from "./entries.ts";
 import type { ExportFrame } from "./gzip-export.ts";
 import type { QueryRow } from "./query.ts";
@@ -22,7 +21,7 @@ export interface BundleParts {
   summaries: Uint8Array;
 }
 
-/** The names of the parts' files, in data/published/bundle/ and worker/generated/. */
+/** The names of the parts' files in data/published/bundle/. */
 export const BUNDLE_FILES = { meta: "meta.txt", rows: "rows.txt", providers: "providers.txt", models: "models.txt", exports: "exports.txt", summaries: "summaries.bin" } as const;
 
 /** What the API answers from, but the files of the build (ApiData of src/core/api.ts, without `asset`). */
@@ -59,21 +58,5 @@ export function fromBundle(parts: BundleParts): BundleData {
     providers: JSON.parse(parts.providers) as ProviderSummary[],
     models: JSON.parse(parts.models) as BundleModel[],
     exports: Object.fromEntries(Object.entries(JSON.parse(parts.exports) as Record<string, { prefix: number[]; trailer: number[] }>).map(([path, frame]) => [path, { prefix: Uint8Array.from(frame.prefix), trailer: Uint8Array.from(frame.trailer) }])),
-  };
-}
-
-/**
- * The Worker's minimal bundle once rows and providers live in `worker/generated/index.txt`:
- * only `meta.txt` and the unparsed `summaries.bin` byte slab.
- */
-export function fromWorkerBundle(parts: { meta: string; summaries: Uint8Array }): BundleData {
-  const { summaries } = parts;
-  return {
-    meta: JSON.parse(parts.meta) as Meta,
-    rows: [],
-    summary: (row) => summarySlice(summaries, row),
-    providers: [],
-    models: [],
-    exports: {},
   };
 }

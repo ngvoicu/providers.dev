@@ -19,7 +19,7 @@ import { MARK } from "../src/core/page-shell.ts";
 import type { PageData, PageDeps } from "../src/core/pages.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { siteWorker } from "../worker/app.ts";
-import { bundleData } from "../scripts/lib/bundle-files.ts";
+import { openBundle, packBundle } from "../scripts/lib/bundle-files.ts";
 import { buildSite, builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, pageDataFrom, ROOT, runPagesOfBuild, tempDataDir, writeAuthored } from "./helpers.ts";
 import { pageFiles } from "../src/core/site-files.ts";
 
@@ -28,7 +28,7 @@ const now = () => new Date("2026-11-14T12:00:00Z");
 let deps: Deps;
 let data: PageData;
 /** The Worker over the bundle of the test's publication. */
-const worker = siteWorker(() => deps);
+const worker = siteWorker(() => deps.worker!.data);
 let dataDir: string;
 
 beforeAll(async () => {
@@ -373,13 +373,14 @@ describe("robots.txt", () => {
       const file = join(built, path.endsWith("/") ? `${path}index.html` : path);
       return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
     } };
+    const { data, directory } = openBundle(packBundle(join(ROOT, "data", "published")));
+    const worker = siteWorker(() => data, directory);
     for (const [host, file] of hosts) {
-      const built = siteWorker(() => bundleData(join(ROOT, "data", "published")));
-      const robots = await built.fetch(new Request(`https://${host}/robots.txt`), { ASSETS: assets });
+      const robots = await worker.fetch(new Request(`https://${host}/robots.txt`), { ASSETS: assets });
       const text = await robots.text();
       expect([host, robots.status, text]).toEqual([host, 200, readFileSync(join(ROOT, file), "utf8")]);
       const sitemap = /^Sitemap: (\S+)$/m.exec(text)![1]!;
-      const answer = await built.fetch(new Request(sitemap), { ASSETS: assets });
+      const answer = await worker.fetch(new Request(sitemap), { ASSETS: assets });
       expect([sitemap, answer.status]).toEqual([sitemap, 200]);
       expect(await answer.text()).toMatch(/^<\?xml version="1\.0" encoding="UTF-8"\?>\n<(urlset|sitemapindex) xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
     }

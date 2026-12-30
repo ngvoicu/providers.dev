@@ -6,22 +6,19 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { bundleData } from "../scripts/lib/bundle-files.ts";
 import { NO_CACHE_MANAGEMENT } from "../src/core/cache-management.ts";
 import { cacheResult } from "../src/core/cache.ts";
 import { isControlOnlyPool, poolValue } from "../src/core/pooled.ts";
 import { usedBySection } from "../src/core/render/used-by.ts";
 import { allAgesDetail, CONTROL_ONLY_WORDS, measuredInsideSummary } from "../src/core/safe-view.ts";
 import { emptySafeValues } from "../src/core/safe.ts";
-import { readingDirectory } from "../src/core/v3/api.ts";
 import { cacheOf } from "../src/core/v3/cache.ts";
 import { EntrySummary, One, ProviderReadings, Snapshot, type ReadingJSON } from "../src/core/v3/contract.ts";
 import { summarizeEntry } from "../src/core/v3/entries.ts";
 import type { InternalEntryJSON, InternalReadingJSON } from "../src/core/v3/internal-contract.ts";
 import { projectReading } from "../src/core/v3/projection.ts";
 import { V3_PATHS } from "../src/core/v3/routes.ts";
-import { siteWorker } from "../worker/app.ts";
-import { countedEvaluation, NO_CACHE, ROOT } from "./helpers.ts";
+import { countedEvaluation, NO_CACHE, publishedWorker, ROOT } from "./helpers.ts";
 
 const GENERATED_AT = "2026-12-22T00:00:00.000Z";
 
@@ -403,13 +400,7 @@ describe.skipIf(!existsSync(join(published, "v3/index.json")))("published v3 sma
   const index = z.strictObject({ meta: Snapshot, entries: z.array(EntrySummary) }).parse(read("v3/index.json"));
 
   it("serves additive defaults on /api/v3/entries while keeping readings untouched", async () => {
-    const bundle = bundleData(published);
-    const directory = readingDirectory(readFileSync(join(published, "v3/meta.json"), "utf8"), readFileSync(join(published, "v3/index.json"), "utf8"));
-    const worker = siteWorker(() => bundle, directory);
-    const response = await worker.fetch(
-      new Request(`https://providers.dev${V3_PATHS.entries}?provider=anthropic`),
-      { ASSETS: { async fetch() { return new Response(null, { status: 404 }); } } },
-    );
+    const response = await publishedWorker(published).ask(`${V3_PATHS.entries}?provider=anthropic`);
     expect(response.status).toBe(200);
     const body = await response.json() as { meta: Record<string, unknown>; data: z.infer<typeof EntrySummary>[] };
     expect("revision" in body.meta).toBe(false);

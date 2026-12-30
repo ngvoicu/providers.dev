@@ -1,14 +1,13 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ENTRY_QUERIES } from "../scripts/lib/api-ledger.ts";
-import { bundleData } from "../scripts/lib/bundle-files.ts";
+import { openBundle, packBundle } from "../scripts/lib/bundle-files.ts";
 import { NO_CACHE_MANAGEMENT } from "../src/core/cache-management.ts";
 import { rankMatches, searchPaths } from "../src/core/calc-url.ts";
 import { LIFETIME_KNOWN } from "../src/core/catalog-filters.ts";
 import { prepare, runPrepared } from "../src/core/prepared-query.ts";
 import { parseQuery, runQuery, SORT_KEYS, type Query, type QueryRow, type SortOrder } from "../src/core/query.ts";
-import { readingDirectory } from "../src/core/v3/api.ts";
 import { ROOT } from "./helpers.ts";
 
 function makeRow(over: Partial<QueryRow> & { provider: string; model: string }): QueryRow {
@@ -172,15 +171,10 @@ describe("prepare and runPrepared", () => {
   });
 
   const livePublished = join(ROOT, "data", "published");
-  it.skipIf(!existsSync(join(livePublished, "v3", "index.json")) || !existsSync(join(livePublished, "bundle", "rows.txt")))(
+  it.skipIf(!existsSync(join(livePublished, "v3", "index.json")))(
     "matches runQuery on the full published catalog for the query matrix, calculator pairs, and 100 generated queries",
     () => {
-      const bundle = bundleData(livePublished);
-      const directory = readingDirectory(
-        readFileSync(join(livePublished, "v3", "meta.json"), "utf8"),
-        readFileSync(join(livePublished, "v3", "index.json"), "utf8"),
-      );
-      const catalog = directory.catalog(bundle)!;
+      const catalog = openBundle(packBundle(livePublished)).directory.catalog()!;
 
       for (const qs of ENTRY_QUERIES) {
         const parsed = parseQuery(new URLSearchParams(qs));

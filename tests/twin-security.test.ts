@@ -5,7 +5,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { bundleData } from "../scripts/lib/bundle-files.ts";
+import { openBundle, packBundle } from "../scripts/lib/bundle-files.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { parseRawHttpResponse, rawSocketRequest } from "../scripts/lib/twin-security.ts";
@@ -14,7 +14,6 @@ import { CONTENT_SIGNAL, MARKDOWN_TYPE } from "../src/core/agents.ts";
 import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
 import { SITE } from "../src/core/crawl.ts";
 import type { Meta } from "../src/core/schema.ts";
-import { readingDirectory } from "../src/core/v3/api.ts";
 import { v3Generation } from "../src/core/v3/routes.ts";
 import { siteWorker } from "../worker/app.ts";
 import { edge, fileLayer } from "./edge.ts";
@@ -277,10 +276,9 @@ describe("raw TCP socket probe helper", () => {
 
 it("keeps /data/v3/<generation>/ private and /api/v2/** 404, and reads nothing but /404 for a twin address that reaches the Worker", async () => {
   const published = join(ROOT, "data", "published");
-  const bundle = bundleData(published);
-  const read = (file: string) => readFileSync(join(published, "v3", file), "utf8");
-  const worker = siteWorker(() => bundle, readingDirectory(read("meta.json"), read("index.json")));
-  const gen = v3Generation(bundle.meta);
+  const { data, directory } = openBundle(packBundle(published));
+  const worker = siteWorker(() => data, directory);
+  const gen = v3Generation(data.meta);
   const reads: string[] = [];
   const env = {
     ASSETS: {

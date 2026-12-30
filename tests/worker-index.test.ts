@@ -1,248 +1,283 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { describe, expect, it, vi } from "vitest";
-import { bundleData, bundleDir, loadWorkerBundle, placeBundle } from "../scripts/lib/bundle-files.ts";
+// The Worker's own modules (scripts/lib/bundle-files.ts): what is packed of a publication, that the Worker's readers find
+// every entry and every row in it, and what happens on files that do not belong together or are not whole.
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { loadWorkerBundle, openBundle, packBundle, placeBundle, stalePlacement, verifyModules, WORKER_FILES, type WorkerModules } from "../scripts/lib/bundle-files.ts";
+import { readBuildMeta, readIndex, readV3Index } from "../scripts/lib/publication.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { BUNDLE_FILES, fromWorkerBundle, type BundleData, type BundleRow } from "../src/core/bundle.ts";
-import { SITE } from "../src/core/site.ts";
-import { handleCatalogEntries, handleV3, readingDirectory } from "../src/core/v3/api.ts";
-import { readWorkerIndex, WORKER_INDEX_FILE, writeWorkerIndex, type V3Index, type WorkerIndex } from "../src/core/v3/worker-index.ts";
-import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { catalogRow } from "../src/core/catalog-row.ts";
+import type { Summary } from "../src/core/entries.ts";
+import { noticeText } from "../src/core/notice.ts";
+import { queryRow } from "../src/core/query.ts";
+import type { SummaryJSON } from "../src/core/v3/contract.ts";
+import { browseIndex, type BrowseRow, type WorkerIndex, type WorkerRow } from "../src/core/v3/worker-index.ts";
+import { siteWorker } from "../worker/app.ts";
+import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, v3Assets, writeAuthored } from "./helpers.ts";
 
-function verifyPublication(published: string): void {
-  const generated = join(tempDataDir(), "generated");
-  placeBundle(published, generated);
+let published: string;
+let modules: WorkerModules;
 
-  // Only the 4 unified Worker modules are placed; rows.txt, providers.txt and v3-index.txt are gone.
-  expect(readdirSync(generated).sort()).toEqual([BUNDLE_FILES.meta, BUNDLE_FILES.summaries, WORKER_INDEX_FILE, "v3-meta.txt"].sort());
+beforeAll(async () => {
+  const dataDir = tempDataDir();
+  const upstream = fixtureUpstream();
+  // A name whose length in characters is not its length in bytes: every row after it would be off.
+  upstream["provider-02"]!.models["lab/model-4"]!.name = "Modèle 模型 🚀";
+  await sync({ dataDir, fetch: fetchReturning(JSON.stringify(upstream)) });
+  writeAuthored(dataDir);
+  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z"), v3: true }).errors).toEqual([]);
+  published = join(dataDir, "published");
+  modules = packBundle(published);
+}, 60_000);
 
-  const v3Meta = readFileSync(join(published, "v3", "meta.json"), "utf8");
-  const v3IndexText = readFileSync(join(published, "v3", "index.json"), "utf8");
-  const v3Index = JSON.parse(v3IndexText) as V3Index;
-  const legacyBundle = bundleData(published);
-  const legacyCatalog = readingDirectory(v3Meta, v3IndexText).catalog(legacyBundle)!;
-
-  const workerText = readFileSync(join(generated, WORKER_INDEX_FILE), "utf8");
-  const unified = readWorkerIndex(workerText);
-  const { bundle: workerBundle, directory: workerDir } = loadWorkerBundle(generated);
-  const viaDir = workerDir.catalog(workerBundle)!;
-
-  expect(unified.rows).toHaveLength(legacyCatalog.rows.length);
-  expect(viaDir.rows).toHaveLength(v3Index.entries.length);
-
-  // Every entry's summary JSON and QueryRow fields match v3/index.json + rows.txt byte-for-byte.
-  for (let i = 0; i < legacyCatalog.rows.length; i++) {
-    const a = legacyCatalog.rows[i]!;
-    const b = unified.rows[i]!;
-    expect(JSON.stringify(b.summary), a.ref).toBe(JSON.stringify(a.summary));
-    expect({
-      ref: b.ref, provider: b.provider, model: b.model, name: b.name, family: b.family,
-      canonical_id: b.canonical_id, type: b.type, access: b.access, origin: b.origin,
-      cache: b.cache, cache_modes: b.cache_modes, context: b.context, max_output: b.max_output,
-      evaluation_count: b.evaluation_count, release_date: b.release_date,
-      price_in: b.price_in, price_out: b.price_out, verified: b.verified, changed: b.changed, shard: b.shard,
-      cache_lifetime: b.cache_lifetime, safe: b.safe,
-    }, a.ref).toEqual({
-      ref: a.ref, provider: a.provider, model: a.model, name: a.name, family: a.family,
-      canonical_id: a.canonical_id, type: a.type, access: a.access, origin: a.origin,
-      cache: a.cache, cache_modes: a.cache_modes, context: a.context, max_output: a.max_output,
-      evaluation_count: a.evaluation_count, release_date: a.release_date,
-      price_in: a.price_in, price_out: a.price_out, verified: a.verified, changed: a.changed, shard: a.shard,
-      cache_lifetime: a.cache_lifetime, safe: a.safe,
-    });
-    expect(workerBundle.summary(viaDir.rows[i]!.bundleRow).byteLength, a.ref).toBeGreaterThan(2);
-  }
+/** The fixture's publication after `edit` of one of its files, in a folder of its own. */
+function edited(file: string, edit: (value: any) => void): string { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const dir = join(tempDataDir(), "published");
+  cpSync(published, dir, { recursive: true });
+  const value: unknown = JSON.parse(readFileSync(join(dir, file), "utf8"));
+  edit(value);
+  writeFileSync(join(dir, file), JSON.stringify(value));
+  return dir;
 }
 
-describe("unified WorkerIndex (worker/generated/index.txt)", () => {
-  it("round-trips a fixture publication and rejects corrupt indexes or mismatched snapshots", async () => {
-    const dataDir = tempDataDir();
-    await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
-    writeAuthored(dataDir);
-    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z"), v3: true }).errors).toEqual([]);
-    const published = join(dataDir, "published");
-    verifyPublication(published);
+/** The modules with the index as `edit` leaves it. */
+function withIndex(edit: (index: any) => void): WorkerModules { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const index: unknown = JSON.parse(modules.index);
+  edit(index);
+  return { ...modules, index: JSON.stringify(index) };
+}
 
-    const rows = JSON.parse(readFileSync(join(bundleDir(published), BUNDLE_FILES.rows), "utf8")) as BundleRow[];
-    const v3Index = JSON.parse(readFileSync(join(published, "v3", "index.json"), "utf8")) as V3Index;
-    const serialized = writeWorkerIndex(v3Index, rows);
+/** The Worker over some modules, on the publication's v3 files. */
+function asker(of: WorkerModules) {
+  const { data, directory } = openBundle(of);
+  const worker = siteWorker(() => data, directory);
+  return (path: string, init?: RequestInit) => worker.fetch(new Request(`https://providers.dev${path}`, init), { ASSETS: v3Assets(published) });
+}
 
-    const upstream = v3Index.entries.find((entry) => entry.origin === "upstream")!;
-    const incompleteRows = bundleData(published).rows.map((row) =>
-      row.ref === `${upstream.provider}/${upstream.model}` ? { ...row, changed: undefined as never } : row,
-    );
-    const fromSummary = readingDirectory(
-      readFileSync(join(published, "v3", "meta.json"), "utf8"),
-      readFileSync(join(published, "v3", "index.json"), "utf8"),
-    ).catalog({ ...bundleData(published), rows: incompleteRows })!;
-    expect(fromSummary.byRef.get(`${upstream.provider}/${upstream.model}`)!.changed).toEqual(upstream.changed);
+/** A row by the published files alone: the full summary's query fields, the v3 summary's values over them. */
+function expectedRow(full: Summary, summary: SummaryJSON): BrowseRow {
+  return {
+    ...queryRow(full),
+    summary,
+    name: summary.name,
+    family: summary.family,
+    canonical_id: summary.canonical_id,
+    type: summary.type,
+    origin: summary.origin,
+    cache: summary.cache,
+    release_date: summary.release_date,
+    verified: summary.verified,
+    changed: summary.changed,
+    context: summary.limits.context,
+    max_output: summary.limits.max_output,
+    evaluation_count: summary.evaluation_count,
+    price_in: summary.price.input,
+    price_out: summary.price.output,
+    safe: { differing: summary.source_conflicts, input_window: { value: summary.limits.input_window } },
+    cache_management: summary.cache_management,
+  };
+}
 
-    const badLen = JSON.parse(serialized) as { extra: unknown[] };
-    badLen.extra.pop();
-    expect(() => readWorkerIndex(JSON.stringify(badLen))).toThrow(/length mismatch/);
+const withoutPlace = ({ at: _at, bytes: _bytes, ...row }: WorkerRow): BrowseRow => row;
 
-    const wrongMeta = JSON.parse(serialized) as { meta: { dataset_version: string } };
-    wrongMeta.meta.dataset_version = "other-version";
-    const v3Meta = readFileSync(join(published, "v3", "meta.json"), "utf8");
-    const staleDir = readingDirectory(v3Meta, JSON.stringify(wrongMeta));
-    expect(staleDir.catalog(bundleData(published))).toBeNull();
+/** Places a publication and holds everything placed against its files. */
+function checkPlacement(from: string): void {
+  const generated = join(tempDataDir(), "generated");
+  placeBundle(from, generated);
+  expect(readdirSync(generated).sort()).toEqual(["catalog.bin", "index.txt", "publication.txt", "v3-meta.txt"]);
+  expect(readFileSync(join(generated, "v3-meta.txt")).equals(readFileSync(join(from, "v3", "meta.json")))).toBe(true);
+  const meta = readBuildMeta(from);
+  expect(readFileSync(join(generated, "publication.txt"), "utf8")).toBe(JSON.stringify({
+    meta: { dataset_version: meta.dataset_version, generated_at: meta.generated_at, upstream: { fetched_at: meta.upstream.fetched_at } },
+    notice: noticeText(meta),
+  }));
+
+  const summaries = new Map(readV3Index(from).entries.map((summary) => [`${summary.provider}/${summary.model}`, summary]));
+  const entries = readIndex(from).entries.sort((a, b) => (a.provider === b.provider ? (a.model < b.model ? -1 : 1) : a.provider < b.provider ? -1 : 1));
+  const { data, directory } = loadWorkerBundle(generated);
+  const { rows } = directory.catalog()!;
+  expect(rows.map((row) => row.ref)).toEqual(entries.map((entry) => entry.ref));
+  expect(summaries.size).toBe(rows.length);
+  // The build's own pages join the same rows without the Worker's places.
+  const browsed = browseIndex(readV3Index(from), entries.map(queryRow)).rows;
+  const decoder = new TextDecoder();
+  let end = 0;
+  for (const [i, entry] of entries.entries()) {
+    const row = rows[i]!;
+    const summary = summaries.get(entry.ref)!;
+    expect(withoutPlace(row), entry.ref).toEqual(expectedRow(entry, summary));
+    expect(browsed[i], entry.ref).toEqual(withoutPlace(row));
+    expect(JSON.stringify(row.summary), entry.ref).toBe(JSON.stringify(summary));
+    const text = JSON.stringify(catalogRow(entry));
+    expect([row.at, row.bytes], entry.ref).toEqual([end, Buffer.byteLength(text)]);
+    expect(decoder.decode(data.slice(row)!) === text, entry.ref).toBe(true);
+    end += row.bytes;
+  }
+  expect(readFileSync(join(generated, "catalog.bin")).byteLength).toBe(end);
+}
+
+describe("the Worker's modules", () => {
+  it("are four, with every entry and its row as the publication has them", () => {
+    checkPlacement(published);
   }, 60_000);
 
-  it("returns non-cacheable 503 across catalog endpoints when the Worker index is unrecognised", async () => {
-    const dataDir = tempDataDir();
-    await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
-    writeAuthored(dataDir);
-    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z"), v3: true }).errors).toEqual([]);
-    const published = join(dataDir, "published");
-    const generated = join(tempDataDir(), "generated");
-    placeBundle(published, generated);
+  const live = join(ROOT, "data", "published");
+  it.skipIf(!existsSync(join(live, "v3", "index.json")))("are four on data/published/ too, with every entry and its row as it has them", () => {
+    checkPlacement(live);
+  }, 60_000);
 
-    const { bundle: workerBundle } = loadWorkerBundle(generated);
-    const apiData = { ...workerBundle, asset: async () => null };
-    const v3Meta = readFileSync(join(generated, "v3-meta.txt"), "utf8");
-    const baseIndex = JSON.parse(readFileSync(join(generated, WORKER_INDEX_FILE), "utf8")) as WorkerIndex;
-    const routes = [
-      "/api/v3/entries",
-      "/_catalog/entries",
-    ];
-
-    const v3Future = { ...baseIndex, v: 2 };
-    const { extra: _droppedExtra, ...missingExtra } = baseIndex;
-    const { v: _droppedV, ...missingV } = baseIndex;
-
-    for (const [label, payload] of [
-      ["v: 2", v3Future],
-      ["v: 1 missing extra", missingExtra],
-      ["missing v", missingV],
-    ] as const) {
-      const directory = readingDirectory(v3Meta, JSON.stringify(payload));
-      expect(directory.catalog(workerBundle), label).toBeNull();
-      for (const route of routes) {
-        const request = new Request(`https://providers.dev${route}`);
-        const response = route === "/_catalog/entries"
-          ? await handleCatalogEntries(request, apiData, directory)
-          : await handleV3(request, apiData, directory);
-        expect(response.status, `${label} -> ${route}`).toBe(503);
-        expect(response.headers.get("Cache-Control"), `${label} -> ${route}`).toBe("no-store");
-        expect(await response.json(), `${label} -> ${route}`).toMatchObject({ error: { code: "snapshot_incomplete" } });
-      }
+  it("are read from the index, the build meta and the v3 meta and index alone", () => {
+    const only = join(tempDataDir(), "published");
+    for (const file of ["site/data/index.json", "site/data/meta.json", "v3/meta.json", "v3/index.json"]) {
+      mkdirSync(dirname(join(only, file)), { recursive: true });
+      cpSync(join(published, file), join(only, file));
     }
-
-    // Versioned bad indexes are also rejected even against a legacy populated bundle, while unversioned V3Index keeps working.
-    const legacyBundle = bundleData(published);
-    expect(readingDirectory(v3Meta, JSON.stringify(v3Future)).catalog(legacyBundle)).toBeNull();
-    expect(readingDirectory(v3Meta, JSON.stringify(missingExtra)).catalog(legacyBundle)).toBeNull();
-    const legacyV3Index = readFileSync(join(published, "v3", "index.json"), "utf8");
-    expect(readingDirectory(v3Meta, legacyV3Index).catalog(legacyBundle)?.rows.length).toBe(baseIndex.entries.length);
-  }, 60_000);
-
-  it("returns non-cacheable 503 on /_catalog/entries when a summaries.bin slice is truncated", async () => {
-    const dataDir = tempDataDir();
-    await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
-    writeAuthored(dataDir);
-    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z"), v3: true }).errors).toEqual([]);
-    const published = join(dataDir, "published");
-    const generated = join(tempDataDir(), "generated");
-    placeBundle(published, generated);
-
-    const metaText = readFileSync(join(generated, BUNDLE_FILES.meta), "utf8");
-    const fullSummaries = readFileSync(join(generated, BUNDLE_FILES.summaries));
-    const v3Meta = readFileSync(join(generated, "v3-meta.txt"), "utf8");
-    const workerIndexText = readFileSync(join(generated, WORKER_INDEX_FILE), "utf8");
-    const directory = readingDirectory(v3Meta, workerIndexText);
-    const full = new Uint8Array(fullSummaries.buffer, fullSummaries.byteOffset, fullSummaries.byteLength);
-
-    // Truncate the slab partway through the first entry so raw subarray() would be non-empty yet incomplete.
-    const firstBytes = (JSON.parse(workerIndexText) as WorkerIndex).extra[0]![7];
-    expect(firstBytes).toBeGreaterThan(5);
-    const truncated = fromWorkerBundle({ meta: metaText, summaries: full.subarray(0, 5) });
-    const row0 = directory.catalog(truncated)!.rows[0]!.bundleRow;
-    expect(truncated.summary(row0).byteLength).toBe(0);
-
-    const fromSlab = await handleCatalogEntries(
-      new Request("https://providers.dev/_catalog/entries?limit=1"),
-      { ...truncated, asset: async () => null },
-      directory,
-    );
-    expect(fromSlab.status).toBe(503);
-    expect(fromSlab.headers.get("Cache-Control")).toBe("no-store");
-
-    // Also guard inside handleCatalogEntries if a custom summary() returns a short non-empty slice.
-    const shortCustom = await handleCatalogEntries(
-      new Request("https://providers.dev/_catalog/entries?limit=1"),
-      { ...truncated, summary: () => full.subarray(0, 5), asset: async () => null },
-      directory,
-    );
-    expect(shortCustom.status).toBe(503);
-    expect(shortCustom.headers.get("Cache-Control")).toBe("no-store");
-  }, 60_000);
-
-  const livePublished = join(ROOT, "data", "published");
-  it.skipIf(!existsSync(join(livePublished, "bundle", BUNDLE_FILES.rows)) || !existsSync(join(livePublished, "v3", "index.json")))(
-    "matches every summary JSON and QueryRow field on data/published/",
-    () => {
-      verifyPublication(livePublished);
-    },
-    60_000,
-  );
+    expect(packBundle(only)).toEqual(modules);
+  });
 });
 
-describe("readingDirectory.catalog() failure memoization", () => {
-  const published = join(ROOT, "data", "published");
-  const metaText = readFileSync(join(published, "v3", "meta.json"), "utf8");
-  const meta = JSON.parse(metaText) as { contract_version: 3; dataset_version: string; generated_at: string };
-  const emptyBundle = {
-    meta: {
-      dataset_version: meta.dataset_version,
-      generated_at: meta.generated_at,
-      upstream: { fetched_at: meta.generated_at },
-    },
-    rows: [],
-    providers: [],
-    summary: () => new Uint8Array(),
-  } as unknown as BundleData;
-
-  it.each([
-    ["malformed JSON", "{not-json"],
-    ["unrecognised WorkerIndex version", JSON.stringify({ v: 2, meta: { contract_version: 3, dataset_version: meta.dataset_version, generated_at: meta.generated_at } })],
-    ["throwing WorkerIndex decode", JSON.stringify({ v: 1, meta: { contract_version: 3, dataset_version: meta.dataset_version, generated_at: meta.generated_at }, entries: [], extra: [1] })],
-  ])("parses %s only once and returns 503 on subsequent requests", async (_label, badIndex) => {
-    const dir = readingDirectory(metaText, badIndex);
-    const spy = vi.spyOn(JSON, "parse");
-    try {
-      const indexParses = () => spy.mock.calls.filter(([arg]) => arg === badIndex).length;
-      expect(dir.catalog(emptyBundle)).toBeNull();
-      expect(dir.catalog(emptyBundle)).toBeNull();
-      expect(dir.catalog({ ...emptyBundle })).toBeNull();
-      expect(indexParses()).toBe(1);
-
-      const apiData = { ...emptyBundle, asset: async () => null };
-      const res = await handleV3(new Request(`${SITE}/api/v3/entries`), apiData, dir);
-      expect(res.status).toBe(503);
-      expect(indexParses()).toBe(1);
-    } finally {
-      spy.mockRestore();
+describe("files that do not belong together", () => {
+  it("are not packed: another publication, contract or import", () => {
+    for (const [file, edit, message] of [
+      ["site/data/index.json", (index) => { index.dataset_version = "0000000000000000"; }, "The publication is mixed: the index is of 0000000000000000"],
+      ["site/data/index.json", (index) => { index.upstream_fetched_at = "2026-01-01T00:00:00.000Z"; }, "the index has the models.dev import of 2026-01-01T00:00:00.000Z"],
+      ["v3/meta.json", (meta) => { meta.generated_at = "2026-11-13T12:00:00.000Z"; }, "The publication is mixed: the v3 meta is of"],
+      ["v3/meta.json", (meta) => { meta.sources.models.fetched_at = "2026-01-01T00:00:00.000Z"; }, "the v3 meta has the models.dev import of 2026-01-01T00:00:00.000Z"],
+      ["v3/index.json", (index) => { index.meta.dataset_version = "0000000000000000"; }, "The publication is mixed: the v3 index is of 0000000000000000"],
+      ["v3/index.json", (index) => { index.meta.contract_version = 2; }, "the v3 index is of contract 2, not 3."],
+    ] as [string, (value: any) => void, string][]) { // eslint-disable-line @typescript-eslint/no-explicit-any
+      expect(() => packBundle(edited(file, edit)), message).toThrow(message);
     }
   });
 
-  it("memoizes browseIndex throws per BundleData without re-parsing raw V3Index", () => {
-    const raw = JSON.stringify({
-      meta: { contract_version: 3, dataset_version: meta.dataset_version, generated_at: meta.generated_at },
-      entries: [{ provider: "missing", model: "m" }],
-    });
-    const brokenBundle: BundleData = {
-      ...emptyBundle,
-      rows: [],
-    };
-    const dir = readingDirectory(metaText, raw);
-    const spy = vi.spyOn(JSON, "parse");
-    try {
-      expect(dir.catalog(brokenBundle)).toBeNull();
-      expect(dir.catalog(brokenBundle)).toBeNull();
-      expect(spy.mock.calls.filter(([arg]) => arg === raw)).toHaveLength(1);
-    } finally {
-      spy.mockRestore();
+  it("are not packed: an entry missing on either side, twice on either side, or with another access", () => {
+    const { ref } = readIndex(published).entries[0]!;
+    for (const [file, edit, message] of [
+      ["site/data/index.json", (index) => { index.entries.shift(); }, `missing in the index: ${ref} (1 in all)`],
+      ["site/data/index.json", (index) => { index.entries.push(index.entries[0]); }, `Missing v3 summary ${ref}, or the index has the entry twice.`],
+      ["v3/index.json", (index) => { index.entries = index.entries.filter((entry: SummaryJSON) => `${entry.provider}/${entry.model}` !== ref); }, `Missing v3 summary ${ref}`],
+      ["v3/index.json", (index) => { index.entries.push(index.entries[0]); }, "The v3 index has 1 entries twice."],
+      ["site/data/index.json", (index) => { index.entries[0].access = "other"; }, `Entry access mismatch for ${ref}: index=other`],
+    ] as [string, (value: any) => void, string][]) { // eslint-disable-line @typescript-eslint/no-explicit-any
+      expect(() => packBundle(edited(file, edit)), message).toThrow(message);
     }
   });
+
+  it("leave the placed folder as it was, and nothing beside it", () => {
+    const parent = tempDataDir();
+    const generated = join(parent, "generated");
+    placeBundle(published, generated);
+    const before = readFileSync(join(generated, "index.txt"), "utf8");
+    expect(() => placeBundle(edited("v3/index.json", (index) => { index.entries.pop(); }), generated)).toThrow("Missing v3 summary");
+    expect(readdirSync(parent)).toEqual(["generated"]);
+    expect(readFileSync(join(generated, "index.txt"), "utf8")).toBe(before);
+  });
+});
+
+describe("modules before they are placed", () => {
+  it("must give the Worker its index, and each row where the index says", () => {
+    expect(() => verifyModules(modules)).not.toThrow();
+    const first = openBundle(modules).directory.catalog()!.rows[0]!;
+    const longer = new Uint8Array([...modules.catalog, 32]);
+    expect(() => verifyModules({ ...modules, index: "{" })).toThrow("The Worker cannot read its own index.");
+    expect(() => verifyModules({ ...modules, catalog: modules.catalog.subarray(0, 5) })).toThrow(`The row of ${first.ref} is not where`);
+    expect(() => verifyModules({ ...modules, catalog: longer })).toThrow(`The rows end at byte ${modules.catalog.byteLength}, their file at ${longer.byteLength}.`);
+    // Two rows of one length, each with the other's place.
+    expect(() => verifyModules(withIndex((index) => { [index.entries[0], index.entries[1]] = [index.entries[1], index.entries[0]]; }))).toThrow("is not where the Worker's index says.");
+    expect(() => verifyModules({ ...modules, publication: modules.publication.replace(readIndex(published).dataset_version, "0000000000000000") })).toThrow("The publication is mixed");
+  });
+});
+
+describe("a placed folder beside a publication", () => {
+  it("is stale where a deploy would serve another publication than the pages'", () => {
+    const generated = join(tempDataDir(), "generated");
+    placeBundle(published, generated);
+    expect(stalePlacement(published, generated)).toBeNull();
+    // The same data published again, an hour later.
+    const later = edited("site/data/meta.json", (meta) => { meta.generated_at = "2026-11-22T13:00:00.000Z"; });
+    expect(stalePlacement(later, generated)).toMatch(/was not placed from the publication in .* at 2026-11-22T13:00:00\.000Z\): publication\.txt missing or of another one\. Run `npm run data` again\.$/);
+    expect(stalePlacement(edited("v3/meta.json", (meta) => { meta.counts.entries += 1; }), generated)).toContain("v3-meta.txt missing or of another one.");
+    rmSync(join(generated, "publication.txt"));
+    expect(stalePlacement(published, generated)).toContain("publication.txt missing or of another one.");
+    expect(stalePlacement(published, join(tempDataDir(), "generated"))).toContain("publication.txt and v3-meta.txt missing or of another one.");
+  });
+});
+
+describe("the Worker on an index that cannot answer for its publication", () => {
+  const broken: [string, () => WorkerModules][] = [
+    ["none", () => ({ ...modules, index: "" })],
+    ["malformed JSON", () => ({ ...modules, index: "{not-json" })],
+    ["another version", () => withIndex((index) => { index.v = 2; })],
+    ["no version", () => withIndex((index) => { delete index.v; })],
+    ["no extra", () => withIndex((index) => { delete index.extra; })],
+    ["an extra too few", () => withIndex((index) => { index.extra.pop(); })],
+    ["another dataset", () => withIndex((index) => { index.meta.dataset_version = "0000000000000000"; })],
+    ["another publication of the same dataset", () => withIndex((index) => { index.meta.generated_at = "2026-11-13T12:00:00.000Z"; })],
+    ["the v3 index itself", () => ({ ...modules, index: readFileSync(join(published, "v3", "index.json"), "utf8") })],
+  ];
+
+  it.each(broken)("answers 503 on the entries, never kept, and the rest as before: %s", async (_label, of) => {
+    const ask = asker(of());
+    for (const route of ["/api/v3/entries", "/_catalog/entries"]) {
+      const response = await ask(route);
+      expect([route, response.status, response.headers.get("Cache-Control")]).toEqual([route, 503, "no-store"]);
+      expect(response.headers.get("Retry-After"), route).toBeTruthy();
+      expect(await response.json(), route).toMatchObject({ error: { code: "snapshot_incomplete" } });
+    }
+    for (const route of ["/api/v3/meta", "/api/v3/readings/provider-02", "/api/v3/planning", "/data/NOTICE.txt"]) expect([route, (await ask(route)).status]).toEqual([route, 200]);
+  });
+
+  it.each(broken.slice(1))("decodes it only once: %s", (_label, of) => {
+    const { index, v3Meta, publication, catalog } = of();
+    const { directory } = openBundle({ index, v3Meta, publication, catalog });
+    const parse = vi.spyOn(JSON, "parse");
+    try {
+      for (let i = 0; i < 3; i++) expect(directory.catalog()).toBeNull();
+      expect(parse.mock.calls.filter(([text]) => text === index)).toHaveLength(1);
+    } finally {
+      parse.mockRestore();
+    }
+  });
+
+  it("decodes a good one once too", () => {
+    const { directory } = openBundle(modules);
+    expect(directory.catalog()).toBe(directory.catalog());
+  });
+});
+
+describe("the Worker on a row that catalog.bin does not hold", () => {
+  const places: [string, (extra: WorkerIndex["extra"][number]) => [unknown, unknown]][] = [
+    ["past the end", ([, , , , , , , bytes]) => [modules.catalog.byteLength - bytes + 1, bytes]],
+    ["before the start", ([, , , , , , , bytes]) => [-1, bytes]],
+    ["no bytes", ([, , , , , , at]) => [at, 0]],
+    ["fewer than none", ([, , , , , , at]) => [at, -5]],
+    ["half a byte", ([, , , , , , at, bytes]) => [at, bytes - 0.5]],
+    ["no number", ([, , , , , , at]) => [at, null]],
+  ];
+
+  it.each(places)("answers 503, to HEAD and a conditional request too: %s", async (_label, place) => {
+    const good = asker(modules);
+    const path = "/_catalog/entries?limit=1";
+    const etag = (await good(path)).headers.get("ETag")!;
+    expect((await good(path, { headers: { "If-None-Match": etag } })).status).toBe(304);
+    const ask = asker(withIndex((index) => { index.extra[0].splice(6, 2, ...place(index.extra[0])); }));
+    for (const init of [{}, { method: "HEAD" }, { headers: { "If-None-Match": etag } }]) {
+      const response = await ask(path, init);
+      expect([init, response.status, response.headers.get("Cache-Control"), response.headers.get("ETag")]).toEqual([init, 503, "no-store", null]);
+    }
+    // The v3 entries need no row of the table, and neither does a page of the table without that entry.
+    expect((await ask("/api/v3/entries?limit=1")).status).toBe(200);
+    expect((await ask("/_catalog/entries?limit=1&offset=1")).status).toBe(200);
+  });
+
+  it("answers 503 where the file is cut short", async () => {
+    const ask = asker({ ...modules, catalog: modules.catalog.subarray(0, 5) });
+    expect((await ask("/_catalog/entries?limit=1")).status).toBe(503);
+  });
+});
+
+it("names the files of worker/generated/ as the Worker imports them", () => {
+  const imported = ["index.ts", "bundle.ts"].flatMap((file) => [...readFileSync(join(ROOT, "worker", file), "utf8").matchAll(/from "\.\/generated\/([^"]+)"/g)].map((match) => match[1]!));
+  expect(imported.sort()).toEqual(Object.values(WORKER_FILES).sort());
 });

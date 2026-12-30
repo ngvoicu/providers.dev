@@ -1,11 +1,15 @@
 import { spawn, spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FORBIDDEN_PORTS, parseServeArgs, startLocalServer } from "../scripts/serve-local.ts";
-import { ROOT } from "./helpers.ts";
+import { publish } from "../scripts/lib/publish.ts";
+import { sync } from "../scripts/lib/sync.ts";
+import { noticeText } from "../src/core/notice.ts";
+import type { Meta } from "../src/core/schema.ts";
+import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const SCRIPT = join(ROOT, "scripts", "serve-local.ts");
 
@@ -206,15 +210,62 @@ describe("scripts/serve-local.ts", () => {
     }
   });
 
-  it("returns 503 with Retry-After when a required published v3 asset is missing", async () => {
+  it("serves a publication on its own, read-only, from its files alone", async () => {
+    const dataDir = tempDataDir();
+    await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+    writeAuthored(dataDir);
+    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z"), v3: true }).errors).toEqual([]);
+    const root = join(dataDir, "published");
+    const folders = [root, ...readdirSync(root, { recursive: true, withFileTypes: true }).filter((item) => item.isDirectory()).map((item) => join(item.parentPath, item.name))];
+    const setMode = (mode: number) => { for (const folder of folders) chmodSync(folder, mode); };
+    setMode(0o555);
+    try {
+      const running = await startLocalServer({ port: 0, root });
+      try {
+        const file = (path: string) => readFileSync(join(root, path), "utf8");
+        const answer = async (path: string) => {
+          const response = await fetch(`${running.url}${path}`);
+          expect(response.status, path).toBe(200);
+          return response.text();
+        };
+        expect(await answer("/api/v3/meta")).toBe(file("v3/meta.json"));
+        expect(await answer("/api/v3/readings/provider-02")).toBe(file("v3/readings/provider-02.json"));
+        expect(await answer("/data/NOTICE.txt")).toBe(noticeText(JSON.parse(file("site/data/meta.json")) as Meta));
+        const total = (JSON.parse(file("v3/index.json")) as { entries: unknown[] }).entries.length;
+        for (const path of ["/api/v3/entries", "/_catalog/entries"]) expect(JSON.parse(await answer(path)), path).toMatchObject({ total });
+      } finally {
+        await running.close();
+      }
+    } finally {
+      setMode(0o755);
+    }
+  }, 60_000);
+
+  it("says what is missing where the root holds no publication, or one that is not whole", async () => {
+    const root = mkdtempSync(join(tmpdir(), "providers-dev-serve-local-"));
+    try {
+      await expect(startLocalServer({ port: 0, root })).rejects.toThrow(`No published dataset found under ${root}`);
+      const published = join(root, "data", "published");
+      mkdirSync(join(published, "v3"), { recursive: true });
+      symlinkSync(join(ROOT, "data", "published", "site"), join(published, "site"), "dir");
+      copyFileSync(join(ROOT, "data", "published", "v3", "meta.json"), join(published, "v3", "meta.json"));
+      await expect(startLocalServer({ port: 0, root })).rejects.toThrow("v3/index.json, which is not there.");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("returns 503 with Retry-After when a required published v3 asset is missing, also beside another publication's", async () => {
     const tempRoot = mkdtempSync(join(tmpdir(), "providers-dev-serve-local-"));
     const published = join(tempRoot, "data", "published");
     const v3Dir = join(published, "v3");
     mkdirSync(v3Dir, { recursive: true });
-    symlinkSync(join(ROOT, "data", "published", "bundle"), join(published, "bundle"), "dir");
     symlinkSync(join(ROOT, "data", "published", "site"), join(published, "site"), "dir");
     copyFileSync(join(ROOT, "data", "published", "v3", "meta.json"), join(v3Dir, "meta.json"));
     copyFileSync(join(ROOT, "data", "published", "v3", "index.json"), join(v3Dir, "index.json"));
+    const earlier = join(tempRoot, "dist", "data", "v3", "0000000000000000-20260101T000000000Z", "readings");
+    mkdirSync(earlier, { recursive: true });
+    copyFileSync(join(ROOT, "data", "published", "v3", "readings", "openai.json"), join(earlier, "openai.json"));
 
     const running = await startLocalServer({ port: 0, root: tempRoot });
     try {

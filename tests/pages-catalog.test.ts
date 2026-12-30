@@ -14,13 +14,12 @@ import { PROOF } from "../src/core/proof-view.ts";
 import { renderPage, type PageData } from "../src/core/pages.ts";
 import { fillShell, MARK } from "../src/core/page-shell.ts";
 import { DEFAULT_LIMIT, parseQuery, serializeQuery, SITE_DEFAULT } from "../src/core/query.ts";
-import { handleV3 } from "../src/core/v3/api.ts";
 import { INTERNAL_CATALOG_ENTRIES } from "../src/core/v3/routes.ts";
 import { edge, fileLayer } from "./edge.ts";
 import type { Listing } from "../src/core/listings.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { TEAM_OFFER } from "../src/core/owner.ts";
-import { buildSite, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { askApi, buildSite, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 import { initPagesFixture, now, shell, type PagesFixture } from "./pages-fixtures.ts";
 
 let fixture: PagesFixture;
@@ -352,10 +351,11 @@ describe("API response boundary", () => {
     writeAuthored(later);
     expect(publish({ dataDir: later, rootDir: ROOT, now: () => new Date("2026-11-15T12:00:00Z"), v3: true }).errors).toEqual([]);
     const next = depsFrom(join(later, "published"));
+    expect(next.meta.dataset_version).toBe(deps.meta.dataset_version);
     expect(next.meta.generated_at).not.toBe(deps.meta.generated_at);
     const etag = (await api("/api/v3/entries?limit=1")).headers.get("etag")!;
     const again = async (query: string, from: Deps): Promise<number> =>
-      (await handleV3(new Request(`https://providers.dev/api/v3/entries?${query}`, { headers: { "If-None-Match": etag } }), from, from.v3)).status;
+      (await askApi(`/api/v3/entries?${query}`, from, undefined, { headers: { "If-None-Match": etag } })).status;
     expect([await again("limit=1", deps), await again("limit=1", next), await again("limit=2", deps)]).toEqual([304, 200, 200]);
   });
 });

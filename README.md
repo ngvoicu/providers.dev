@@ -81,7 +81,7 @@ data/authored/    providers, overrides, provider-docs, rules, listings, APIs wri
         │
         ▼  npm run data   (src/core/resolve.ts + scripts/lib/publish-v3.ts: deterministic, offline)
 data/published/   build-time publication + data/published/v3/*               not in git
-worker/generated/ meta.txt, v3-meta.txt, index.txt, summaries.bin            not in git
+worker/generated/ publication.txt, v3-meta.txt, index.txt, catalog.bin       not in git
         │
         ▼  npm run build:site, then node scripts/build-pages.ts
 dist/             static pages + Markdown twins, sitemaps, llms.txt, _headers,
@@ -166,7 +166,7 @@ Additional live endpoints served by the Worker:
 
 | Route | Purpose |
 |---|---|
-| `GET /_catalog/entries` | Internal same-origin endpoint powering the homepage explorer over the exact same v3 index, hydrating rich `CatalogRow` slices from `summaries.bin` (`X-Robots-Tag: noindex`) |
+| `GET /_catalog/entries` | Internal same-origin endpoint powering the homepage explorer over the exact same v3 index, hydrating rich `CatalogRow` slices from `catalog.bin` (`X-Robots-Tag: noindex`) |
 | `GET /data/benchmarks/working-day.json` | Working-day benchmark summary JSON (runs at `/data/benchmarks/working-day/runs/{run}.json`, scenarios at `/data/benchmarks/working-day/scenarios/{version}.json`) |
 | `GET /data/LICENSE-models.dev.txt`, `/data/LICENSE-pi.txt`, `/data/NOTICE.txt` | Upstream licences and attribution notice |
 | `GET /.well-known/api-catalog` | RFC 9727 API catalog linkset naming `/api/v3/entries`, `/api/v3/openapi.json`, and `/docs/api/` |
@@ -614,12 +614,13 @@ pre-built at deploy time and ships atomically with the Worker bundle and its gen
 
 1. **`npm run data`** (`scripts/build-data.ts`): validates the OpenAPI v3 document, resolves the catalog into
    `data/published/` (including `data/published/v3/*`), and places the Worker's four generated modules in
-   `worker/generated/` (`scripts/lib/bundle-files.ts`):
-   - `meta.txt` — dataset metadata for response headers, `/data/NOTICE.txt`, and `/llms.txt`;
+   `worker/generated/` (`scripts/lib/bundle-files.ts`), packed from the full index, the build meta, and `v3/{meta,index}.json`
+   and read back with the Worker's own decoder before they replace the last ones:
+   - `publication.txt` — dataset version and times for response headers and `/llms.txt`, and the text of `/data/NOTICE.txt`;
    - `v3-meta.txt` — `/api/v3/meta` payload served verbatim;
    - `index.txt` — unified `WorkerIndex` (`src/core/v3/worker-index.ts`) holding v3 `EntrySummary` rows (with `defaults`)
      and per-entry query/slab offsets;
-   - `summaries.bin` — trimmed 17-field `CatalogRow` JSON byte slab (`src/core/catalog-row.ts`), sliced without parsing
+   - `catalog.bin` — 18-field `CatalogRow` JSON byte slab (`src/core/catalog-row.ts`), sliced without parsing
      for `/_catalog/entries`.
 2. **`node scripts/devin-check.ts`**: offline-skippable (`SKIP_DEVIN_CHECK=1`) live verification of Devin's pricing page.
 3. **`npm run build:site`**: Astro builds the page shell, reference docs, articles, and the three product sites
@@ -631,8 +632,8 @@ pre-built at deploy time and ships atomically with the Worker bundle and its gen
    `models/`, `articles/`, `benchmarks/working-day/`, `/docs/proof/`, etc.), `404.html`, sitemaps, `/llms.txt`, and
    `_headers`.
 5. **`node scripts/count-files.ts`**: verifies file count (< 95,000 stop), Wrangler dry-run Worker bundle gates
-   (< 64 MiB uncompressed stop, < 56 MiB warn; < 128 KiB JS code stop; zero `node_modules/` inputs), and worker-first
-   routing coverage. Use `node scripts/compare-api.ts` (`record` / `check`) to diff Worker answers across bundle refactors.
+   (< 64 MiB uncompressed stop, < 56 MiB warn; < 128 KiB JS code stop; zero `node_modules/` inputs), that
+   `worker/generated/` was placed from the current `data/published/`, and worker-first routing coverage. Use `node scripts/compare-api.ts` (`record` / `check`) to diff Worker answers across bundle refactors.
 
 Pages carry no per-run timestamps (`docs/design/static-at-deploy.md`): dataset version and sync timestamps live on the
 home page footer and `/api/v3/meta`, so unchanged data produces byte-identical pages.

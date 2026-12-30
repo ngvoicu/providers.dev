@@ -3,12 +3,11 @@
 // Usage:
 //   node scripts/compare-api.ts record --out <file> [--published <dir>] [--dist <dir>]
 //   node scripts/compare-api.ts check --baseline <file> [--published <dir>] [--dist <dir>] [--allow <prefix>]... [--out <file>]
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { siteWorker } from "../worker/app.ts";
 import { differences, distAssets, ledgerRequests, parseLedger, record, serializeLedger, type LedgerLine } from "./lib/api-ledger.ts";
-import { loadWorkerBundle, placeBundle } from "./lib/bundle-files.ts";
+import { openBundle, packBundle } from "./lib/bundle-files.ts";
 import { DATA, ROOT } from "./lib/files.ts";
 
 function arg(flag: string): string | undefined {
@@ -25,37 +24,30 @@ function args(flag: string): string[] {
 }
 
 async function runSnapshot(published: string, dist: string): Promise<LedgerLine[]> {
-  const temp = mkdtempSync(join(tmpdir(), "providers-dev-ledger-"));
-  const generated = join(temp, "generated");
-  try {
-    placeBundle(published, generated);
-    const { bundle, directory } = loadWorkerBundle(generated);
-    const app = siteWorker(() => bundle, directory);
-    const assets = distAssets(dist);
-    const requests = ledgerRequests(published, dist);
-    const lines = await record({ fetch: (request) => app.fetch(request, { ASSETS: assets }) }, requests);
+  const { data, directory } = openBundle(packBundle(published));
+  const app = siteWorker(() => data, directory);
+  const assets = distAssets(dist);
+  const requests = ledgerRequests(published, dist);
+  const lines = await record({ fetch: (request) => app.fetch(request, { ASSETS: assets }) }, requests);
 
-    // Also record 503 responses when ASSETS cannot provide a known file or returns a transient 500.
-    const missingAssets = { fetch: async () => new Response(null, { status: 404 }) };
-    const errorAssets = { fetch: async () => new Response(null, { status: 500 }) };
-    const firstReading = requests.find((req) => /^\/api\/v3\/readings\/[^/?]+$/.test(req) && !req.includes("no-such-provider"));
-    const outageTargets = ["/api/v3/openapi.json", "/api/v3/planning", ...(firstReading ? [firstReading] : [])];
-    const missingLines = await record(
-      { fetch: (request) => app.fetch(request, { ASSETS: missingAssets }) },
-      outageTargets,
-      { conditional: false },
-    );
-    for (const line of missingLines) lines.push({ ...line, request: `${line.request} [missing-asset]` });
-    const errorLines = await record(
-      { fetch: (request) => app.fetch(request, { ASSETS: errorAssets }) },
-      ["/api/v3/openapi.json"],
-      { conditional: false },
-    );
-    for (const line of errorLines) lines.push({ ...line, request: `${line.request} [error-asset]` });
-    return lines;
-  } finally {
-    rmSync(temp, { recursive: true, force: true });
-  }
+  // Also record 503 responses when ASSETS cannot provide a known file or returns a transient 500.
+  const missingAssets = { fetch: async () => new Response(null, { status: 404 }) };
+  const errorAssets = { fetch: async () => new Response(null, { status: 500 }) };
+  const firstReading = requests.find((req) => /^\/api\/v3\/readings\/[^/?]+$/.test(req) && !req.includes("no-such-provider"));
+  const outageTargets = ["/api/v3/openapi.json", "/api/v3/planning", ...(firstReading ? [firstReading] : [])];
+  const missingLines = await record(
+    { fetch: (request) => app.fetch(request, { ASSETS: missingAssets }) },
+    outageTargets,
+    { conditional: false },
+  );
+  for (const line of missingLines) lines.push({ ...line, request: `${line.request} [missing-asset]` });
+  const errorLines = await record(
+    { fetch: (request) => app.fetch(request, { ASSETS: errorAssets }) },
+    ["/api/v3/openapi.json"],
+    { conditional: false },
+  );
+  for (const line of errorLines) lines.push({ ...line, request: `${line.request} [error-asset]` });
+  return lines;
 }
 
 const command = process.argv[2];
