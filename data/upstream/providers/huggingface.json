@@ -4023,13 +4023,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.14,
+      "price": 0.07,
       "cache": {
-       "read": 0.0028
+       "read": 0.0014
       }
      },
      "output": {
-      "price": 0.28
+      "price": 0.14
      }
     }
    },
@@ -4492,7 +4492,7 @@
    "canonical_id": "deepseek/deepseek-v3.2",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 131072,
+    "context": 163840,
     "output": 32768
    },
    "capabilities": {
@@ -4515,13 +4515,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.63,
+      "price": 0.26,
       "cache": {
-       "read": 0.07
+       "read": 0.13
       }
      },
      "output": {
-      "price": 1.12
+      "price": 0.38
      }
     }
    },
@@ -4978,9 +4978,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.3,
+      "price": 0.9,
       "cache": {
-       "read": 0.1
+       "read": 0.0873
       }
      },
      "output": {
@@ -5261,7 +5261,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.03,
       "cache": {
        "read": 0.018
       }
@@ -5791,13 +5791,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.056,
+      "price": 0.06375,
       "cache": {
-       "read": 0.028
+       "read": 0.031875
       }
      },
      "output": {
-      "price": 0.203
+      "price": 0.19125
      }
     }
    },
@@ -5882,13 +5882,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.083,
+      "price": 0.103,
       "cache": {
-       "read": 0.042
+       "read": 0.052
       }
      },
      "output": {
-      "price": 0.139
+      "price": 0.173
      }
     }
    },
@@ -8630,13 +8630,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.834,
+      "price": 0.417,
       "cache": {
-       "read": 0.042
+       "read": 0.021
       }
      },
      "output": {
-      "price": 2.501
+      "price": 1.2505
      }
     }
    },
@@ -8822,13 +8822,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.056,
+      "price": 0.055,
       "cache": {
-       "read": 0.0024
+       "read": 0.00165
       }
      },
      "output": {
-      "price": 0.2248
+      "price": 0.165
      }
     }
    },

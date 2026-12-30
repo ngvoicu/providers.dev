@@ -1253,8 +1253,13 @@
       },
       "factor": {
        "text": {
-        "input": 0.5,
-        "output": 0.4456667
+        "input": {
+         "price": 0.489,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.489
        }
       }
      }
@@ -4083,6 +4088,7 @@
    "type": "chat",
    "family": "claude-sonnet",
    "canonical_id": "anthropic/claude-sonnet-4-5",
+   "status": "deprecated",
    "release_date": "2025-09-29",
    "limit": {
     "context": 1000000,
@@ -11548,7 +11554,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.87894,
+      "price": 0.89,
       "cache": {
        "read": 0.2
       }
@@ -18770,13 +18776,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.06375,
       "cache": {
-       "read": 0.0375
+       "read": 0.031875
       }
      },
      "output": {
-      "price": 0.225
+      "price": 0.19125
      }
     }
    },
@@ -50975,17 +50981,41 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.02
+      "price": 0.06,
+      "cache": {
+       "read": 0.003
+      }
      },
      "output": {
-      "price": 0.15
+      "price": 0.36
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.6667
+         }
+        },
+        "output": 0.5
+       }
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -56306,13 +56336,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.035,
+      "price": 0.05,
       "cache": {
-       "read": 0.0015
+       "read": 0.003
       }
      },
      "output": {
-      "price": 0.1405
+      "price": 0.2
      }
     }
    },
@@ -61175,13 +61205,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.62,
+      "price": 0.065,
       "cache": {
-       "read": 0.14
+       "read": 0.055
       }
      },
      "output": {
-      "price": 2.42
+      "price": 5.2
      }
     }
    },
@@ -61294,13 +61324,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.45,
+      "price": 0.0774,
       "cache": {
-       "read": 0
+       "read": 0.0765
       }
      },
      "output": {
-      "price": 2
+      "price": 1.554
      }
     }
    },

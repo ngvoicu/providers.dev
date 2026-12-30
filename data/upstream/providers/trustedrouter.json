@@ -2751,7 +2751,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.01055,
+      "price": 0.05275,
       "cache": {
        "read": 0.01
       }
@@ -2979,13 +2979,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.030595,
+      "price": 0.05275,
       "cache": {
        "read": 0.01
       }
      },
      "output": {
-      "price": 0.180405
+      "price": 0.2532
      }
     }
    },
@@ -5286,81 +5286,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-25",
-   "recommended_api": "chat-completions"
-  },
-  "inception/mercury-3": {
-   "id": "inception/mercury-3",
-   "name": "Mercury 3",
-   "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
-   "type": "chat",
-   "family": "mercury",
-   "canonical_id": "inception/mercury-3",
-   "release_date": "2026-10-16",
-   "limit": {
-    "context": 1000000,
-    "output": 131072
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1055,
-      "cache": {
-       "read": 0.01055
-      }
-     },
-     "output": {
-      "price": 0.36925
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.trustedrouter.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-10-20",
    "recommended_api": "chat-completions"
   },
   "inclusionai/ling-3.1-flash": {
@@ -17340,13 +17265,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.24912,
+      "price": 1.25545,
       "cache": {
-       "read": 0.62456
+       "read": 0.633
       }
      },
      "output": {
-      "price": 3.944645
+      "price": 3.9457
      }
     }
    },
@@ -17414,9 +17339,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.593438,
+      "price": 0.20045,
       "cache": {
-       "read": 0.110775
+       "read": 0.1899
       }
      },
      "output": {

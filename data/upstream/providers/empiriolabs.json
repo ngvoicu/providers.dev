@@ -2747,7 +2747,7 @@
     "temperature": false,
     "top_k": false,
     "top_p": false,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {

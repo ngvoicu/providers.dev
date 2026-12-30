@@ -23908,7 +23908,7 @@
    "canonical_id": "alibaba/qwen3-32b",
    "release_date": "2025-04-28",
    "limit": {
-    "context": 128000,
+    "context": 40960,
     "output": 16384
    },
    "capabilities": {
@@ -26918,8 +26918,8 @@
    "canonical_id": "alibaba/qwen4-35b-a3b",
    "release_date": "2026-12-04",
    "limit": {
-    "context": 1048576,
-    "output": 235929
+    "context": 262144,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,

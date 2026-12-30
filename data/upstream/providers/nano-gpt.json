@@ -4720,7 +4720,14 @@
      "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "max"
+     ]
     }
    },
    "cost": {
@@ -4787,7 +4794,14 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "max"
+     ]
     }
    },
    "cost": {
@@ -4854,7 +4868,14 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "max"
+     ]
     }
    },
    "cost": {
@@ -4917,7 +4938,12 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
     }
    },
    "cost": {
@@ -4980,7 +5006,12 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
     }
    },
    "cost": {
@@ -9501,6 +9532,65 @@
    "last_updated": "2026-11-11",
    "recommended_api": "chat-completions"
   },
+  "bsc-lt/alia-40b-instruct": {
+   "id": "bsc-lt/alia-40b-instruct",
+   "name": "ALIA 40B Instruct",
+   "description": "A 40B multilingual instruction-tuned model from the Barcelona Supercomputing Center (BSC-LT) trained across European languages including Spanish, Catalan, Basque, Galician, and English. Supports tool calling and structured JSON output with a 64K context window.",
+   "type": "chat",
+   "release_date": "2026-12-29",
+   "limit": {
+    "context": 65536,
+    "input": 65536,
+    "output": 65536
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.36
+     },
+     "output": {
+      "price": 0.72
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-29",
+   "recommended_api": "chat-completions"
+  },
   "bytedance-seed/seed-2-1-turbo": {
    "id": "bytedance-seed/seed-2-1-turbo",
    "name": "ByteDance Seed 2.1 Turbo",
@@ -12718,13 +12808,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.1,
       "cache": {
-       "read": 0.055
+       "read": 0.03,
+       "write": 0.3
       }
      },
      "output": {
-      "price": 1.25
+      "price": 0.55
      }
     }
    },
@@ -17420,13 +17511,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.056,
+      "price": 0.06375,
       "cache": {
-       "read": 0.028
+       "read": 0.031875
       }
      },
      "output": {
-      "price": 0.203
+      "price": 0.19125
      }
     }
    },
@@ -18653,147 +18744,6 @@
    "last_updated": "2026-08-25",
    "recommended_api": "chat-completions"
   },
-  "inception/mercury-2.5-preview": {
-   "id": "inception/mercury-2.5-preview",
-   "name": "Mercury 2.5 Preview",
-   "description": "Mercury 2.5 Preview is Inception's latest and most intelligent diffusion language model. Instead of generating tokens strictly one at a time, it produces and refines multiple tokens in parallel, reaching up to 1,107 tokens per second on standard GPUs. It delivers a 10+ point intelligence gain over Mercury 2, with tunable reasoning, parallel tool calls, schema-aligned JSON output, and a 260K context window. It is built for latency-sensitive production work such as search agents, voice pipelines, customer support, rapid coding iteration, and coding subagents.",
-   "type": "chat",
-   "family": "mercury",
-   "release_date": "2026-09-01",
-   "limit": {
-    "context": 260000,
-    "input": 260000,
-    "output": 50000
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.04,
-      "cache": {
-       "read": 0.004
-      }
-     },
-     "output": {
-      "price": 0.15
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-09-01",
-   "recommended_api": "chat-completions"
-  },
-  "inception/mercury-3": {
-   "id": "inception/mercury-3",
-   "name": "Mercury 3",
-   "description": "Inception's diffusion reasoning model for chat, multi-step problem solving, and tool use",
-   "type": "chat",
-   "family": "mercury",
-   "canonical_id": "inception/mercury-3",
-   "release_date": "2026-10-16",
-   "limit": {
-    "context": 1000000,
-    "input": 1000000,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.01
-      }
-     },
-     "output": {
-      "price": 0.35
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-10-20",
-   "recommended_api": "chat-completions"
-  },
   "inclusionai/ling-3.0-flash": {
    "id": "inclusionai/ling-3.0-flash",
    "name": "Ling 3.0 Flash",
@@ -19756,6 +19706,148 @@
    "last_updated": "2026-10-13",
    "recommended_api": "chat-completions"
   },
+  "logitshq/deepseek-v4.1-flash-abliterated": {
+   "id": "logitshq/deepseek-v4.1-flash-abliterated",
+   "name": "DeepSeek V4.1 Flash Abliterated (Logits)",
+   "description": "Logits' open-weight abliterated version of DeepSeek V4.1 Flash 1214 with a 1,048,576-token context window, adjustable reasoning (none to max effort, default high), image input, tool calling, parallel tool calls, and structured output.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-29",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 393216
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.12,
+      "cache": {
+       "read": 0.019
+      }
+     },
+     "output": {
+      "price": 0.45
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-29",
+   "recommended_api": "chat-completions"
+  },
+  "logitshq/kimi-k3.1-pro-abliterated": {
+   "id": "logitshq/kimi-k3.1-pro-abliterated",
+   "name": "Kimi K3.1 Pro Abliterated (Logits)",
+   "description": "Logits' open-weight abliterated version of Moonshot AI's Kimi K3.1 Pro with a 1,048,576-token context window, adjustable reasoning (none to max effort, default max), image input, tool calling, parallel tool calls, and structured output.",
+   "type": "chat",
+   "family": "kimi-pro",
+   "release_date": "2026-12-29",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4,
+      "cache": {
+       "read": 0.4
+      }
+     },
+     "output": {
+      "price": 15
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-29",
+   "recommended_api": "chat-completions"
+  },
   "longcat-2.0": {
    "id": "longcat-2.0",
    "name": "LongCat 2.0",
@@ -20525,130 +20617,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-11-02",
-   "recommended_api": "chat-completions"
-  },
-  "mercury-2": {
-   "id": "mercury-2",
-   "name": "Mercury 2",
-   "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
-   "type": "chat",
-   "family": "mercury",
-   "canonical_id": "inception/mercury-2",
-   "release_date": "2026-02-24",
-   "limit": {
-    "context": 128000,
-    "input": 128000,
-    "output": 50000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.25,
-      "cache": {
-       "read": 0.025
-      }
-     },
-     "output": {
-      "price": 0.75
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-02-24",
-   "recommended_api": "chat-completions"
-  },
-  "mercury-coder-small": {
-   "id": "mercury-coder-small",
-   "name": "Mercury Coder Small",
-   "description": "Model by Inception AI. A diffusion large language model that runs incredibly quickly (500+ tokens/second) while matching Claude 3.5 Haiku and GPT-4o-mini. 1st in speed on Copilot arena, and matching 2nd in quality.",
-   "type": "chat",
-   "family": "mercury-coder",
-   "release_date": "2024-01-01",
-   "limit": {
-    "context": 32768,
-    "input": 32768,
-    "output": 16384
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.25,
-      "cache": {
-       "read": 0.125
-      }
-     },
-     "output": {
-      "price": 1
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2024-01-01",
    "recommended_api": "chat-completions"
   },
   "meta-llama/llama-3.1-8b-instruct": {
@@ -30281,6 +30249,75 @@
    "last_updated": "2026-12-15",
    "recommended_api": "chat-completions"
   },
+  "openuncensored/nemochonk-nano-95b-a7b-uncensored": {
+   "id": "openuncensored/nemochonk-nano-95b-a7b-uncensored",
+   "name": "NemoChonk Nano 95B A7B Uncensored",
+   "description": "OpenUncensored's orthogonal uncensored build of Mistral 5 Nano Preview (95B total, 7B active parameters). It handles text chat, coding, tool calling, parallel tool calls, structured JSON output, and automatic prompt caching across a 256K-token context window with 131K max output and always-on reasoning (low, medium, high, xhigh, or max effort).",
+   "type": "chat",
+   "release_date": "2026-12-29",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 0.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-29",
+   "recommended_api": "chat-completions"
+  },
   "orca/orcacyber-ergo-1.0": {
    "id": "orca/orcacyber-ergo-1.0",
    "name": "OrcaCyber Ergo 1.0",
@@ -37976,6 +38013,66 @@
    "last_updated": "2026-12-07",
    "recommended_api": "chat-completions"
   },
+  "salesforce-sovereign-intelligence/sov-omni-1-mini": {
+   "id": "salesforce-sovereign-intelligence/sov-omni-1-mini",
+   "name": "SOV-Omni 1 Mini",
+   "description": "Salesforce's open-weight, audio-native 31B model for voice agents. Processes speech directly alongside text and answers with text or tool calls across a 32,768-token context window.",
+   "type": "chat",
+   "release_date": "2026-12-29",
+   "limit": {
+    "context": 32768,
+    "input": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.2
+     },
+     "output": {
+      "price": 0.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-29",
+   "recommended_api": "chat-completions"
+  },
   "sarvam-105b": {
    "id": "sarvam-105b",
    "name": "Sarvam 105B",
@@ -40062,7 +40159,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
      "supported": true,
@@ -40088,9 +40185,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/jpeg",
-     "image/png"
+     "text"
     ],
     "output": [
      "text"
@@ -40102,12 +40197,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
      }
     }
    },
@@ -40162,10 +40251,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/webp"
+     "text"
     ],
     "output": [
      "text"
