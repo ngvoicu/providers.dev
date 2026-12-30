@@ -478,9 +478,10 @@ describe("calling the clients", () => {
 
   it("names the file of a missing or unloadable function", async () => {
     mkdirSync(join(dir, "k", "readings"), { recursive: true });
+    mkdirSync(join(dir, "k", "src"), { recursive: true });
     writeFileSync(join(dir, "k", "readings", "index.ts"), "export const parseMeta = () => 1; export const parseProviderReadings = () => 1; export const createReadingsCatalog = () => 1;\n");
-    writeFileSync(join(dir, "k", "shown.ts"), "export const shownValuesRenamed = () => 1;\n");
-    await expect(importClient(join(dir, "k"), CLIENT_MODULES.pi_cache_keeper)).rejects.toThrow(`${join(dir, "k", "shown.ts")} exports no function shownValues`);
+    writeFileSync(join(dir, "k", "src", "shown.ts"), "export const shownValuesRenamed = () => 1;\n");
+    await expect(importClient(join(dir, "k"), CLIENT_MODULES.pi_cache_keeper)).rejects.toThrow(`${join(dir, "k", "src", "shown.ts")} exports no function shownValues`);
     await expect(importClient(join(dir, "none"), CLIENT_MODULES.pi_cache_keeper)).rejects.toThrow(/readings\/index\.ts cannot be imported/);
   });
 

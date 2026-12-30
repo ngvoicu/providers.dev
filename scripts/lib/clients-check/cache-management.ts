@@ -40,14 +40,14 @@ export const MANAGEMENT_MODULES = {
   },
   pi_cache_keeper: {
     "readings/index.ts": ["isCheckedSource"],
-    "shown.ts": ["shownValues", "carriedLifetime"],
-    "shown-routes.ts": ["resolvePiReadings", "accountsRoute", "claudeBlockFromPayload"],
-    "adapters.ts": ["adapterOf"],
-    "codex-wire.ts": ["isDirectCodexModel"],
-    "dispatch.ts": ["mayDispatch", "missCostOf", "refreshLimitOf"],
-    "keep-warm.ts": ["whyNotReplayable"],
-    "config.ts": ["summaryBudget"],
-    "keeper-pin-eligibility.ts": ["checkGuardedEligibility"],
+    "src/shown.ts": ["shownValues", "carriedLifetime"],
+    "src/shown-routes.ts": ["resolvePiReadings", "accountsRoute", "claudeBlockFromPayload"],
+    "src/adapters.ts": ["adapterOf"],
+    "src/codex-wire.ts": ["isDirectCodexModel"],
+    "src/dispatch.ts": ["mayDispatch", "missCostOf", "refreshLimitOf"],
+    "src/keep-warm.ts": ["whyNotReplayable"],
+    "src/config.ts": ["summaryBudget"],
+    "src/keeper-pin-eligibility.ts": ["checkGuardedEligibility"],
   },
 } as const satisfies Record<"pi_provimux" | "pi_cache_keeper", Record<string, readonly string[]>>;
 
@@ -98,9 +98,9 @@ const versionOf = (dir: string): string => (JSON.parse(readFileSync(join(dir, "p
 /** pi-cache-keeper with what the rules need besides its functions: its own limits, the formats it sends, and its Pi. */
 async function keeperOf(client: Client, dir: string, at: string): Promise<Keeper> {
   const [config, state, dispatch, defaults] = await Promise.all([
-    load(dir, "config.ts"),
-    load(dir, "state-types.ts"),
-    load(dir, "dispatch.ts"),
+    load(dir, "src", "config.ts"),
+    load(dir, "src", "state-types.ts"),
+    load(dir, "src", "dispatch.ts"),
     load(dir, "node_modules", "@earendil-works", "pi-coding-agent", "dist", "core", "defaults.js"),
   ]);
   const room = 1_000_000;

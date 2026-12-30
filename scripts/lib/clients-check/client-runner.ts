@@ -7,7 +7,7 @@
 // Each client reads the v3 answers the parent saved, once (loadV3Answers, bound to the snapshot the parent verified),
 // through its own readings code: its parseMeta, parseProviderReadings and createReadingsCatalog, one catalog per
 // client, of that snapshot and every provider of the directory. Then, per case, with the request the parent stated:
-// - pi-cache-keeper: shownValues (shown.ts) on every route.
+// - pi-cache-keeper: shownValues (src/shown.ts) on every route.
 // - pi-provimux, on a gateway's route only: combineRoute (its nullable estimate), piCostOf (model-prices.ts) and
 //   toPiModel (model-map.ts), the functions the model it registers in Pi is made with; each account a protocol-3
 //   forecast its parseAccountForecast accepts, of a made-up account marker, all at one priority.
@@ -52,7 +52,7 @@ export const CLIENT_MODULES = {
   },
   pi_cache_keeper: {
     "readings/index.ts": ["parseMeta", "parseProviderReadings", "createReadingsCatalog"],
-    "shown.ts": ["shownValues"],
+    "src/shown.ts": ["shownValues"],
   },
 } as const satisfies Record<"pi_provimux" | "pi_cache_keeper", Record<string, readonly string[]>>;
 

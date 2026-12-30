@@ -321,8 +321,10 @@ four booleans:
   `adds: null` (`unknownRewrite`) handling, and — with `--built` or `--page` — rate-by-rate and HTML/Markdown
   page-to-API parity across every published entry.
 - **Client consistency check (`npm run check:clients`):** compares providers.dev's own `evaluateReading` + multi-route
-  combination (`R8`) against live client checkouts (`provimux`, `pi-provimux`, `pi-cache-keeper`). It runs by hand
-  before client releases (not in CI because it needs sibling checkouts).
+  combination (`R8`) against live client checkouts (`provimux`, `pi-provimux`, `pi-cache-keeper`).
+  `check:clients --header-only` runs daily in `groundtruth`'s `cross-repo-contracts.yml` workflow; full multi-repo
+  `check:clients` (with a gateway binary and installed client checkouts) remains local and is run by hand before client
+  releases.
 
 ```sh
 npm run check:clients -- [--published <v3 folder> | --dataset <save> | --api <url>] \
