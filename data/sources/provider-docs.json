@@ -1186,23 +1186,76 @@
     },
     "pricing": {
      "url": "https://aistudio.google.com/docs/pricing",
+     "read": "2026-12-20",
+     "checked": "2026-12-30",
+     "confirmed": "2026-12-27",
+     "status": "unreadable",
+     "outcome": "unreadable",
      "fetch_url": "https://aistudio.google.com/docs/pricing.md",
      "final_url": "https://aistudio.google.com/docs/pricing.md",
      "redirected": false,
-     "read": "2026-12-20",
-     "checked": "2026-12-27",
-     "confirmed": "2026-12-27",
-     "status": "confirmed",
-     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+     "content_sha256": "d32484b7d377da65b9e0af5b4d0bdd81650368e39b040d4b42a3503df6567465",
      "authored_sha256": "a4cbdfdaca8c7fc77139f353d39baf4670555619482613fa8c58cc5f990fa07f",
-     "matched_facts": 75,
-     "total_facts": 75,
+     "matched_facts": 66,
+     "total_facts": 79,
      "differences": [],
-     "unreadable": [],
+     "unreadable": [
+      {
+       "target": "pricing#quote.web_search_per_1000",
+       "reason": "quote missing or reworded for web_search_per_1000: 5,000 free search requests per month (shared across all Gemini 3 and newer models), then …"
+      },
+      {
+       "target": "gemini-4-carbon#price",
+       "reason": "missing or ambiguous gemini-4-carbon standard.web_search_per_1000"
+      },
+      {
+       "target": "gemini-4-carbon#price",
+       "reason": "missing or ambiguous gemini-4-carbon priority.web_search_per_1000"
+      },
+      {
+       "target": "gemini-4-carbon#price",
+       "reason": "missing or ambiguous gemini-4-carbon web_search_per_1000"
+      },
+      {
+       "target": "gemini-4-neon#price",
+       "reason": "missing or ambiguous gemini-4-neon standard.web_search_per_1000"
+      },
+      {
+       "target": "gemini-4-neon#price",
+       "reason": "missing or ambiguous gemini-4-neon priority.web_search_per_1000"
+      },
+      {
+       "target": "gemini-4-neon#price",
+       "reason": "missing or ambiguous gemini-4-neon web_search_per_1000"
+      },
+      {
+       "target": "gemini-4-hydrogen#price",
+       "reason": "missing or ambiguous gemini-4-hydrogen standard.web_search_per_1000"
+      },
+      {
+       "target": "gemini-4-hydrogen#price",
+       "reason": "missing or ambiguous gemini-4-hydrogen priority.web_search_per_1000"
+      },
+      {
+       "target": "gemini-4-hydrogen#price",
+       "reason": "missing or ambiguous gemini-4-hydrogen web_search_per_1000"
+      },
+      {
+       "target": "gemini-helium#price",
+       "reason": "missing or ambiguous gemini-helium standard.web_search_per_1000"
+      },
+      {
+       "target": "gemini-helium#price",
+       "reason": "missing or ambiguous gemini-helium priority.web_search_per_1000"
+      },
+      {
+       "target": "gemini-helium#price",
+       "reason": "missing or ambiguous gemini-helium web_search_per_1000"
+      }
+     ],
      "warnings": []
     },
     "thinking": {
@@ -1241,8 +1294,9 @@
      },
      "price": {
       "page": "pricing",
-      "status": "confirmed",
-      "confirmed": "2026-12-27"
+      "status": "unreadable",
+      "confirmed": "2026-12-27",
+      "detail": "missing or ambiguous gemini-4-carbon standard.web_search_per_1000"
      },
      "default_effort": {
       "page": "thinking",
@@ -1263,8 +1317,9 @@
      },
      "price": {
       "page": "pricing",
-      "status": "confirmed",
-      "confirmed": "2026-12-27"
+      "status": "unreadable",
+      "confirmed": "2026-12-27",
+      "detail": "missing or ambiguous gemini-4-hydrogen standard.web_search_per_1000"
      },
      "default_effort": {
       "page": "thinking",
@@ -1309,8 +1364,9 @@
      },
      "price": {
       "page": "pricing",
-      "status": "confirmed",
-      "confirmed": "2026-12-27"
+      "status": "unreadable",
+      "confirmed": "2026-12-27",
+      "detail": "missing or ambiguous gemini-4-neon standard.web_search_per_1000"
      },
      "default_effort": {
       "page": "thinking",
@@ -1327,7 +1383,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-27"
+      "confirmed": "2026-12-30"
      }
     },
     "gemini-decision-2": {
@@ -1339,7 +1395,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-27"
+      "confirmed": "2026-12-30"
      }
     },
     "gemini-helium": {
@@ -1355,8 +1411,9 @@
      },
      "price": {
       "page": "pricing",
-      "status": "confirmed",
-      "confirmed": "2026-12-27"
+      "status": "unreadable",
+      "confirmed": "2026-12-27",
+      "detail": "missing or ambiguous gemini-helium standard.web_search_per_1000"
      },
      "default_effort": {
       "page": "thinking",
@@ -1424,7 +1481,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-27"
+      "confirmed": "2026-12-30"
      }
     },
     "gemini-transcribe-live-1": {
@@ -1441,7 +1498,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-27"
+      "confirmed": "2026-12-30"
      }
     },
     "lyria-4": {

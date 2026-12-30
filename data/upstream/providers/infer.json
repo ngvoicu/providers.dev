@@ -777,6 +777,87 @@
    "last_updated": "2026-07-21",
    "recommended_api": "responses"
   },
+  "infer/gemini-3.6-flash:low-cost": {
+   "id": "infer/gemini-3.6-flash:low-cost",
+   "name": "Gemini 3.6 Flash (Low cost)",
+   "description": "Fast Gemini model balancing multimodal reasoning, tool use, and cost",
+   "type": "chat",
+   "family": "gemini-flash",
+   "canonical_id": "google/gemini-3.6-flash",
+   "release_date": "2026-07-21",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.45,
+      "cache": {
+       "read": 0.05,
+       "write": 0.3
+      }
+     },
+     "output": {
+      "price": 2.21
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "responses": {
+     "base_url": "https://infer.flow7.org/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-03",
+   "last_updated": "2026-07-21",
+   "recommended_api": "responses"
+  },
   "infer/gemini-3.8-flash:low-cost": {
    "id": "infer/gemini-3.8-flash:low-cost",
    "name": "Gemini 3.8 Flash (Low cost)",
