@@ -5015,6 +5015,121 @@
    "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
+  "qwen-audio-4-asr": {
+   "id": "qwen-audio-4-asr",
+   "name": "Qwen-Audio-4-ASR",
+   "description": "Hosted speech recognition model supporting 153 languages, Chinese dialects, hotwords, and speaker diarization for audio up to 5 minutes",
+   "type": "transcription",
+   "family": "qwen-asr",
+   "canonical_id": "alibaba/qwen-audio-4-asr",
+   "release_date": "2026-12-30",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.000028
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/aac",
+     "audio/amr",
+     "audio/flac",
+     "audio/mp4",
+     "audio/mpeg",
+     "audio/ogg",
+     "audio/opus",
+     "audio/wav",
+     "audio/webm",
+     "audio/x-ms-wma"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://dashscope.aliyuncs.com/api/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-30",
+   "recommended_api": "transcriptions"
+  },
+  "qwen-audio-4-tts": {
+   "id": "qwen-audio-4-tts",
+   "name": "Qwen-Audio-4-TTS",
+   "description": "Multilingual hosted text-to-speech model with independent timbre and style control, voice cloning, target duration, and FineTag delivery control",
+   "type": "speech",
+   "family": "qwen-tts",
+   "canonical_id": "alibaba/qwen-audio-4-tts",
+   "release_date": "2026-12-30",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 19.7866,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm",
+     "audio/wav",
+     "audio/opus"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://dashscope.aliyuncs.com/api/v1",
+     "path": "/services/audio/tts/SpeechSynthesizer",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-30",
+   "recommended_api": "speech"
+  },
   "qwen-deep-research": {
    "id": "qwen-deep-research",
    "name": "Qwen Deep Research",

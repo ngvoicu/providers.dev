@@ -15968,6 +15968,88 @@
    "last_updated": "2026-03-30",
    "recommended_api": "workers-ai-run"
   },
+  "pixverse/v7": {
+   "id": "pixverse/v7",
+   "name": "PixVerse V7",
+   "description": "Multimodal video generation model for text-to-video, image-to-video, and reference-to-video up to 60 seconds at 2K, with multi-shot prompting and optional native audio.",
+   "type": "video",
+   "family": "pixverse",
+   "canonical_id": "pixverse/pixverse-v7",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.071111,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         }
+        },
+        "price": 0.035556
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 0.142222
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "2k"
+         }
+        },
+        "price": 0.266667
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
+   "recommended_api": "workers-ai-run"
+  },
   "pruna/p-image-edit": {
    "id": "pruna/p-image-edit",
    "name": "P-Image-Edit",

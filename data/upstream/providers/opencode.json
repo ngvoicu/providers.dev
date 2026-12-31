@@ -7391,6 +7391,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.3",
+   "status": "deprecated",
    "release_date": "2026-12-19",
    "limit": {
     "context": 1000000,
@@ -13924,6 +13925,7 @@
    "type": "chat",
    "family": "kimi-pro",
    "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "status": "deprecated",
    "release_date": "2026-12-19",
    "limit": {
     "context": 1048576,

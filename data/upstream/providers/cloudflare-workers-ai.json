@@ -2115,6 +2115,12 @@
      },
      "capabilities": {
       "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
        "updates": [],
        "async": false
       }
@@ -2128,6 +2134,12 @@
      },
      "capabilities": {
       "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
        "updates": [],
        "async": false
       }
@@ -2202,6 +2214,12 @@
      },
      "capabilities": {
       "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
        "updates": [],
        "async": false
       }
@@ -2215,6 +2233,12 @@
      },
      "capabilities": {
       "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
        "updates": [],
        "async": false
       }

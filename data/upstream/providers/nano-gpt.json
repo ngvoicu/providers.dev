@@ -3026,6 +3026,78 @@
    "last_updated": "2026-11-25",
    "recommended_api": "chat-completions"
   },
+  "TEE/glm-5.4": {
+   "id": "TEE/glm-5.4",
+   "name": "GLM 5.4 TEE",
+   "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.4,
+      "cache": {
+       "read": 0.25998
+      }
+     },
+     "output": {
+      "price": 4.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-23",
+   "recommended_api": "chat-completions"
+  },
   "TEE/gpt-oss-120b": {
    "id": "TEE/gpt-oss-120b",
    "name": "GPT-OSS 120B TEE",
@@ -10347,75 +10419,6 @@
    "last_updated": "2026-12-16",
    "recommended_api": "chat-completions"
   },
-  "dealignai/qwen4-35b-a3b-abliterated": {
-   "id": "dealignai/qwen4-35b-a3b-abliterated",
-   "name": "Qwen4 35B A3B Abliterated (DealignAI)",
-   "description": "DealignAI's abliterated (refusal-removed) edit of Qwen's open-weight Qwen4 35B A3B mixture-of-experts model (35B total, 3B active parameters), listed as FP8 (vendor-stated, unverified; public checkpoint reference is mixed-precision NVFP4). A separate checkpoint from other Qwen4 35B A3B abliterated models. Supports text chat, coding, tool calling, parallel tools, structured JSON output and optional reasoning (on by default; set reasoning effort to none to turn it off, or low, medium, high or max). Zero data retention applies.",
-   "type": "chat",
-   "release_date": "2026-12-10",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 128000
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.0075
-      }
-     },
-     "output": {
-      "price": 0.16
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-12-10",
-   "recommended_api": "chat-completions"
-  },
   "deepseek-ai/DeepSeek-R1-0528": {
    "id": "deepseek-ai/DeepSeek-R1-0528",
    "name": "DeepSeek R1 0528",
@@ -13998,10 +14001,14 @@
      "text",
      "image/png",
      "image/jpeg",
-     "image/webp"
+     "image/webp",
+     "image/heic",
+     "image/heif"
     ],
     "output": [
-     "text"
+     "text",
+     "image/png",
+     "image/jpeg"
     ]
    },
    "api": {
@@ -17166,7 +17173,8 @@
      "audio"
     ],
     "output": [
-     "text"
+     "text",
+     "image"
     ]
    },
    "api": {
@@ -17450,13 +17458,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.046,
       "cache": {
-       "read": 0.0375
+       "read": 0.023
       }
      },
      "output": {
-      "price": 0.225
+      "price": 0.167
      }
     }
    },
@@ -24437,13 +24445,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 0.517,
       "cache": {
-       "read": 0.2
+       "read": 0.243
       }
      },
      "output": {
-      "price": 10
+      "price": 10.656
      }
     }
    },
@@ -24837,6 +24845,147 @@
    },
    "open_weights": false,
    "last_updated": "2026-05-03",
+   "recommended_api": "chat-completions"
+  },
+  "mrfakename/deepseek-v4.1-flash-1214-abliterated": {
+   "id": "mrfakename/deepseek-v4.1-flash-1214-abliterated",
+   "name": "DeepSeek V4.1 Flash 1214 Abliterated (mrfakename)",
+   "description": "mrfakename's open-weight abliterated checkpoint of DeepSeek V4.1 Flash 1214 with a 1,048,576-token context window, image input, tool calling, parallel tool calls, and structured output. Reasoning is off by default and can be enabled via reasoning_effort.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-30",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.315,
+      "cache": {
+       "read": 0.0315
+      }
+     },
+     "output": {
+      "price": 1.26
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-30",
+   "recommended_api": "chat-completions"
+  },
+  "mrfakename/deepseek-v4.1-flash-1214-abliterated:thinking": {
+   "id": "mrfakename/deepseek-v4.1-flash-1214-abliterated:thinking",
+   "name": "DeepSeek V4.1 Flash 1214 Abliterated Thinking (mrfakename)",
+   "description": "mrfakename's open-weight abliterated checkpoint of DeepSeek V4.1 Flash 1214 with thinking enabled by default (low to max effort), a 1,048,576-token context window, image input, tool calling, parallel tool calls, and structured output.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-30",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.315,
+      "cache": {
+       "read": 0.0315
+      }
+     },
+     "output": {
+      "price": 1.26
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-30",
    "recommended_api": "chat-completions"
   },
   "nano-gpt-help": {
@@ -41119,13 +41268,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5,
+      "price": 0.50001,
       "cache": {
        "read": 0.275
       }
      },
      "output": {
-      "price": 1.5
+      "price": 1.50003
      }
     }
    },
@@ -44042,7 +44191,7 @@
       }
      },
      "output": {
-      "price": 2
+      "price": 1.2
      }
     }
    },

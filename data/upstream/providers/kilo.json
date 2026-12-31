@@ -8232,10 +8232,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05
+      "price": 0.04,
+      "cache": {
+       "read": 0.02
+      }
      },
      "output": {
-      "price": 0.1
+      "price": 0.05
      }
     }
    },
@@ -24889,7 +24892,7 @@
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
-    "output": 131072
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -26328,7 +26331,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 262144,
-    "output": 131072
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -26920,8 +26923,8 @@
    "canonical_id": "alibaba/qwen4-35b-a3b",
    "release_date": "2026-12-04",
    "limit": {
-    "context": 1048576,
-    "output": 235929
+    "context": 262144,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,

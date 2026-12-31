@@ -1254,12 +1254,12 @@
       "factor": {
        "text": {
         "input": {
-         "price": 0.496,
+         "price": 0.458,
          "cache": {
           "read": 0.5
          }
         },
-        "output": 0.4836667
+        "output": 0.446
        }
       }
      }
@@ -11793,7 +11793,7 @@
      "input": {
       "price": 0.05,
       "cache": {
-       "read": 0.018
+       "read": 0.024
       }
      },
      "output": {
@@ -11812,7 +11812,7 @@
         "input": {
          "price": 1,
          "cache": {
-          "read": 0.2222
+          "read": 0.16667
          }
         },
         "output": 0.625
@@ -13676,62 +13676,6 @@
    "last_updated": "2026-10-13",
    "recommended_api": "speech"
   },
-  "fish-audio/s1": {
-   "id": "fish-audio/s1",
-   "name": "S1",
-   "description": "Multilingual text-to-speech model with parenthetical emotion controls",
-   "type": "speech",
-   "family": "fish-s",
-   "canonical_id": "fish-audio/s1",
-   "status": "deprecated",
-   "release_date": "2025-06",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 15,
-      "unit": "character"
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "audio/mpeg",
-     "audio/pcm"
-    ]
-   },
-   "api": {
-    "speech": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-06",
-   "recommended_api": "speech"
-  },
   "fish-audio/s2-pro": {
    "id": "fish-audio/s2-pro",
    "name": "S2 Pro",
@@ -14006,66 +13950,6 @@
    "open_weights": false,
    "last_updated": "2026-12-02",
    "recommended_api": "speech"
-  },
-  "fish-audio/transcribe-1": {
-   "id": "fish-audio/transcribe-1",
-   "name": "Transcribe 1",
-   "description": "Speech-to-text model for short recordings with language detection and optional timestamps",
-   "type": "transcription",
-   "family": "fish-transcribe",
-   "canonical_id": "fish-audio/transcribe-1",
-   "status": "deprecated",
-   "release_date": "2025-09",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "audio": {
-     "input": {
-      "unit": "second",
-      "price": 0.0001
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "audio/wav",
-     "audio/mpeg",
-     "audio/aac",
-     "audio/mp4",
-     "audio/flac",
-     "audio/ogg"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "transcriptions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-09",
-   "recommended_api": "transcriptions"
   },
   "fish-audio/transcribe-1-pro": {
    "id": "fish-audio/transcribe-1-pro",
@@ -18947,7 +18831,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -18966,10 +18850,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05
+      "price": 0.04,
+      "cache": {
+       "read": 0.02
+      }
      },
      "output": {
-      "price": 0.1
+      "price": 0.05
      }
     }
    },
@@ -32587,61 +32474,6 @@
    "last_updated": "2026-10-20",
    "recommended_api": "embeddings"
   },
-  "nvidia/nemotron-3.5-embed-8b:free": {
-   "id": "nvidia/nemotron-3.5-embed-8b:free",
-   "name": "Nemotron 3.5 Embed 8B (free)",
-   "description": "Multimodal multilingual embedding model for text and document-image retrieval",
-   "type": "embedding",
-   "family": "nemotron-embed-free",
-   "canonical_id": "nvidia/nemotron-3.5-embed-8b",
-   "release_date": "2026-10-19",
-   "limit": {
-    "context": 32768,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg"
-    ],
-    "output": [
-     "embedding"
-    ]
-   },
-   "api": {
-    "embeddings": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter/embeddings"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-19",
-   "recommended_api": "embeddings"
-  },
   "nvidia/nemotron-3.5-lightning": {
    "id": "nvidia/nemotron-3.5-lightning",
    "name": "Nemotron 3.5 Lightning 30B A3B",
@@ -42145,7 +41977,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -42158,7 +41991,27 @@
      "output": {
       "price": 0.13
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.8,
+         "cache": {
+          "read": 0.4
+         }
+        },
+        "output": 0.86154
+       }
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -43654,6 +43507,7 @@
    "description": "Decision model for typed evaluation of shared state",
    "type": "decision",
    "family": "pplx-decider-flash",
+   "status": "deprecated",
    "release_date": "2026-11-12",
    "limit": {
     "context": 262144
@@ -43771,6 +43625,7 @@
    "description": "Decision model for typed evaluation of shared state",
    "type": "decision",
    "family": "pplx-decider",
+   "status": "deprecated",
    "release_date": "2026-11-12",
    "limit": {
     "context": 262144
