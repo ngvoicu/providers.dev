@@ -8454,7 +8454,7 @@
      "input": {
       "price": 0.14,
       "cache": {
-       "read": 0.038
+       "read": 0.029
       }
      },
      "output": {

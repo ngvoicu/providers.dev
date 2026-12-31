@@ -2916,8 +2916,7 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png",
-     "image/webp"
+     "image/png"
     ],
     "output": [
      "text"

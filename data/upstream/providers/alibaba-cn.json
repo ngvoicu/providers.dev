@@ -107,6 +107,7 @@
    "type": "chat",
    "family": "minimax-m",
    "canonical_id": "minimax/MiniMax-M2.1",
+   "status": "deprecated",
    "release_date": "2025-12-23",
    "limit": {
     "context": 204800,
@@ -184,6 +185,7 @@
    "type": "chat",
    "family": "minimax-m",
    "canonical_id": "minimax/MiniMax-M2.7",
+   "status": "deprecated",
    "release_date": "2026-03-18",
    "limit": {
     "context": 204800,

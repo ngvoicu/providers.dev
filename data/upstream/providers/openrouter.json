@@ -1253,8 +1253,13 @@
       },
       "factor": {
        "text": {
-        "input": 0.5,
-        "output": 0.4993333
+        "input": {
+         "price": 0.468,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.4676667
        }
       }
      }
@@ -19275,13 +19280,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.076,
+      "price": 0.059,
       "cache": {
-       "read": 0.038
+       "read": 0.029
       }
      },
      "output": {
-      "price": 0.127
+      "price": 0.098
      }
     }
    },
@@ -51102,41 +51107,17 @@
       "high",
       "xhigh"
      ]
-    },
-    "batch": true
+    }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
-      "cache": {
-       "read": 0.003
-      }
+      "price": 0.02
      },
      "output": {
-      "price": 0.36
+      "price": 0.15
      }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "batch": {
-        "equals": true
-       }
-      },
-      "factor": {
-       "text": {
-        "input": {
-         "price": 0.5,
-         "cache": {
-          "read": 0.6667
-         }
-        },
-        "output": 0.5
-       }
-      }
-     }
-    ]
+    }
    },
    "modalities": {
     "input": [
@@ -52706,13 +52687,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.125,
+      "price": 0.26,
       "cache": {
-       "read": 0.015
+       "read": 0.04
       }
      },
      "output": {
-      "price": 0.4
+      "price": 1
      }
     }
    },

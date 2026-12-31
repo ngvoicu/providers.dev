@@ -1438,7 +1438,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.044832
+      "price": 0.04219
      },
      "output": {
       "price": 0
@@ -1647,6 +1647,7 @@
    "type": "chat",
    "family": "hy",
    "canonical_id": "tencent/hy3",
+   "status": "deprecated",
    "release_date": "2026-07-06",
    "limit": {
     "context": 256000,
@@ -1782,7 +1783,7 @@
      {
       "when": {
        "date": {
-        "lt": "2027-01-01"
+        "lt": "2027-04-01"
        },
        "not": {
         "batch": {

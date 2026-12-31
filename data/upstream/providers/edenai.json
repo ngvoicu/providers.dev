@@ -11629,7 +11629,7 @@
      "input": {
       "price": 2,
       "cache": {
-       "read": 0.2,
+       "read": 0.5,
        "write": 1.99998
       }
      },
@@ -11706,7 +11706,7 @@
      "input": {
       "price": 2,
       "cache": {
-       "read": 0.2,
+       "read": 0.5,
        "write": 1.99998
       },
       "overrides": [
@@ -20277,7 +20277,7 @@
      "input": {
       "price": 2,
       "cache": {
-       "read": 0.2,
+       "read": 0.5,
        "write": 1.99998
       },
       "overrides": [

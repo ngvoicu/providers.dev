@@ -29,7 +29,7 @@
   "openai-codex": {"changed":"2026-12-13","sha256":"4787782f59bb0e18"},
   "opencode": {"changed":"2026-12-31","sha256":"7f701ba8933ca887"},
   "opencode-go": {"changed":"2026-12-31","sha256":"cc8f7be7b78b0cce"},
-  "openrouter": {"changed":"2026-12-31","sha256":"3f8141f6666043dc"},
+  "openrouter": {"changed":"2026-12-31","sha256":"d92b157f39decd41"},
   "qwen-token-plan": {"changed":"2026-12-23","sha256":"dc3a049e5d1ad27a"},
   "qwen-token-plan-cn": {"changed":"2026-12-23","sha256":"2b3d31c8ccf15f25"},
   "qwen-token-plan-individual": {"changed":"2026-12-13","sha256":"6781916f40829044"},

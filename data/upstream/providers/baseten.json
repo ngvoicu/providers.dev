@@ -1268,7 +1268,13 @@
      "video/mp4",
      "video/quicktime",
      "video/x-matroska",
-     "video/webm"
+     "video/webm",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/ogg",
+     "audio/mp4",
+     "audio/aac"
     ],
     "output": [
      "text"

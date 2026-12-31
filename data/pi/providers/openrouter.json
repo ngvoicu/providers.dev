@@ -6157,56 +6157,6 @@
     }
    }
   },
-  "mistralai/codestral-2508": {
-   "type": "chat",
-   "id": "mistralai/codestral-2508",
-   "name": "Mistral: Codestral 2508",
-   "api": "openai-completions",
-   "baseUrl": "https://openrouter.ai/api/v1",
-   "provider": "openrouter",
-   "reasoning": false,
-   "input": [
-    "text"
-   ],
-   "cost": {
-    "input": 0.3,
-    "output": 0.9,
-    "cacheRead": 0.03,
-    "cacheWrite": 0
-   },
-   "contextWindow": 256000,
-   "maxTokens": 204800,
-   "compat": {
-    "thinkingFormat": "openrouter",
-    "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true
-   }
-  },
-  "mistralai/codestral-2508:batch": {
-   "type": "chat",
-   "id": "mistralai/codestral-2508:batch",
-   "name": "Mistral: Codestral 2508 (batch)",
-   "api": "openai-completions",
-   "baseUrl": "https://openrouter.ai/api/v1",
-   "provider": "openrouter",
-   "reasoning": false,
-   "input": [
-    "text"
-   ],
-   "cost": {
-    "input": 0.15,
-    "output": 0.45,
-    "cacheRead": 0.015,
-    "cacheWrite": 0
-   },
-   "contextWindow": 256000,
-   "maxTokens": 204800,
-   "compat": {
-    "thinkingFormat": "openrouter",
-    "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true
-   }
-  },
   "mistralai/ministral-14b-2512": {
    "type": "chat",
    "id": "mistralai/ministral-14b-2512",

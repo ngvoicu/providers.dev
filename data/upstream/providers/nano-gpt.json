@@ -17458,13 +17458,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.033,
+      "price": 0.061,
       "cache": {
-       "read": 0.016
+       "read": 0.031
       }
      },
      "output": {
-      "price": 0.117
+      "price": 0.221
      }
     }
    },
@@ -18756,223 +18756,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-25",
-   "recommended_api": "chat-completions"
-  },
-  "inclusionai/ling-3.0-flash": {
-   "id": "inclusionai/ling-3.0-flash",
-   "name": "Ling 3.0 Flash",
-   "description": "Hybrid-linear MoE reasoning model with 124B total and 5.1B active parameters for efficient agents",
-   "type": "chat",
-   "family": "ling-flash",
-   "canonical_id": "inclusionai/ling-3.0-flash",
-   "release_date": "2026-07-23",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.075,
-      "cache": {
-       "read": 0.015
-      }
-     },
-     "output": {
-      "price": 0.22
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-07-23",
-   "recommended_api": "chat-completions"
-  },
-  "inclusionai/ling-3.0-flash-vl": {
-   "id": "inclusionai/ling-3.0-flash-vl",
-   "name": "Ling 3.0 Flash VL",
-   "description": "Native multimodal hybrid MoE model for image and video understanding, reasoning, and visual agents",
-   "type": "chat",
-   "family": "ling-flash",
-   "canonical_id": "inclusionai/ling-3.0-flash-vl",
-   "release_date": "2026-09-10",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.08,
-      "cache": {
-       "read": 0.016
-      }
-     },
-     "output": {
-      "price": 0.24
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image",
-     "video"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-10",
-   "recommended_api": "chat-completions"
-  },
-  "inclusionai/ling-3.0-flash:thinking": {
-   "id": "inclusionai/ling-3.0-flash:thinking",
-   "name": "Ling 3.0 Flash Thinking",
-   "description": "Hybrid-linear MoE reasoning model with 124B total and 5.1B active parameters for efficient agents",
-   "type": "chat",
-   "family": "ling-flash",
-   "canonical_id": "inclusionai/ling-3.0-flash",
-   "release_date": "2026-07-23",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.075,
-      "cache": {
-       "read": 0.015
-      }
-     },
-     "output": {
-      "price": 0.22
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-07-23",
    "recommended_api": "chat-completions"
   },
   "inclusionai/ling-3.1-flash": {
@@ -22564,7 +22347,7 @@
      "input": {
       "price": 0.4,
       "cache": {
-       "read": 0.2
+       "read": 0.04
       }
      },
      "output": {
@@ -22755,11 +22538,11 @@
      "input": {
       "price": 0.4,
       "cache": {
-       "read": 0.2
+       "read": 0.04
       }
      },
      "output": {
-      "price": 1.4
+      "price": 2
      }
     }
    },
@@ -23924,66 +23707,6 @@
    "last_updated": "2024-12-01",
    "recommended_api": "chat-completions"
   },
-  "moonshotai/Kimi-K2-Instruct-0905": {
-   "id": "moonshotai/Kimi-K2-Instruct-0905",
-   "name": "Kimi K2 0905",
-   "description": "Kimi K2 0905. Kimi-k2 is a Mixture-of-Experts (MoE) foundation model with exceptional coding and agent capabilities, featuring 1 trillion total parameters and 32 billion activated parameters. In benchmark evaluations covering general knowledge reasoning, programming, mathematics, and agent-related tasks, the K2 model outperforms other leading open-source models. Quantized at FP8.",
-   "type": "chat",
-   "family": "kimi",
-   "release_date": "2025-09-25",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 98304
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.6
-     },
-     "output": {
-      "price": 2.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-09-25",
-   "recommended_api": "chat-completions"
-  },
   "moonshotai/kimi-k2.5": {
    "id": "moonshotai/kimi-k2.5",
    "name": "Kimi K2.5",
@@ -24445,13 +24168,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.517,
+      "price": 2,
       "cache": {
-       "read": 0.243
+       "read": 0.2
       }
      },
      "output": {
-      "price": 10.656
+      "price": 10
      }
     }
    },
@@ -30069,10 +29792,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075
+      "price": 0.17,
+      "cache": {
+       "read": 0.09
+      }
      },
      "output": {
-      "price": 0.3
+      "price": 0.36
      }
     }
    },
@@ -37715,6 +37441,77 @@
    "last_updated": "2026-12-05",
    "recommended_api": "chat-completions"
   },
+  "qwen/qwen4-35b-a3b-fp8-abliterated": {
+   "id": "qwen/qwen4-35b-a3b-fp8-abliterated",
+   "name": "Qwen4 35B A3B FP8 Abliterated",
+   "description": "An abliterated (refusal-removed) FP8 deployment of Qwen's open-weight Qwen4 35B A3B mixture-of-experts model (35B total, 3B active parameters) using runtime FP8 abliteration, distinct from Qwen4 35B A3B Abliterated. Supports text and image inputs, tool calling, parallel tool calls, structured outputs, and prompt caching across a 1,048,576-token context window (up to 32,768 output tokens). Reasoning is off by default; set low, medium, high, or max effort to turn it on. Pay-as-you-go only; not zero data retention.",
+   "type": "chat",
+   "family": "qwen",
+   "release_date": "2026-12-31",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 32768
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.147,
+      "cache": {
+       "read": 0.0105
+      }
+     },
+     "output": {
+      "price": 0.8925
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-31",
+   "recommended_api": "chat-completions"
+  },
   "qwen/qwen4-35b-a3b-uncensored": {
    "id": "qwen/qwen4-35b-a3b-uncensored",
    "name": "Qwen4 35B A3B Uncensored",
@@ -44185,13 +43982,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.8,
+      "price": 1.98,
       "cache": {
-       "read": 0.3
+       "read": 0.33
       }
      },
      "output": {
-      "price": 5
+      "price": 5.5
      }
     }
    },

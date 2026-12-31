@@ -2716,7 +2716,17 @@
      "output": {
       "price": 0
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "gte": "2027-01-01"
+       }
+      },
+      "factor": 2
+     }
+    ]
    },
    "modalities": {
     "input": [

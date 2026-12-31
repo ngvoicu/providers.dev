@@ -2179,7 +2179,16 @@
      "image/webp",
      "image/bmp",
      "image/heic",
-     "image/heif"
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
     ],
     "output": [
      "text"

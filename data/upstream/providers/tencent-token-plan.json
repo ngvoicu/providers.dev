@@ -97,7 +97,7 @@
        ],
        "not": {
         "date": {
-         "lt": "2026-12-31"
+         "lt": "2027-01-08"
         }
        }
       },
@@ -106,7 +106,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-01-08"
        }
       },
       "factor": 0.7
@@ -238,7 +238,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-01-08"
        }
       },
       "factor": 0.3
@@ -375,7 +375,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-01-08"
        }
       },
       "factor": 0.3
@@ -726,7 +726,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-01-08"
        }
       },
       "factor": 0.4
@@ -877,7 +877,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-01-08"
        }
       },
       "factor": 0.4
@@ -964,7 +964,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-01-08"
        }
       },
       "factor": 0.4
@@ -1056,7 +1056,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-01-08"
        }
       },
       "factor": 0.65
@@ -1105,6 +1105,7 @@
    "type": "chat",
    "family": "hy",
    "canonical_id": "tencent/hy3",
+   "status": "deprecated",
    "release_date": "2026-07-06",
    "limit": {
     "context": 256000,
@@ -1131,84 +1132,6 @@
       "low",
       "high"
      ]
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://tokenhub.tencentmaas.com/plan/v3",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-07-06",
-   "recommended_api": "chat-completions"
-  },
-  "hy3-202608": {
-   "id": "hy3-202608",
-   "name": "Hy3 (202608)",
-   "description": "Tencent Hy reasoning model for coding, instruction following, and agent tasks",
-   "type": "chat",
-   "family": "hy",
-   "canonical_id": "tencent/hy3",
-   "release_date": "2026-07-06",
-   "limit": {
-    "context": 256000,
-    "input": 192000,
-    "output": 128000
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.149716,
-      "cache": {
-       "read": 0.037429
-      }
-     },
-     "output": {
-      "price": 0.598865
-     }
     }
    },
    "modalities": {
@@ -1291,7 +1214,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-04-01"
        }
       },
       "factor": 0.5
@@ -1386,7 +1309,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-01-08"
        }
       },
       "factor": 0.88
@@ -1476,7 +1399,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-01-08"
        }
       },
       "factor": 0.85
@@ -1585,7 +1508,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-01-08"
        }
       },
       "factor": 0.8
@@ -1692,7 +1615,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-01-08"
        }
       },
       "factor": 0.6
@@ -1799,7 +1722,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-01-08"
        }
       },
       "factor": 0.55
@@ -1850,6 +1773,124 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-23",
+   "recommended_api": "chat-completions"
+  },
+  "kimi-k3.2-flash": {
+   "id": "kimi-k3.2-flash",
+   "name": "Kimi K3.2 Flash",
+   "description": "Smaller, faster multimodal Kimi model with a 1M-token context window and always-on reasoning for everyday coding, research, and agentic tasks",
+   "type": "chat",
+   "family": "kimi-flash",
+   "canonical_id": "moonshotai/kimi-k3.2-flash",
+   "release_date": "2026-12-22",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.299607,
+      "cache": {
+       "read": 0.005992,
+       "write": {
+        "5m": 0.299607,
+        "1h": 0.599215
+       }
+      }
+     },
+     "output": {
+      "price": 1.198429
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2027-01-08"
+       }
+      },
+      "factor": 0.85
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://tokenhub.tencentmaas.com/plan/v3",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-22",
    "recommended_api": "chat-completions"
   },
   "mimo-v2.6-flash": {
@@ -2191,7 +2232,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-01-08"
        }
       },
       "factor": 0.9
@@ -2461,7 +2502,7 @@
      {
       "when": {
        "date": {
-        "lt": "2026-12-31"
+        "lt": "2027-01-08"
        }
       },
       "factor": 0.55
