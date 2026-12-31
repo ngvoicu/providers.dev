@@ -8454,7 +8454,7 @@
      "input": {
       "price": 0.14,
       "cache": {
-       "read": 0.044
+       "read": 0.038
       }
      },
      "output": {
@@ -21907,7 +21907,7 @@
   },
   "openrouter/free": {
    "id": "openrouter/free",
-   "name": "OpenRouter Free Models Router",
+   "name": "OpenRouter: Free Models Router",
    "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
    "type": "chat",
    "release_date": "2026-02-01",
@@ -26331,7 +26331,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 262144,
-    "output": 65536
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -26923,8 +26923,8 @@
    "canonical_id": "alibaba/qwen4-35b-a3b",
    "release_date": "2026-12-04",
    "limit": {
-    "context": 262144,
-    "output": 262144
+    "context": 1048576,
+    "output": 235929
    },
    "capabilities": {
     "temperature": true,
@@ -28329,7 +28329,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0
+      "price": 0.05
      },
      "output": {
       "price": 0
@@ -29399,7 +29399,7 @@
   },
   "tencent/hy4.1-flash": {
    "id": "tencent/hy4.1-flash",
-   "name": "Tencent: Hy4.1 flash (new)",
+   "name": "Tencent: Hy4.1 flash",
    "description": "Hy4.1 flash is an open-weight multimodal reasoning model from Tencent, with 12B active parameters, roughly a quarter of the flagship [Hy4](https://openrouter.ai/tencent/hy4). It accepts text and image input, has a 1M-token...",
    "type": "chat",
    "family": "hy-flash",

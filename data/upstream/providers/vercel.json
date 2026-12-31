@@ -8826,7 +8826,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.015,
+      "price": 0.03,
       "overrides": [
        {
         "when": {
@@ -8834,7 +8834,7 @@
           "equals": "1536x1536"
          }
         },
-        "price": 0.021
+        "price": 0.042
        },
        {
         "when": {
@@ -8842,7 +8842,7 @@
           "equals": "2048x2048"
          }
         },
-        "price": 0.03
+        "price": 0.06
        },
        {
         "when": {
@@ -8850,7 +8850,7 @@
           "equals": "2560x2560"
          }
         },
-        "price": 0.065
+        "price": 0.13
        },
        {
         "when": {
@@ -8858,7 +8858,7 @@
           "equals": "3584x3584"
          }
         },
-        "price": 0.1015
+        "price": 0.203
        },
        {
         "when": {
@@ -8866,7 +8866,7 @@
           "equals": "4096x4096"
          }
         },
-        "price": 0.14
+        "price": 0.28
        },
        {
         "when": {
@@ -8877,7 +8877,7 @@
           "equals": "fast"
          }
         },
-        "price": 0.0075
+        "price": 0.015
        },
        {
         "when": {
@@ -8888,7 +8888,7 @@
           "equals": "fast"
          }
         },
-        "price": 0.012
+        "price": 0.024
        },
        {
         "when": {
@@ -8899,7 +8899,7 @@
           "equals": "fast"
          }
         },
-        "price": 0.02
+        "price": 0.04
        },
        {
         "when": {
@@ -8910,7 +8910,7 @@
           "equals": "fast"
          }
         },
-        "price": 0.033
+        "price": 0.066
        },
        {
         "when": {
@@ -8921,7 +8921,7 @@
           "equals": "fast"
          }
         },
-        "price": 0.0445
+        "price": 0.089
        },
        {
         "when": {
@@ -8932,7 +8932,7 @@
           "equals": "fast"
          }
         },
-        "price": 0.055
+        "price": 0.11
        }
       ]
      }
@@ -45511,7 +45511,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0
+      "price": 0.05
      },
      "output": {
       "price": 0
