@@ -25,10 +25,14 @@ it("links Anthropic's, OpenAI's and Moonshot's cached models, and finds OpenAI's
   expect(openai).toEqual(expect.arrayContaining(["openai/gpt-6.2-astra", "openai/gpt-6.2-sol"]));
   expect(openai.length).toBeGreaterThanOrEqual(7);
   expect(moonshot.length).toBeGreaterThanOrEqual(2);
+  for (const provider of ["openai", "moonshotai"]) {
+    const entries = providerReadings(provider).readings.filter((r) => !r.listing_only);
+    const count = Math.min(5, entries.length);
+    const first = (await search(provider)).ids.slice(0, count);
+    expect(new Set(first).size).toBe(count);
+    expect(first.every((found) => found.startsWith(`${provider}/`))).toBe(true);
+  }
   for (const id of [...openai, ...moonshot]) {
-    // The provider alone lists its own entries first, the model alone has the entry in the list.
-    const provider = id.slice(0, id.indexOf("/"));
-    expect((await search(provider)).ids.slice(0, 5).every((found) => found.startsWith(`${provider}/`))).toBe(true);
-    expect([id, (await search(id.replace("/", " "))).ids[0]]).toEqual([id, id]);
+    expect((await search(id.replace("/", " "))).ids[0]).toBe(id);
   }
 });

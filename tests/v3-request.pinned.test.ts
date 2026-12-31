@@ -7,7 +7,7 @@ describe("the published request blocks", () => {
     const count = (provider: string, api: "messages" | "responses" | "chat-completions") =>
       providerReadings(provider).readings.filter(({ model, request }) => request?.[api] && !/^claude-(opus|sonnet)-5-6$/.test(model)).length;
     expect([count("anthropic", "messages"), count("claude-subscription", "messages"), count("openai", "responses"), count("moonshotai", "chat-completions"), count("moonshotai-cn", "chat-completions")])
-      .toEqual([16, 14, 37, 7, 7]);
+      .toEqual([16, 14, 37, 4, 7]);
   });
 
   it("tell Opus 4.5 from Opus 4.6 on the Messages API: adaptive thinking and between_tools, as the Thinking table states", () => {

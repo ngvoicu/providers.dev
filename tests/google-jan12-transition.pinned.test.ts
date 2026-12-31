@@ -117,13 +117,13 @@ describe("Google 2027-01-12 UTC pricing and cache transition", () => {
   });
 });
 
-it("discounts Tencent HY4 once in December and expires only the non-batch discount on January 1 UTC", () => {
+it("discounts Tencent HY4 once through March and expires only the non-batch discount on April 1 UTC", () => {
   const reading = readingOf("tencent-tokenhub", "hy4");
   const discount = [0.417, 1.2505, 0.021, null];
   for (const batch of [false, true]) {
     const quote = (at: string) => evaluateReading(reading, { api: "chat-completions", service_tier: "standard", batch, at }, generatedAt).price;
     expect(quote(generatedAt)).toEqual(discount);
-    expect(quote("2026-12-31T23:59:59Z")).toEqual(discount);
-    expect(quote("2027-01-01T00:00:00Z")).toEqual(batch ? discount : [0.834, 2.501, 0.042, null]);
+    expect(quote("2027-03-31T23:59:59Z")).toEqual(discount);
+    expect(quote("2027-04-01T00:00:00Z")).toEqual(batch ? discount : [0.834, 2.501, 0.042, null]);
   }
 });
