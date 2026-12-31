@@ -543,6 +543,80 @@
    "last_updated": "2026-08-05",
    "recommended_api": "workers-ai-run"
   },
+  "alibaba/qwen-image-3.5": {
+   "id": "alibaba/qwen-image-3.5",
+   "name": "Qwen-Image-3.5",
+   "description": "Unified image generation and editing model supporting up to 10 reference images, iterative editing, and transparent RGBA PNG output",
+   "type": "image",
+   "family": "qwen-image",
+   "canonical_id": "alibaba/qwen-image-3.5",
+   "release_date": "2026-12-30",
+   "limit": {
+    "context": 0,
+    "input": 4500,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "input": {
+      "unit": "image",
+      "price": 0.008
+     },
+     "output": {
+      "unit": "image",
+      "price": 0.024,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "1k"
+         }
+        },
+        "price": 0.012
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "image/tiff",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "image/png"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-30",
+   "recommended_api": "workers-ai-run"
+  },
   "alibaba/qwen3.5-397b-a17b": {
    "id": "alibaba/qwen3.5-397b-a17b",
    "name": "Qwen3.5 397B-A17B",

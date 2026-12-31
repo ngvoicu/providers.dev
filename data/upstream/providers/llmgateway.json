@@ -17559,7 +17559,7 @@
    "canonical_id": "alibaba/qwen3.6-27b",
    "release_date": "2026-04-22",
    "limit": {
-    "context": 16384,
+    "context": 229376,
     "output": 16384
    },
    "capabilities": {
@@ -17572,7 +17572,16 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
     }
    },
    "cost": {

@@ -3612,7 +3612,12 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true,
+     "default": {
+      "type": "toggle",
+      "value": true
+     }
     }
    },
    "cost": {

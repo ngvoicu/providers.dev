@@ -8232,13 +8232,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04,
-      "cache": {
-       "read": 0.02
-      }
+      "price": 0.05
      },
      "output": {
-      "price": 0.05
+      "price": 0.1
      }
     }
    },
@@ -11874,64 +11871,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-12",
-   "recommended_api": "chat-completions"
-  },
-  "microsoft/phi-4": {
-   "id": "microsoft/phi-4",
-   "name": "Microsoft: Phi 4",
-   "description": "Open-weight instruction model for adaptable chat and self-hosted production workloads",
-   "type": "chat",
-   "family": "phi",
-   "canonical_id": "microsoft/phi-4",
-   "release_date": "2024-12-12",
-   "limit": {
-    "context": 16384,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.07
-     },
-     "output": {
-      "price": 0.14
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-06",
-   "last_updated": "2024-12-12",
    "recommended_api": "chat-completions"
   },
   "minimax/minimax-m2.1": {
@@ -33408,6 +33347,79 @@
    "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },
+  "z-ai/glm-5.4:tee": {
+   "id": "z-ai/glm-5.4:tee",
+   "name": "Z.ai: GLM 5.4 (TEE)",
+   "description": "GLM-5.4 is Z.ai's first flagship model with native vision capabilities, featuring Z.ai's first Loop Transformer architecture with enhanced reasoning and generalized coding capabilities.",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
+   "limit": {
+    "context": 262144,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.4,
+      "cache": {
+       "read": 0.25998
+      }
+     },
+     "output": {
+      "price": 4.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-23",
+   "recommended_api": "chat-completions"
+  },
   "z-ai/glm-5v-turbo": {
    "id": "z-ai/glm-5v-turbo",
    "name": "GLM-5V-Turbo",
@@ -35515,7 +35527,7 @@
     "output": 943718
    },
    "capabilities": {
-    "temperature": false,
+    "temperature": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -35546,7 +35558,9 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image",
+     "video"
     ],
     "output": [
      "text"

@@ -9814,6 +9814,81 @@
    "last_updated": "2026-02-14",
    "recommended_api": "chat-completions"
   },
+  "bytedance/doubao-seed-2.1-pro": {
+   "id": "bytedance/doubao-seed-2.1-pro",
+   "name": "Doubao Seed 2.1 Pro",
+   "description": "ByteDance’s Doubao Seed 2.1 Pro supports text, images and video in a 256,000-token context window. It can call tools and reason through multi-step tasks. Available on pay-as-you-go plans only. Zero data retention is unavailable.",
+   "type": "chat",
+   "family": "seed",
+   "release_date": "2026-12-31",
+   "limit": {
+    "context": 256000,
+    "input": 256000,
+    "output": 256000
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.2,
+      "cache": {
+       "read": 0.24,
+       "write": 0.0035
+      }
+     },
+     "output": {
+      "price": 6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-31",
+   "recommended_api": "chat-completions"
+  },
   "bytedance/doubao-seed-character": {
    "id": "bytedance/doubao-seed-character",
    "name": "Doubao Seed Character",
@@ -17458,13 +17533,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.061,
+      "price": 0.043,
       "cache": {
-       "read": 0.031
+       "read": 0.022
       }
      },
      "output": {
-      "price": 0.221
+      "price": 0.156
      }
     }
    },
@@ -24603,13 +24678,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.315,
+      "price": 0.1575,
       "cache": {
-       "read": 0.0315
+       "read": 0.0105
       }
      },
      "output": {
-      "price": 1.26
+      "price": 0.63
      }
     }
    },
@@ -24673,13 +24748,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.315,
+      "price": 0.1575,
       "cache": {
-       "read": 0.0315
+       "read": 0.0105
       }
      },
      "output": {
-      "price": 1.26
+      "price": 0.63
      }
     }
    },
@@ -39054,78 +39129,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-09-05",
-   "recommended_api": "chat-completions"
-  },
-  "tencent/hy3": {
-   "id": "tencent/hy3",
-   "name": "Tencent Hy3",
-   "description": "Tencent Hy reasoning model for coding, instruction following, and agent tasks",
-   "type": "chat",
-   "family": "hy",
-   "canonical_id": "tencent/hy3",
-   "release_date": "2026-07-06",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 128000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.14,
-      "cache": {
-       "read": 0.035
-      }
-     },
-     "output": {
-      "price": 0.58
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-07-06",
    "recommended_api": "chat-completions"
   },
   "tencent/hy4": {

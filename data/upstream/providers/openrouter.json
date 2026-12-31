@@ -1254,12 +1254,12 @@
       "factor": {
        "text": {
         "input": {
-         "price": 0.468,
+         "price": 0.44,
          "cache": {
           "read": 0.5
          }
         },
-        "output": 0.4676667
+        "output": 0.439
        }
       }
      }
@@ -5792,7 +5792,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.01125,
+      "price": 0.015,
       "overrides": [
        {
         "when": {
@@ -5803,7 +5803,7 @@
           "equals": "low"
          }
         },
-        "price": 0.018
+        "price": 0.024
        },
        {
         "when": {
@@ -5814,7 +5814,7 @@
           "equals": "low"
          }
         },
-        "price": 0.03
+        "price": 0.04
        },
        {
         "when": {
@@ -5825,7 +5825,7 @@
           "equals": "low"
          }
         },
-        "price": 0.0495
+        "price": 0.066
        },
        {
         "when": {
@@ -5836,7 +5836,7 @@
           "equals": "low"
          }
         },
-        "price": 0.06675
+        "price": 0.089
        },
        {
         "when": {
@@ -5847,7 +5847,7 @@
           "equals": "low"
          }
         },
-        "price": 0.0825
+        "price": 0.11
        },
        {
         "when": {
@@ -5858,7 +5858,7 @@
           "equals": "high"
          }
         },
-        "price": 0.0225
+        "price": 0.03
        },
        {
         "when": {
@@ -5869,7 +5869,7 @@
           "equals": "high"
          }
         },
-        "price": 0.0315
+        "price": 0.042
        },
        {
         "when": {
@@ -5880,7 +5880,7 @@
           "equals": "high"
          }
         },
-        "price": 0.045
+        "price": 0.06
        },
        {
         "when": {
@@ -5891,7 +5891,7 @@
           "equals": "high"
          }
         },
-        "price": 0.0975
+        "price": 0.13
        },
        {
         "when": {
@@ -5902,7 +5902,7 @@
           "equals": "high"
          }
         },
-        "price": 0.15225
+        "price": 0.203
        },
        {
         "when": {
@@ -5913,7 +5913,7 @@
           "equals": "high"
          }
         },
-        "price": 0.21
+        "price": 0.28
        }
       ]
      }
@@ -18831,7 +18831,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 131072
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -18850,13 +18850,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04,
-      "cache": {
-       "read": 0.02
-      }
+      "price": 0.05
      },
      "output": {
-      "price": 0.05
+      "price": 0.1
      }
     }
    },
@@ -25661,118 +25658,6 @@
    "last_updated": "2026-12-03",
    "recommended_api": "transcriptions"
   },
-  "microsoft/mai-voice-2": {
-   "id": "microsoft/mai-voice-2",
-   "name": "MAI-Voice-2",
-   "description": "Expressive multilingual text-to-speech model for long-form and conversational voice",
-   "type": "speech",
-   "family": "mai-voice",
-   "canonical_id": "microsoft/mai-voice-2",
-   "status": "deprecated",
-   "release_date": "2026-06-02",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 22,
-      "unit": "character"
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "audio/mpeg",
-     "audio/pcm"
-    ]
-   },
-   "api": {
-    "speech": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-06-02",
-   "recommended_api": "speech"
-  },
-  "microsoft/mai-voice-2-flash": {
-   "id": "microsoft/mai-voice-2-flash",
-   "name": "MAI-Voice-2-Flash",
-   "description": "Low-latency MAI-Voice-2 text-to-speech model for voice agents",
-   "type": "speech",
-   "family": "mai-voice-flash",
-   "canonical_id": "microsoft/mai-voice-2-flash",
-   "status": "deprecated",
-   "release_date": "2026-07-23",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 15,
-      "unit": "character"
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "audio/mpeg",
-     "audio/pcm"
-    ]
-   },
-   "api": {
-    "speech": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-07-23",
-   "recommended_api": "speech"
-  },
   "microsoft/mai-voice-2.1": {
    "id": "microsoft/mai-voice-2.1",
    "name": "MAI-Voice-2.1",
@@ -25998,79 +25883,6 @@
    "open_weights": false,
    "last_updated": "2026-11-17",
    "recommended_api": "systemone"
-  },
-  "microsoft/phi-4": {
-   "id": "microsoft/phi-4",
-   "name": "Phi-4",
-   "description": "Open-weight instruction model for adaptable chat and self-hosted production workloads",
-   "type": "chat",
-   "family": "phi",
-   "canonical_id": "microsoft/phi-4",
-   "status": "deprecated",
-   "release_date": "2024-12-12",
-   "limit": {
-    "context": 16384,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.07
-     },
-     "output": {
-      "price": 0.14
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-06",
-   "last_updated": "2024-12-12",
-   "recommended_api": "chat-completions"
   },
   "minimax/hailuo-2.3": {
    "id": "minimax/hailuo-2.3",
@@ -27196,131 +27008,6 @@
    "open_weights": false,
    "last_updated": "2026-01-23",
    "recommended_api": "speech"
-  },
-  "mistralai/codestral-2508": {
-   "id": "mistralai/codestral-2508",
-   "name": "Codestral 25.08",
-   "description": "Mistral coding model for code completion, generation, and developer workflows",
-   "type": "chat",
-   "family": "codestral",
-   "canonical_id": "mistral/codestral-2508",
-   "status": "deprecated",
-   "release_date": "2025-07-30",
-   "limit": {
-    "context": 256000,
-    "output": 204800
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    },
-    "batch": true
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3,
-      "cache": {
-       "read": 0.03
-      }
-     },
-     "output": {
-      "price": 0.9
-     }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "batch": {
-        "equals": true
-       }
-      },
-      "factor": {
-       "text": 0.5
-      }
-     }
-    ]
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-07-30",
-   "recommended_api": "chat-completions"
   },
   "mistralai/codestral-embed-2505": {
    "id": "mistralai/codestral-embed-2505",
@@ -62420,6 +62107,124 @@
    "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },
+  "z-ai/glm-5.4:tee": {
+   "id": "z-ai/glm-5.4:tee",
+   "name": "GLM 5.4 (TEE)",
+   "description": "GLM vision model for visual reasoning, documents, and multimodal agents",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
+   "limit": {
+    "context": 262144,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.4,
+      "cache": {
+       "read": 0.25998
+      }
+     },
+     "output": {
+      "price": 4.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-23",
+   "recommended_api": "chat-completions"
+  },
   "z-ai/glm-5v-turbo": {
    "id": "z-ai/glm-5v-turbo",
    "name": "GLM-5V-Turbo",
@@ -66647,11 +66452,11 @@
    "family": "glm",
    "release_date": "2026-08-19",
    "limit": {
-    "context": 1048576,
-    "output": 943718
+    "context": 262144,
+    "output": 131072
    },
    "capabilities": {
-    "temperature": false,
+    "temperature": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -66670,19 +66475,21 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.8,
+      "price": 1.4,
       "cache": {
-       "read": 0.45
+       "read": 0.25998
       }
      },
      "output": {
-      "price": 5.75
+      "price": 4.4
      }
     }
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image",
+     "video"
     ],
     "output": [
      "text"

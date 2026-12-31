@@ -196,8 +196,8 @@
     "text"
    ],
    "cost": {
-    "input": 0.468,
-    "output": 1.403,
+    "input": 0.44,
+    "output": 1.317,
     "cacheRead": 0.015,
     "cacheWrite": 0
    },
@@ -4926,9 +4926,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.059,
-    "output": 0.098,
-    "cacheRead": 0.029,
+    "input": 0.079,
+    "output": 0.132,
+    "cacheRead": 0.039,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -6053,9 +6053,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.15,
-    "output": 0.6,
-    "cacheRead": 0.015,
+    "input": 0.075,
+    "output": 0.3,
+    "cacheRead": 0.0075,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -16541,6 +16541,51 @@
     }
    }
   },
+  "z-ai/glm-5.4:tee": {
+   "type": "chat",
+   "id": "z-ai/glm-5.4:tee",
+   "name": "Z.ai: GLM 5.4 (TEE)",
+   "api": "openai-completions",
+   "baseUrl": "https://openrouter.ai/api/v1",
+   "provider": "openrouter",
+   "reasoning": true,
+   "thinkingLevelMap": {
+    "off": null,
+    "minimal": null,
+    "low": "low",
+    "medium": null,
+    "high": "high",
+    "xhigh": null,
+    "max": "max"
+   },
+   "input": [
+    "text",
+    "image"
+   ],
+   "cost": {
+    "input": 1.4,
+    "output": 4.4,
+    "cacheRead": 0.25998,
+    "cacheWrite": 0
+   },
+   "contextWindow": 262144,
+   "maxTokens": 131072,
+   "compat": {
+    "thinkingFormat": "openrouter",
+    "supportsStrictMode": true,
+    "sendSessionAffinityHeaders": true
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   }
+  },
   "z-ai/glm-5v-turbo": {
    "type": "chat",
    "id": "z-ai/glm-5v-turbo",
@@ -17807,20 +17852,31 @@
     "max": "max"
    },
    "input": [
-    "text"
+    "text",
+    "image"
    ],
    "cost": {
-    "input": 1.8,
-    "output": 5.75,
-    "cacheRead": 0.45,
+    "input": 1.4,
+    "output": 4.4,
+    "cacheRead": 0.25998,
     "cacheWrite": 0
    },
-   "contextWindow": 1048576,
-   "maxTokens": 943718,
+   "contextWindow": 262144,
+   "maxTokens": 131072,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
    }
   }
  }

@@ -7268,13 +7268,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2116,
+      "price": 0.2,
       "cache": {
-       "read": 0.02116
+       "read": 0.02
       }
      },
      "output": {
-      "price": 1.3225
+      "price": 1.25
      }
     }
    },

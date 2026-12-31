@@ -12164,10 +12164,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.63972
+      "price": 0.6351
      },
      "output": {
-      "price": 3.198601
+      "price": 3.1755
      }
     }
    },
@@ -12307,8 +12307,8 @@
    "canonical_id": "moonshotai/kimi-k2.7-code-highspeed",
    "release_date": "2026-06-12",
    "limit": {
-    "context": 262144,
-    "output": 262144
+    "context": 256000,
+    "output": 256000
    },
    "capabilities": {
     "temperature": false,
@@ -12339,23 +12339,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "image/bmp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp"
+     "text"
     ],
     "output": [
      "text"
@@ -12415,13 +12399,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.302993,
+      "price": 2.28636,
       "cache": {
-       "read": 0.255888
+       "read": 0.25404
       }
      },
      "output": {
-      "price": 11.514964
+      "price": 11.431801
      }
     }
    },
@@ -16770,10 +16754,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15993
+      "price": 0.158775
      },
      "output": {
-      "price": 0.85296
+      "price": 0.8468
      }
     }
    },
