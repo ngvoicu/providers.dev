@@ -107,6 +107,21 @@ rules:
           xAI's Grok models, columns "Price (/1M tokens) =< 200K input tokens" and "Price (/1M tokens) > 200K input
           tokens": "Grok 4.3 | Input | $1.25 | $2.50 | Output | $2.50 | $5.00 | Cache Hit | $0.20 | $0.40". Under the
           table: "* If a query input context is longer than 200K tokens, all tokens are charged at long context rates."
+  # ---- Gemini 4 Live Translate output limit on Vertex AI: Google Cloud documents 16,384 input tokens and 32,768 output
+  # tokens; models.dev lists 16,384 for output.
+  - models: [gemini-4-live-translate]
+    set:
+      limit: { output: 32768 }
+    reason: >-
+      Google Cloud's Gemini 4 Live Translate page states a 32,768 maximum output token limit (with a 16,384 maximum
+      input token limit); models.dev lists 16,384.
+    evidence:
+      - kind: documented
+        url: https://docs.cloud.google.com/gemini/platform/models/gemini/4-live-translate
+        date: "2027-01-01"
+        note: >-
+          Page shows "Last updated 2026-12-25 UTC." Specifications table: "Maximum input tokens: 16,384",
+          "Maximum output tokens: 32,768" (audio input, audio and text output).
   # ---- Cache writes from January 12, 2027 (verified 2027-01-01 on https://cloud.google.com/vertex-ai/generative-ai/pricing,
   # which redirects to https://cloud.google.com/model-garden/pricing): models.dev now carries the exact dated write prices
   # on gemini-4-neon ($3.75), gemini-4-hydrogen ($1.875) and gemini-helium ($1.875) for text and audio, including the

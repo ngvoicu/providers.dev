@@ -207,7 +207,9 @@ describe("Gemini Developer API documentation", () => {
 describe("Gemini docs beside hand corrections", () => {
   it("keeps the existing corrections, blanks and unsupported billing shapes unchanged", () => {
     const result = resolved();
-    expect(result.issues.filter((i) => i.level === "error" || i.code.startsWith("provider-docs"))).toEqual([]);
+    expect(result.issues.filter((i) => i.level === "error" || i.code.startsWith("provider-docs"))).toEqual([
+      expect.objectContaining({ level: "warning", code: "provider-docs-differs", target: "google/gemini-4-live-translate#safe.max_output" }),
+    ]);
     const model = (id: string) => ext(result.catalog.google!.models[id]!);
     for (const [id, record] of Object.entries(file.models)) {
       const entry = model(id);
@@ -224,7 +226,7 @@ describe("Gemini docs beside hand corrections", () => {
       expect(entry.safe.cache_long.value).toBeNull();
     }
     expect(model(carbon).safe.max_output).toMatchObject({ source: "provider-docs", value: 65536 });
-    expect(model("gemini-4-live-translate").safe.max_output).toMatchObject({ source: "models.dev", value: 16384 });
+    expect(model("gemini-4-live-translate").safe.max_output).toMatchObject({ source: "provider-docs", value: 32768 });
     expect(model("gemini-decision-1").safe.max_output).toMatchObject({ source: "models.dev", value: 1 });
     expect(model("gemini-decision-2").safe.input_window).toMatchObject({ source: "provider-docs", value: 262144 });
     expect(model("gemini-decision-2").safe.max_output).toMatchObject({ source: "models.dev", value: 1 });
@@ -237,6 +239,20 @@ describe("Gemini docs beside hand corrections", () => {
     expect(model("gemini-live-1").safe.price.source).toBe("models.dev");
     expect(model("gemini-live-1").effort).toMatchObject({ default: "minimal", default_from: { source: "provider-docs" } });
     expect(model("gemini-omni-1.2-flash").safe.cache_short.unknown_reason?.kind).toBe("not_published");
+  });
+
+  it("overrides google-vertex/gemini-4-live-translate max_output to 32,768 from Vertex AI docs", () => {
+    const vertexUpstream = JSON.parse(read("data/upstream/providers/google-vertex.json")) as UpstreamCatalog[string];
+    const vertexOverrides = OverrideFile.parse(yaml(read("data/authored/overrides/google-vertex.yaml")));
+    const result = resolve({
+      upstream: { "google-vertex": structuredClone(vertexUpstream) }, additions: [], overrides: [vertexOverrides], catalogRules,
+      access: { default: "api", default_basis: "test", patterns: [], providers: {} }, routes: {},
+      upstreamDate: "2026-12-11",
+    });
+    const entry = result.catalog["google-vertex"]!.models["gemini-4-live-translate"]!;
+    expect(entry.limit).toEqual({ context: 16384, output: 32768 });
+    expect(ext(entry).safe.input_window).toMatchObject({ source: "models.dev", value: 16384 });
+    expect(ext(entry).safe.max_output).toMatchObject({ source: "providers.dev", value: 32768 });
   });
 
   it("only lets the named disjoint corrections coexist and fails closed on overlap, extra fields or a pricing declaration", () => {

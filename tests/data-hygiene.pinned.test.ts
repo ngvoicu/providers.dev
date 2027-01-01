@@ -36,6 +36,11 @@ const ttsBySource = {
 // https://vercel.com/changelog/gemini-omni-1-2-flash-now-available-on-ai-gateway (video with native audio)
 const omniRefs = new Set(["google-vertex/gemini-omni-1.2-flash", "vercel/google/gemini-omni-1.2-flash"]);
 
+// Checked on 2027-01-01. Google documents 16,384 audio input tokens and 32,768 audio/text output tokens.
+// https://aistudio.google.com/docs/models/gemini-4-live-translate
+// https://docs.cloud.google.com/gemini/platform/models/gemini/4-live-translate (Last updated 2026-12-25 UTC)
+const liveTranslateRefs = new Set(["google/gemini-4-live-translate", "google-vertex/gemini-4-live-translate"]);
+
 it("prices every Devin entry from Devin's models page, except Muse Wonder, which refers to Meta's API", () => {
   for (const [id, model] of Object.entries(catalog.devin!.models)) {
     const { pricing, safe } = model.providers_dev as unknown as ModelExtension;
@@ -106,6 +111,9 @@ it("allows output above context only for the documented modalities and exact lim
       } else if (omniRefs.has(ref)) {
         expect([context, output], ref).toEqual([131072, 260640]);
         expect(outputs.some((kind) => typeof kind === "string" && (kind === "video" || kind.startsWith("video/"))), ref).toBe(true);
+      } else if (liveTranslateRefs.has(ref)) {
+        expect([context, output, modalities.input], ref).toEqual([16384, 32768, ["audio/pcm"]]);
+        expect(outputs.some((kind) => typeof kind === "string" && kind.startsWith("audio/")), ref).toBe(true);
       } else unexpected.push(ref);
     }
   }

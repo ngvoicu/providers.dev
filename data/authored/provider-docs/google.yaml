@@ -34,7 +34,7 @@ pages:
     read: "2026-12-17"
   gemini-4-live-translate:
     url: https://aistudio.google.com/docs/models/gemini-4-live-translate
-    read: "2026-12-12"
+    read: "2027-01-01"
   gemini-decision-1:
     url: https://aistudio.google.com/docs/models/gemini-decision-1
     read: "2026-12-12"
@@ -235,13 +235,14 @@ models:
       page: gemini-live-1
       default: minimal
 
-  # The input budget agrees. Google lists 32,768 output tokens, twice the imported 16,384. Leave the
-  # disputed output cap and audio-only price with the import pending a separate review.
+  # Google's model page lists 16,384 audio input tokens and 32,768 audio/text output tokens. Leave
+  # the audio-only price with models.dev.
   gemini-4-live-translate:
     row: Gemini 4 Live Translate
     limits:
       page: gemini-4-live-translate
       context_window: 16384
+      max_output: 32768
 
   gemini-nano-banana-3:
     row: Gemini Nano Banana 3
