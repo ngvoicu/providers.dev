@@ -6,6 +6,8 @@ import { z } from "zod";
 
 export const OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models";
 export const OPENROUTER_PROVIDER = "openrouter";
+/** Minimum USD/1M-token price where 6-decimal rounding equivalence applies; below this, rates compare strictly. */
+const ROUNDING_MIN_USD = 0.001;
 
 export type OpenRouterMeter = "input" | "output" | "cache_read" | "cache_write";
 export const OPENROUTER_METERS: readonly OpenRouterMeter[] = ["input", "output", "cache_read", "cache_write"];
@@ -117,7 +119,11 @@ type PublishedAmounts = Record<OpenRouterMeter, number | null>;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const compareIds = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
-const sameAmount = (a: number, b: number): boolean => a === b || Number(a.toPrecision(12)) === Number(b.toPrecision(12));
+const round6 = (value: number): number => Math.round(Number((value * 1_000_000).toPrecision(15))) / 1_000_000;
+const sameExactAmount = (a: number, b: number): boolean => a === b || Number(a.toPrecision(12)) === Number(b.toPrecision(12));
+const sameAmount = (a: number, b: number): boolean =>
+  sameExactAmount(a, b) ||
+  (a >= ROUNDING_MIN_USD && b >= ROUNDING_MIN_USD && (sameExactAmount(round6(a), b) || sameExactAmount(a, round6(b))));
 
 function previewRaw(value: unknown): string | null {
   if (typeof value === "string") return value.slice(0, 80);
@@ -202,9 +208,9 @@ export function parseOpenRouterPayload(rawText: string): ParseOpenRouterPayloadR
 export function formatUsdPerMillion(amount: number): string {
   if (amount === 0) return "$0.00";
   const short = amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 });
-  if (sameAmount(Number(short.replace(/,/g, "")), amount)) return `$${short}`;
+  if (sameExactAmount(Number(short.replace(/,/g, "")), amount)) return `$${short}`;
   const wide = amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 12 });
-  if (Number(wide.replace(/,/g, "")) !== 0 && sameAmount(Number(wide.replace(/,/g, "")), amount)) return `$${wide}`;
+  if (Number(wide.replace(/,/g, "")) !== 0 && sameExactAmount(Number(wide.replace(/,/g, "")), amount)) return `$${wide}`;
   return `$${amount.toString()}`;
 }
 
@@ -375,17 +381,63 @@ export function openrouterCheckHeadline(result: OpenRouterCheckResult): string {
 const formatDrift = (item: OpenRouterDrift): string =>
   `${item.entryId} ${item.field}: openrouter ${formatUsdPerMillion(item.live)}, providers.dev ${formatUsdPerMillion(item.published)}`;
 
-const formatIssue = (item: OpenRouterPricingIssue): string =>
-  `${item.kind} pricing: ${item.entryId} ${item.field} (${item.reason}${item.raw !== null ? `: ${JSON.stringify(item.raw)}` : ""})`;
+const escapeMarkdown = (text: string): string => text.replace(/[\\`*_[\]()<>|~]/g, "\\$&");
 
-/** Warning lines, unreadable top-level errors first, then drifted fields, missing entries, and pricing issues. */
-export function openrouterCheckWarnings(result: OpenRouterCheckResult): string[] {
-  return [
-    ...result.unreadable.map((line) => `OpenRouter models feed is unreadable: ${line}`),
-    ...result.drifted.map(formatDrift),
-    ...result.missing.map((entryId) => `missing on OpenRouter: ${entryId}`),
-    ...result.unreadablePricing.map(formatIssue),
-  ];
+const formatIssue = (item: OpenRouterPricingIssue, markdown = false): string => {
+  const raw = item.raw === null ? "" : `: ${markdown ? escapeMarkdown(JSON.stringify(item.raw)) : JSON.stringify(item.raw)}`;
+  const reason = markdown ? escapeMarkdown(item.reason) : item.reason;
+  return `${item.kind} pricing: ${item.entryId} ${item.field} (${reason}${raw})`;
+};
+
+const plural = (count: number, singular: string, pluralWord: string): string =>
+  `${count} ${count === 1 ? singular : pluralWord}`;
+
+const isFreePaidFlip = (item: OpenRouterDrift): boolean => (item.published === 0) !== (item.live === 0);
+
+const previewList = (items: readonly string[], separator: string, hasJobSummary: boolean, limit = 3): string =>
+  !hasJobSummary || items.length <= limit
+    ? items.join(separator)
+    : `${items.slice(0, limit).join(separator)} (+${items.length - limit} more; see job summary)`;
+
+function previewDrifted(drifted: readonly OpenRouterDrift[], hasJobSummary: boolean, limit = 3): string {
+  if (!hasJobSummary || drifted.length <= limit) return drifted.map(formatDrift).join("; ");
+  const flips = drifted.filter(isFreePaidFlip);
+  const others = drifted.filter((item) => !isFreePaidFlip(item));
+  const shown = [...flips, ...others.slice(0, Math.max(0, limit - flips.length))];
+  const remaining = drifted.length - shown.length;
+  const text = shown.map(formatDrift).join("; ");
+  return remaining > 0 ? `${text} (+${remaining} more; see job summary)` : text;
+}
+
+/**
+ * One warning line per cause: unreadable feed, price drift, missing entries, and dynamic/unreadable pricing.
+ * When `hasJobSummary` is true, long lists show a preview pointing to the job summary while always naming every
+ * free-to-paid or paid-to-free flip; when false (local runs), every difference is printed inline.
+ */
+export function openrouterCheckWarnings(result: OpenRouterCheckResult, options?: { hasJobSummary?: boolean }): string[] {
+  const hasJobSummary = options?.hasJobSummary ?? false;
+  const lines: string[] = [];
+  if (result.unreadable.length > 0) {
+    lines.push(`OpenRouter models feed is unreadable: ${result.unreadable.join("; ")}`);
+  }
+  if (result.drifted.length > 0) {
+    lines.push(
+      `price drift on ${plural(result.counts.drifted_entries, "entry", "entries")} ` +
+      `(${plural(result.counts.drifted_fields, "field", "fields")}): ${previewDrifted(result.drifted, hasJobSummary)}`,
+    );
+  }
+  if (result.missing.length > 0) {
+    lines.push(
+      `${plural(result.missing.length, "entry", "entries")} missing on OpenRouter: ${previewList(result.missing, ", ", hasJobSummary)}`,
+    );
+  }
+  if (result.unreadablePricing.length > 0) {
+    lines.push(
+      `unreadable or dynamic pricing on ${plural(result.counts.unreadable_entries, "entry", "entries")} ` +
+      `(${plural(result.counts.unreadable_fields, "issue", "issues")}): ${previewList(result.unreadablePricing.map((item) => formatIssue(item)), "; ", hasJobSummary)}`,
+    );
+  }
+  return lines;
 }
 
 /** The check's section for GitHub Actions' job summary (`GITHUB_STEP_SUMMARY`), in Markdown. */
@@ -396,7 +448,7 @@ export function openrouterCheckSummary(result: OpenRouterCheckResult): string {
     `Read-only check of active \`openrouter/*\` text-token prices against [OpenRouter's models API](${OPENROUTER_MODELS_URL}): ` +
     `never edits published or authored data.\n\n`;
   if (result.status === "unreadable") {
-    return `${head}**unreadable**:\n\n${result.unreadable.map((line) => `- ${line}`).join("\n")}\n`;
+    return `${head}**unreadable**:\n\n${result.unreadable.map((line) => `- ${escapeMarkdown(line)}`).join("\n")}\n`;
   }
   const stats =
     `- Checked active text-token entries: ${counts.checked}\n` +
@@ -409,7 +461,7 @@ export function openrouterCheckSummary(result: OpenRouterCheckResult): string {
   const details = [
     ...result.drifted.map((item) => `- drift: ${formatDrift(item)}`),
     ...result.missing.map((entryId) => `- missing: ${entryId}`),
-    ...result.unreadablePricing.map((item) => `- ${formatIssue(item)}`),
+    ...result.unreadablePricing.map((item) => `- ${formatIssue(item, true)}`),
   ];
   return `${head}**${result.status}**\n\n${stats}\n${details.join("\n")}\n`;
 }

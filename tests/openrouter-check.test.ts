@@ -296,7 +296,113 @@ describe("checkOpenRouter", () => {
     expect(result.counts.drifted_entries).toBe(2);
     expect(result.counts.drifted_fields).toBe(4);
     expect(result.counts.matched).toBe(0);
-    expect(openrouterCheckWarnings(result)[0]).toBe("openrouter/alpha/model output: openrouter $6.00, providers.dev $5.00");
+    expect(openrouterCheckWarnings(result)).toEqual([
+      "price drift on 2 entries (4 fields): openrouter/alpha/model output: openrouter $6.00, providers.dev $5.00; openrouter/alpha/model cache_read: openrouter $0.20, providers.dev $0.10; openrouter/zeta/model input: openrouter $2.50, providers.dev $2.00; openrouter/zeta/model cache_write: openrouter $3.75, providers.dev $3.00",
+    ]);
+    expect(openrouterCheckWarnings(result, { hasJobSummary: true })).toEqual([
+      "price drift on 2 entries (4 fields): openrouter/alpha/model output: openrouter $6.00, providers.dev $5.00; openrouter/alpha/model cache_read: openrouter $0.20, providers.dev $0.10; openrouter/zeta/model input: openrouter $2.50, providers.dev $2.00 (+1 more; see job summary)",
+    ]);
+  });
+
+  it("treats prices at or above $0.001 as equal only when one rounds to the other at 6 decimals, and compares strictly below $0.001", () => {
+    const published = {
+      "acme/repeating": publishedEntry("acme/repeating", { input: 0.083333, output: 1.583333, cache_read: 0.14, cache_write: 0.001 }),
+      "acme/both-unrounded": publishedEntry("acme/both-unrounded", { input: 0.1400004 }),
+      "acme/sub-mill": publishedEntry("acme/sub-mill", { input: 0.0005, output: 0.001, cache_read: 0.000001 }),
+      "acme/real-diff": publishedEntry("acme/real-diff", { input: 0.14, output: 1.000001 }),
+      "acme/free": publishedEntry("acme/free", { input: 0, output: 0 }),
+    };
+    const catalog = catalogFrom({
+      data: [
+        {
+          id: "acme/repeating",
+          pricing: {
+            prompt: "0.0000000833333333333333",
+            completion: "0.0000015833333333333333",
+            input_cache_read: "0.0000001400004",
+            input_cache_write: "0.0000000010004",
+          },
+        },
+        {
+          id: "acme/both-unrounded",
+          pricing: { prompt: "0.0000001400002" },
+        },
+        {
+          id: "acme/sub-mill",
+          pricing: { prompt: "0.0000000005004", completion: "0.0000000009999", input_cache_read: "0.0000000000014" },
+        },
+        {
+          id: "acme/real-diff",
+          pricing: { prompt: "0.0000001400005", completion: "0.000001000002" },
+        },
+        {
+          id: "acme/free",
+          pricing: { prompt: "0.0000000000004", completion: "0" },
+        },
+      ],
+    });
+
+    const result = checkOpenRouter({ catalog, published });
+    expect(result.status).toBe("differences");
+    expect(result.counts.matched).toBe(1);
+    expect(result.drifted.map((item) => [item.modelId, item.field])).toEqual([
+      ["acme/both-unrounded", "input"],
+      ["acme/free", "input"],
+      ["acme/real-diff", "input"],
+      ["acme/real-diff", "output"],
+      ["acme/sub-mill", "input"],
+      ["acme/sub-mill", "output"],
+      ["acme/sub-mill", "cache_read"],
+    ]);
+  });
+
+  it("always names free-to-paid and paid-to-free flips in job-summary previews even among many drifts", () => {
+    const published = {
+      "acme/a": publishedEntry("acme/a", { input: 1 }),
+      "acme/b": publishedEntry("acme/b", { input: 2 }),
+      "acme/c": publishedEntry("acme/c", { input: 3 }),
+      "acme/d": publishedEntry("acme/d", { input: 4 }),
+      "acme/y-now-paid": publishedEntry("acme/y-now-paid", { input: 0 }),
+      "acme/z-now-free": publishedEntry("acme/z-now-free", { input: 0.5 }),
+    };
+    const catalog = catalogFrom({
+      data: [
+        { id: "acme/a", pricing: { prompt: "0.0000015" } },
+        { id: "acme/b", pricing: { prompt: "0.0000025" } },
+        { id: "acme/c", pricing: { prompt: "0.0000035" } },
+        { id: "acme/d", pricing: { prompt: "0.0000045" } },
+        { id: "acme/y-now-paid", pricing: { prompt: "0.0000005" } },
+        { id: "acme/z-now-free", pricing: { prompt: "0" } },
+      ],
+    });
+
+    const result = checkOpenRouter({ catalog, published });
+    const summaryWarnings = openrouterCheckWarnings(result, { hasJobSummary: true });
+    expect(summaryWarnings).toEqual([
+      "price drift on 6 entries (6 fields): openrouter/acme/y-now-paid input: openrouter $0.50, providers.dev $0.00; openrouter/acme/z-now-free input: openrouter $0.00, providers.dev $0.50; openrouter/acme/a input: openrouter $1.50, providers.dev $1.00 (+3 more; see job summary)",
+    ]);
+    // Even when there are more than three flips, every flip is named.
+    const manyFlips = checkOpenRouter({
+      catalog: catalogFrom({
+        data: [
+          { id: "acme/a", pricing: { prompt: "0.0000015" } },
+          { id: "acme/f1", pricing: { prompt: "0.000001" } },
+          { id: "acme/f2", pricing: { prompt: "0.000002" } },
+          { id: "acme/f3", pricing: { prompt: "0" } },
+          { id: "acme/f4", pricing: { prompt: "0" } },
+        ],
+      }),
+      published: {
+        "acme/a": publishedEntry("acme/a", { input: 1 }),
+        "acme/f1": publishedEntry("acme/f1", { input: 0 }),
+        "acme/f2": publishedEntry("acme/f2", { input: 0 }),
+        "acme/f3": publishedEntry("acme/f3", { input: 1 }),
+        "acme/f4": publishedEntry("acme/f4", { input: 2 }),
+      },
+    });
+    expect(openrouterCheckWarnings(manyFlips, { hasJobSummary: true })).toEqual([
+      "price drift on 5 entries (5 fields): openrouter/acme/f1 input: openrouter $1.00, providers.dev $0.00; openrouter/acme/f2 input: openrouter $2.00, providers.dev $0.00; openrouter/acme/f3 input: openrouter $0.00, providers.dev $1.00; openrouter/acme/f4 input: openrouter $0.00, providers.dev $2.00 (+1 more; see job summary)",
+    ]);
   });
 
   it("flags negative sentinels, unreadable fields, missing pricing objects, duplicates, missing entries, and summarizes unmapped live models", () => {
@@ -346,12 +452,46 @@ describe("checkOpenRouter", () => {
       skipped_inactive_or_non_text: 0,
     });
 
-    const warningsText = openrouterCheckWarnings(result).join("\n");
+    const warnings = openrouterCheckWarnings(result, { hasJobSummary: true });
+    expect(warnings).toHaveLength(2);
+    expect(warnings[0]).toBe("1 entry missing on OpenRouter: openrouter/acme/gone");
+    expect(warnings[1]).toContain("unreadable or dynamic pricing on 5 entries (6 issues):");
+    expect(warnings[1]).toContain("(+3 more; see job summary)");
+    const localWarnings = openrouterCheckWarnings(result);
+    expect(localWarnings[1]).not.toContain("see job summary");
+    expect(localWarnings[1]).toContain("openrouter/acme/router output");
+    const warningsText = warnings.join("\n");
     const summaryText = openrouterCheckSummary(result);
     expect(warningsText).not.toContain("unlisted/secret-one");
     expect(summaryText).not.toContain("unlisted/secret-one");
     expect(summaryText).toContain("Unmapped live OpenRouter models: 2");
     expect(openrouterCheckHeadline(result)).toContain("unmapped_live=2");
+  });
+
+  it("emits one warning per cause when many entries are missing and escapes Markdown in raw summary issues", () => {
+    const published = {
+      "acme/a": publishedEntry("acme/a", { input: 1 }),
+      "acme/b": publishedEntry("acme/b", { input: 1 }),
+      "acme/c": publishedEntry("acme/c", { input: 1 }),
+      "acme/d": publishedEntry("acme/d", { input: 1 }),
+      "acme/weird": publishedEntry("acme/weird", { input: 1 }),
+    };
+    const catalog = catalogFrom({
+      data: [{ id: "acme/weird", pricing: { prompt: "*[click](https://evil.test)* `bad`" } }],
+    });
+
+    const result = checkOpenRouter({ catalog, published });
+    expect(openrouterCheckWarnings(result, { hasJobSummary: true })).toEqual([
+      "4 entries missing on OpenRouter: openrouter/acme/a, openrouter/acme/b, openrouter/acme/c (+1 more; see job summary)",
+      'unreadable or dynamic pricing on 1 entry (1 issue): unreadable pricing: openrouter/acme/weird input (not a decimal number: "*[click](https://evil.test)* `bad`")',
+    ]);
+    expect(openrouterCheckWarnings(result)).toEqual([
+      "4 entries missing on OpenRouter: openrouter/acme/a, openrouter/acme/b, openrouter/acme/c, openrouter/acme/d",
+      'unreadable or dynamic pricing on 1 entry (1 issue): unreadable pricing: openrouter/acme/weird input (not a decimal number: "*[click](https://evil.test)* `bad`")',
+    ]);
+    const summary = openrouterCheckSummary(result);
+    expect(summary).toContain("\\*\\[click\\]\\(https://evil.test\\)\\* \\`bad\\`");
+    expect(summary).toContain("- missing: openrouter/acme/d");
   });
 
   it("reports unreadable status when catalog is null and formats sub-microdollar rates without collapsing to zero", () => {
@@ -405,8 +545,39 @@ describe("scripts/lib/openrouter-check helpers", () => {
 
     expect(result.status).toBe("differences");
     expect(lines[0]).toContain("checked=1, matched=0, drifted=1 entries/1 fields");
-    expect(lines[1]).toBe("::warning title=OpenRouter models::openrouter/acme/alpha input: openrouter $3.00, providers.dev $2.00");
+    expect(lines[1]).toBe(
+      "::warning title=OpenRouter models::price drift on 1 entry (1 field): openrouter/acme/alpha input: openrouter $3.00, providers.dev $2.00",
+    );
     expect(readFileSync(summaryPath, "utf8")).toContain("## OpenRouter models");
+
+    // In a local run without GITHUB_STEP_SUMMARY, every drift is printed inline without "+N more; see job summary".
+    const localDir = makeTempDir();
+    const localDataDir = join(localDir, "data");
+    const localFixture = join(localDir, "models.json");
+    writeBuiltOpenRouter(localDataDir, {
+      "acme/a": publishedEntry("acme/a", { input: 1 }),
+      "acme/b": publishedEntry("acme/b", { input: 2 }),
+      "acme/c": publishedEntry("acme/c", { input: 3 }),
+      "acme/d": publishedEntry("acme/d", { input: 4 }),
+    });
+    writeFileSync(
+      localFixture,
+      JSON.stringify({
+        data: [
+          { id: "acme/a", pricing: { prompt: "0.0000015" } },
+          { id: "acme/b", pricing: { prompt: "0.0000025" } },
+          { id: "acme/c", pricing: { prompt: "0.0000035" } },
+          { id: "acme/d", pricing: { prompt: "0.0000045" } },
+        ],
+      }),
+      "utf8",
+    );
+    const localLines: string[] = [];
+    await runOpenRouterCheck({ dataDir: localDataDir, filePath: localFixture, env: {}, log: (line) => localLines.push(line) });
+    expect(localLines[1]).toBe(
+      "warning: [openrouter-models] price drift on 4 entries (4 fields): openrouter/acme/a input: openrouter $1.50, providers.dev $1.00; openrouter/acme/b input: openrouter $2.50, providers.dev $2.00; openrouter/acme/c input: openrouter $3.50, providers.dev $3.00; openrouter/acme/d input: openrouter $4.50, providers.dev $4.00",
+    );
+    expect(localLines[1]).not.toContain("see job summary");
   });
 
   it("handles stubbed HTTP failure, protocol downgrade redirect, and clean fetch without auth headers", async () => {

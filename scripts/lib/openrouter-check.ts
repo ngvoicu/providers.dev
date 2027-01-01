@@ -211,16 +211,18 @@ export async function runOpenRouterCheck(options: {
     result = checkOpenRouter({ catalog: null, error: `the check failed (${message})`, published: {} });
   }
 
-  log(openrouterCheckHeadline(result));
-  for (const line of openrouterCheckWarnings(result)) {
-    log(env.GITHUB_ACTIONS === "true" ? `::warning title=OpenRouter models::${escapeData(line)}` : `warning: [openrouter-models] ${line}`);
-  }
+  let summaryWritten = false;
   if (env.GITHUB_STEP_SUMMARY) {
     try {
       appendFileSync(env.GITHUB_STEP_SUMMARY, `${openrouterCheckSummary(result)}\n`);
+      summaryWritten = true;
     } catch {
       // The summary is advisory and never fails the workflow.
     }
+  }
+  log(openrouterCheckHeadline(result));
+  for (const line of openrouterCheckWarnings(result, { hasJobSummary: summaryWritten })) {
+    log(env.GITHUB_ACTIONS === "true" ? `::warning title=OpenRouter models::${escapeData(line)}` : `warning: [openrouter-models] ${line}`);
   }
   return result;
 }
