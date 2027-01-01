@@ -10,7 +10,7 @@ interface Props {
   subtitle: string;
   category: string;
   series: readonly string[];
-  rows: readonly { label: string; values: readonly number[] }[];
+  rows: readonly { label: string; plain?: boolean; values: readonly number[] }[];
   format?: (value: number) => string;
 }
 
@@ -34,8 +34,8 @@ const height = (n: number) => `--height:${largest ? (n / largest * 100).toFixed(
       </tr>
     </thead>
     <tbody role="rowgroup">
-      {rows.map(({ label, values }) => (
-        <tr role="row">
+      {rows.map(({ label, values, plain }) => (
+        <tr role="row" data-plain={plain}>
           <th scope="row" role="rowheader">{label}</th>
           {values.map(n => <td role="cell" style={height(n)}><span>{format(n)}</span></td>)}
         </tr>

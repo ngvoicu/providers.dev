@@ -563,8 +563,11 @@ dated evidence). Listing-only models appear in `/api/v3/readings/{provider}` wit
 ### Write an article
 
 Create `src/pages/reference-content/articles/<slug>.astro` wrapped in `<Article>` (`src/layouts/Article.astro`) with
-`title`, `description`, `lead`, and `draft` while in progress. Use components from `src/components/articles/` (`<Ev>`,
-`<KeyFigures>`, `<Table>`, `<Figure>`, `<Bars>`, `<Picker>`, `<Timeline>`, `<Quote>`, `<Note>`, `<Fold>`, `<Ref>`).
+`title`, `description`, `lead`, and `draft` while in progress. Use `articleCover(slug, alt)` from `src/core/articles.ts` for the
+opening picture. Pass it to `<Article cover={cover}>` and `<LabelledPicture {...cover}>`. Save the two 1600 × 900 images
+in `public/articles/<slug>/` as `hero-light.webp` and `hero-dark.webp`. Use `<Columns>` for charts, `<Figure>` for other
+illustrations and `<Fold>` for optional details. Cite each chart’s source in its caption with `<Ev>`. The article lists
+sources at the end. See the draft `article-components.astro` for examples.
 Preview drafts locally with `npm run dev` or `npm run build:drafts`; `npm run build` strips drafts from `dist/` and
 `scripts/no-drafts.ts` prevents deploying any draft. To publish, remove `draft` and set `published="YYYY-MM-DD"`.
 

@@ -114,7 +114,7 @@ export function articlesGraph(url: string, meta: PageMeta): JsonLd[] {
  * was published and the day its text last changed. The one page of providers.dev that names a person and a date: an
  * article is written by someone on a day, where a page of the catalog is not.
  */
-export function articleGraph(url: string, meta: PageMeta, article: { title: string; description: string; published: string; updated: string | null; words: number }, crumbs: Crumbs): JsonLd[] {
+export function articleGraph(url: string, meta: PageMeta, article: { title: string; description: string; published: string; updated: string | null; words: number; cover?: { src: string } }, crumbs: Crumbs): JsonLd[] {
   const id = `${url}#article`;
   return [
     ...webPage({ url, meta, website: WEBSITE_ID, crumbs, more: { mainEntity: { "@id": id } } }),
@@ -129,7 +129,7 @@ export function articleGraph(url: string, meta: PageMeta, article: { title: stri
       dateModified: article.updated ?? article.published,
       author: OWNER,
       publisher,
-      image: `${SITE}/og.png`,
+      image: new URL(article.cover?.src ?? "/og.png", url).toString(),
       inLanguage: "en",
       isAccessibleForFree: true,
       wordCount: article.words,

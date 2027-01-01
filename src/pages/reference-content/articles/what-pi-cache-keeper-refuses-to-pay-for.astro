@@ -1,4 +1,5 @@
 ---
+import { articleCover } from "../../../core/articles.ts";
 import Article from "../../../layouts/Article.astro";
 import Columns from "../../../components/articles/Columns.astro";
 import Ev from "../../../components/articles/Ev.astro";
@@ -6,7 +7,8 @@ import Fold from "../../../components/articles/Fold.astro";
 import LabelledPicture from "../../../components/articles/LabelledPicture.astro";
 
 const read = "2027-01-01";
-const pictures = "/articles/what-pi-cache-keeper-refuses-to-pay-for";
+const cover = articleCover("what-pi-cache-keeper-refuses-to-pay-for",
+  "A developer steps away for coffee, leaves a desk empty at lunch and finally closes the laptop. Below, one green top-up keeps the stack ready. Amber top-ups pile up, then sit beside an empty outline when the developer leaves for good.");
 const docs = "https://github.com/ngvoicu/pi-cache-keeper/blob/86a608537e9882dc9f7d40eaf622536e1fdce8da";
 const keeper = (path: string, source: string) => ({ href: `${docs}/${path}`, kind: "documented" as const, source, date: read });
 const budget = keeper("docs/keep-warm.md#budget-timing-and-limits", "pi-cache-keeper timing and spending limits");
@@ -30,11 +32,12 @@ const warm = 0.04;
 const cold = 1;
 const refresh = warm + 20 / 1_000_000;
 const pause = (label: string, count: number, returnCost: number) => ({
-  label, values: [count * refresh + returnCost, cold],
+  label, values: [cold, count * refresh + returnCost],
 });
 ---
 
 <Article
+  cover={cover}
   published="2026-12-12"
   updated={read}
   changes={[
@@ -43,17 +46,13 @@ const pause = (label: string, count: number, returnCost: number) => ({
     { date: "2026-12-15", text: "Rewritten around one question, with a new title (it was “What pi-cache-keeper refuses to pay for”) and an illustration. Every place it links to was read again." },
   ]}
   title="When is it worth keeping Pi’s cache warm?"
-  description="Compare the cost of keeping a long chat ready over coffee or lunch with the cost of letting it go cold. See when Pi already handles the break for you."
+  description="Keeping a long chat ready can save 92 cents over coffee and waste just as much over a long lunch."
   lead="Keeping a long chat ready can save you 92 cents over coffee or waste 92 cents over lunch. The difference is whether you get back while Claude can still reuse the chat."
   evidenceIntro="Check the rates behind the chart and the rules Pi and pi-cache-keeper use to decide when to send a refresh."
 >
   <LabelledPicture
     id="figure-1"
-    src={`${pictures}/hero-light.webp`}
-    srcDark={`${pictures}/hero-dark.webp`}
-    width={1600}
-    height={900}
-    alt="A developer steps away for coffee, leaves a desk empty at lunch and finally closes the laptop. Below, one green top-up keeps the stack ready. Amber top-ups pile up, then sit beside an empty outline when the developer leaves for good."
+    {...cover}
     inset={3.5}
     columns={[
       { above: "Coffee", below: "One refresh.", term: "Still warm", tone: "good" },
@@ -79,7 +78,7 @@ const pause = (label: string, count: number, returnCost: number) => ({
     One refresh costs about 4 cents and reading the chat when you get back costs another 4 cents.
   </p>
   <p>
-    We’re using the <a href="/articles/why-can-try-again-cost-a-dollar/#rates-and-terms">same 200,000 tokens on Claude Opus 5.5</a> throughout.
+    Our chat has 200,000 pieces of text, or tokens. We use <a href="/articles/why-can-try-again-cost-a-dollar/#rates-and-terms">Claude Opus 5.5 prices</a> throughout.
     The new question and answer cost extra.
   </p>
 
@@ -117,7 +116,7 @@ const pause = (label: string, count: number, returnCost: number) => ({
     title="After two hours, refreshing nearly doubles the cost"
     subtitle="Break plus return · Claude Opus 5.5"
     category="Time away"
-    series={["With refreshes", "Let it go cold"]}
+    series={["Let it go cold", "With refreshes"]}
     format={value => `$${value.toFixed(2)}`}
     rows={[
       pause("8 min", 1, warm),
@@ -157,8 +156,8 @@ const pause = (label: string, count: number, returnCost: number) => ({
     Two misses in a row on the same model pause refreshes from the extension on that model until you restart Pi or run <code>/cache-keeper-warm</code>.
   </p>
   <p>
-    If you use several accounts, refreshing the wrong one could cost a full rewrite.
-    Where <Ev {...routing} backs="Which refreshes stay on the account that answered">Provimux can lock the request</Ev> to the account that answered, the extension won’t try a different account if the first refuses.
+    If you use <a href="/articles/provimux-who-answered/#routing-and-fallback">Provimux to switch accounts</a>, refreshing the wrong one could cost as much as saving the chat again.
+    Where it can <Ev {...routing} backs="Which refreshes stay on the account that answered">lock the request</Ev> to the account that answered, the extension won’t try a different account if the first refuses.
     That protection is available for both Claude and OpenAI on supported routes.
   </p>
 

@@ -2,6 +2,7 @@
 // the API catalogue at /.well-known/api-catalog (RFC 9727). The markdown is the page itself (src/core/markdown.ts,
 // called by renderPage); this module says where it is and builds the two small files, from the publication's public
 // data only.
+import { ARTICLES_INTRO } from "./site.ts";
 import { entryHref, modelHref } from "./format.ts";
 import type { Summary } from "./entries.ts";
 import type { Meta } from "./schema.ts";
@@ -175,7 +176,7 @@ export function llmsTxt(input: LlmsInput): string {
     "",
     "## Articles",
     "",
-    `- [Articles](${at("/articles/index.html.md")}): what providers.dev measured, what it costs and how it is known, written up; every number links to where it can be checked`,
+    `- [Articles](${at("/articles/index.html.md")}): ${ARTICLES_INTRO}`,
     ...input.articles.map((article) => `- [${article.title}](${at(`/articles/${article.slug}/index.html.md`)}): ${article.description}`),
     `- [Feed of the articles](${at("/articles/feed.xml")}): Atom, each article whole`,
     "",

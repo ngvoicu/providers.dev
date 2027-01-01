@@ -11,7 +11,8 @@ import { compiledArticles, headersFile } from "../scripts/lib/build-pages.ts";
 import { loadPageData } from "../scripts/lib/page-data.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { ARTICLES, ARTICLES_COMPILED, ARTICLES_FEED, articleHref, atomFeed, finishArticle, publishedArticles, type Article, type ArticleSource } from "../src/core/articles.ts";
+import { ARTICLES_INTRO } from "../src/core/site.ts";
+import { ARTICLES, ARTICLES_COMPILED, ARTICLES_FEED, articleCover, articleHref, atomFeed, finishArticle, publishedArticles, type Article, type ArticleSource } from "../src/core/articles.ts";
 import { ARTICLES_SITEMAP, FIXED_PAGES, sitemapFiles } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
 import { renderPage } from "../src/core/pages.ts";
@@ -35,7 +36,7 @@ const source = (more: Partial<ArticleSource> = {}): ArticleSource => ({
   description: "What one cache did over a day, measured.",
   lead: "A cache was written once and read for a day.",
   published: "2026-12-07",
-  html: `<p>It cost ${ev("$7.39", RUN, named)}, not ${ev("$12.74", RUN)}.</p><h2>The day</h2><p>See <a data-ref="day"></a> and <a data-ref="table-1"></a>.</p><figure class="art-figure" id="day" data-number="figure"><figcaption><b data-n></b> The day.</figcaption></figure><figure class="art-figure art-table" data-number="table"><figcaption><b data-n></b> The prices.</figcaption></figure><h3>A detail &amp; more</h3>`,
+  html: `<p>It cost ${ev("$7.39", RUN, named)}, not ${ev("$12.74", RUN)}.</p><h2>The day</h2><p>See <a href="#day">Figure 1</a>.</p><figure class="art-figure" id="day" data-number="figure"><figcaption><b data-n></b> The day.</figcaption></figure><figure class="art-figure" data-number="figure"><figcaption><b data-n></b> The prices.</figcaption></figure><h3>A detail &amp; more</h3>`,
   ...more,
 });
 
@@ -49,11 +50,10 @@ describe("an article's text, finished", () => {
     expect(finishArticle(source({ html: '<h2 id="own" class="x">Named</h2>' })).body_html).toBe('<h2 id="own" class="x">Named</h2>');
   });
 
-  it("numbers figures and tables apart, in order, and writes a reference with the number", () => {
+  it("numbers the figures in order and preserves explicit ids", () => {
     expect(article.body_html).toContain('<figure class="art-figure" id="day"><figcaption><b>Figure 1.</b> The day.</figcaption>');
-    expect(article.body_html).toContain('<figure id="table-1" class="art-figure art-table"><figcaption><b>Table 1.</b> The prices.</figcaption>');
-    expect(article.body_html).toContain('See <a href="#day">Figure 1</a> and <a href="#table-1">Table 1</a>.');
-    expect(article.body_html).not.toMatch(/data-n|data-ref|data-number/);
+    expect(article.body_html).toContain('<figure id="figure-2" class="art-figure"><figcaption><b>Figure 2.</b> The prices.</figcaption>');
+    expect(article.body_html).not.toMatch(/data-n|data-number/);
   });
 
   it("lists each place its evidence links lead to once, with its kind, the day it was read and the numbers that rest on it", () => {
@@ -63,7 +63,7 @@ describe("an article's text, finished", () => {
     expect(article.body_html).not.toMatch(/data-source|data-date|data-place|data-backs/);
     const list = article.body_html.slice(article.body_html.indexOf('<section class="art-evidence">'));
     expect(list).toContain('<h2 id="evidence">The evidence</h2>');
-    expect(list).toContain("This article rests on one place");
+    expect(list).toContain("Each chart links to its source.");
     expect(list).toContain(`<a href="${RUN}">The run of 1 December</a>`);
     expect(list).toContain('<span class="badge measured">Measured</span>');
     expect(list).toContain('<td data-label="Read" class="date">2026-12-01</td>');
@@ -81,7 +81,6 @@ describe("an article's text, finished", () => {
     expect(figure.sources).toBe(1);
     expect(figure.body_html).toContain("<p>The chart links to its source for coffee &amp; lunch.</p>");
     expect(figure.body_html).toContain('<td data-label="What it backs" class="span-row">Coffee and lunch totals</td>');
-    expect(figure.body_html).not.toContain("An underlined number");
   });
 
   it("counts its words and says how long it reads", () => {
@@ -99,7 +98,8 @@ describe("an article's text, finished", () => {
     expect(refused(`<p>${ev("$1", RUN, ' data-source="The run"')}</p>`)).toContain("says the day it was read");
     expect(refused(`<p>${ev("$1", RUN, named)}<a class="ev" href="${RUN}" data-ev="documented">$2</a></p>`)).toContain("are of two kinds, measured and documented");
     expect(refused('<p><a class="ev" href="/x" data-ev="guessed">$1</a></p>')).toContain("has no kind");
-    expect(refused('<p><a data-ref="nothing"></a></p>')).toContain('<Ref to="nothing" /> names no figure or table');
+    expect(refused('<figure data-number="figure"></figure>')).toContain("needs one caption");
+    expect(refused('<h2 id="dup">Chart</h2><figure id="dup" data-number="figure"></figure>')).toContain('the id "dup" is used twice');
     expect(refused("<h2>Twice</h2><h2>Twice</h2>")).toContain('two headings have the id "twice"');
     expect(refused("<p>x</p>", { published: null })).toContain("A published article states the day it was published");
     expect(refused("<p>x</p>", { updated: "2026-12-01" })).toContain("updated is a day on or after published");
@@ -126,20 +126,12 @@ describe("an article's text, finished", () => {
     expect(feed).toContain("What you see");
     expect(feed).toContain("What happens underneath");
   });
-
-  it("feeds its text without the picker, which only the page's script shows, and keeps the texts it picks", () => {
-    const picker = '<fieldset class="art-picker" data-picker hidden><legend>Size</legend><div class="art-picker-choices"><label><input type="radio" name="art-picker" value="1" checked><span>One</span></label></div><p class="hint">It changes <a href="#day">Figure 1</a>.</p></fieldset>';
-    const picked = `<span data-picked="{&quot;1&quot;:&quot;$1&quot;}">$1</span>`;
-    const feed = atomFeed([finishArticle(source({ html: `<p>Before.</p>${picker}<p>It costs ${picked}.</p><p>After.</p>` }))], "https://providers.dev");
-    expect(feed).toContain("&lt;p&gt;Before.&lt;/p&gt;&lt;p&gt;It costs &lt;span data-picked=");
-    expect(feed).not.toMatch(/fieldset|data-picker|art-picker|radio|legend/);
-  });
 });
 
 // ---- the section built into a site
 
 const FIRST = finishArticle(source());
-const SECOND = finishArticle(source({ slug: "a-working-day", title: "A working day with a cache", description: "One day, its breaks and what each cost.", published: "2026-12-09", updated: "2026-12-11", changes: [{ date: "2026-12-11", text: "The lunch row gave the wrong total." }] }));
+const SECOND = finishArticle(source({ slug: "a-working-day", cover: articleCover("a-working-day", "Coffee & lunch"), title: "A working day with a cache", description: "One day, its breaks and what each cost.", published: "2026-12-09", updated: "2026-12-11", changes: [{ date: "2026-12-11", text: "The lunch row gave the wrong total." }] }));
 const DRAFT = finishArticle(source({ slug: "not-yet", title: "Not yet", description: "A draft nobody should find.", draft: true, published: null }));
 const NOW = "2026-12-12T10:00:00.000Z";
 const xmllint = (() => { try { execFileSync("xmllint", ["--version"], { stdio: "ignore" }); return true; } catch { return false; } })();
@@ -215,6 +207,29 @@ describe("the section with two articles and, in a build made with drafts, a draf
     expect(html).toContain('<time datetime="2026-12-09">9 Dec 2026</time>');
     expect(html).not.toContain("not-yet");
     expect(twin(site, ARTICLES)).toContain("## [A working day with a cache](https://providers.dev/articles/a-working-day/)");
+  });
+
+  it("explains where to find sources on the page, in the feed and in llms.txt", () => {
+    expect(ARTICLES_INTRO).toContain("Each chart names its source.");
+    expect(read(site, ARTICLES)).toContain(ARTICLES_INTRO);
+    expect(readFileSync(join(site, "articles", "feed.xml"), "utf8")).toContain(`<subtitle>${ARTICLES_INTRO}</subtitle>`);
+    expect(readFileSync(join(site, "llms.txt"), "utf8")).toContain(ARTICLES_INTRO);
+  });
+
+  it("shows both themes on the list and uses the light picture for sharing, with the site image as a fallback", () => {
+    const index = read(site, ARTICLES);
+    const html = read(site, articleHref(SECOND.slug));
+    const light = "/articles/a-working-day/hero-light.webp";
+    expect(index).toContain(`<img class="art-light" src="${light}" alt="" width="1600" height="900"`);
+    expect(index).toContain('<img class="art-dark" src="/articles/a-working-day/hero-dark.webp" alt=""');
+    expect(index).toContain('<time datetime="2026-12-09">9 Dec 2026</time> · 1 min read');
+    expect(html.match(/property="og:image"/g)).toHaveLength(1);
+    expect(html).toContain(`<meta property="og:image" content="https://providers.dev${light}">`);
+    expect(html).toContain('<meta property="og:image:width" content="1600"><meta property="og:image:height" content="900"><meta property="og:image:alt" content="Coffee &amp; lunch">');
+    expect(ld(html).find(node => node["@type"] === "Article")?.image).toBe(`https://providers.dev${light}`);
+    for (const page of [index, read(site, articleHref(FIRST.slug))]) {
+      expect(page).toContain('<meta property="og:image" content="https://providers.dev/og.png">');
+    }
   });
 
   it("gives an article its head, its text, what changed and where to read on, and marks it up as an article by the owner with its two days", () => {
@@ -441,6 +456,18 @@ describe("the articles of the build in dist/", () => {
       const html = readFileSync(join(built, pageFiles(address).page.file), "utf8");
       expect(says(address, html, readFileSync(join(built, pageFiles(address).twin.file), "utf8"))).toEqual([address, true, true]);
       expect([address, html.includes('<meta name="robots" content="noindex">')]).toEqual([address, article.draft]);
+      if (article.draft) continue;
+      if (article.cover) {
+        for (const src of [article.cover.src, article.cover.srcDark]) {
+          expect(existsSync(join(built, src)), src).toBe(true);
+          expect(index).toContain(`src="${src}"`);
+          expect(article.body_html).toContain(`src="${src}"`);
+        }
+        expect(html).toContain(`<meta property="og:image" content="https://providers.dev${article.cover.src}">`);
+      }
+      for (const [figure] of article.body_html.matchAll(/<figure\b[^>]*>.*?<\/figure>/gs)) {
+        expect(figure, address).toMatch(/<figcaption>.*<a class="ev ev-/s);
+      }
     }
   });
 
@@ -458,7 +485,9 @@ describe("the articles of the build in dist/", () => {
     const draft = drafts.find((article) => article.slug === "article-components");
     expect(draft?.draft).toBe(true);
     const html = draft!.body_html;
-    for (const part of ['class="key-figures"', 'class="art-quote"', 'class="note art-note"', 'class="art-fold"', 'class="art-figure art-table"', 'class="art-figure art-bars"', '<fieldset class="art-picker" data-picker hidden>', "<span data-picked=", 'class="art-figure art-wide art-day"', '<table class="day day-of-2">', 'class="ev ev-entry"', 'class="ev ev-measured"', 'class="ev ev-documented"', '<section class="art-evidence">', "<b>Figure 3.</b>", "<b>Table 2.</b>", "<pre>", "<ol>", "<ul>"]) expect([part, html.includes(part)]).toEqual([part, true]);
+    for (const part of ['class="art-labels"', 'class="art-light"', 'class="art-dark"', 'class="art-columns"', 'class="art-fold"', 'class="ev ev-entry"', 'class="ev ev-measured"', 'class="ev ev-documented"', '<section class="art-evidence">', "<b>Figure 2.</b>"]) {
+      expect(html).toContain(part);
+    }
     // Its page as a build made with drafts writes it, whatever this build holds.
     const data = loadPageData(join(ROOT, "data", "published"), built);
     const shell = readFileSync(join(built, "site-shell", "index.html"), "utf8");

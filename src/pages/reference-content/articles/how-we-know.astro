@@ -1,10 +1,12 @@
 ---
+import { articleCover } from "../../../core/articles.ts";
 import Article from "../../../layouts/Article.astro";
 import Columns from "../../../components/articles/Columns.astro";
 import Ev from "../../../components/articles/Ev.astro";
 import LabelledPicture from "../../../components/articles/LabelledPicture.astro";
 
-const pictures = "/articles/how-we-know";
+const cover = articleCover("how-we-know",
+  "A developer stops typing in surprise. Below, a box with a label looks roomy, but a barrier stops the last layer going in when the box is about nine tenths full.");
 const read = "2027-01-01";
 const site = (href: string, source: string) => ({ href, source, date: read });
 const records = "https://github.com/ngvoicu/groundtruth/blob/58f74173e3a9579a60bcd9c498f4c41fd9b2bd84";
@@ -14,7 +16,6 @@ const limits = site("/entries/devin/gpt-6-1-terra#limits", "Terra’s listed win
 const requests = measured("results/logins-2026-11-17/limits-devin.jsonl#L11-L12", "Both requests to Devin, 17 Nov 2026");
 const estimate = measured("results/logins-2026-11-17/README.md#1-input-windows-window_walkpy-run-windowssh", "How we estimated the refused size");
 const sources = site("/docs/methodology/#kinds", "Where the figures come from");
-const glm = site("/entries/devin/glm-5-4#price", "GLM-5.4 on Devin, price and cache");
 const api = site("/entries/google/gemini-helium#cache", "Gemini Helium with a Google API key");
 const ultra = site("/entries/google-ai-ultra/gemini-helium#cache", "Gemini Helium with Google AI Ultra");
 const pair = site("/evidence/#cache", "Cache evaluations for both Gemini Helium tests");
@@ -24,22 +25,19 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
 ---
 
 <Article
+  cover={cover}
   published="2027-01-01"
   updated={read}
   changes={[{ date: read, text: "Added charts comparing Devin’s listing with our test and showing each wait we tried on Gemini Helium." }]}
   title="How providers.dev knows"
-  description="Devin turned down a request smaller than the space it listed. See what actually fit, why a sign-in matters and how to check your model."
-  lead="Your editor says the whole project fits, but the AI service turns it down. In our test, a coding tool called Devin refused a request smaller than the space it listed. That space has to hold the reply too."
+  description="We tested how much text Devin would accept and how long Gemini could reuse a chat with two different sign-ins."
+  lead="Your editor says the whole project fits, but the AI service turns it down. That happened when we tested Devin, a coding tool. Its listing includes room for the reply, too."
   evidenceIntro="Each figure links to its source. The original requests and results below show what we counted, what we estimated and when we checked."
 >
   <LabelledPicture
     id="listed-and-tested"
-    src={`${pictures}/hero-light.webp`}
-    srcDark={`${pictures}/hero-dark.webp`}
-    width={1600}
-    height={900}
+    {...cover}
     inset={7}
-    alt="A developer stops typing in surprise. Below, a box with a label looks roomy, but a barrier stops the last layer going in when the box is about nine tenths full."
     columns={[
       { above: "It should fit", below: "Room for input and reply.", term: "Context window" },
       { above: "Devin says no", below: "A smaller request failed.", term: "Refused input", tone: "warn" },
@@ -61,12 +59,12 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
 
   <Columns
     id="terra-window"
-    title="The million tokens include the reply"
+    title="Less text fits because the listed space includes the reply"
     subtitle="GPT-6.1 Terra on a Devin subscription"
     category="What the count covers"
     series={["Tokens"]}
     rows={[
-      { label: "Listed input and reply", values: [1000000] },
+      { label: "Listed input and reply", plain: true, values: [1000000] },
       { label: "Accepted input", values: [921500] },
     ]}
   >
@@ -78,7 +76,7 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
   </p>
   <p>
     On providers.dev, our catalog of AI models, you’ll see <strong>at least 921,500</strong>.
-    We use <a href="/docs/methodology/#safe-values">the largest input we saw work</a> here and keep the listing alongside it.
+    That’s <a href="/docs/methodology/#safe-values">the largest input we saw work</a>. We didn’t try every size between the two requests, so we can’t say whether another hundred tokens would fit.
     If you’re deciding which files to send, allow room for <a href="/docs/methodology/#input-window">your editor’s instructions and tools</a>.
     They count toward the input too.
   </p>
@@ -99,17 +97,13 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
   </p>
 
   <h2 id="helium">How long can you step away?</h2>
-  <p id="unknown">
-    Devin lists a <Ev {...glm} backs="The price for reusing input and the unknown lifetime">lower price</Ev> for a model called GLM-5.4 when it can reuse the work of reading the start of your chat.
-    That saved work is the <strong>prompt cache</strong>. How long does it last? For this model on Devin, the <strong>cache lifetime</strong> is unknown.
+  <p>
+    After a five-minute break, Google’s Gemini Helium reused our chat every time on a Google AI Ultra subscription.
+    With a Google API key, a way for a program to sign in, it never did.
   </p>
   <p>
-    After five minutes, Google’s Gemini Helium reused the text every time with a Google AI Ultra subscription.
-    With a Google API key, it reused nothing after the same wait.
-  </p>
-  <p>
-    We sent the same text again, using Pi for Ultra and a test program for the API key. Each time the service reused the saved work, we counted a <strong>cache hit</strong>.
-    Both ways of signing in got a hit on the first quick repeat. Then we tried three times at each wait, starting at two and a half minutes.
+    Each time the service <a href="/articles/why-can-try-again-cost-a-dollar/#what-a-prompt-cache-is">reused the work of reading the chat</a>, we counted a <strong>cache hit</strong>.
+    Both sign-ins got a hit on the first quick repeat. Then we waited two and a half minutes, and in a separate test, five minutes. We tried each wait three times.
   </p>
 
   <Columns
@@ -126,15 +120,12 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
     <Ev {...pair} backs="Three checks per sign-in at both shared waits">Cache evaluations</Ev> for Gemini Helium, at the two waits we tried both ways.
   </Columns>
 
-  <p>
+  <p id="unknown">
     The <Ev {...apiRun} backs="Initial hit and six misses across two waits">API key test</Ev> stopped there.
     The entry says <Ev {...api} backs="What the API key test established">No safe lifetime</Ev>.
     We saw the cache work, but we couldn’t find a delay you could count on.
   </p>
-  <p>
-    On Ultra, all three checks hit at every wait through 20 minutes. At 30 minutes and again at an hour, one missed.
-    At 75 minutes and two hours, all three missed.
-  </p>
+  <p>On Ultra, we kept going. All three checks still hit after 20 minutes.</p>
 
   <div class="[&_tbody_tr]:min-w-8">
     <Columns
@@ -163,7 +154,7 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
     Some checks still found the cache at an hour, so don’t read 20 minutes as an expiry time.
   </p>
   <p>
-    We tested the API key on 21 December 2026 and Ultra on 1 January 2027. The programs and dates differed, so we can’t tell how much the sign-in alone changed.
+    We used a test program for the API key on 21 December 2026 and Pi for Ultra on 1 January 2027. With different programs and dates, we can’t say how much the sign-in alone changed.
     The Ultra result still <a href="/docs/methodology/#proven">needs a second test with Pi going through Provimux</a> before we call it proven.
   </p>
 

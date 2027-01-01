@@ -1,3 +1,4 @@
+import { ARTICLES_INTRO } from "./site.ts";
 import { visibleIntroductory, visiblePricingRules } from "./price-at.ts";
 // The title and the description of every page of providers.dev, from the data the page itself prints. They say
 // what the page shows and nothing more: a lower bound stays "at least", unknown stays unknown (never 0), a
@@ -371,7 +372,7 @@ export function proofMeta(page: { title: string; description: string }): PageMet
 
 /** The articles' page (src/core/articles.ts). */
 export function articlesMeta(): PageMeta {
-  return { title: full("Articles"), description: "Articles by providers.dev on prompt caches, prices and coding agents: what was measured, what it costs, and how it is known. Every number links to where it can be checked." };
+  return { title: full("Articles"), description: ARTICLES_INTRO };
 }
 
 /** An article: its own title and the description its writer gave it. */

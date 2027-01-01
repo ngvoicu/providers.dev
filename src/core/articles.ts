@@ -6,6 +6,7 @@
 // record below; scripts/finalize-site.ts checks it and stores it as JSON; the build puts it into the site's shell with
 // every other page (src/core/pages.ts) and writes the feed. Nothing here reads a file or a request.
 import { z } from "zod";
+import { ARTICLES_INTRO } from "./site.ts";
 import { dayText, escapeHtml as e } from "./format.ts";
 
 /** The section's address, its feed, and the folder the compiled articles are in (never served). */
@@ -30,7 +31,12 @@ export type EvidenceKind = keyof typeof EVIDENCE_KINDS;
 export const ArticleSchema = z.strictObject({
   slug: z.string().regex(SLUG, "lower-case words joined by hyphens"),
   title: z.string().min(1),
-  /** One or two sentences, for the list, the feed and a search result. */
+  /** The opening picture also appears on the list and in link previews. */
+  cover: z.strictObject({
+    src: z.string().min(1), srcDark: z.string().min(1), alt: z.string().min(1),
+    width: z.number().int().positive(), height: z.number().int().positive(),
+  }).optional(),
+  /** One sentence, for the list, the feed and a search result. */
   description: z.string().min(1),
   /** The standfirst under the title. */
   lead: z.string().min(1),
@@ -58,6 +64,7 @@ export type Article = z.infer<typeof ArticleSchema>;
 /** What the layout gives of an article: its front matter and its text as Astro rendered it. */
 export interface ArticleSource {
   slug: string; title: string; description: string; lead: string;
+  cover?: Article["cover"];
   published?: string | null; updated?: string | null; draft?: boolean;
   changes?: { date: string; text: string }[];
   /** Articles that cite a whole figure can explain their source links in their own words. */
@@ -67,6 +74,12 @@ export interface ArticleSource {
 
 /** An article's address. */
 export const articleHref = (slug: string): string => `${ARTICLES}${slug}/`;
+
+/** Both themes of the picture at the start of an article, drawn on the same canvas. */
+export function articleCover(slug: string, alt: string) {
+  const base = articleHref(slug);
+  return { src: `${base}hero-light.webp`, srcDark: `${base}hero-dark.webp`, alt, width: 1600, height: 900 };
+}
 
 /** The articles a reader is shown: published ones, the newest first, then by title. */
 export function publishedArticles(articles: readonly Article[]): Article[] {
@@ -90,12 +103,11 @@ class ArticleError extends Error {
 
 /**
  * An article as the site shows it, from its text as written. It works out what a writer should not have to keep in
- * step by hand, and refuses what would leave a number without its proof:
+ * step by hand, and checks that sources have enough detail for a reader to find them.
  * - every `h2` and `h3` gets an id (from its words, where it has none); the `h2`s are the contents;
- * - figures and tables are numbered in order ("Figure 1", "Table 1"), and a reference to one (`<Ref to="…" />`) is
- *   written with its number;
+ * - figures are numbered in order, including their captions;
  * - every evidence link (`<Ev>`) is checked: the first link to a place names it and the day it was read; the places
- *   are listed at the end, "The evidence", each with its kind, that day and the numbers it backs.
+ *   are listed at the end, "The evidence", each with its kind, that day and what it backs.
  */
 export function finishArticle(source: ArticleSource): Article {
   const fail = (message: string): never => { throw new ArticleError(source.slug, message); };
@@ -114,30 +126,18 @@ export function finishArticle(source: ArticleSource): Article {
     return `<h${level}${attribute(attrs, "id") === null ? ` id="${id}"${attrs}` : attrs}>${inner}</h${level}>`;
   });
 
-  // Figures and tables: numbered in order, each kind by itself.
-  const labels = new Map<string, string>();
-  const counts = { figure: 0, table: 0 };
-  const numbered: string[] = [];
-  html = html.replace(/<figure((?:\s[^>]*)?\sdata-number="(figure|table)"[^>]*)>/g, (_whole, attrs: string, kind: "figure" | "table") => {
-    counts[kind] += 1;
-    const label = `${kind === "figure" ? "Figure" : "Table"} ${counts[kind]}`;
-    const id = attribute(attrs, "id") ?? `${kind}-${counts[kind]}`;
+  let figures = 0;
+  html = html.replace(/<figure((?:\s[^>]*)?\sdata-number="figure"[^>]*)>/g, (_whole, attrs: string) => {
+    figures += 1;
+    const explicit = attribute(attrs, "id");
+    const id = explicit ?? `figure-${figures}`;
     if (ids.has(id)) return fail(`the id "${id}" is used twice.`);
     ids.add(id);
-    labels.set(id, label);
-    numbered.push(label);
-    return `<figure${attribute(attrs, "id") === null ? ` id="${id}"` : ""}${attrs.replace(/\sdata-number="[a-z]+"/, "")}>`;
+    return `<figure${explicit === null ? ` id="${id}"` : ""}${attrs.replace(/\sdata-number="figure"/, "")}>`;
   });
-  let at = 0;
-  html = html.replace(/<b data-n><\/b>/g, () => {
-    const label = numbered[at++];
-    return label ? `<b>${label}.</b>` : fail("a caption has no figure to number.");
-  });
-  if (at !== numbered.length) fail("a numbered figure has no caption.");
-  html = html.replace(/<a data-ref="([^"]*)"><\/a>/g, (_whole, id: string) => {
-    const label = labels.get(id);
-    return label ? `<a href="#${e(id)}">${label}</a>` : fail(`<Ref to="${id}" /> names no figure or table of the article.`);
-  });
+  let captions = 0;
+  html = html.replace(/<b data-n><\/b>/g, () => `<b>Figure ${++captions}.</b>`);
+  if (captions !== figures) fail("each numbered figure needs one caption.");
 
   const words = strip(html).split(" ").filter(Boolean).length;
 
@@ -175,15 +175,12 @@ export function finishArticle(source: ArticleSource): Article {
   }
 
   return ArticleSchema.parse({
-    slug: source.slug, title: source.title, description: source.description, lead: source.lead,
+    slug: source.slug, title: source.title, description: source.description, lead: source.lead, cover: source.cover,
     published: source.published ?? null, updated: source.updated ?? null, draft: source.draft ?? false,
     changes: [...(source.changes ?? [])].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)),
     toc, body_html: html, words, minutes: Math.max(1, Math.round(words / 230)), sources: listed.length,
   });
 }
-
-/** "one place", "4 places": the places an article's evidence links lead to. */
-const placesText = (count: number): string => (count === 1 ? "one place" : `${count} places`);
 
 /** The badge of an evidence kind, in the classes the site's sources already wear. */
 const KIND_BADGE: Record<EvidenceKind, string> = { entry: "origin added", measured: "badge measured", documented: "badge documented" };
@@ -191,7 +188,7 @@ const KIND_BADGE: Record<EvidenceKind, string> = { entry: "origin added", measur
 /** "The evidence": every place the article's evidence links lead to, in the order they first appear. */
 function evidenceHtml(places: readonly { href: string; kind: EvidenceKind; source: string; date: string; backs: string[] }[], intro?: string): string {
   const rows = places.map((place) => `<tr><th data-label="Where to check"><a href="${place.href}">${place.source}</a></th><td data-label="Kind"><span class="${KIND_BADGE[place.kind]}">${EVIDENCE_KINDS[place.kind].label}</span></td><td data-label="Read" class="date">${place.date}</td><td data-label="What it backs" class="span-row">${place.backs.join(", ")}</td></tr>`).join("");
-  const explanation = intro ? e(intro) : `An underlined number links to where it can be checked: <span class="ev-sample ev-entry">a page of providers.dev</span>, <span class="ev-sample ev-measured">a measurement</span> or <span class="ev-sample ev-documented">the provider's own page</span>. This article rests on ${placesText(places.length)}, in the order they appear:`;
+  const explanation = e(intro ?? "These are the sources in the order they appear. Each chart links to its source.");
   return `<section class="art-evidence"><h2 id="evidence">The evidence</h2><p>${explanation}</p><div class="scroll"><table class="facts stack-phone"><thead><tr><th>Where to check</th><th>Kind</th><th>Read</th><th>What it backs</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
@@ -205,7 +202,11 @@ const FEED_LINE = `<p class="hint article-feed">New articles are in the <a href=
 
 /** One article in a list: its day, its title (a heading of the level the list stands at), what it is about, how long it reads. */
 function listItem(article: Article, level: 2 | 3): string {
-  return `<li><p class="article-when">${day(article.published!)}</p><div><h${level}><a href="${e(articleHref(article.slug))}">${e(article.title)}</a></h${level}><p>${e(article.description)}</p><p class="hint">${minutes(article)}</p></div></li>`;
+  const cover = level === 2 ? article.cover : undefined;
+  const picture = cover ? `<div class="article-cover" aria-hidden="true">${[cover.src, cover.srcDark].map((src, i) =>
+    `<img class="${i ? "art-dark" : "art-light"}" src="${e(src)}" alt="" width="${cover.width}" height="${cover.height}" loading="lazy" decoding="async">`
+  ).join("")}</div>` : "";
+  return `<li>${picture}<div><p class="article-when">${day(article.published!)} · ${minutes(article)}</p><h${level}><a href="${e(articleHref(article.slug))}">${e(article.title)}</a></h${level}><p>${e(article.description)}</p></div></li>`;
 }
 
 /** /articles/: every published article, the newest first; "No articles yet" until there is one. */
@@ -214,7 +215,7 @@ export function articlesHtml(articles: readonly Article[]): string {
   const body = list.length > 0
     ? `<ol class="article-list">${list.map((one) => listItem(one, 2)).join("")}</ol>`
     : `<div class="article-none"><p>No articles yet.</p><p class="hint">Until the first one: the <a href="/evidence/">evidence</a> lists every correction and evaluation, and the <a href="/docs/methodology/">methodology</a> says where each value comes from.</p></div>`;
-  return `<div class="articles"><header class="prose"><h1>Articles</h1><p class="lead !mt-3">What providers.dev measured, what it costs and how it is known, written up. Every number links to where it can be checked: an entry's page, a measurement or the provider's own documentation.</p></header>${body}${FEED_LINE}</div>`;
+  return `<div class="articles"><header class="prose"><h1>Articles</h1><p class="lead !mt-3">${e(ARTICLES_INTRO)}</p></header>${body}${FEED_LINE}</div>`;
 }
 
 /** An article's page: its contents beside it, its head, its text, what changed since, and where to read on. */
@@ -247,19 +248,13 @@ export function articleHead(site: string, article: Article | null): string {
 const xml = (text: string): string => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 const instant = (value: string): string => `${value}T00:00:00Z`;
 
-/** A picker (src/components/articles/Picker.astro): hidden until its script runs, which no feed reader does. */
-const PICKER = /<fieldset\b[^>]*\bdata-picker\b[^>]*>[\s\S]*?<\/fieldset>/g;
-
 /** Without the site's theme styles a feed reader would show both copies of each picture. */
 const DARK_PICTURE = /<img\b[^>]*\sclass="art-dark"[^>]*>/g;
 
-/**
- * An article's text as a feed carries it: every address in full, since a reader shows it away from its page, and no
- * picker, since a reader may drop the `hidden` that keeps it out of sight.
- */
+/** A feed reader shows the article away from its page, so give every address in full. */
 function feedContent(article: Article, site: string): string {
   const base = new URL(articleHref(article.slug), site).toString();
-  return article.body_html.replace(PICKER, "").replace(DARK_PICTURE, "").replace(/\s(href|src)="([^"]*)"/g, (_whole, name: string, value: string) => {
+  return article.body_html.replace(DARK_PICTURE, "").replace(/\s(href|src)="([^"]*)"/g, (_whole, name: string, value: string) => {
     let address = value;
     try { address = new URL(unescape(value), base).toString(); } catch { /* left as written */ }
     return ` ${name}="${e(address)}"`;
@@ -279,5 +274,5 @@ export function atomFeed(articles: readonly Article[], site: string): string {
     const url = at(articleHref(article.slug));
     return `  <entry>\n    <title>${xml(article.title)}</title>\n    <id>${xml(url)}</id>\n    <link rel="alternate" type="text/html" href="${xml(url)}"/>\n    <published>${instant(article.published!)}</published>\n    <updated>${instant(changed(article))}</updated>\n    <summary>${xml(article.description)}</summary>\n    <content type="html" xml:base="${xml(url)}">${xml(feedContent(article, site))}</content>\n  </entry>\n`;
   }).join("");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">\n  <title>providers.dev articles</title>\n  <subtitle>What providers.dev measured, what it costs and how it is known. Every number links to where it can be checked.</subtitle>\n  <id>${xml(at(ARTICLES))}</id>\n  <link rel="self" type="application/atom+xml" href="${xml(at(ARTICLES_FEED))}"/>\n  <link rel="alternate" type="text/html" href="${xml(at(ARTICLES))}"/>\n  <updated>${instant(updated)}</updated>\n  <author>\n    <name>Gabriel Voicu</name>\n    <uri>https://ngvoicu.dev/</uri>\n  </author>\n${entries}</feed>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">\n  <title>providers.dev articles</title>\n  <subtitle>${xml(ARTICLES_INTRO)}</subtitle>\n  <id>${xml(at(ARTICLES))}</id>\n  <link rel="self" type="application/atom+xml" href="${xml(at(ARTICLES_FEED))}"/>\n  <link rel="alternate" type="text/html" href="${xml(at(ARTICLES))}"/>\n  <updated>${instant(updated)}</updated>\n  <author>\n    <name>Gabriel Voicu</name>\n    <uri>https://ngvoicu.dev/</uri>\n  </author>\n${entries}</feed>\n`;
 }

@@ -1,10 +1,12 @@
 ---
+import { articleCover } from "../../../core/articles.ts";
 import Article from "../../../layouts/Article.astro";
 import Columns from "../../../components/articles/Columns.astro";
 import Ev from "../../../components/articles/Ev.astro";
 import LabelledPicture from "../../../components/articles/LabelledPicture.astro";
 
-const pictures = "/articles/a-working-day-with-a-prompt-cache";
+const cover = articleCover("a-working-day-with-a-prompt-cache",
+  "A developer leaves for lunch and returns. Underneath, a stack of saved work disappears and is rebuilt layer by layer to its original height.");
 const read = "2027-01-01";
 const benchmark = "/benchmarks/working-day/";
 const codex = "2026-12-26-codex-subscription-gpt-6.2-sol";
@@ -25,19 +27,16 @@ const pause = measured(`${benchmark}runs/${claude}/#caveat-k-lunch-miss`, "Claud
 ---
 
 <Article
+  cover={cover}
   published="2027-01-01"
   title="A working day with a prompt cache"
-  description="Why asking “Where were we?” after lunch cost 34 cents at API prices, how a shorter chat helped and what Pi remembered."
+  description="We tracked the cost of a day’s coding and tested what Codex remembered after a long chat was shortened."
   lead="After lunch, we asked Codex, OpenAI’s coding assistant, “Where were we?” At API list prices, the reply cost 34 cents. Keeping a shorter chat ready over lunch and getting the reply cost about 4 cents."
   evidenceIntro="Each figure links to its source. Here’s where to check the numbers and read the original replies."
 >
   <LabelledPicture
     id="lunch"
-    src={`${pictures}/hero-light.webp`}
-    srcDark={`${pictures}/hero-dark.webp`}
-    width={1600}
-    height={900}
-    alt="A developer leaves for lunch and returns. Underneath, a stack of saved work disappears and is rebuilt layer by layer to its original height."
+    {...cover}
     inset={5}
     columns={[
       { above: "Working", below: "Work ready to reuse.", term: "Warm cache", tone: "good" },
@@ -170,7 +169,7 @@ const pause = measured(`${benchmark}runs/${claude}/#caveat-k-lunch-miss`, "Claud
   <h2 id="budget">On Claude, the refreshes ran out</h2>
   <p id="claude">
     When Pi connected directly to Anthropic’s Claude, the cache lasted five minutes at a time.
-    The extension stopped refreshing when it had spent about as much as it expected to save.
+    The extension <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/#lunch">stopped refreshing</a> when it had spent about as much as it expected to save.
     Lunch refreshes cost 55 cents at list prices, yet we came back to a cold cache.
     See <Ev {...pause} backs="The five-minute setup, refresh budget and lunch result">that day’s cost and recall results</Ev>.
   </p>

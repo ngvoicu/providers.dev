@@ -1,4 +1,5 @@
 ---
+import { articleCover } from "../../../core/articles.ts";
 import Article from "../../../layouts/Article.astro";
 import Columns from "../../../components/articles/Columns.astro";
 import Ev from "../../../components/articles/Ev.astro";
@@ -6,7 +7,8 @@ import Figure from "../../../components/articles/Figure.astro";
 import LabelledPicture from "../../../components/articles/LabelledPicture.astro";
 
 const read = "2027-01-01";
-const pictures = "/articles/why-can-try-again-cost-a-dollar";
+const cover = articleCover("why-can-try-again-cost-a-dollar",
+  "A woman taps a key beside a steaming mug, then makes the same tap beside a cold mug. Below, one new layer joins four saved layers on the left. On the right all five layers are rebuilt.");
 const opus = "/entries/anthropic/claude-opus-5-5";
 const price = { href: `${opus}#price`, source: "Claude Opus 5.5 at Anthropic, standard API prices", date: read };
 const documented = (href: string, source: string) => ({ href, source, kind: "documented" as const, date: read });
@@ -22,6 +24,7 @@ const plan = {
 ---
 
 <Article
+  cover={cover}
   published="2026-12-17"
   updated={read}
   changes={[
@@ -29,17 +32,13 @@ const plan = {
     { date: "2026-12-18", text: "Clarified what the prices cover and what readers can control in Claude Code, Codex CLI, or their own API client." },
   ]}
   title="Why can “try again” cost a dollar?"
-  description="See why two words can make Claude process a whole chat again, how the five-minute clock works and what to do before you step away."
+  description="Claude can reuse a long chat for 4 cents, but saving it again after a break can cost a dollar."
   lead="A test fails and you type “try again”. Those two words cost almost nothing. It’s going back over the old chat that can cost a dollar, or just 4 cents if Claude can reuse its work."
   evidenceIntro="The prices below are for the API. The timing tests show when the service actually reused the chat."
 >
   <LabelledPicture
     id="figure-1"
-    src={`${pictures}/hero-light.webp`}
-    srcDark={`${pictures}/hero-dark.webp`}
-    width={1600}
-    height={900}
-    alt="A woman taps a key beside a steaming mug, then makes the same tap beside a cold mug. Below, one new layer joins four saved layers on the left. On the right all five layers are rebuilt."
+    {...cover}
     inset={8.6}
     columns={[
       { above: "“Try again” now", below: "Reuse the old chat.", term: "Warm · 4¢", tone: "good" },
@@ -55,13 +54,12 @@ const plan = {
 
   <h2 id="what-a-prompt-cache-is">Why two words bring back the whole chat</h2>
   <p>
-    The AI doesn’t remember your chat between messages. Each time you ask something, it needs the conversation from the beginning.
-    By the time you’re fixing a failing test, that can include the project instructions, half a dozen files and pages of test results.
+    You type two words, but your editor sends Claude the conversation so far. That can include the project instructions, half a dozen files and pages of test results.
   </p>
   <p>
-    To save work, the service keeps what it’s already processed for a while. That saved work is the <strong>prompt cache</strong>.
+    Claude can save the work of reading that text for a while. That’s the <strong>prompt cache</strong>.
     While it’s <strong>warm</strong>, reading the same text again is cheap. Once it’s gone, the cache is <strong>cold</strong>.
-    You can still scroll up and see everything, but the service has to do the work again.
+    You can still scroll up and see everything, but Claude has to do the work again.
   </p>
   <p>
     What counts as the same text? Imagine the chat starts with instructions, then a file, then the test log.
@@ -85,7 +83,7 @@ const plan = {
     format={value => `$${value.toFixed(2)}`}
     rows={[
       { label: "Reuse it", values: [0.04] },
-      { label: "Process and save for 5 minutes", values: [1] },
+      { label: "Process and save for 5 minutes", plain: true, values: [1] },
     ]}
   >
     Calculated from <Ev {...price} backs="Standard input, five-minute and one-hour writes, reads and replies">Anthropic’s rates</Ev>.
@@ -128,7 +126,7 @@ const plan = {
   <p id="keeping-a-cache-warm">
     <strong>Coming straight back?</strong> If you expect the cache to last, you don’t need to do anything.
     Some tools can send a request while you’re away to restart the clock. That’s a <strong>refresh</strong>.{" "}
-    <span id="twelve-minutes">See <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/">when refreshing pays in Pi</a> for a twelve-minute break or a long lunch.</span>
+    <span id="twelve-minutes">See <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/">when refreshing pays in Pi</a>, a coding tool that can keep your chat ready over coffee.</span>
   </p>
   <p id="compacting-in-cache">
     <strong>Done for today?</strong> Save any error message you’ll need word for word, then ask your tool to replace older messages with a summary.
@@ -159,6 +157,6 @@ const plan = {
   </p>
   <p id="why-lifetimes-are-missing">
     A price alone tells you little about how long the work stays available.
-    Check <a href="/articles/how-we-know/">how we test it</a> or follow <a href="/articles/a-working-day-with-a-prompt-cache/">a day of coding with a lunch break</a>.
+    Check <a href="/articles/how-we-know/#helium">how we test it</a> or follow <a href="/articles/a-working-day-with-a-prompt-cache/">a day of coding with a lunch break</a>.
   </p>
 </Article>

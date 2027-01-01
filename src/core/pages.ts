@@ -104,6 +104,7 @@ interface View {
   stylesheet?: string;
   /** `article` on an article's page; any other page is `website` to a link preview. */
   type?: "article";
+  cover?: Article["cover"];
   /** True where the page is built and not to be indexed (a draft). */
   unlisted?: true;
   /**
@@ -309,7 +310,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         const canonical = articleHref(article.slug);
         const crumbs = [["Articles", absolute(ARTICLES)], [article.title, absolute(canonical)]] as const;
         view = {
-          ...about, canonical, html: articleHtml(article, all), head: articleHead(deps.site, article), type: "article",
+          ...about, canonical, html: articleHtml(article, all), head: articleHead(deps.site, article), cover: article.cover, type: "article",
           // A draft, where a local build has one, is kept out of every list and index; it claims nothing as an article.
           ...(article.draft || article.published === null ? { unlisted: true as const } : { ld: articleGraph(absolute(canonical), about, { ...article, published: article.published }, crumbs) }),
         };
@@ -385,7 +386,12 @@ function inShell(shell: string, { status, view }: Made, meta: Meta, path: string
   const canonical = status === 200 ? e(absolute(view.canonical)) : null;
   const alternate = status === 200 && view.markdown !== null ? absolute(markdownHref(view.canonical)) : null;
   const llms = absolute("/llms.txt");
-  const head = `<meta property="og:type" content="${view.type ?? "website"}">${canonical ? `<link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}">` : ""}${robots ? `<meta name="robots" content="${robots}">` : ""}${alternate ? `<link rel="alternate" type="text/markdown" href="${e(alternate)}">` : ""}${status === 200 ? `<link rel="describedby" href="${e(llms)}">` : ""}${status === 200 ? view.head ?? "" : ""}${status === 200 && view.ld ? jsonLdScript(view.ld) : ""}`;
+  const image = view.cover ?? {
+    src: "/og.png", width: 1200, height: 630,
+    alt: "providers.dev: AI models as each provider actually exposes them. Context window, maximum output and prompt cache, for every provider and access method.",
+  };
+  const preview = `<meta property="og:image" content="${e(absolute(image.src))}"><meta property="og:image:width" content="${image.width}"><meta property="og:image:height" content="${image.height}"><meta property="og:image:alt" content="${e(image.alt)}">`;
+  const head = `<meta property="og:type" content="${view.type ?? "website"}">${preview}${canonical ? `<link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}">` : ""}${robots ? `<meta name="robots" content="${robots}">` : ""}${alternate ? `<link rel="alternate" type="text/markdown" href="${e(alternate)}">` : ""}${status === 200 ? `<link rel="describedby" href="${e(llms)}">` : ""}${status === 200 ? view.head ?? "" : ""}${status === 200 && view.ld ? jsonLdScript(view.ld) : ""}`;
   const nav = [["/", "Catalog"], ["/providers/", "Providers"], ["/models/", "Models"], ["/evidence/", "Evidence"], ["/calculator/", "Calculator"], ["/articles/", "Articles"], ["/docs/api/", "API"], ["/docs/methodology/", "Methodology"]];
   const filled = fillShell(shell, {
     title: e(view.title), description: e(view.description), head, html: view.html,

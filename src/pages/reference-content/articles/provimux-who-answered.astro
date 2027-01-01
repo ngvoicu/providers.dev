@@ -1,10 +1,12 @@
 ---
+import { articleCover } from "../../../core/articles.ts";
 import Article from "../../../layouts/Article.astro";
 import Ev from "../../../components/articles/Ev.astro";
 import Figure from "../../../components/articles/Figure.astro";
 import LabelledPicture from "../../../components/articles/LabelledPicture.astro";
 
-const pictures = "/articles/provimux-who-answered";
+const cover = articleCover("provimux-who-answered",
+  "A developer keeps typing. Below, a barrier cuts off the first account’s saved work. A second path opens and the other account builds its own stack from scratch.");
 const read = "2027-01-01";
 const guide = "https://github.com/ngvoicu/provimux/blob/v8.1.41-pmx.1/.github/README.md";
 const documented = (href: string, source: string) => ({ href, source, kind: "documented" as const, date: read });
@@ -22,6 +24,7 @@ const setup = measured("README.md", "The 1 Dec setup and account labels");
 ---
 
 <Article
+  cover={cover}
   published="2026-12-15"
   updated={read}
   changes={[
@@ -29,18 +32,14 @@ const setup = measured("README.md", "The 1 Dec setup and account labels");
     { date: "2026-12-17", text: "Rewritten around what Provimux does: routing, exporting providers.dev metadata for cache handling (Protocol 3), concrete fixes over CLIProxyAPI, and usage tracking in the web console." },
   ]}
   title="One model, two API keys. Which one answered?"
-  description="When one account hits a rate limit, Provimux can try another. See which key answered and why the same chat can suddenly cost more."
-  lead="You ask your coding assistant to fix a failing test. The service says “too many requests”, yet you get a patch. Provimux, a program that handles your editor’s requests, tries your second API key. The model stays the same, but the other account has to read the whole chat again."
+  description="Provimux can switch accounts when you hit a limit, but the next reply may cost more."
+  lead="You ask your coding assistant to fix a failing test. The service says “too many requests”, yet you get a patch. A second account took over and had to read the whole chat again."
   evidenceIntro="The switch is an example from the Provimux guide. The reply and its account come from a separate test with one key."
 >
   <LabelledPicture
     id="figure-1"
-    src={`${pictures}/hero-light.webp`}
-    srcDark={`${pictures}/hero-dark.webp`}
-    width={1600}
-    height={900}
+    {...cover}
     inset={7}
-    alt="A developer keeps typing. Below, a barrier cuts off the first account’s saved work. A second path opens and the other account builds its own stack from scratch."
     columns={[
       { above: "You ask for a test", below: "First key reuses the chat.", term: "Warm cache", tone: "good" },
       { above: "You ask for a fix", below: "Second key starts fresh.", term: "Cold cache", tone: "warn" },
@@ -51,11 +50,11 @@ const setup = measured("README.md", "The 1 Dec setup and account labels");
 
   <h2 id="routing-and-fallback">How the second key takes over</h2>
   <p>
-    Suppose you use Claude Opus, an AI model from Anthropic. You have one key from Anthropic and another from OpenRouter,
-    a service that also offers Opus. You want to use Anthropic first and keep OpenRouter in reserve.
+    An API key lets your editor use an account with an AI service. Suppose you have two ways to use Claude Opus, an AI model from Anthropic.
+    You have one key from Anthropic and a backup key from OpenRouter, which also offers Opus.
   </p>
   <p>
-    Provimux runs on your computer or server and passes requests from your editor to either service. A program that does this is called an <strong>AI gateway</strong>.
+    Provimux is a program that runs on your computer or server and passes requests from your editor to either service. That makes it an <strong>AI gateway</strong>.
   </p>
   <p>
     Give Provimux both keys and choose which one to try first. Your editor can ask for “opus” either way.
@@ -73,14 +72,12 @@ const setup = measured("README.md", "The 1 Dec setup and account labels");
 
   <h2 id="cost-of-a-switch">Why the same chat can cost more</h2>
   <p>
-    Think about what’s behind “fix it”. Your editor sends the earlier messages, the file you changed and the test failure along with those two words.
-    Anthropic can save the work of processing the first part of that request. That saved work is the <strong>prompt cache</strong>.
-    While it’s available, or <strong>warm</strong>, reading the same text again can cost much less.
+    Along with “fix it”, your editor sends the earlier messages, the file you changed and the test failure.
+    Anthropic can <a href="/articles/why-can-try-again-cost-a-dollar/#what-a-prompt-cache-is">reuse the work of reading the chat</a> at a lower price while its <strong>prompt cache</strong> is warm.
   </p>
   <p>
-    Even if Anthropic still has the work saved when you hit the limit, your OpenRouter account has a separate cache.
-    If this is the first time that account sees the chat, its cache is <strong>cold</strong>.
-    OpenRouter’s rates apply to the whole input.
+    Your OpenRouter account has a separate cache. If this is the first time that account sees the chat, its cache is <strong>cold</strong>.
+    OpenRouter’s rates apply to the whole input, even if Anthropic still has the work saved.
   </p>
   <p>
     Now suppose you ask for another change. OpenRouter may already have the work saved.
