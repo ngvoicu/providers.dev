@@ -366,19 +366,20 @@ function canonicalJson(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/** Semantic keys for a rule in `other`, ignoring generated `id` and `source_path` metadata and `resulting_rates` order. */
+/**
+ * Semantic keys for a rule in `other`, ignoring generated `id` and `source_path` metadata and derived
+ * `resulting_rates` (base rates and lifetime-keyed writes are compared directly in `priceClash` / `writesClash`, so
+ * adding a write lifetime beside an unchanged multiplier never raises a false `other` disagreement).
+ */
 function otherRuleKeys(rule: unknown): { order: string; value: string } {
   if (rule === null || typeof rule !== "object" || Array.isArray(rule)) {
     const value = canonicalJson(rule);
     return { order: value, value };
   }
-  const { id: _id, source_path: _sourcePath, ...rest } = rule as Record<string, unknown>;
-  const semantic = Array.isArray(rest.resulting_rates)
-    ? { ...rest, resulting_rates: [...rest.resulting_rates].sort((a, b) => byCharacters(canonicalJson(a), canonicalJson(b))) }
-    : rest;
-  const value = canonicalJson(semantic);
-  if (semantic.operation === "set") {
-    const { amount: _amount, ...scope } = semantic;
+  const { id: _id, source_path: _sourcePath, resulting_rates: _resultingRates, ...rest } = rule as Record<string, unknown>;
+  const value = canonicalJson(rest);
+  if (rest.operation === "set") {
+    const { amount: _amount, ...scope } = rest;
     return { order: canonicalJson(scope), value };
   }
   return { order: value, value };

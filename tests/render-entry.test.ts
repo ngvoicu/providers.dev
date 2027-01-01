@@ -132,7 +132,7 @@ describe("the entry page", () => {
     const [context, hours] = table.split("<tbody>").slice(1).map(said);
     expect(context).toBe("Context above 200,000 tokens Input $4 / 1M tokens Whole request");
     // A multiplier: the prices it makes of the base rates, the unit once, then the factor.
-    expect(hours).toBe("Off-peak hours From 16:00 UTC Input $1, Output $5, Cache read $0.10 / 1M tokens · × 0.5 Whole request");
+    expect(hours).toBe("Off-peak hours From 16:00 UTC Input $1, Output $5, Cache read $0.10, Cache write (5 min) $1.25, Cache write (1 h) $2 / 1M tokens · × 0.5 Whole request");
   });
 
   // A dated price of two charges, a dated multiplier, then a later rate for one charge and a still later one for the

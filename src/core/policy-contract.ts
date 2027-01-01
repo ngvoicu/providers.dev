@@ -51,10 +51,12 @@ export const ResultingRateSchema = z.strictObject({
   amount: z.number().nonnegative(),
   currency: z.string().nullable(),
   unit: BillingUnitSchema.nullable(),
-}).describe("A base rate after a multiplier.");
+  lifetime_s: z.number().int().positive().nullable().optional(),
+  lifetime_value: z.string().min(1).nullable().optional(),
+}).describe("A base rate after a multiplier. Optional lifetime_s or lifetime_value names the cache lifetime when the base rate is keyed by lifetime.");
 export const PricingRuleSchema = PricingRuleInputSchema.extend({
   period: z.enum(["peak", "off_peak"]).nullable().describe("Set on a rule whose condition reads the time of day or the day of the week (request.utc_hours, request.utc_days): peak = the rule raises the base rate in its window, off_peak = it lowers it. The base rate is the price outside the window. Null = not a time rule, or one that leaves the base rate as it is."),
-  resulting_rates: z.array(ResultingRateSchema).nullable().describe("On a multiply rule: each unconditional base rate in its scope times the factor, which is the price when this rule applies and no other conditional rule does. Null on a set rule, whose amount is the rate itself, and on a multiply rule with no base rate in its scope."),
+  resulting_rates: z.array(ResultingRateSchema).nullable().describe("On a multiply rule: each unconditional base rate (and each base cache-write rate keyed by lifetime) in its scope times the factor, which is the price when this rule applies and no other conditional rule does. Null on a set rule, whose amount is the rate itself, and on a multiply rule with no base rate in its scope."),
 });
 const pricingShape = {
   coverage: CoverageSchema,

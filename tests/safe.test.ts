@@ -494,6 +494,17 @@ describe("8. the price", () => {
     const sameScopeB = readingWithOther([{ id: "c", source_path: null, ...setPriority, amount: 30 }, { id: "d", source_path: null, ...setPriority, amount: 25 }]);
     expect(compare(sameScopeA, sameScopeB).docs).toEqual(["price"]);
     expect(compare(sameScopeA, sameScopeB).price).toMatchObject({ agreement: "differ", differs: ["other"] });
+
+    // Adding lifetime-keyed cache writes beside an unchanged batch multiplier does not trigger a false "other" clash,
+    // while changing the default write price or batch factor still disagrees on the exact part that changed.
+    const scalarBatch = readingOfCost({ text: { input: { price: 8, cache: { read: 0.2, write: 10 } }, output: { price: 40 } }, multipliers: [batch] });
+    const keyedBatch = readingOfCost({ text: { input: { price: 8, cache: { read: 0.2, write: { "5m": 10, "1h": 16 } } }, output: { price: 40 } }, multipliers: [batch] });
+    expect(compare(keyedBatch, scalarBatch).docs).toEqual([]);
+    expect(compare(keyedBatch, scalarBatch).price).toMatchObject({ agreement: "agree", differs: [] });
+    const wrongWriteBatch = readingOfCost({ text: { input: { price: 8, cache: { read: 0.2, write: { "5m": 12, "1h": 16 } } }, output: { price: 40 } }, multipliers: [batch] });
+    expect(compare(wrongWriteBatch, scalarBatch).price).toMatchObject({ agreement: "differ", differs: ["cache_write"] });
+    const wrongFactorBatch = readingOfCost({ text: { input: { price: 8, cache: { read: 0.2, write: { "5m": 10, "1h": 16 } } }, output: { price: 40 } }, multipliers: [{ when: { batch: { equals: true } }, factor: { text: 0.6 } }] });
+    expect(compare(wrongFactorBatch, scalarBatch).price).toMatchObject({ agreement: "differ", differs: ["other"] });
   });
 });
 

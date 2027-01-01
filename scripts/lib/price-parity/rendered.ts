@@ -362,9 +362,13 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
       return quote(rule, lifetime);
     });
     const lines: QuoteLine[] = sets.length ? [{ charges: sets }] : [];
+    const resultingLifetime = (rate: ResultingRate): Lifetime | null =>
+      rate.lifetime_s != null || rate.lifetime_value != null
+        ? { lifetime_s: rate.lifetime_s ?? null, lifetime_value: rate.lifetime_value ?? null }
+        : null;
     for (const rule of row.rules) {
       if (rule.operation === "multiply") lines.push(rule.resulting_rates
-        ? { charges: [...rule.resulting_rates].sort(byMeter).map((rate) => quote(rate)), multiplier: rule.amount }
+        ? { charges: [...rule.resulting_rates].sort(byMeter).map((rate) => quote(rate, resultingLifetime(rate))), multiplier: rule.amount }
         : { charges: [quote(rule, null, true)], factorOnly: true });
     }
     quotes(field, cell, markdownCell(mdRows[index]), lines);

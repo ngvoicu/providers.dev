@@ -111,7 +111,14 @@ function priceConditions(conditional: readonly PricingRule[], own: boolean, stat
       .filter(({ rule }) => rule.operation !== "set")
       .map(({ rule }) =>
         rule.resulting_rates
-          ? ratesLine([...rule.resulting_rates].sort((a, b) => meterRank(a.meter) - meterRank(b.meter)).map((rate) => ({ meter: rate.meter, rate, lifetime: null })), rule.amount, own, ownState(rule))
+          ? ratesLine(
+            [...rule.resulting_rates]
+              .sort((a, b) => meterRank(a.meter) - meterRank(b.meter))
+              .map((rate) => ({ meter: rate.meter, rate, lifetime: rate.lifetime_s != null ? duration(rate.lifetime_s) : rate.lifetime_value ?? null })),
+            rule.amount,
+            own,
+            ownState(rule),
+          )
           : // A multiplier with no base rate to scale: the factor and the charges it is on.
             `<span class="rates-line"><span class="rate"><span class="rate-charge">${e(meterLabel(rule.meter))}</span> <span class="rate-amount">× ${e(String(rule.amount))}</span></span>${ownState(rule) ? datedMark(ownState(rule)!) : ""}</span>`,
       );

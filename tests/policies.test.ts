@@ -3,7 +3,7 @@ import { CACHE_AGES_S } from "../src/core/cache.ts";
 import { buildIndex } from "../src/core/entries.ts";
 import { emptyInputWindow } from "../src/core/limits.ts";
 import type { Json } from "../src/core/merge.ts";
-import { conditionOf, controlsOf, pricingOf } from "../src/core/policies.ts";
+import { conditionOf, controlsOf, derivePricing, pricingOf } from "../src/core/policies.ts";
 import { PricingDeclarationSchema, PricingSchema, RequestControlDeclarationSchema, RequestControlsSchema } from "../src/core/policy-contract.ts";
 import { CONTROL_EXAMPLE, PRICING_DECLARATION_EXAMPLE, PRICING_EXAMPLE } from "../src/core/policy-examples.ts";
 import { priceAtPublication, priceAt } from "../src/core/price-at.ts";
@@ -106,6 +106,60 @@ describe("uniform pricing and controls", () => {
     expect(conditionOf({ batch: { unsupported: true } })).toEqual({ kind: "unknown", raw: { batch: { unsupported: true } } });
     const batchRule = pricingOf({ cost: { ...cost, multipliers: [{ when: { batch: { equals: true } }, factor: { text: 0.5 } }] } } as never, "api", null, evidence).rules!.at(-1)!;
     expect(batchRule).toMatchObject({ meter: "text.*", operation: "multiply", amount: 0.5, when: { kind: "predicate", field: "request.batch", op: "eq", value: true } });
+    // Batch (or any multiplier) scales base cache-write prices keyed by lifetime too, keeping each lifetime key.
+    const batchWrites = pricingOf({
+      cost: {
+        text: { input: { price: 8, cache: { read: 0.2, write: { "5m": 10, "1h": 16 } } }, output: { price: 40 } },
+        multipliers: [{ when: { batch: { equals: true } }, factor: { text: 0.5 } }],
+      },
+    } as never, "api", null, evidence).rules!.at(-1)!;
+    expect(batchWrites.resulting_rates).toEqual([
+      { meter: "text.input", amount: 4, currency: "USD", unit: { name: "token", quantity: 1000000 } },
+      { meter: "text.cache_read", amount: 0.1, currency: "USD", unit: { name: "token", quantity: 1000000 } },
+      { meter: "text.output", amount: 20, currency: "USD", unit: { name: "token", quantity: 1000000 } },
+      { meter: "text.cache_write", amount: 5, currency: "USD", unit: { name: "token", quantity: 1000000 }, lifetime_s: 300 },
+      { meter: "text.cache_write", amount: 8, currency: "USD", unit: { name: "token", quantity: 1000000 }, lifetime_s: 3600 },
+    ]);
+    // A multiplier scoped to one cache lifetime only scales base rates that its condition allows.
+    const hourOnly = pricingOf({
+      cost: {
+        text: { input: { price: 8, cache: { read: 0.2, write: { "5m": 10, "1h": 16 } } }, output: { price: 40 } },
+        multipliers: [{ when: { batch: { equals: true } }, factor: { text: { input: { cache: { write: { "1h": 0.5 } } } } } }],
+      },
+    } as never, "api", null, evidence).rules!.at(-1)!;
+    expect(hourOnly.resulting_rates).toEqual([
+      { meter: "text.cache_write", amount: 8, currency: "USD", unit: { name: "token", quantity: 1000000 }, lifetime_s: 3600 },
+    ]);
+    const noMatch = pricingOf({
+      cost: {
+        text: { input: { price: 8, cache: { write: { "5m": 10 } } } },
+        multipliers: [{ when: { batch: { equals: true } }, factor: { text: { input: { cache: { write: { "1h": 0.5 } } } } } }],
+      },
+    } as never, "api", null, evidence).rules!.at(-1)!;
+    expect(noMatch.resulting_rates).toBeNull();
+    // Compound lifetime conditions (not, in, retention_value) also exclude lifetimes they forbid.
+    const unit = { name: "token", quantity: 1000000 };
+    const compound = derivePricing({
+      coverage: "partial", billing: "per_use", reference_ref: null, rule_order: "listed", unparsed: [], evidence,
+      rules: [
+        { id: "w5m", when: { kind: "predicate", field: "cache.retention_s", op: "eq", value: 300 }, meter: "text.cache_write", operation: "set", amount: 10, currency: "USD", unit, applies_to: "all_usage", source_path: null },
+        { id: "w1h", when: { kind: "predicate", field: "cache.retention_s", op: "eq", value: 3600 }, meter: "text.cache_write", operation: "set", amount: 16, currency: "USD", unit, applies_to: "all_usage", source_path: null },
+        { id: "wext", when: { kind: "predicate", field: "cache.retention_value", op: "eq", value: "extended" }, meter: "text.cache_write", operation: "set", amount: 20, currency: "USD", unit, applies_to: "all_usage", source_path: null },
+        { id: "m-not-5m", when: { kind: "all", conditions: [{ kind: "predicate", field: "request.batch", op: "eq", value: true }, { kind: "not", condition: { kind: "predicate", field: "cache.retention_s", op: "eq", value: 300 } }] }, meter: "text.cache_write", operation: "multiply", amount: 0.5, currency: null, unit: null, applies_to: "all_usage", source_path: null },
+        { id: "m-in", when: { kind: "predicate", field: "cache.retention_s", op: "in", value: [3600, 86400] }, meter: "text.cache_write", operation: "multiply", amount: 0.5, currency: null, unit: null, applies_to: "all_usage", source_path: null },
+        { id: "m-val", when: { kind: "predicate", field: "cache.retention_value", op: "eq", value: "extended" }, meter: "text.cache_write", operation: "multiply", amount: 0.5, currency: null, unit: null, applies_to: "all_usage", source_path: null },
+      ],
+    }).rules!;
+    expect(compound.find((r) => r.id === "m-not-5m")!.resulting_rates).toEqual([
+      { meter: "text.cache_write", amount: 8, currency: "USD", unit, lifetime_s: 3600 },
+      { meter: "text.cache_write", amount: 10, currency: "USD", unit, lifetime_value: "extended" },
+    ]);
+    expect(compound.find((r) => r.id === "m-in")!.resulting_rates).toEqual([
+      { meter: "text.cache_write", amount: 8, currency: "USD", unit, lifetime_s: 3600 },
+    ]);
+    expect(compound.find((r) => r.id === "m-val")!.resulting_rates).toEqual([
+      { meter: "text.cache_write", amount: 10, currency: "USD", unit, lifetime_value: "extended" },
+    ]);
   });
 
   it("distinguishes unknown, subscription reference, incomplete and inapplicable pricing", () => {
@@ -207,7 +261,7 @@ describe("uniform pricing and controls", () => {
     expect(html).toContain("<strong>Off-peak hours</strong>");
     expect(html).toContain("From 16:00 UTC");
     // One line per condition: each charge before its rate, the unit once, then the multiplier the rates come from.
-    expect(html).toContain('<span class="rate"><span class="rate-charge">Input</span> <span class="rate-amount">$1<span class="sr-only">,</span></span></span><span class="rate"><span class="rate-charge">Output</span> <span class="rate-amount">$5<span class="sr-only">,</span></span></span><span class="rate"><span class="rate-charge">Cache read</span> <span class="rate-amount">$0.10</span></span><span class="rate-unit">/ 1M tokens</span><span class="factor" title="The base rates times 0.5.">· × 0.5</span>');
+    expect(html).toContain('<span class="rate"><span class="rate-charge">Input</span> <span class="rate-amount">$1<span class="sr-only">,</span></span></span><span class="rate"><span class="rate-charge">Output</span> <span class="rate-amount">$5<span class="sr-only">,</span></span></span><span class="rate"><span class="rate-charge">Cache read</span> <span class="rate-amount">$0.10<span class="sr-only">,</span></span></span><span class="rate"><span class="rate-charge">Cache write (5 min)</span> <span class="rate-amount">$1.25<span class="sr-only">,</span></span></span><span class="rate"><span class="rate-charge">Cache write (1 h)</span> <span class="rate-amount">$2</span></span><span class="rate-unit">/ 1M tokens</span><span class="factor" title="The base rates times 0.5.">· × 0.5</span>');
     expect(html).toContain("Whole request");
     expect(html).toContain("x-example-cache");
     expect(html).not.toContain("the prices above do not change");

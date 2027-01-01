@@ -14,7 +14,7 @@ describe("the built entry pages", () => {
   it("reports models.dev price conflicts without assigning the same parts to pi.dev", () => {
     for (const [ref, parts, pi] of [
       ["openrouter/google/gemini-3.8-flash", "Input, Output, Cache read, Cache write, Other rates", "Differs from pi.dev on Cache write"],
-      ["vercel/anthropic/claude-fable-5.2", "Other rates", "pi.dev agrees"],
+      ["google/gemini-pro-latest", "Other rates", "pi.dev agrees"],
     ] as const) {
       const provenance = text(sectionOf(page(ref), "provenance"));
       expect(provenance, ref).toContain(`Differs from models.dev on ${parts} · ${pi}`);
@@ -91,6 +91,7 @@ describe("the built entry pages", () => {
     expect(price).toContain('1-hour cache-write price ($16), from <a href="#provenance">the sources in Provenance</a>');
     expect(price.split('<th scope="row">Cache write</th>')[1]!.split("</tr>")[0]).toContain('href="#provenance"');
     const evidence = sectionOf(html, "provenance");
+    expect(text(evidence)).toContain("models.dev agrees · pi.dev agrees");
     expect(evidence).toContain('href="https://vercel.com/ai-gateway/models/anthropic/claude-fable-5.2"');
     expect(evidence).toContain('href="https://platform.claude.com/docs/en/about-claude/pricing"');
     expect(evidence).toContain("$16 one-hour cache writes");

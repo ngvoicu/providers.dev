@@ -67,6 +67,61 @@ const TIME_FIELDS: ReadonlySet<string> = new Set(["request.utc_hours", "request.
 /** Whether a multiplier with this scope scales the charge: `*` every charge, `text.*` every text charge, or the charge itself. */
 export const covers = (scope: string, meter: string): boolean => scope === "*" || scope === meter || (scope.endsWith(".*") && meter.startsWith(scope.slice(0, -1)));
 
+type LifetimeKey = { lifetime_s: number | null; lifetime_value: string | null };
+
+/**
+ * Three-valued check of whether `condition` can hold for a cache write with this lifetime: `false` only when the
+ * condition excludes this lifetime, `true` when it holds on the lifetime alone, `null` when other fields decide.
+ */
+function lifetimeMatches(condition: Condition | null, key: LifetimeKey): boolean | null {
+  if (condition === null) return true;
+  if (condition.kind === "unknown") return null;
+  if (condition.kind === "not") {
+    const inner = lifetimeMatches(condition.condition, key);
+    return inner === null ? null : !inner;
+  }
+  if (condition.kind === "all" || condition.kind === "any") {
+    const stop = condition.kind === "all" ? false : true;
+    let known = true;
+    for (const part of condition.conditions) {
+      const value = lifetimeMatches(part, key);
+      if (value === stop) return stop;
+      if (value === null) known = false;
+    }
+    return known ? !stop : null;
+  }
+  if (condition.kind !== "predicate") return null;
+  const seconds = key.lifetime_s ?? (key.lifetime_value !== null ? durationSeconds(key.lifetime_value) ?? null : null);
+  if (condition.field === "cache.retention_s") {
+    if (condition.op === "eq") return typeof condition.value === "number" ? seconds === condition.value : null;
+    if (condition.op === "gt") return typeof condition.value === "number" ? seconds !== null && seconds > condition.value : null;
+    if (condition.op === "gte") return typeof condition.value === "number" ? seconds !== null && seconds >= condition.value : null;
+    if (condition.op === "lt") return typeof condition.value === "number" ? seconds !== null && seconds < condition.value : null;
+    if (condition.op === "lte") return typeof condition.value === "number" ? seconds !== null && seconds <= condition.value : null;
+    if (condition.op === "in" && Array.isArray(condition.value) && condition.value.every((item): item is number => typeof item === "number")) {
+      return seconds !== null && condition.value.includes(seconds);
+    }
+    return null;
+  }
+  if (condition.field === "cache.retention_value") {
+    if (key.lifetime_value !== null) {
+      if (condition.op === "eq") return typeof condition.value === "string" ? key.lifetime_value === condition.value : null;
+      if (condition.op === "in" && Array.isArray(condition.value) && condition.value.every((item): item is string => typeof item === "string")) {
+        return condition.value.includes(key.lifetime_value);
+      }
+      return null;
+    }
+    if (seconds !== null) {
+      if (condition.op === "eq" && typeof condition.value === "string") return durationSeconds(condition.value) === seconds;
+      if (condition.op === "in" && Array.isArray(condition.value) && condition.value.every((item): item is string => typeof item === "string")) {
+        return condition.value.some((item) => durationSeconds(item) === seconds);
+      }
+    }
+    return null;
+  }
+  return null;
+}
+
 /**
  * Add to each rule what follows from the rules together: the name of a time rule (peak or off-peak) and, for a
  * multiplier, the prices it makes of the base rates. Worked out once, here, so that no page multiplies anything.
@@ -81,13 +136,37 @@ export function derivePricing(pricing: PricingInput): Pricing {
     return own.length === 1 ? own[0] : pricing.rule_order === "listed" ? own.at(-1) : undefined;
   };
   const meters = [...new Set(unconditional.map((rule) => rule.meter))];
+  // Base cache-write rates keyed by lifetime only (e.g. 5m, 1h): scale them under multipliers too.
+  const keyedGroups = new Map<string, { rule: PricingRuleInput; lifetime_s: number | null; lifetime_value: string | null }[]>();
+  for (const rule of rules) {
+    const key = lifetimeKey(rule);
+    if (!key) continue;
+    const id = `${rule.meter}:${key.lifetime_s !== null ? `s:${key.lifetime_s}` : `v:${key.lifetime_value ?? ""}`}`;
+    const list = keyedGroups.get(id) ?? [];
+    list.push({ rule, ...key });
+    keyedGroups.set(id, list);
+  }
+  const keyedBases = [...keyedGroups.values()].flatMap((group) => {
+    const picked = group.length === 1 ? group[0] : pricing.rule_order === "listed" ? group.at(-1) : undefined;
+    return picked ? [picked] : [];
+  });
   const derived = rules.map((rule): PricingRule => {
     let resulting: ResultingRate[] | null = null;
     if (rule.operation === "multiply") {
-      const rates = meters.filter((meter) => covers(rule.meter, meter)).flatMap((meter) => {
-        const base = baseOf(meter);
-        return base ? [{ meter, amount: product(base.amount, rule.amount), currency: base.currency, unit: base.unit }] : [];
-      });
+      const rates = [
+        ...meters.filter((meter) => covers(rule.meter, meter)).flatMap((meter) => {
+          const base = baseOf(meter);
+          return base ? [{ meter, amount: product(base.amount, rule.amount), currency: base.currency, unit: base.unit }] : [];
+        }),
+        ...keyedBases.filter((entry) => covers(rule.meter, entry.rule.meter) && lifetimeMatches(rule.when, entry) !== false).map(({ rule: base, lifetime_s, lifetime_value }) => ({
+          meter: base.meter,
+          amount: product(base.amount, rule.amount),
+          currency: base.currency,
+          unit: base.unit,
+          ...(lifetime_s !== null ? { lifetime_s } : {}),
+          ...(lifetime_value !== null ? { lifetime_value } : {}),
+        })),
+      ];
       resulting = rates.length > 0 ? rates : null;
     }
     let period: PricingRule["period"] = null;

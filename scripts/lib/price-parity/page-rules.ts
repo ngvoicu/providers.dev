@@ -1,7 +1,7 @@
 // Evaluate the authored rules in page order, independently of API table selection.
 import type { Summary } from "../../../src/core/entries.ts";
 import { holdsAt } from "../../../src/core/price-at.ts";
-import { covers, product } from "../../../src/core/policies.ts";
+import { covers, lifetimeKey, product } from "../../../src/core/policies.ts";
 import type { Condition, PricingRule } from "../../../src/core/policy-contract.ts";
 import { durationId } from "../../../src/core/v3/conditions.ts";
 import { REQUEST_OPTIONS } from "../../../src/core/v3/select.ts";
@@ -98,7 +98,7 @@ export function pageValue(pricing: Summary["pricing"], slot: Slot, request: Pric
 
 /** The conditional rules of the page that apply to a charge at a request: each holds there and sets or scales the charge. */
 export function applying(pricing: Summary["pricing"], slot: Slot, request: PriceRequest): PricingRule[] {
-  return (pricing.rules ?? []).filter((rule) => rule.when !== null
+  return (pricing.rules ?? []).filter((rule) => rule.when !== null && !lifetimeKey(rule)
     && ((rule.operation === "set" && rule.meter === slot.meter && sameUnit(rule, slot)) || (rule.operation !== "set" && covers(rule.meter, slot.meter)))
     && holds(rule.when, request, slot.key) !== false);
 }

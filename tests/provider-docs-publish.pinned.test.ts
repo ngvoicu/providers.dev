@@ -362,7 +362,12 @@ describe("3. a price of the file is exact, or the build stops", () => {
     // site works it out (`product`), and it is the authored amount for every band.
     const batch = entry!.pricing.rules!.filter((rule) => JSON.stringify(rule.when).includes("batch"));
     expect(batch.map((rule) => [rule.operation, rule.amount])).toEqual([["multiply", 0.5]]);
-    expect(batch[0]!.resulting_rates!.filter((rate) => rate.meter !== "text.cache_read").map((rate) => [rate.meter, rate.amount])).toEqual([["text.input", 0.05], ["text.output", 0.25]]);
+    expect(batch[0]!.resulting_rates!.filter((rate) => rate.meter !== "text.cache_read").map((rate) => [rate.meter, rate.amount, rate.lifetime_s ?? null])).toEqual([
+      ["text.input", 0.05, null],
+      ["text.output", 0.25, null],
+      ["text.cache_write", 0.0625, 300],
+      ["text.cache_write", 0.1, 3600],
+    ]);
     expect(rows.map(([input, output]) => [product(input!, 0.5), product(output!, 0.5)])).toEqual([[0.05, 0.25], [0.25, 1.25], [0.617283, 3.086417]]);
     expect([evalBand(100000, "none", true).slice(0, 2), evalBand(200000, "none", true).slice(0, 2), evalBand(200001, "none", true).slice(0, 2)]).toEqual([
       [0.05, 0.25],
