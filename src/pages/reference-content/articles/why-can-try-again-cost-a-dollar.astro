@@ -45,7 +45,7 @@ const plan = {
       { above: "“Try again” later", below: "Rebuild and save it.", term: "Cold · $1", tone: "warn" },
     ]}
   >
-    Calculated from <Ev {...price} backs="Reading and rewriting the same 200,000 tokens">Claude Opus 5.5 API prices</Ev> for the old chat alone.
+    Calculated from <Ev {...price} backs="Reading and saving the same 200,000 tokens">Claude Opus 5.5 API prices</Ev> for the old chat alone.
   </LabelledPicture>
 
   <p>
@@ -117,7 +117,7 @@ const plan = {
   </Figure>
 
   <p>
-    Five minutes is the default when you use caching through the API. You can also ask for an hour, which costs $1.60 to write this chat.
+    Five minutes is the default when you use caching through the API. You can also ask for an hour, which costs $1.60 to save this chat.
     In our <Ev href={`${opus}#cache`} source="Claude Opus 5.5 timing tests, 17 November 2026" date={read} backs="Short and long cache hits and misses">API tests</Ev>,
     the short cache worked at five minutes and missed at seven and a half. The long one worked at an hour and missed five minutes later.
   </p>
@@ -133,15 +133,15 @@ const plan = {
     That’s <strong>compaction</strong>. It gives the next request less to read, but the summary can leave out a detail that matters.
   </p>
   <p id="compaction-bars">
-    In our example, a 1,000-token summary costs 2 cents to write. Add 4 cents to read the old chat and that’s 6 cents in all.
-    After expiry the same example costs 82 cents without caching or $1.02 with a fresh five-minute write.
+    In our example, generating a 1,000-token summary costs 2 cents. Add 4 cents to read the old chat and that’s 6 cents in all.
+    If you wait until the cache has expired, the same summary costs 82 cents without caching or $1.02 with a fresh five-minute cache write.
     This leaves out the short instruction and assumes your tool can reuse all the saved text for the summary.
   </p>
 
   <h2 id="what-you-can-control-in-your-app">Check your app first</h2>
   <p>
     <Ev {...claude} backs="Main chat defaults, lifetime controls and summaries">Claude Code</Ev> normally asks for an hour for the main chat within a subscription’s included usage.
-    On usage credits it asks for five minutes. You can choose either duration.
+    Once you pass your plan’s limit and pay for extra use with <strong>usage credits</strong>, it asks for five minutes. You can choose either duration.
     When we set Claude Code to <Ev {...plan} backs="Claude Code and Pi with five-minute caches on Opus 5.5">five minutes in a test</Ev>,
     both Claude Code and Pi reused the chat after four minutes and missed after six and a half.
   </p>
@@ -151,9 +151,9 @@ const plan = {
   </p>
   <p id="long-context-cliffs">
     <span id="astra-bars">A bigger chat can also change the price per token.</span>{" "}
-    On <Ev href="/entries/openai/gpt-6.3-astra#price" source="GPT-6.3 Astra at OpenAI, long chats" date={read} backs="Higher prices for the whole request above 272,000 input tokens">GPT-6.3 Astra</Ev>,
-    going above 272,000 input tokens doubles the price of every cached token in that request, even the first one.
-    Reading the same 256,000 saved tokens jumps from about 10 cents to 20 cents.
+    On OpenAI’s <Ev href="/entries/openai/gpt-6.3-astra#price" source="GPT-6.3 Astra at OpenAI, long chats" date={read} backs="Higher prices for the whole request above 272,000 input tokens">GPT-6.3 Astra</Ev>,
+    suppose the saved chat has 256,000 tokens. Add enough new text to push the request above 272,000 input tokens and the price doubles for every saved token.
+    Reading the same chat jumps from about 10 cents to 20 cents.
   </p>
   <p id="why-lifetimes-are-missing">
     A price alone tells you little about how long the work stays available.

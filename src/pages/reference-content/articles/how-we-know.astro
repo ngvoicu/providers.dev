@@ -6,7 +6,7 @@ import Ev from "../../../components/articles/Ev.astro";
 import LabelledPicture from "../../../components/articles/LabelledPicture.astro";
 
 const cover = articleCover("how-we-know",
-  "A developer stops typing in surprise. Below, a box with a label looks roomy, but a barrier stops the last layer going in when the box is about nine tenths full.");
+  "A developer looks at a laptop in surprise. Below, a labelled box stands beside a stack with the top layer tipped up above a barrier.");
 const read = "2027-01-01";
 const site = (href: string, source: string) => ({ href, source, date: read });
 const records = "https://github.com/ngvoicu/groundtruth/blob/58f74173e3a9579a60bcd9c498f4c41fd9b2bd84";
@@ -14,6 +14,7 @@ const measured = (path: string, source: string) => ({ href: `${records}/${path}`
 const terra = site("/docs/proof/#devin/gpt-6-1-terra", "GPT-6.1 Terra on Devin, both sources");
 const limits = site("/entries/devin/gpt-6-1-terra#limits", "Terra’s listed window and measured input");
 const requests = measured("results/logins-2026-11-17/limits-devin.jsonl#L11-L12", "Both requests to Devin, 17 Nov 2026");
+const test = measured("results/logins-2026-11-17/window_walk.py#L41-L46", "How the test limited the reply");
 const estimate = measured("results/logins-2026-11-17/README.md#1-input-windows-window_walkpy-run-windowssh", "How we estimated the refused size");
 const sources = site("/docs/methodology/#kinds", "Where the figures come from");
 const api = site("/entries/google/gemini-helium#cache", "Gemini Helium with a Google API key");
@@ -31,7 +32,7 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
   changes={[{ date: read, text: "Added charts comparing Devin’s listing with our test and showing each wait we tried on Gemini Helium." }]}
   title="How providers.dev knows"
   description="We tested how much text Devin would accept and how long Gemini could reuse a chat with two different sign-ins."
-  lead="Your editor says the whole project fits, but the AI service turns it down. That happened when we tested Devin, a coding tool. Its listing includes room for the reply, too."
+  lead="Devin, a coding tool, turned down a request we estimated at 922,300 tokens. It didn’t say why."
   evidenceIntro="Each figure links to its source. The original requests and results below show what we counted, what we estimated and when we checked."
 >
   <LabelledPicture
@@ -39,27 +40,29 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
     {...cover}
     inset={7}
     columns={[
-      { above: "It should fit", below: "Room for input and reply.", term: "Context window" },
-      { above: "Devin says no", below: "A smaller request failed.", term: "Refused input", tone: "warn" },
+      { above: "Devin’s listing", below: "Input and reply together.", term: "1 million tokens" },
+      { above: "Devin says no", below: "Estimated input.", term: "922,300 tokens", tone: "warn" },
     ]}
   >
-    <Ev {...terra} backs="Where Devin’s model list and the requests disagree">Devin’s listing and our test</Ev>. We don’t know the exact cutoff.
+    <Ev {...terra} backs="The listed size and the result of our test">Devin’s listing and our test</Ev>. We don’t know the exact cutoff.
   </LabelledPicture>
 
   <h2 id="devin">How much could we send?</h2>
   <p>
-    Devin accepted <strong>921,500</strong> pieces of text, or <strong>tokens</strong>, in one request.
-    We tested one model, GPT-6.1 Terra, on one account. Devin listed a million tokens for the request and reply together.
-    That shared space is the <strong>context window</strong>.
+    Here’s one model we tested on Devin, GPT-6.1 Terra. It counts text in small pieces called <strong>tokens</strong>. Devin listed a million of them for the request and reply together.
   </p>
   <p>
     We sent <Ev {...requests} backs="Filler word counts, the refusal and the accepted token count">two requests</Ev> full of the word “hello” through Provimux, a program that passes requests on to the provider.
-    Devin refused the larger one without telling us why or how many tokens it counted. When we took out 800 copies of “hello”, it answered and reported the input size.
+    Both asked for a reply of <Ev {...test} backs="The same reply limit in both requests">at most 16 tokens</Ev>.
+  </p>
+  <p>
+    Devin refused the larger request without telling us how many tokens it counted.
+    When we took out 800 copies of “hello”, it answered and reported <strong>921,500</strong> input tokens.
   </p>
 
   <Columns
     id="terra-window"
-    title="Less text fits because the listed space includes the reply"
+    title="Devin listed a million tokens. We got 921,500 through."
     subtitle="GPT-6.1 Terra on a Devin subscription"
     category="What the count covers"
     series={["Tokens"]}
@@ -75,15 +78,17 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
     Each “hello” took about one token in our tests, so we <Ev {...estimate} backs="The extra 800 words and the estimated 922,300 tokens">estimate</Ev> the larger request held 922,300 tokens.
   </p>
   <p>
-    On providers.dev, our catalog of AI models, you’ll see <strong>at least 921,500</strong>.
-    That’s <a href="/docs/methodology/#safe-values">the largest input we saw work</a>. We didn’t try every size between the two requests, so we can’t say whether another hundred tokens would fit.
-    If you’re deciding which files to send, allow room for <a href="/docs/methodology/#input-window">your editor’s instructions and tools</a>.
-    They count toward the input too.
+    The <a href="/docs/methodology/#input-window">Context window</a> row on providers.dev shows how much <strong>input</strong> you can send.
+    For Terra it says <strong>at least 921,500</strong>, the <a href="/docs/methodology/#safe-values">largest input we saw work</a>.
+    We didn’t test every size in between. The note beside the number gives Devin’s larger figure for input and reply together.
+  </p>
+  <p>
+    If you’re deciding which files to send, allow room for your editor’s instructions and tools. They count toward the input too.
   </p>
 
   <h2 id="cells">Where did the number come from?</h2>
   <p id="status-counts">
-    A price and a limit on the same page can come from <Ev {...sources} backs="The three labels on an entry and what each means">different sources</Ev>. Look for one of three labels beside each figure.
+    On a model’s page on providers.dev, a price and a limit can come from <Ev {...sources} backs="The three labels on an entry and what each means">different sources</Ev>. Look for one of three labels beside each figure.
   </p>
   <p id="page-checks">
     <strong>The provider says so.</strong> We label a figure <strong>Stated with evidence</strong> when we can point to the provider’s page or model list. A published price can differ from your bill.
@@ -150,12 +155,11 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
   </div>
 
   <p>
-    We list <Ev {...ultra} backs="20 minutes measured in Pi, with another test still needed">20 minutes for Ultra</Ev>. Two hits out of three at the next wait fall below the <Ev {...rule} backs="Minimum hit rate and how checks count">80% we require</Ev>.
+    We list <Ev {...ultra} backs="20 minutes measured in Pi on Ultra">20 minutes for Ultra</Ev>. Two hits out of three at the next wait fall below the <Ev {...rule} backs="Minimum hit rate and how checks count">80% we require</Ev>.
     Some checks still found the cache at an hour, so don’t read 20 minutes as an expiry time.
   </p>
   <p>
     We used a test program for the API key on 21 December 2026 and Pi for Ultra on 1 January 2027. With different programs and dates, we can’t say how much the sign-in alone changed.
-    The Ultra result still <a href="/docs/methodology/#proven">needs a second test with Pi going through Provimux</a> before we call it proven.
   </p>
 
   <h2 id="check">Check your model in a minute</h2>

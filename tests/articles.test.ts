@@ -118,6 +118,13 @@ describe("an article's text, finished", () => {
     expect(publishedArticles(list).map((one) => one.slug)).toEqual(["newer", "b-same-day", "older"]);
   });
 
+  it("starts the feed entry with the article lead once and escapes it as text", () => {
+    const article = finishArticle(source({ lead: "Coffee & lunch <today>", html: "<p>Body.</p>" }));
+    const feed = atomFeed([article], "https://providers.dev");
+    expect(feed).toContain('xml:base="https://providers.dev/articles/how-long-a-cache-lasts/">&lt;p&gt;Coffee &amp;amp; lunch &amp;lt;today&amp;gt;&lt;/p&gt;&lt;p&gt;Body.&lt;/p&gt;</content>');
+    expect(feed.match(/Coffee/g)).toHaveLength(1);
+  });
+
   it("feeds a single picture and keeps both rows of labels when the page has two themes", () => {
     const html = '<figure><p>What you see</p><img class="art-light" src="/light.webp" alt="Work"><img class="art-dark" src="/dark.webp" alt="Work"><p>What happens underneath</p></figure>';
     const feed = atomFeed([finishArticle(source({ html }))], "https://providers.dev");
@@ -210,7 +217,7 @@ describe("the section with two articles and, in a build made with drafts, a draf
   });
 
   it("explains where to find sources on the page, in the feed and in llms.txt", () => {
-    expect(ARTICLES_INTRO).toContain("Each chart names its source.");
+    expect(ARTICLES_INTRO).toContain("Each chart names its source. Each article ends with a list of sources.");
     expect(read(site, ARTICLES)).toContain(ARTICLES_INTRO);
     expect(readFileSync(join(site, "articles", "feed.xml"), "utf8")).toContain(`<subtitle>${ARTICLES_INTRO}</subtitle>`);
     expect(readFileSync(join(site, "llms.txt"), "utf8")).toContain(ARTICLES_INTRO);
@@ -442,6 +449,12 @@ describe("the articles of the build in dist/", () => {
       expect(body_html.match(/<\/(?:code|a|strong|em)>[A-Za-z0-9]/g)).toBeNull();
     });
   }
+
+  it.skipIf(!ready)("keeps the working-day links to Claude costs and cache reads", () => {
+    const day = articles.find(article => article.slug === "a-working-day-with-a-prompt-cache");
+    expect(day?.body_html).toMatch(/<p id="claude-cost">.*?\$14\.21.*?\$8\.18.*?<\/p>/s);
+    expect(day?.body_html).toMatch(/<p id="claude-reads">.*?\$8\.40.*?\$3\.73.*?<\/p>/s);
+  });
 
   it.skipIf(!ready)("has the page of every article built into it, its markdown saying what it says, and lists exactly the published ones", () => {
     const listed = publishedArticles(articles).map((article) => articleHref(article.slug));

@@ -32,7 +32,7 @@ const setup = measured("README.md", "The 1 Dec setup and account labels");
     { date: "2026-12-17", text: "Rewritten around what Provimux does: routing, exporting providers.dev metadata for cache handling (Protocol 3), concrete fixes over CLIProxyAPI, and usage tracking in the web console." },
   ]}
   title="One model, two API keys. Which one answered?"
-  description="Provimux can switch accounts when you hit a limit, but the next reply may cost more."
+  description="Provimux, an AI gateway, can switch accounts when you hit a limit, but the next reply may cost more."
   lead="You ask your coding assistant to fix a failing test. The service says “too many requests”, yet you get a patch. A second account took over and had to read the whole chat again."
   evidenceIntro="The switch is an example from the Provimux guide. The reply and its account come from a separate test with one key."
 >
@@ -54,7 +54,7 @@ const setup = measured("README.md", "The 1 Dec setup and account labels");
     You have one key from Anthropic and a backup key from OpenRouter, which also offers Opus.
   </p>
   <p>
-    Provimux is a program that runs on your computer or server and passes requests from your editor to either service. That makes it an <strong>AI gateway</strong>.
+    I built Provimux to pass requests from your editor to services like these. This kind of program is called an <strong>AI gateway</strong>. You run it on your computer or server.
   </p>
   <p>
     Give Provimux both keys and choose which one to try first. Your editor can ask for “opus” either way.
@@ -76,12 +76,12 @@ const setup = measured("README.md", "The 1 Dec setup and account labels");
     Anthropic can <a href="/articles/why-can-try-again-cost-a-dollar/#what-a-prompt-cache-is">reuse the work of reading the chat</a> at a lower price while its <strong>prompt cache</strong> is warm.
   </p>
   <p>
-    Your OpenRouter account has a separate cache. If this is the first time that account sees the chat, its cache is <strong>cold</strong>.
-    OpenRouter’s rates apply to the whole input, even if Anthropic still has the work saved.
+    In this example, the backup key uses a different workspace that’s never seen your chat.
+    Its cache is <strong>cold</strong>. OpenRouter’s rates apply to the whole input, even if Anthropic still has the work saved.
   </p>
   <p>
     Now suppose you ask for another change. OpenRouter may already have the work saved.
-    If your editor identifies the chat, you can tell Provimux to keep sending it to the same account. That option is called <strong>session affinity</strong>.
+    If your editor sends the same chat ID with each message, you can tell Provimux to stick with the same account. That option is called <strong>session affinity</strong>.
     With it on, you can also set a <Ev {...affinity} backs="Optional return after a quiet period">quiet period</Ev>.
     After that pause, your next message can go back to Anthropic if it’s available again. Automatic return is off until you set it up.
   </p>
@@ -93,12 +93,14 @@ const setup = measured("README.md", "The 1 Dec setup and account labels");
     In our example you’d see <strong>answered: OpenRouter api</strong>. The last word means you used an API key.
   </p>
   <p>
-    What if you have two keys at the same service? Provimux can attach a short, stable label to the reply.
-    Your tool can compare that <Ev {...marker} backs="What the marker identifies and what it keeps private">account marker</Ev> across replies without seeing the secret key.
+    Provimux can attach a short label to each reply so your tool can compare who answered.
+    This <Ev {...marker} backs="When the label identifies an account or just one login or key">account marker</Ev> keeps the key secret.
+    Sometimes it identifies just the key, so a different marker can mean a different key on the same account.
   </p>
   <p>
-    Here’s what Pi <Ev {...answer} backs="The line about failed tests">told us about the tests</Ev> after lunch one day.
-    We ran Pi through Provimux with OpenAI’s GPT-6.2 Astra. We used <Ev {...setup} backs="One OpenAI API key, labelled Account 1 for publication">one API key</Ev>, labelled “Account 1” in the published log, so there was no switch.
+    <strong>A cold cache alone can’t tell you that the account changed.</strong>{" "}
+    In a separate test, Pi used <Ev {...setup} backs="One OpenAI API key labelled Account 1 for publication">one OpenAI API key</Ev> through Provimux all day.
+    Here’s part of the <Ev {...answer} backs="The line about failed tests">reply after lunch</Ev> from GPT-6.2 Astra.
   </p>
 
   <Figure id="figure-2">
@@ -118,9 +120,7 @@ const setup = measured("README.md", "The 1 Dec setup and account labels");
     </Fragment>
   </Figure>
 
-  <p>
-    OpenAI had to process the whole input again even though we came back to the same key. That’s why a cold cache alone can’t tell you whether the account changed.
-  </p>
+  <p>OpenAI reused nothing, even though we came back to the same key.</p>
 
   <h2 id="console-and-costs">Which price applies?</h2>
   <p id="where-to-look">
@@ -129,23 +129,17 @@ const setup = measured("README.md", "The 1 Dec setup and account labels");
   </p>
   <p>
     For a day’s totals, open <Ev {...savings} backs="Daily list-price estimates, reported amounts and how keys are grouped">Savings</Ev> in the Provimux console. It estimates costs at public prices and shows OpenRouter’s reported charges when available.
-    Two keys at the same provider and host count together. Check your provider’s bill for the final amount.
+    Savings counts two keys together if they reach the same service at the same web address. Check your provider’s bill for the final amount.
   </p>
 
-  <h2 id="getting-started">When to use Provimux</h2>
+  <h2 id="getting-started">Try it with one chat</h2>
   <p>
-    If you have a second way to reach a model and want to keep working through a rate limit, start with one chat.
-    For a team, you can give each person a <a href={`${guide}#for-a-team`}>separate key to the gateway</a> and keep the company’s provider keys on the server.
+    Follow the <a href={`${guide}#install`}>setup guide</a>, then <a href={`${guide}#your-accounts`}>add both accounts</a>.
+    Give Anthropic priority. In the console, choose <strong>Models</strong>, then <strong>New virtual model</strong>, and pick Opus from both accounts.
+    Send a short question and check who answered before sharing your project.
   </p>
   <p id="vs-cliproxyapi">
-    If you already use CLIProxyAPI, the project Provimux builds on, see <a id="cliproxyapi-diff" href="https://provimux.providers.dev/#adds">what Provimux adds</a>.
-    Follow the <a href={`${guide}#install`}>setup guide</a> to install Provimux and create two keys for the gateway.
-    You’ll use one to sign in to the console (the <strong>management key</strong>) and one to connect your editor (the <strong>client key</strong>).
-  </p>
-  <p>
-    Add your <a href={`${guide}#your-accounts`}>provider keys</a> and give Anthropic higher priority.
-    In the console, open <strong>Models</strong>, choose <strong>New virtual model</strong> and pick Opus from both accounts.
-    Point your editor at the gateway, select your new name and send a short question.
-    Check which account answered before sending your project.
+    For a team, you can give each person a <a href={`${guide}#for-a-team`}>separate key</a> and keep the company’s keys on the server.
+    If you use CLIProxyAPI, the project Provimux builds on, see <a id="cliproxyapi-diff" href="https://provimux.providers.dev/#adds">what Provimux adds</a>.
   </p>
 </Article>

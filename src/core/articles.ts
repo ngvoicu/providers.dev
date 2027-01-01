@@ -254,7 +254,8 @@ const DARK_PICTURE = /<img\b[^>]*\sclass="art-dark"[^>]*>/g;
 /** A feed reader shows the article away from its page, so give every address in full. */
 function feedContent(article: Article, site: string): string {
   const base = new URL(articleHref(article.slug), site).toString();
-  return article.body_html.replace(DARK_PICTURE, "").replace(/\s(href|src)="([^"]*)"/g, (_whole, name: string, value: string) => {
+  const html = `<p>${e(article.lead)}</p>${article.body_html}`;
+  return html.replace(DARK_PICTURE, "").replace(/\s(href|src)="([^"]*)"/g, (_whole, name: string, value: string) => {
     let address = value;
     try { address = new URL(unescape(value), base).toString(); } catch { /* left as written */ }
     return ` ${name}="${e(address)}"`;

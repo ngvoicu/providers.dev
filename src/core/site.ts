@@ -6,7 +6,7 @@ import type { Meta } from "./schema.ts";
 export const SITE = "https://providers.dev";
 
 /** Same introduction on the list, in page metadata, Atom and llms.txt. */
-export const ARTICLES_INTRO = "We test how much coding assistants can read, what they remember and what it costs. Each chart names its source. Each article lists all its sources at the end.";
+export const ARTICLES_INTRO = "We test how much coding assistants can read, what they remember and what it costs. Each chart names its source. Each article ends with a list of sources.";
 
 /** A sitemap's address on the site: /sitemap.xml or /sitemap-{name}.xml. */
 export const SITEMAP_PATH = /^\/sitemap(-[a-z0-9]+(-\d+)?)?\.xml$/;
