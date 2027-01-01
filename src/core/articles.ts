@@ -61,6 +61,8 @@ export interface ArticleSource {
   slug: string; title: string; description: string; lead: string;
   published?: string | null; updated?: string | null; draft?: boolean;
   changes?: { date: string; text: string }[];
+  /** Articles that cite a whole figure can explain their source links in their own words. */
+  evidenceIntro?: string;
   html: string;
 }
 
@@ -170,7 +172,7 @@ export function finishArticle(source: ArticleSource): Article {
   if (listed.length > 0) {
     if (ids.has("evidence")) fail('the id "evidence" is the list of evidence at the end; give the heading another.');
     toc.push({ id: "evidence", label: "The evidence" });
-    html += evidenceHtml(listed);
+    html += evidenceHtml(listed, source.evidenceIntro);
   }
 
   return ArticleSchema.parse({
@@ -188,9 +190,10 @@ const placesText = (count: number): string => (count === 1 ? "one place" : `${co
 const KIND_BADGE: Record<EvidenceKind, string> = { entry: "origin added", measured: "badge measured", documented: "badge documented" };
 
 /** "The evidence": every place the article's evidence links lead to, in the order they first appear. */
-function evidenceHtml(places: readonly { href: string; kind: EvidenceKind; source: string; date: string; backs: string[] }[]): string {
+function evidenceHtml(places: readonly { href: string; kind: EvidenceKind; source: string; date: string; backs: string[] }[], intro?: string): string {
   const rows = places.map((place) => `<tr><th data-label="Where to check"><a href="${place.href}">${place.source}</a></th><td data-label="Kind"><span class="${KIND_BADGE[place.kind]}">${EVIDENCE_KINDS[place.kind].label}</span></td><td data-label="Read" class="date">${place.date}</td><td data-label="What it backs" class="span-row">${place.backs.join(", ")}</td></tr>`).join("");
-  return `<section class="art-evidence"><h2 id="evidence">The evidence</h2><p>An underlined number links to where it can be checked: <span class="ev-sample ev-entry">a page of providers.dev</span>, <span class="ev-sample ev-measured">a measurement</span> or <span class="ev-sample ev-documented">the provider's own page</span>. This article rests on ${placesText(places.length)}, in the order they appear:</p><div class="scroll"><table class="facts stack-phone"><thead><tr><th>Where to check</th><th>Kind</th><th>Read</th><th>What it backs</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+  const explanation = intro ? e(intro) : `An underlined number links to where it can be checked: <span class="ev-sample ev-entry">a page of providers.dev</span>, <span class="ev-sample ev-measured">a measurement</span> or <span class="ev-sample ev-documented">the provider's own page</span>. This article rests on ${placesText(places.length)}, in the order they appear:`;
+  return `<section class="art-evidence"><h2 id="evidence">The evidence</h2><p>${explanation}</p><div class="scroll"><table class="facts stack-phone"><thead><tr><th>Where to check</th><th>Kind</th><th>Read</th><th>What it backs</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
 // ---- the pages

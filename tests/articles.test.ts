@@ -73,6 +73,17 @@ describe("an article's text, finished", () => {
     expect([plain.sources, plain.toc, plain.body_html]).toEqual([0, [], "<p>Nothing to check.</p>"]);
   });
 
+  it("lets a figure cite its whole dataset once and explain that in the evidence list", () => {
+    const figure = finishArticle(source({
+      evidenceIntro: "The chart links to its source for coffee & lunch.",
+      html: `<figure><figcaption>${ev("Running costs", RUN, named + ' data-backs="Coffee and lunch totals"')}</figcaption></figure>`,
+    }));
+    expect(figure.sources).toBe(1);
+    expect(figure.body_html).toContain("<p>The chart links to its source for coffee &amp; lunch.</p>");
+    expect(figure.body_html).toContain('<td data-label="What it backs" class="span-row">Coffee and lunch totals</td>');
+    expect(figure.body_html).not.toContain("An underlined number");
+  });
+
   it("counts its words and says how long it reads", () => {
     expect(article.words).toBeGreaterThan(10);
     expect(article.minutes).toBe(1);
