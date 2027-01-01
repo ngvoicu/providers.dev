@@ -9122,13 +9122,31 @@
      "input": {
       "price": 0.15,
       "cache": {
-       "read": 0
+       "read": 0.003
       }
      },
      "output": {
       "price": 0.6
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "lt": "2027-02-01"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "cache": {
+          "read": 0
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [

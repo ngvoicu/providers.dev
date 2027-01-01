@@ -2323,13 +2323,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075
+       "read": 0.15
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     }
    },

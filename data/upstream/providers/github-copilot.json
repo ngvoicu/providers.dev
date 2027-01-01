@@ -1563,7 +1563,8 @@
      "image/jpeg",
      "image/png",
      "image/gif",
-     "image/webp"
+     "image/webp",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -3079,7 +3080,11 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -3167,7 +3172,11 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif",
+     "application/pdf"
     ],
     "output": [
      "text"
