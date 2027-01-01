@@ -144,86 +144,6 @@
    "last_updated": "2026-07-31",
    "recommended_api": "chat-completions"
   },
-  "DeepSeek-V4-Flash-Vision-Exp": {
-   "id": "DeepSeek-V4-Flash-Vision-Exp",
-   "name": "DeepSeek V4 Flash Vision Exp",
-   "description": "Experimental multimodal DeepSeek V4 Flash model for image understanding, coding, and agentic work",
-   "type": "chat",
-   "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4-flash-vision-exp",
-   "status": "deprecated",
-   "release_date": "2026-08-21",
-   "limit": {
-    "context": 1000000,
-    "output": 384000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0,
-      "cache": {
-       "read": 0
-      }
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://developer.amd.com.cn/radeon/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-01",
-   "recommended_api": "chat-completions"
-  },
   "DeepSeek-V4.1-Flash": {
    "id": "DeepSeek-V4.1-Flash",
    "name": "DeepSeek V4.1 Flash",
@@ -447,14 +367,14 @@
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
-  "Hy4-flash": {
-   "id": "Hy4-flash",
-   "name": "Hy4 flash",
-   "description": "Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.",
+  "Hy4.1-flash": {
+   "id": "Hy4.1-flash",
+   "name": "Hy4.1 flash",
+   "description": "Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.",
    "type": "chat",
    "family": "hy-flash",
-   "canonical_id": "tencent/hy4-flash",
-   "release_date": "2026-11-16",
+   "canonical_id": "tencent/hy4.1-flash",
+   "release_date": "2026-12-24",
    "limit": {
     "context": 1048320,
     "input": 983040,
@@ -519,7 +439,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-11-16",
+   "last_updated": "2026-12-24",
    "recommended_api": "chat-completions"
   },
   "MiMo-V2.6-Flash": {
@@ -791,60 +711,6 @@
    "open_weights": true,
    "last_updated": "2026-09-12",
    "recommended_api": "chat-completions"
-  },
-  "OmniVoice": {
-   "id": "OmniVoice",
-   "name": "OmniVoice",
-   "description": "Massively multilingual zero-shot text-to-speech model with preset, described or cloned voices",
-   "type": "speech",
-   "family": "omnivoice",
-   "canonical_id": "k2-fsa/omnivoice",
-   "release_date": "2026-03-30",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0,
-      "unit": "character"
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "audio"
-    ]
-   },
-   "api": {
-    "speech": {
-     "base_url": "https://developer.amd.com.cn/radeon/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-03-30",
-   "recommended_api": "speech"
   },
   "Qwen3.8-27B": {
    "id": "Qwen3.8-27B",

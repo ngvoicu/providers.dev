@@ -6,6 +6,172 @@
   "TEAPOT_ROUTER_API_KEY"
  ],
  "models": {
+  "claude-fable-5": {
+   "id": "claude-fable-5",
+   "name": "Claude Fable 5",
+   "description": "Claude model for creative writing, analysis, and controlled agent workflows",
+   "type": "chat",
+   "family": "claude-fable",
+   "canonical_id": "anthropic/claude-fable-5",
+   "release_date": "2026-06-09",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 3.4,
+      "cache": {
+       "read": 0.34
+      }
+     },
+     "output": {
+      "price": 17
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://api.teapotrouter.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-01-31",
+   "last_updated": "2026-06-09",
+   "recommended_api": "messages"
+  },
+  "claude-fable-5-2": {
+   "id": "claude-fable-5-2",
+   "name": "Claude Fable 5.2",
+   "description": "Claude model for demanding reasoning and long-horizon agentic work",
+   "type": "chat",
+   "family": "claude-fable",
+   "canonical_id": "anthropic/claude-fable-5-2",
+   "release_date": "2026-11-09",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.72,
+      "cache": {
+       "read": 0.068
+      }
+     },
+     "output": {
+      "price": 13.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://api.teapotrouter.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-06",
+   "last_updated": "2026-11-09",
+   "recommended_api": "messages"
+  },
   "claude-haiku-4-5": {
    "id": "claude-haiku-4-5",
    "name": "Claude Haiku 4.5 (latest)",
@@ -19,6 +185,9 @@
     "output": 64000
    },
    "capabilities": {
+    "cache": {
+     "explicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -36,10 +205,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.35
+      "price": 0.34,
+      "cache": {
+       "read": 0.034
+      }
      },
      "output": {
-      "price": 1.75
+      "price": 1.7
      }
     }
    },
@@ -89,6 +261,9 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "explicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
@@ -111,10 +286,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.75
+      "price": 1.7,
+      "cache": {
+       "read": 0.17
+      }
      },
      "output": {
-      "price": 8.75
+      "price": 8.5
      }
     }
    },
@@ -164,6 +342,9 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "explicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
@@ -186,10 +367,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.4
+      "price": 1.36,
+      "cache": {
+       "read": 0.068
+      }
      },
      "output": {
-      "price": 7
+      "price": 6.8
      }
     }
    },
@@ -243,6 +427,9 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "explicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
@@ -266,10 +453,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7
+      "price": 0.68,
+      "cache": {
+       "read": 0.068
+      }
      },
      "output": {
-      "price": 3.5
+      "price": 3.4
      }
     }
    },
@@ -319,6 +509,9 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "explicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
@@ -341,10 +534,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7
+      "price": 0.68,
+      "cache": {
+       "read": 0.034
+      }
      },
      "output": {
-      "price": 3.5
+      "price": 3.4
      }
     }
    },
@@ -399,6 +595,9 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
@@ -413,18 +612,49 @@
       "low",
       "medium",
       "high",
-      "xhigh",
-      "max"
+      "xhigh"
      ]
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 3.5
+      "price": 0.65,
+      "cache": {
+       "read": 0.065,
+       "write": {
+        "30m": 0.8125
+       }
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 1.3,
+        "cache": {
+         "read": 0.13,
+         "write": {
+          "30m": 1.625
+         }
+        }
+       }
+      ]
      },
      "output": {
-      "price": 17.5
+      "price": 3.25,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 4.875
+       }
+      ]
      }
     }
    },
@@ -475,6 +705,9 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
@@ -489,18 +722,49 @@
       "low",
       "medium",
       "high",
-      "xhigh",
-      "max"
+      "xhigh"
      ]
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.7
+      "price": 0.13,
+      "cache": {
+       "read": 0.0065,
+       "write": {
+        "30m": 0.1625
+       }
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 0.26,
+        "cache": {
+         "read": 0.013,
+         "write": {
+          "30m": 0.325
+         }
+        }
+       }
+      ]
      },
      "output": {
-      "price": 3.5
+      "price": 0.65,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 0.975
+       }
+      ]
      }
     }
    },
@@ -535,6 +799,447 @@
    "open_weights": false,
    "knowledge": "2026-04-30",
    "last_updated": "2026-09-29",
+   "recommended_api": "chat-completions"
+  },
+  "gpt-6.1-terra": {
+   "id": "gpt-6.1-terra",
+   "name": "GPT-6.1 Terra",
+   "description": "Fast, efficient model for visual reasoning, precise computer use, and clear, natural writing.",
+   "type": "chat",
+   "family": "gpt-terra",
+   "canonical_id": "openai/gpt-6.1-terra",
+   "release_date": "2026-10-26",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.065,
+      "cache": {
+       "read": 0.00325,
+       "write": {
+        "30m": 0.08125
+       }
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 0.13,
+        "cache": {
+         "read": 0.0065,
+         "write": {
+          "30m": 0.1625
+         }
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 0.325,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 0.4875
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.teapotrouter.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-06-01",
+   "last_updated": "2026-10-26",
+   "recommended_api": "chat-completions"
+  },
+  "gpt-6.2-astra": {
+   "id": "gpt-6.2-astra",
+   "name": "GPT-6.2 Astra",
+   "description": "A frontier reasoning model for coding, computer use, and professional work such as slides, spreadsheets, and documents.",
+   "type": "chat",
+   "family": "gpt-astra",
+   "canonical_id": "openai/gpt-6.2-astra",
+   "release_date": "2026-11-17",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.52,
+      "cache": {
+       "read": 0.026,
+       "write": {
+        "30m": 0.65
+       }
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 1.04,
+        "cache": {
+         "read": 0.052,
+         "write": {
+          "30m": 1.3
+         }
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 2.6,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 3.9
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.teapotrouter.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-05-18",
+   "last_updated": "2026-11-17",
+   "recommended_api": "chat-completions"
+  },
+  "gpt-6.2-sol": {
+   "id": "gpt-6.2-sol",
+   "name": "GPT-6.2 Sol",
+   "description": "An efficient reasoning model for everyday work, multistep agentic workflows, and coding.",
+   "type": "chat",
+   "family": "gpt-sol",
+   "canonical_id": "openai/gpt-6.2-sol",
+   "release_date": "2026-11-17",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.13,
+      "cache": {
+       "read": 0.0065,
+       "write": {
+        "30m": 0.1625
+       }
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 0.26,
+        "cache": {
+         "read": 0.013,
+         "write": {
+          "30m": 0.325
+         }
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 0.65,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 0.975
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.teapotrouter.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-06-01",
+   "last_updated": "2026-11-17",
+   "recommended_api": "chat-completions"
+  },
+  "gpt-6.3-astra": {
+   "id": "gpt-6.3-astra",
+   "name": "GPT-6.3 Astra",
+   "description": "OpenAI's flagship reasoning model for complex coding, visual design, research and professional work.",
+   "type": "chat",
+   "family": "gpt-astra",
+   "canonical_id": "openai/gpt-6.3-astra",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.52,
+      "cache": {
+       "read": 0.026,
+       "write": {
+        "30m": 0.65
+       }
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 1.04,
+        "cache": {
+         "read": 0.052,
+         "write": {
+          "30m": 1.3
+         }
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 2.6,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 3.9
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.teapotrouter.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-05-18",
+   "last_updated": "2026-12-11",
    "recommended_api": "chat-completions"
   }
  }
