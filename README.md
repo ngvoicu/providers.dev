@@ -503,7 +503,10 @@ models:
 ```
 
 `inherits` copies identity (`name`, `description`, `family`, `type`, dates, `canonical_id`), never limits or cache
-behaviour. Added subscription entries must satisfy one of three bases (`entryBasis` in `src/core/resolve/baseline.ts`):
+behaviour. When models.dev removes the entry it names, a pinned test fails (a Publish that only imports data warns):
+name another entry of the model, or write the values in `fields`.
+
+Added subscription entries must satisfy one of three bases (`entryBasis` in `src/core/resolve/baseline.ts`):
 measured on that route, listed in `listed.json` with authored per-use vendor pricing (`data/authored/providers/devin.yaml`),
 or listed on the vendor's own plan page with an inherited API reference (`data/authored/providers/google-ai-ultra.yaml`).
 

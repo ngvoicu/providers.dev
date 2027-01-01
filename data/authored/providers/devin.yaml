@@ -443,8 +443,19 @@ models:
         date: "2026-11-29"
         note: "Devin prices \"Grok 4.6 High\", \"Grok 4.6 Low\", \"Grok 4.6 Medium\", \"Grok 4.6 XHigh\" on its models page (Self-serve tab)."
   - id: kimi-k2-6
-    # Reference model: moonshotai/kimi-k2.6.
-    inherits: moonshotai/kimi-k2.6
+    # Reference model: moonshotai/kimi-k2.6. Written out, not inherited: Moonshot retired the K2 series on
+    # api.moonshot.ai, and models.dev removed moonshotai/kimi-k2.6 and moonshotai/kimi-k2.7-code on 2026-12-31 (commit
+    # dd109b2). These are the values this entry inherited until then. moonshotai-cn still has both, priced in CNY.
+    name: "Kimi K2.6"
+    fields:
+      description: Multimodal Kimi workhorse for agent loops, coding tasks, and visual context
+      family: kimi
+      type: chat
+      open_weights: true
+      knowledge: "2025-01"
+      release_date: "2026-04-20"
+      last_updated: "2026-04-20"
+      canonical_id: moonshotai/kimi-k2.6
     pricing:
       coverage: partial
       billing: per_use
@@ -469,10 +480,23 @@ models:
         url: https://docs.devin.ai/desktop/models
         date: "2026-11-29"
         note: "Devin prices \"Kimi K2.6\" on its models page (Self-serve tab)."
+      - kind: listed
+        url: https://github.com/anomalyco/models.dev/blob/f6ccb354fc81bccdce9735ce23adc29c9c575dc8/models/moonshotai/kimi-k2.6.toml
+        date: "2027-01-01"
+        note: 'models.dev''s record of the model, kept after its entry at Moonshot''s API was removed: the description, family, open weights, knowledge cutoff (2025-01) and release date (2026-04-20) written here. Its API gives type chat and the release date as last_updated on every provider''s entry of the model.'
   - id: kimi-k2-7
     # Reference model: moonshotai/kimi-k2.7-code. Devin's "Kimi K2.7" is Moonshot's Kimi K2.7 Code: Cognition calls it Kimi K2.7 Code in its own benchmark tables (cognition.com/blog/swe-1-7), as data/authored/listings/devin.yaml records.
+    # Written out, not inherited, for the reason given at kimi-k2-6.
     name: "Kimi K2.7"
-    inherits: moonshotai/kimi-k2.7-code
+    fields:
+      description: Coding-focused Kimi model, stronger on long-horizon repo work with less overthinking
+      family: kimi-code
+      type: chat
+      open_weights: true
+      knowledge: "2025-01"
+      release_date: "2026-06-12"
+      last_updated: "2026-06-12"
+      canonical_id: moonshotai/kimi-k2.7-code
     pricing:
       coverage: partial
       billing: per_use
@@ -497,6 +521,10 @@ models:
         url: https://docs.devin.ai/desktop/models
         date: "2026-11-29"
         note: "Devin prices \"Kimi K2.7\" on its models page (Self-serve tab)."
+      - kind: listed
+        url: https://github.com/anomalyco/models.dev/blob/f6ccb354fc81bccdce9735ce23adc29c9c575dc8/models/moonshotai/kimi-k2.7-code.toml
+        date: "2027-01-01"
+        note: 'models.dev''s record of the model, kept after its entry at Moonshot''s API was removed: the description, family, open weights, knowledge cutoff (2025-01) and release date (2026-06-12) written here. Its API gives type chat and the release date as last_updated on every provider''s entry of the model.'
   - id: nemotron-3-ultra
     # No lab model is named: NVIDIA's entry is nemotron-3-ultra-550b-a55b, and Devin's list does not say which checkpoint it serves.
     name: "Nemotron 3 Ultra"

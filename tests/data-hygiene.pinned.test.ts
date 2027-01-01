@@ -1,13 +1,14 @@
 // What the published catalog says of named providers and models today: Devin's own prices, the reviewed plan providers,
-// Vercel's Fable, the few entries whose limits are not of the usual shape, and the descriptions we answer for: of the
-// entries we add, and those an override sets.
+// Vercel's Fable, the few entries whose limits are not of the usual shape, the entries ours inherit from, and the
+// descriptions we answer for: of the entries we add, and those an override sets.
 import { expect, it } from "vitest";
+import { readBuildMeta } from "../scripts/lib/publication.ts";
 import { isObject } from "../src/core/merge.ts";
 import type { ModelExtension, ProviderExtension } from "../src/core/schema.ts";
 import { evaluateReading } from "../src/core/v3/readings.ts";
 import { wrongDescriptions } from "./description-claims.ts";
 import { summaries } from "./published-rows.ts";
-import { catalog, get, meta } from "./v3-published.ts";
+import { catalog, get, meta, published } from "./v3-published.ts";
 
 // Checked on 2026-12-04. Google documents 8,192 text input tokens and 16,384 audio output tokens.
 const ttsBySource = {
@@ -125,6 +126,14 @@ it("publishes OpenRouter's prompt cap separately and withholds unverified Kenari
     input_window: { value: null, source: "providers.dev" }, max_output: { value: null, source: "providers.dev" },
   });
   expect(summaries.get("kenari/gemini-3-8-flash-lite-tts")?.safe.input_window.unknown_reason?.text).toContain("2,500 characters");
+});
+
+// Pinned: models.dev removes an entry when its provider retires the model, and ours that names it in `inherits` then
+// loses its name, family, dates and canonical model. Name another entry of the model, or write its `fields` out
+// (data/authored/providers/devin.yaml, kimi-k2-6).
+it("finds every entry that one of ours inherits from", () => {
+  const missing = readBuildMeta(published).issues.filter(({ code }) => code === "inherit-target-missing");
+  expect(missing.map(({ target, message }) => `${target}: ${message}`)).toEqual([]);
 });
 
 // Pinned, not an invariant: an import can bring another text of the lab's, and another window, input or level to hold
