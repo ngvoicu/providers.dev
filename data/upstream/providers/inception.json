@@ -315,7 +315,8 @@
      "base_url": "https://api.inceptionlabs.ai/v1",
      "path": "/decisions",
      "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider"
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
      },
      "compatibility": {
       "media_input": "state"

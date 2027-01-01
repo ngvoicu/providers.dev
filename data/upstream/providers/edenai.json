@@ -6373,13 +6373,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7,
+      "price": 1.19,
       "cache": {
-       "read": 0.15
+       "read": 0.221
       }
      },
      "output": {
-      "price": 2.2
+      "price": 3.74
      }
     }
    },
@@ -11972,22 +11972,7 @@
    "modalities": {
     "input": [
      "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "image/bmp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp"
+     "image"
     ],
     "output": [
      "text"
@@ -12217,13 +12202,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 1.837,
       "cache": {
-       "read": 0.1
+       "read": 0.184,
+       "write": 1.837
       }
      },
      "output": {
-      "price": 5
+      "price": 9.611
      }
     }
    },
@@ -19149,13 +19135,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7,
+      "price": 1.19,
       "cache": {
-       "read": 0.15
+       "read": 0.221
       }
      },
      "output": {
-      "price": 2.2
+      "price": 3.74
      }
     }
    },
@@ -19943,13 +19929,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 1.837,
       "cache": {
-       "read": 0.1
+       "read": 0.184,
+       "write": 1.837
       }
      },
      "output": {
-      "price": 5
+      "price": 9.611
      }
     }
    },

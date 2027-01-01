@@ -9831,10 +9831,10 @@
    },
    "api": {
     "systemone": {
-     "base_url": "https://api.tokenrouter.com/v1",
+     "base_url": "https://api.tokenrouter.com",
+     "path": "/api/alpha/decisions",
      "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
      }
     }
    },
@@ -9888,10 +9888,10 @@
    },
    "api": {
     "systemone": {
-     "base_url": "https://api.tokenrouter.com/v1",
+     "base_url": "https://api.tokenrouter.com",
+     "path": "/api/alpha/decisions",
      "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
      }
     }
    },
