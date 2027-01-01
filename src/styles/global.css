@@ -3391,7 +3391,7 @@
   .article-body > .art-figure:first-child:has(.art-labels) {
     margin-top: 0;
   }
-  .art-figure-body:has(.art-labels, .art-columns) {
+  .art-figure-body:has(.art-labels, .art-columns, .art-clock) {
     container-type: inline-size;
     box-shadow: none;
     color: var(--fg);
@@ -3685,96 +3685,9 @@
     margin-top: 0.15rem;
   }
 
-  /* What a prompt cache can reuse, drawn: two requests part by part, and under the second the parts that match the
-     first and the part that is new. On a phone the names of the requests take a line of their own. */
-  .art-prefix {
-    display: grid;
-    grid-template-columns: 7.5rem 1.7fr 1fr 1fr 2.1fr;
-    gap: 0.4rem;
-    align-items: center;
-    font-size: var(--text-small);
-    line-height: 1.25;
-    text-align: center;
-  }
-  .art-prefix > span {
-    display: grid;
-    place-items: center;
-    min-height: 2.9rem;
-    padding: 0.3rem 0.35rem;
-    border-radius: 6px;
-    background: var(--panel);
-    color: var(--fg-soft);
-    font-weight: 520;
-  }
-  .art-prefix > .art-prefix-name {
-    justify-items: start;
-    padding: 0;
-    background: none;
-    color: var(--fg);
-    text-align: left;
-  }
-  .art-prefix > .art-prefix-same {
-    background: var(--measured-bg);
-    color: var(--measured);
-  }
-  .art-prefix > .art-prefix-new {
-    background: var(--brand-bg);
-    color: var(--brand);
-  }
-  .art-prefix > :is(.art-prefix-gap, .art-prefix-brace) {
-    background: none;
-  }
-  .art-prefix > .art-prefix-brace {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.3rem;
-    min-height: 0;
-    padding: 0;
-    font-weight: 560;
-  }
-  .art-prefix-brace::before {
-    content: "";
-    height: 0.4rem;
-    border: 1.5px solid currentColor;
-    border-top: 0;
-    opacity: 0.7;
-  }
-  .art-prefix > .art-prefix-brace.art-prefix-same {
-    grid-column: 2 / 5;
-  }
-  .art-prefix > .art-prefix-brace.art-prefix-new {
-    grid-column: 5 / 6;
-  }
-  @media (max-width: 639px) {
-    .art-prefix {
-      grid-template-columns: 1.75fr 0.9fr 0.9fr 2fr;
-      gap: 0.3rem;
-      font-size: 0.8rem;
-    }
-    .art-prefix > span {
-      min-height: 3.1rem;
-      padding-inline: 0.2rem;
-      overflow-wrap: anywhere;
-    }
-    .art-prefix > .art-prefix-name {
-      grid-column: 1 / -1;
-      min-height: 0;
-      padding-top: 0.25rem;
-    }
-    .art-prefix > .art-prefix-gap {
-      display: none;
-    }
-    .art-prefix > .art-prefix-brace.art-prefix-same {
-      grid-column: 1 / 4;
-    }
-    .art-prefix > .art-prefix-brace.art-prefix-new {
-      grid-column: 4 / 5;
-    }
-  }
-
   /* A cache's minutes from the request on, drawn: the times over a bar of five minutes, what each stretch is under it */
   .art-clock {
+    margin-top: 1.25rem;
     font-size: var(--text-small);
     font-variant-numeric: tabular-nums;
   }

@@ -1,342 +1,164 @@
 ---
-// Why can "try again" cost a dollar: what a prompt cache is, how reads, writes, warm hits and cold misses are priced,
-// how long a cache lasts, when keeping it warm pays and when it is wasted, what compacting in cache costs, and how
-// long-context cliffs work on GPT-6.3 Astra. Every number is computed from the rates stated on the linked entries'
-// pages; the picker scales the linear charts across three chat sizes. Every place was read on the date named beside it.
 import Article from "../../../layouts/Article.astro";
-import Bars from "../../../components/articles/Bars.astro";
+import Columns from "../../../components/articles/Columns.astro";
 import Ev from "../../../components/articles/Ev.astro";
 import Figure from "../../../components/articles/Figure.astro";
-import Fold from "../../../components/articles/Fold.astro";
-import KeyFigure from "../../../components/articles/KeyFigure.astro";
-import KeyFigures from "../../../components/articles/KeyFigures.astro";
-import Note from "../../../components/articles/Note.astro";
-import Picked from "../../../components/articles/Picked.astro";
-import Picker from "../../../components/articles/Picker.astro";
-import Ref from "../../../components/articles/Ref.astro";
+import LabelledPicture from "../../../components/articles/LabelledPicture.astro";
 
-/** The day the entries, provider docs and measurements below were read. */
-const READ = "2026-12-16";
-const REVIEWED = "2026-12-18";
-const site = (href: string, source: string) => ({ href, kind: "entry" as const, source, date: READ });
-const documented = (href: string, source: string, date = READ) => ({ href, kind: "documented" as const, source, date });
-/** groundtruth's measurements, at the commit read. */
-const RESULTS = "https://github.com/ngvoicu/groundtruth/blob/3c663fc4f2cae0423cbd6546cbfdf53c1f9858a1/results";
-const measured = (path: string, source: string) => ({ href: `${RESULTS}/${path}`, kind: "measured" as const, source: `groundtruth, ${source}`, date: READ });
-
-/** The places this article's numbers and statements rest on, each named with the day it was read. */
-const P = {
-  opusPrice: site("/entries/anthropic/claude-opus-5-5#price", "Claude Opus 5.5 at Anthropic, its entry: price"),
-  opusCache: site("/entries/anthropic/claude-opus-5-5#cache", "Claude Opus 5.5 at Anthropic, its entry: cache"),
-  caching: documented("https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "Anthropic, Prompt caching"),
-  api5m: measured("direct-2026-11-17/an-opus-5m-2026-11-17T12-22-39.md", "Claude Opus 5.5 on Anthropic’s API, five-minute cache, 17 November 2026"),
-  api1h: measured("direct-2026-11-17/an-opus-1h-2026-11-17T12-22-44.md", "Claude Opus 5.5 on Anthropic’s API, one-hour cache, 17 November 2026"),
-  plan5m: measured("parity-2026-12-05-claude/README.md#5-minute-windows-b1-b4-b6-b8", "the Claude subscription, five-minute windows, 5 and 6 December 2026"),
-  planSetup: measured("parity-2026-12-05-claude/README.md#setting-and-pinned-versions", "the Claude subscription, how the windows were set up, 5 and 6 December 2026"),
-  codexCommands: documented("https://learn.chatgpt.com/docs/developer-commands?surface=cli", "OpenAI, Codex CLI slash commands", REVIEWED),
-  codexConfig: documented("https://learn.chatgpt.com/docs/config-file/config-reference", "OpenAI, Codex configuration reference", REVIEWED),
-  claudeCode: documented("https://code.claude.com/docs/en/prompt-caching", "Claude Code, Prompt caching", REVIEWED),
-  astra: documented("https://developers.openai.com/api/docs/models/gpt-6.3-astra", "OpenAI, GPT-6.3 Astra"),
-  astraPrice: site("/entries/openai/gpt-6.3-astra#price", "GPT-6.3 Astra at OpenAI, its entry: price"),
-  openaiCaching: documented("https://developers.openai.com/api/docs/guides/prompt-caching", "OpenAI, Prompt caching"),
+const read = "2027-01-01";
+const pictures = "/articles/why-can-try-again-cost-a-dollar";
+const opus = "/entries/anthropic/claude-opus-5-5";
+const price = { href: `${opus}#price`, source: "Claude Opus 5.5 at Anthropic, standard API prices", date: read };
+const documented = (href: string, source: string) => ({ href, source, kind: "documented" as const, date: read });
+const clock = documented("https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "Anthropic’s guide to prompt caching");
+const claude = documented("https://code.claude.com/docs/en/prompt-caching", "How Claude Code uses the cache");
+const codex = documented("https://learn.chatgpt.com/docs/developer-commands?surface=cli", "Codex commands");
+const plan = {
+  href: "https://github.com/ngvoicu/groundtruth/blob/58f74173e3a9579a60bcd9c498f4c41fd9b2bd84/results/parity-2026-12-05-claude/README.md#5-minute-windows-b1-b4-b6-b8",
+  source: "Claude Code and Pi on a Claude subscription, 5 December 2026",
+  kind: "measured" as const,
+  date: read,
 };
-
-const READ_CHAT = "4¢ to read 200,000 tokens from the cache";
-const WRITE_CHAT = "$1 to write 200,000 tokens to the five-minute cache";
-const COMPACT_WARM = "6¢ to read 200,000 cached tokens and write a 1,000-token summary";
-
-/** Claude Opus 5.5 on Anthropic’s API, standard global rates, in dollars per million tokens. */
-const OPUS = { input: 4, output: 20, read: 0.2, write5m: 5, write1h: 8 };
-/** GPT-6.3 Astra on OpenAI’s API: cached input per million tokens up to 272,000 input tokens and above; reused tokens. */
-const ASTRA = { read: 0.4, readLong: 0.8, reused: 256_000 };
-const reuse = (perMillion: number): string => `$${((perMillion * ASTRA.reused) / 1e6).toFixed(4)}`;
-
-/** The chat sizes the picker offers, in tokens; the page is written for 200,000. */
-const SIZES = [50_000, 200_000, 500_000];
-const SIZE = 200_000;
-const count = (tokens: number): string => tokens.toLocaleString("en-US");
-const bySize = (text: (tokens: number) => string) => ({ text: text(SIZE), picked: Object.fromEntries(SIZES.map((tokens) => [String(tokens), text(tokens)])) });
-const cost = (perMillion: number) => bySize((tokens) => `$${((perMillion * tokens) / 1e6).toFixed(2)}`);
-const tokens = bySize(count);
-
-/** Compaction totals for the 200,000-token chat + a 1,000-token summary ($0.02 output). */
-const SUMMARY_OUT = (OPUS.output * 1_000) / 1e6;
-const compactAt200k = (inputPerMillion: number): number => (inputPerMillion * SIZE) / 1e6 + SUMMARY_OUT;
-const usd = (amount: number): string => `$${amount.toFixed(2)}`;
 ---
 
 <Article
   published="2026-12-17"
-  updated={REVIEWED}
-  changes={[{ date: REVIEWED, text: "Clarified what the prices cover and what readers can control in Claude Code, Codex CLI, or their own API client." }]}
+  updated={read}
+  changes={[
+    { date: read, text: "Rechecked the prices and illustrated how the same chat can cost 4 cents or a dollar. The Pi guide now covers the cost of refreshing during a break." },
+    { date: "2026-12-18", text: "Clarified what the prices cover and what readers can control in Claude Code, Codex CLI, or their own API client." },
+  ]}
   title="Why can “try again” cost a dollar?"
-  description="Two words can make an AI service go over a long conversation again. See why reusing that work costs less, and what you can actually control in your app."
-  lead="You type “try again” in a long AI chat. The expensive part isn’t those two words. It’s all the earlier messages, files and logs the service may need to go over again."
+  description="See why two words can make Claude process a whole chat again, how the five-minute clock works and what to do before you step away."
+  lead="A test fails and you type “try again”. Those two words cost almost nothing. It’s going back over the old chat that can cost a dollar, or just 4 cents if Claude can reuse its work."
+  evidenceIntro="The prices below are for the API. The timing tests show when the service actually reused the chat."
 >
-  <p>
-    In this pay-as-you-go Claude example, the service sees the same long history on the next request. Reusing the work it already did on that history costs{" "}
-    <Ev {...P.opusPrice} backs={READ_CHAT}>4¢</Ev>. Doing the work again and saving it for later costs <Ev {...P.opusPrice} backs={WRITE_CHAT}>$1</Ev>.
-    Those prices cover the old history only; the new message and answer are extra.
-  </p>
-  <p>
-    The saved work is called a <strong>prompt cache</strong>. Your app and provider usually manage it for you. You don’t need a particular app to understand the difference,
-    and those API prices are not what a subscription user is necessarily charged.
-  </p>
+  <LabelledPicture
+    id="figure-1"
+    src={`${pictures}/hero-light.webp`}
+    srcDark={`${pictures}/hero-dark.webp`}
+    width={1600}
+    height={900}
+    alt="A woman taps a key beside a steaming mug, then makes the same tap beside a cold mug. Below, one new layer joins four saved layers on the left. On the right all five layers are rebuilt."
+    inset={8.6}
+    columns={[
+      { above: "“Try again” now", below: "Reuse the old chat.", term: "Warm · 4¢", tone: "good" },
+      { above: "“Try again” later", below: "Rebuild and save it.", term: "Cold · $1", tone: "warn" },
+    ]}
+  >
+    Calculated from <Ev {...price} backs="Reading and rewriting the same 200,000 tokens">Claude Opus 5.5 API prices</Ev> for the old chat alone.
+  </LabelledPicture>
 
-  <KeyFigures>
-    <KeyFigure label="Reuse the work on the old history"><Ev {...P.opusPrice} backs={READ_CHAT}>4¢</Ev></KeyFigure>
-    <KeyFigure label="Process that same history again and save it"><Ev {...P.opusPrice} backs={WRITE_CHAT}>$1.00</Ev></KeyFigure>
-    <KeyFigure label="Write a short summary while the saved work is still available"><Ev {...P.opusPrice} backs={COMPACT_WARM}>6¢</Ev></KeyFigure>
-  </KeyFigures>
-
-  <h2>What a prompt cache is</h2>
   <p>
-    AI services measure text in small pieces called <strong>tokens</strong>. The worked example uses a long history of 200,000 tokens. A prompt cache saves the service’s work
-    on the beginning of what it receives. On the next turn, if the beginning{" "}
-    <Ev {...P.caching} backs="the cache matches a prompt exactly, from its start">matches exactly</Ev>, the provider reads that saved state instead of processing the whole history
-    again. It costs far less and usually starts answering sooner.
+    The new message and reply cost extra, and a subscription can count the work against your allowance.
   </p>
 
-  <Figure caption="The next request repeats the instructions, the file and the test log in the same order, then adds the last reply and your new message. The first three are reused; only the new ending is processed fresh. Edit the instructions at the start and everything after the edit has to be processed again.">
-    <div class="art-prefix" aria-hidden="true">
-      <span class="art-prefix-name">First request</span><span>Instructions</span><span>File</span><span>Log</span><span class="art-prefix-gap"></span>
-      <span class="art-prefix-name">Next request</span><span class="art-prefix-same">Instructions</span><span class="art-prefix-same">File</span><span class="art-prefix-same">Log</span><span class="art-prefix-new">Reply + “try again”</span>
-      <span class="art-prefix-brace art-prefix-same">Can be reused</span><span class="art-prefix-brace art-prefix-new">New input</span>
-    </div>
-  </Figure>
-
-  <h2 id="rates-and-terms">Warm hit, cold miss, and what each rate costs</h2>
+  <h2 id="what-a-prompt-cache-is">Why two words bring back the whole chat</h2>
   <p>
-    The same history can be processed normally, processed and saved, or reused from cache. Here’s what those options cost on Claude Opus 5.5 at <Ev {...P.opusPrice} backs="the rates of every amount for Claude Opus 5.5">Anthropic’s standard global API rates</Ev>{" "}
-    (per million tokens):
+    The AI doesn’t remember your chat between messages. Each time you ask something, it needs the conversation from the beginning.
+    By the time you’re fixing a failing test, that can include the project instructions, half a dozen files and pages of test results.
   </p>
-  <ul>
-    <li>
-      <strong>Regular input (<Ev {...P.opusPrice} backs="$4 per million input tokens">$4</Ev> / 1M · 1×)</strong> — normal input with caching off.
-    </li>
-    <li>
-      <strong>Cache write (<Ev {...P.opusPrice} backs="$5 per million written to the five-minute cache">$5</Ev> / 1M for 5 min · 1.25×, or{" "}
-      <Ev {...P.opusPrice} backs="$8 per million written to the one-hour cache">$8</Ev> / 1M for 1 hour · 2×)</strong> — processes the prompt and saves it to the cache. You pay
-      extra once to buy cheap reads later.
-    </li>
-    <li>
-      <strong>Warm cache hit (<Ev {...P.opusPrice} backs="$0.20 per million read from the cache">$0.20</Ev> / 1M · 0.05×)</strong> — the cache is still alive (“warm”) and the
-      prefix matches. Reading costs 95% less than regular input and 25× less than a 5-minute write.
-    </li>
-    <li>
-      <strong>Cold cache miss</strong> — the saved work expired or the relevant text changed. Your chat is still in the app. The service processes the part it can’t reuse;
-      the $5 or $8 / 1M figures apply if it also writes that text to a new cache.
-    </li>
-  </ul>
   <p>
-    Output tokens (the model’s reply) are billed separately at <Ev {...P.opusPrice} backs="$20 per million output tokens">$20</Ev> / 1M.
+    To save work, the service keeps what it’s already processed for a while. That saved work is the <strong>prompt cache</strong>.
+    While it’s <strong>warm</strong>, reading the same text again is cheap. Once it’s gone, the cache is <strong>cold</strong>.
+    You can still scroll up and see everything, but the service has to do the work again.
+  </p>
+  <p>
+    What counts as the same text? Imagine the chat starts with instructions, then a file, then the test log.
+    Append “try again” and all three can match. Edit the first line of the instructions and even the unchanged file and log have to be processed again.
+    The part that matches exactly from the start is called the <strong>prefix</strong>.
   </p>
 
-  <Bars
+  <h2 id="rates-and-terms">Where the dollar goes</h2>
+  <p>
+    Claude counts text in small pieces called <strong>tokens</strong>. Suppose the old chat has 200,000 of them.
+    At Anthropic’s standard API prices, reusing all of it costs 4 cents. That’s a <strong>cache read</strong>.
+    Processing it again and saving it for five minutes costs a dollar. That’s a <strong>cache write</strong>.
+  </p>
+
+  <Columns
     id="rate-bars"
-    head={["What happens to the history", "Cost"]}
-    items={[
-      { label: "Warm hit (cache read)", note: "$0.20 / 1M · 0.05×", value: OPUS.read, ...cost(OPUS.read), series: 3 },
-      { label: "Regular input (no cache)", note: "$4 / 1M · 1×", value: OPUS.input, ...cost(OPUS.input), series: 1 },
-      { label: "Cold miss (5-min write)", note: "$5 / 1M · 1.25×", value: OPUS.write5m, ...cost(OPUS.write5m), series: 4 },
-      { label: "1-hour cache write", note: "$8 / 1M · 2×", value: OPUS.write1h, ...cost(OPUS.write1h), series: 2 },
+    title="Saving the same chat again costs 25 times as much as reusing it"
+    subtitle="Claude Opus 5.5 · 200,000 tokens of old text"
+    category="What Claude does"
+    series={["Cost at API list prices"]}
+    format={value => `$${value.toFixed(2)}`}
+    rows={[
+      { label: "Reuse it", values: [0.04] },
+      { label: "Process and save for 5 minutes", values: [1] },
     ]}
   >
-    <Picker slot="controls" label="Size of the repeated history, in tokens" choices={SIZES.map((size) => ({ value: String(size), label: count(size) }))} chosen={String(SIZE)}>
-      <p class="hint">Changes this chart and <Ref to="twelve-minutes" />.</p>
-    </Picker>
-    <Fragment slot="caption">Cost of <Picked {...tokens} /> repeated tokens on Claude Opus 5.5 at Anthropic’s standard API rates. A write covers both processing and caching. New messages and replies are extra.</Fragment>
-  </Bars>
+    Calculated from <Ev {...price} backs="Standard input, five-minute and one-hour writes, reads and replies">Anthropic’s rates</Ev>.
+    A million tokens cost 20 cents to read or $5 to save for five minutes.
+  </Columns>
 
-  <h2>How long a cache lasts</h2>
   <p>
-    A prompt cache is temporary. On Anthropic’s API, the default cache lasts <Ev {...P.caching} backs="five-minute default cache lifetime, or one hour if requested">five minutes</Ev>{" "}
-    (or one hour if requested), and the clock <Ev {...P.caching} backs="the five minutes start with the request, not with the end of the answer">starts when you send the request</Ev>—not
-    when the reply finishes. Send a turn at 10:00, wait four minutes for the answer, and you have one minute left before it goes cold.
+    Processing the chat without saving it costs 80 cents. So saving it costs an extra 20 cents up front.
+    You make that back the first time you reuse the whole chat.
+    Try your own chat size in the <a href="/calculator/?entry=anthropic%2Fclaude-opus-5-5">calculator</a>.
   </p>
 
-  <Figure caption="Five-minute cache written at 10:00. A four-minute reply leaves one minute to reuse it before expiry at 10:05.">
+  <h2 id="how-long-a-cache-lasts">When the five minutes start</h2>
+  <p>
+    The clock starts when you send the request. If Claude takes four minutes to answer, you have about a minute left to follow up.
+    Each time Claude reuses the saved work, the clock starts again.
+  </p>
+
+  <Figure id="figure-3">
+    <p class="art-visual-title">A four-minute reply leaves one minute to follow up</p>
+    <p class="art-visual-subtitle">Claude’s five-minute API cache starts when you send.</p>
     <div class="art-clock" aria-hidden="true">
-      <div class="art-clock-times"><span>10:00</span><span>10:04</span><span>10:05</span></div>
+      <div class="art-clock-times"><span>10:00</span>{" "}<span>10:04</span>{" "}<span>10:05</span></div>
       <div class="art-clock-bar"><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="art-clock-parts"><span>4 min answering</span><span>1 min left</span></div>
+      <div class="art-clock-parts"><span>4 min answering</span>{" "}<span>1 min left</span></div>
     </div>
+    <Fragment slot="caption">
+      Example using <Ev {...clock} backs="Exact matching, the five-minute default, when it starts and how a read renews it">Anthropic’s timing rules</Ev>.
+      Send at 10:00 and get the last word at 10:04. Aim to send again before 10:05.
+    </Fragment>
   </Figure>
 
   <p>
-    Each warm hit <Ev {...P.caching} backs="each read starts the five minutes again">resets the clock</Ev>. Subscriptions follow different defaults than the API: in{" "}
-    <Ev {...P.claudeCode} backs="an hour for the main conversation within the plan’s included usage">Claude Code</Ev>, the main conversation gets an hour inside your plan’s
-    included allowance, then <Ev {...P.claudeCode} backs="five minutes on usage credits">drops to five minutes</Ev> on usage credits (you can also set{" "}
-    <Ev {...P.claudeCode} backs="a lifetime of your choice, five minutes or an hour">five minutes or an hour</Ev> yourself). Extra requests during included usage spend allowance
-    rather than dollars.
+    Five minutes is the default when you use caching through the API. You can also ask for an hour, which costs $1.60 to write this chat.
+    In our <Ev href={`${opus}#cache`} source="Claude Opus 5.5 timing tests, 17 November 2026" date={read} backs="Short and long cache hits and misses">API tests</Ev>,
+    the short cache worked at five minutes and missed at seven and a half. The long one worked at an hour and missed five minutes later.
   </p>
 
-  <h2 id="keeping-a-cache-warm">Keeping a cache warm: when it pays and when it’s wasted</h2>
-  <p>
-    Only use this comparison if you control the requests yourself or your app explicitly offers background refreshes. An app with that feature can send a tiny request while
-    you’re away. If the service reuses the saved work, it can extend the time it stays available. In this example, a successful <strong>refresh</strong> costs about 4¢ and
-    resets the five-minute timer. The chart compares choices made from the start, not settings you can change after the break.
+  <h2 id="what-to-do-in-practice">What to do before you step away</h2>
+  <p id="keeping-a-cache-warm">
+    <strong>Coming straight back?</strong> If you expect the cache to last, you don’t need to do anything.
+    Some tools can send a request while you’re away to restart the clock. That’s a <strong>refresh</strong>.{" "}
+    <span id="twelve-minutes">See <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/">when refreshing pays in Pi</a> for a twelve-minute break or a long lunch.</span>
+  </p>
+  <p id="compacting-in-cache">
+    <strong>Done for today?</strong> Save any error message you’ll need word for word, then ask your tool to replace older messages with a summary.
+    That’s <strong>compaction</strong>. It gives the next request less to read, but the summary can leave out a detail that matters.
+  </p>
+  <p id="compaction-bars">
+    In our example, a 1,000-token summary costs 2 cents to write. Add 4 cents to read the old chat and that’s 6 cents in all.
+    After expiry the same example costs 82 cents without caching or $1.02 with a fresh five-minute write.
+    This leaves out the short instruction and assumes your tool can reuse all the saved text for the summary.
   </p>
 
-  <Bars
-    id="twelve-minutes"
-    head={["Strategy across a 12-minute pause", "Total"]}
-    items={[
-      { label: "Keep warm (refresh at 4 & 8 min)", note: "1 short write + 3 reads", value: OPUS.write5m + 3 * OPUS.read, ...cost(OPUS.write5m + 3 * OPUS.read), series: 3 },
-      { label: "Skip caching", note: "2 regular inputs", value: 2 * OPUS.input, ...cost(2 * OPUS.input), series: 1 },
-      { label: "Ask for 1-hour cache up front", note: "1 long write + 1 read", value: OPUS.write1h + OPUS.read, ...cost(OPUS.write1h + OPUS.read), series: 2 },
-      { label: "Let 5 minutes expire (cold miss)", note: "2 short writes", value: 2 * OPUS.write5m, ...cost(2 * OPUS.write5m), series: 4 },
-    ]}
-  >
-    <Fragment slot="caption">Total API cost of <Picked {...tokens} /> repeated tokens across a twelve-minute pause (first turn, wait and return), assuming every planned read hits. New input and all output, including the 1-token refresh replies, are extra.</Fragment>
-  </Bars>
-
+  <h2 id="what-you-can-control-in-your-app">Check your app first</h2>
   <p>
-    For one return, an hour up front (<Picked {...cost(OPUS.write1h + OPUS.read)} />) costs slightly more than skipping the cache (<Picked {...cost(2 * OPUS.input)} />). Come back
-    a second time within that hour and the extra turn costs only <strong><Picked {...cost(OPUS.read)} /></strong>.
-  </p>
-  <p>A refresh is a bet that you’ll return before the cache expires. It wastes money in three cases:</p>
-  <ul>
-    <li><strong>You don’t come back.</strong> Every refresh paid to hold a chat you were finished with.</li>
-    <li>
-      <strong>You return after refreshes stop.</strong> Five minutes after the last refresh, the cache expires anyway—so you pay for all the refreshes and the cold miss. At 200,000
-      tokens, a cold miss costs 96¢ more than a hit. Just 23 refreshes cost about 92¢, nearly the whole saving you were after.
-    </li>
-    <li>
-      <strong>Your app already does it.</strong> Some apps can send the background requests themselves. If yours already does, a second refresher can be redundant.
-      If it doesn’t offer this feature, there’s nothing to turn on here.
-    </li>
-  </ul>
-
-  <Fold summary="Measurements behind these lifetimes">
-    <ul>
-      <li>
-        On Anthropic’s API, on 17 November 2026, a prompt written to Claude Opus 5.5’s five-minute cache was read back at{" "}
-        <Ev {...P.api5m} backs="read back at 5 minutes, missed at 7.5 and 10 minutes, in 3 checks at each">5 minutes</Ev> in all three checks, and missed at 7.5 and 10 minutes in
-        all three.
-      </li>
-      <li>
-        The same day, a prompt written for an hour was read back at <Ev {...P.api1h} backs="read back at 10 and 15 minutes and up to an hour, missed at 65 minutes">10 and 15 minutes</Ev>,
-        and up to an hour, in every check. It was gone at 65 minutes.
-      </li>
-      <li>
-        On the Claude subscription, on 5 December 2026, chats of 32,000 tokens with Claude Opus 5.5 on the five-minute cache, in Claude Code 2.1.335 and Pi 1.7.0, were read back
-        at <Ev {...P.plan5m} backs="read back at 4 minutes in 24 of 24 checks, missed at 6.5 minutes in 24 of 24">4 minutes</Ev> in all 24 checks, and missed at 6.5 minutes in all
-        24. The test <Ev {...P.planSetup} backs="Claude Code set to five minutes with CLAUDE_CODE_PROMPT_CACHE_TTL=5m; Pi at its default of five minutes">explicitly set Claude Code to five minutes</Ev>,
-        since its main conversation otherwise gets an hour inside the plan’s allowance.
-      </li>
-      <li>
-        Claude Opus 5.5’s <Ev {...P.opusCache} backs="five minutes and an hour, both measured">entry</Ev> lists both lifetimes as measured. No test waited exactly twelve minutes:{" "}
-        <Ref to="twelve-minutes" /> combines these measurements with the published rates.
-      </li>
-    </ul>
-  </Fold>
-  <Fold summary="Exact math per million tokens">
-    <ul>
-      <li>
-        Claude Opus 5.5 standard API rates per million tokens: $4 regular input, $5 five-minute write, $8 one-hour write, $0.20 cache read, $20 output.
-      </li>
-      <li>
-        Twelve-minute pause per million tokens: refresh = $5 + 3 × $0.20 = $5.60; skip caching = 2 × $4 = $8; one-hour cache = $8 + $0.20 = $8.20; cold miss = 2 × $5 = $10.
-      </li>
-      <li>One output token for a refresh adds $0.00002. Two refreshes don’t change the totals by a cent.</li>
-      <li>
-        Break-even at 200,000 tokens: $0.96 ÷ $0.04002 is just under 24. So 23 whole refreshes stay below the extra cost of a miss.
-      </li>
-    </ul>
-  </Fold>
-
-  <h2 id="compacting-in-cache">Compacting in cache: 6¢ warm vs $0.82–$1.02 cold</h2>
-  <p>
-    Instead of carrying a long conversation forward, you can have the app replace older messages with a short summary. This is called <strong>compaction</strong>. In this
-    API example, if the summary request can reuse all 200,000 old tokens, Claude reads them for <Ev {...P.opusPrice} backs={READ_CHAT}>4¢</Ev> and writes the summary for{" "}
-    <Ev {...P.opusPrice} backs="2¢ for 1,000 tokens of output">2¢</Ev>: <strong>6¢</strong> total.
+    <Ev {...claude} backs="Main chat defaults, lifetime controls and summaries">Claude Code</Ev> normally asks for an hour for the main chat within a subscription’s included usage.
+    On usage credits it asks for five minutes. You can choose either duration.
+    When we set Claude Code to <Ev {...plan} backs="Claude Code and Pi with five-minute caches on Opus 5.5">five minutes in a test</Ev>,
+    both Claude Code and Pi reused the chat after four minutes and missed after six and a half.
   </p>
   <p>
-    Wait until the cache goes cold—or rewrite the prompt so the prefix misses—and generating the exact same summary costs <strong>$0.82</strong> at regular input or{" "}
-    <strong>$1.02</strong> with a fresh five-minute write.
+    Both Claude Code and <Ev {...codex} backs="Shortening the current conversation">Codex CLI</Ev> let you type <code>/compact</code> to shorten a chat.
+    If your tool has no such control, start a new chat with the parts you still need.
   </p>
-
-  <Bars
-    id="compaction-bars"
-    head={["How you summarize 200,000 tokens", "Total"]}
-    items={[
-      { label: "Warm compaction (in cache)", note: "$0.04 read + $0.02 summary", value: compactAt200k(OPUS.read), text: usd(compactAt200k(OPUS.read)), series: 3 },
-      { label: "Cold compaction (regular input)", note: "$0.80 input + $0.02 summary", value: compactAt200k(OPUS.input), text: usd(compactAt200k(OPUS.input)), series: 1 },
-      { label: "Cold compaction (5-min write)", note: "$1.00 write + $0.02 summary", value: compactAt200k(OPUS.write5m), text: usd(compactAt200k(OPUS.write5m)), series: 4 },
-    ]}
-  >
-    <Fragment slot="caption">Summarizing a 200,000-token chat into a 1,000-token summary on Claude Opus 5.5 (1,000 output tokens at $20 / 1M = $0.02), plus the short summary instruction.</Fragment>
-  </Bars>
-
-  <p>
-    That 6¢ is a worked example, not a promise about your app’s summary command. An app might summarize through a different model or request that can’t use the same cache.
-    And a summary can drop a crucial error line, so save the original log when the exact wording matters.
+  <p id="long-context-cliffs">
+    <span id="astra-bars">A bigger chat can also change the price per token.</span>{" "}
+    On <Ev href="/entries/openai/gpt-6.3-astra#price" source="GPT-6.3 Astra at OpenAI, long chats" date={read} backs="Higher prices for the whole request above 272,000 input tokens">GPT-6.3 Astra</Ev>,
+    going above 272,000 input tokens doubles the price of every cached token in that request, even the first one.
+    Reading the same 256,000 saved tokens jumps from about 10 cents to 20 cents.
   </p>
-
-  <h2>What to do in practice</h2>
-  <ul>
-    <li><strong>Coming back soon and want the full chat?</strong> If you expect the cache to still be warm, just come back. If it would expire first, a background refresh can
-      be worth it, but only if your app supports it or you run the API requests yourself. A refresh keeps the same history; it doesn’t shorten it.</li>
-    <li><strong>Done for the day, or happy to continue with a summary?</strong> Save anything you need verbatim, then compact before you leave if your app offers it.
-      With a compatible summary request, doing this while the cache is warm can be cheaper than waiting. A summary gives the next request less history to process;
-      it doesn’t keep the old cache alive.</li>
-  </ul>
-  <h3>What you can control in your app</h3>
-  <ul>
-    <li><strong>Claude Code:</strong> You don’t need to send extra messages to manage it. If you have a reason to change it,{" "}
-      <Ev {...P.claudeCode} backs="promptCacheTtl or CLAUDE_CODE_PROMPT_CACHE_TTL can select five minutes or one hour for the main conversation">Claude Code lets you choose five minutes or one hour</Ev>{" "}
-      for the main conversation. You can also <Ev {...P.claudeCode} backs="Claude Code /compact summarizes older messages and can reuse a warm cache">run /compact</Ev>{" "}
-      to shorten the chat before a long break. Neither is a switch for background refreshes.</li>
-    <li><strong>Codex CLI:</strong> OpenAI documents <Ev {...P.codexCommands} backs="the Codex CLI /compact command summarizes the visible chat">/compact</Ev> for shortening
-      a long chat. The <Ev {...P.codexConfig} backs="the public Codex CLI configuration reference, which does not list a cache-lifetime or background-refresh setting">public configuration reference</Ev>{" "}
-      does not list a cache-lifetime or keep-warm setting. Summarizing a chat is not the same as extending its cache.</li>
-    <li><strong>Using a tool with no cache controls?</strong> Leave the cache to the tool. If the chat has grown unwieldy, save what matters and use a summary or start a shorter chat.</li>
-    <li><strong>Sending API requests yourself?</strong> Use the calculator below to compare the cost of a longer cache or a capped refresher on a break you expect to return from.</li>
-  </ul>
-  <p>
-    Try the <a href="/calculator/">prompt cache calculator</a> for API prices. If you already use Pi, see the <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/">separate Pi guide</a>{" "}
-    for its specific settings. For a full day’s costs, follow <a href="/articles/a-working-day-with-a-prompt-cache/">the same coding task on Codex and Claude</a>.
+  <p id="why-lifetimes-are-missing">
+    A price alone tells you little about how long the work stays available.
+    Check <a href="/articles/how-we-know/">how we test it</a> or follow <a href="/articles/a-working-day-with-a-prompt-cache/">a day of coding with a lunch break</a>.
   </p>
-
-  <h2 id="long-context-cliffs">One more trap: long-context price cliffs</h2>
-  <p>
-    Cache expiry isn’t the only sudden jump. In this separate OpenAI API example (not a Codex subscription charge), GPT-6.3 Astra charges higher rates above <Ev {...P.astra} backs="long-context rates for the whole request above 272,000 input tokens">272,000 input tokens</Ev>. Those rates apply to the <strong>entire request</strong>—not just the tokens past the threshold. Even if the provider reuses the exact same 256,000 cached tokens, one extra
-    input token doubles their cost.
-  </p>
-
-  <Bars
-    id="astra-bars"
-    head={["Total input tokens in the request", "Cost of 256,000 cached tokens"]}
-    items={[
-      { label: "272,000 input tokens", note: "$0.40 / 1M cached", value: ASTRA.read, text: reuse(ASTRA.read), series: 3 },
-      { label: "272,001 input tokens", note: "$0.80 / 1M cached (2×)", value: ASTRA.readLong, text: reuse(ASTRA.readLong), series: 4 },
-    ]}
-  >
-    <Fragment slot="caption">Cached portion only, at <Ev {...P.astraPrice} backs="$0.40, above 272,000 input tokens $0.80, per million cached tokens">OpenAI’s standard API rates</Ev>. Above 272,000 input tokens, cached input doubles ($0.40 to $0.80 / 1M), regular input doubles (<Ev {...P.astraPrice} backs="$8, then $16 per million input tokens">$8 to $16</Ev> / 1M) and output rises 1.5× (<Ev {...P.astraPrice} backs="$40, then $60 per million output tokens">$40 to $60</Ev> / 1M).</Fragment>
-  </Bars>
-
-  <p>
-    Long-context pricing depends on how much you send; cache duration depends on how long the provider keeps it—on OpenAI’s{" "}
-    <Ev {...P.openaiCaching} backs="30-minute and 12-hour cache writes on the Responses API">Responses API</Ev>, this model offers 30-minute and 12-hour cache writes.
-  </p>
-
-  <h2 id="why-lifetimes-are-missing">Why most providers don’t tell you how long a cache lasts</h2>
-  <p>
-    If your setup lets you choose whether to refresh or pay for a longer cache, first find the model’s <strong>short</strong> cache lifetime
-    (like Anthropic’s 5 minutes) and any <strong>long</strong> option (like Anthropic’s 1 hour or OpenAI’s 12 hours). Outside Anthropic, OpenAI and a few explicit-caching APIs,
-    most providers publish a cached-input price without stating how long the cache actually lasts, or leave it at “best effort”. Even for the same model, the real lifetime can
-    differ across a direct API, a subscription and a router.
-  </p>
-  <p>
-    That is the gap <strong>providers.dev</strong> tries to close. It collects provider documentation with exact pages and read dates (<a href="/docs/proof/">How we know</a>),
-    runs direct timing probes to measure when caches actually hit and miss (<a href="/evidence/">Evidence</a>), and puts short lifetimes, long lifetimes, prices and limits into
-    one catalog, <a href="/calculator/">calculator</a> and <a href="/docs/api/">API</a>.
-  </p>
-  <p>
-    Every value is labeled by how it is known—<strong>measured</strong>, <strong>documented</strong>, or <strong>imported and unchecked</strong> (<a href="/docs/methodology/#kinds">Methodology</a>)—so
-    you can tell whether a cache lifetime was observed in a test, published by the service, or not checked yet.
-  </p>
-
-  <Note>Worked examples in US dollars, at the API rates read on 16 December 2026. Actual bills depend on the token counts each service reports.</Note>
 </Article>
