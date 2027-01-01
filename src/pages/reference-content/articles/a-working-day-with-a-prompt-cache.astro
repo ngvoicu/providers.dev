@@ -64,29 +64,30 @@ const pause = measured(`${benchmark}runs/${claude}/#caveat-k-lunch-miss`, "Claud
   </p>
   <p>
     While the cache is <strong>warm</strong>, reusing unchanged text costs very little.
-    After more than two hours at lunch, plain Pi came back to a <strong>cold</strong> cache. Codex reused nothing.
+    Once the saved work is gone, the cache is <strong>cold</strong> and the service reads everything again at full price.
   </p>
   <p>
-    Codex caught us up in <Ev {...answer} backs="What Codex said about the filters and tests">five lines</Ev>.
+    We took more than two hours for lunch. When we got back, Codex reused nothing from plain Pi’s chat.
+    It caught us up in <Ev {...answer} backs="What Codex said about the filters and tests">five lines</Ev>.
     We’d added filters to an API and still had to rerun the tests. Almost all of the 34 cents went toward reading the morning’s work again.
   </p>
 
   <h2 id="setups">What kept the chat warm</h2>
   <p>
-    Resending the chat just before time runs out can restart the clock. That’s a <strong>refresh</strong>.
-    Pi’s <Ev {...plain} backs="Why plain Pi refreshed on Claude but not Codex">built-in refresher</Ev> needed a cache lifetime in Pi’s own model list.
-    There was none for GPT. My extension used the 30 minutes listed on providers.dev.
+    Sending the chat again just before time runs out can restart the clock. That’s a <strong>refresh</strong>.
   </p>
   <p>
-    Codex counts text in pieces called <strong>tokens</strong>. We turned on two options that are <Ev {...defaults} backs="Refreshes, fixed-size summaries and summaries before expiry">off by default</Ev> in the extension.
-    One refreshes during breaks. The other summarizes the chat at a size we chose.
+    Pi’s <Ev {...plain} backs="Why plain Pi refreshed on Claude but not Codex">built-in refresher</Ev> needs to know how long the cache lasts.
+    Pi’s model list didn’t say for GPT, so plain Pi sent nothing. My extension used the 30 minutes listed on providers.dev.
   </p>
   <p>
-    A separate setting is on by default. If a chat of 140,000 tokens or more sits idle, the extension can generate one summary just before the cache expires.
+    We turned on two options in the extension, both <Ev {...defaults} backs="Refreshes, fixed-size summaries and summaries before expiry">off by default</Ev>.
+    One refreshed the chat during breaks. The other summarized it when it reached a size we chose.
+    A separate option to <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/#cached-compaction">summarize idle chats before the cache expires</a> is on by default.
   </p>
   <p>
-    Our fixed limit triggered a summary that morning, leaving less text to read. Four refreshes over lunch cost just over three cents.
-    With the first reply back, that’s about <strong>4 cents</strong>.
+    That morning’s summary left less text to read at lunch.
+    Four refreshes cost just over three cents. With the first reply after lunch, the total came to about <strong>4 cents</strong>.
   </p>
 
   <Columns
@@ -103,7 +104,7 @@ const pause = measured(`${benchmark}runs/${claude}/#caveat-k-lunch-miss`, "Claud
       { label: "Finish", values: [3.672419, 2.100036] },
     ]}
   >
-    <Ev {...totals} backs="Totals before coffee, after lunch, after the call and at the finish">Codex running totals</Ev>, calculated from the tokens each setup used at that day’s API prices.
+    <Ev {...totals} backs="Totals before coffee, after lunch, after the call and at the finish">Codex running totals</Ev>. We applied that day’s API prices to the text each setup sent, reused and received.
     Lunch and the call include the first reply back.
   </Columns>
 
@@ -113,12 +114,12 @@ const pause = measured(`${benchmark}runs/${claude}/#caveat-k-lunch-miss`, "Claud
 
   <h2 id="codex-cost">Why the gap kept growing</h2>
   <p>
-    Before coffee, the copy with the extension cost 7 cents more. It processed more new text and spent <Ev {...coffee} backs="Cost of generating the summary">nearly 3 cents</Ev> generating a summary.
+    Before coffee, the copy with the extension cost a little more. It processed more new text and spent <Ev {...coffee} backs="Cost of generating the summary">nearly 3 cents</Ev> generating a summary.
     By the time we got back from lunch, it was cheaper. Plain Pi came back cold twice, after lunch and a client call.
     That accounts for <Ev {...gap} backs="Cost of the two cold returns and the final chat sizes">less than half the saving</Ev>. Most came from reading a shorter chat.
   </p>
   <p>
-    At 10:15 the chat passed our chosen limit of 136,000 tokens.
+    Codex counts text in pieces called <strong>tokens</strong>. At 10:15 the chat passed our chosen limit of 136,000 tokens.
     The extension replaced older messages with a summary. That’s <strong>compaction</strong>.
     The <Ev {...next} backs="26,628 input tokens including the new question">next request</Ev> took about 27,000 tokens.
   </p>

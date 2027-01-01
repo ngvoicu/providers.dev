@@ -32,7 +32,7 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
   changes={[{ date: read, text: "Added charts comparing Devin’s listing with our test and showing each wait we tried on Gemini Helium." }]}
   title="How providers.dev knows"
   description="We tested how much text Devin would accept and how long Gemini could reuse a chat with two different sign-ins."
-  lead="Devin, a coding tool, turned down a request we estimated at 922,300 tokens. It didn’t say why."
+  lead="Devin, a coding tool, says one of its models has room for a million pieces of text. By our estimate, we sent less. Devin turned us down without saying why. So how can you tell what will fit?"
   evidenceIntro="Each figure links to its source. The original requests and results below show what we counted, what we estimated and when we checked."
 >
   <LabelledPicture
@@ -41,7 +41,7 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
     inset={7}
     columns={[
       { above: "Devin’s listing", below: "Input and reply together.", term: "1 million tokens" },
-      { above: "Devin says no", below: "Estimated input.", term: "922,300 tokens", tone: "warn" },
+      { above: "Devin says no", below: "We sent a bit less.", term: "About 922,300 tokens", tone: "warn" },
     ]}
   >
     <Ev {...terra} backs="The listed size and the result of our test">Devin’s listing and our test</Ev>. We don’t know the exact cutoff.
