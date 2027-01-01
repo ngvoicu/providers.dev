@@ -214,15 +214,25 @@ interface Drawn {
   arm: Arm;
   mark: Mark;
   /** The arm's steps that were sent, in the order they left. */
-  steps: { step: string; at: number; settled: number; usd: number }[];
+  steps: { step: string; at: number; before: number; settled: number; usd: number }[];
 }
 
-function drawnArms(run: WorkdayRun, mark: (profile: string, through?: Arm["through"]) => Mark): Drawn[] {
-  return run.arms.map((arm) => ({
-    arm,
-    mark: mark(arm.profile, arm.through),
-    steps: arm.steps.flatMap((step) => (step.sent === null ? [] : [{ step: step.step, at: Date.parse(step.sent), settled: Date.parse(step.sent) + (step.settled_s ?? 0) * 1000, usd: step.running_usd }])).sort((a, b) => a.at - b.at),
-  }));
+function drawnArms(run: WorkdayRun, scenario: WorkdayScenario | null, mark: (profile: string, through?: Arm["through"]) => Mark): Drawn[] {
+  const pointAfter = new Map(scenario?.points.map((point) => [point.after_step, point.id]));
+  return run.arms.map((arm) => {
+    const sent = arm.steps.flatMap((step) => (step.sent === null ? [] : [{ ...step, at: Date.parse(step.sent) }])).sort((a, b) => a.at - b.at);
+    const steps = sent.map((step, i) => {
+      // running_usd includes the gap up to the next send. Only a named point tells us how much of
+      // idle_usd had already been spent by the time the reply finished, e.g. on a refresh.
+      const id = pointAfter.get(step.step);
+      const point = arm.points.find((item) => item.point === id);
+      const before = sent[i - 1]?.running_usd ?? 0;
+      const settled = point?.at ? Date.parse(point.at) : step.at + (step.settled_s ?? 0) * 1000;
+      const usd = point?.usd ?? step.running_usd - step.idle_usd;
+      return { step: step.step, at: step.at, before, settled, usd };
+    });
+    return { arm, mark: mark(arm.profile, arm.through), steps };
+  });
 }
 
 /** A round top for the cost axis and the dollars between its lines. */
@@ -302,13 +312,11 @@ function dayChart(run: WorkdayRun, scenario: WorkdayScenario | null, drawn: read
     hours.push(`<line class="wd-hour" x1="${n(x(t))}" y1="${plotTop + plotH}" x2="${n(x(t))}" y2="${plotTop + plotH + 4}"/>${count % every === 0 ? `<text class="wd-tick" x="${n(x(t))}" y="${plotTop + plotH + 17}" text-anchor="middle">${e(clockOf(new Date(t).toISOString(), zone))}</text>` : ""}`);
   }
 
-  // Each arm's running cost: level while it waits, rising while a step runs.
+  // Connect each reply to the next send, then draw the cost of that message separately.
   const lines = ran.map((one) => {
     let path = `M${n(x(t0))} ${n(y(0))}`;
-    let before = 0;
     for (const item of one.steps) {
-      path += ` L${n(x(item.at))} ${n(y(before))} L${n(x(item.settled))} ${n(y(item.usd))}`;
-      before = item.usd;
+      path += ` L${n(x(item.at))} ${n(y(item.before))} L${n(x(item.settled))} ${n(y(item.usd))}`;
     }
     return `<path class="wd-line ${markClass(one.mark)}" d="${path}"/>`;
   }).join("");
@@ -316,9 +324,9 @@ function dayChart(run: WorkdayRun, scenario: WorkdayScenario | null, drawn: read
   const cold = ran.flatMap((one) => one.arm.breaks.flatMap((pause) => {
     if (pause.first_request !== "miss") return [];
     const before = scenario?.breaks.find((item) => item.id === pause.break)?.before_step;
-    const at = one.steps.findIndex((item) => item.step === before);
-    if (at < 0) return [];
-    return [`<circle class="wd-cold-dot" cx="${n(x(one.steps[at]!.at))}" cy="${n(y(at > 0 ? one.steps[at - 1]!.usd : 0))}" r="${wide ? 4.5 : 4}"/>`];
+    const back = one.steps.find((item) => item.step === before);
+    if (!back) return [];
+    return [`<circle class="wd-cold-dot" cx="${n(x(back.at))}" cy="${n(y(back.before))}" r="${wide ? 4.5 : 4}"/>`];
   })).join("");
   // The arm's letters at the end of its line, with its total where there is room; set apart where two ends meet.
   const ends = ran.map((one) => ({ one, at: y(one.steps.at(-1)!.usd) })).sort((a, b) => a.at - b.at);
@@ -406,7 +414,7 @@ function timelineSection(run: WorkdayRun, scenario: WorkdayScenario | null, draw
     <figure class="wd-figure">
       <div class="wd-plot">${dayChart(run, scenario, drawn, true)}${dayChart(run, scenario, drawn, false)}</div>
       ${legend}<div class="wd-numbers-wrap" aria-hidden="true">${numbered}</div>
-      <figcaption class="hint">Time runs across on the run's own clock (${e(zone)}), the running cost goes up. A line is level while a setup waits and rises while a message is being answered. The lanes under the plot say how each setup came back from each break. The table below has the same numbers.</figcaption>
+      <figcaption class="hint">Each line shows the running total for both sessions on the run’s clock (${e(zone)}). A rise across a break shows how much the setup spent during that break. The line doesn’t show the exact time of each charge. Circles mark the first message back when the cache was cold.</figcaption>
     </figure>
     <div class="scroll wd-ledger"><table class="day day-of-${Math.min(4, ran.length)}"><thead><tr><th scope="col">Time</th><th scope="col">The day</th>${ran.map((one) => `<th scope="col" class="day-series ${markClass(one.mark)}">${e(one.arm.id)} <span class="wd-th-label">${e(one.arm.label)}</span></th>`).join("")}</tr></thead>
       <tbody>${rows}</tbody></table></div>
@@ -653,7 +661,7 @@ function rawSection(run: WorkdayRun, drawn: readonly Drawn[]): string {
 export function workdayRunHtml(record: WorkdayRun, scenario: WorkdayScenario | null, names: WorkdayNames): string {
   const run = { ...record, arms: named(record.arms) };
   const mark = marksOf(scenario?.arms ?? run.arms.map((arm) => ({ id: arm.profile, variant_of: null })));
-  const drawn = drawnArms(run, mark);
+  const drawn = drawnArms(run, scenario, mark);
   const baseline = scenario?.arms.find((arm) => arm.baseline)?.id ?? null;
   const model = modelName(names, run.route.provider, run.models.main);
   const side = modelName(names, run.route.provider, run.models.side);

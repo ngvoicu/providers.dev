@@ -1,10 +1,10 @@
 {
  "schema": "workday-1",
- "generated_at": "2026-12-02T02:59:49Z",
+ "generated_at": "2027-01-01T18:46:13Z",
  "built_from": {
   "repository": "https://github.com/ngvoicu/groundtruth",
-  "commit": "f2893a63eb86f3496368636b7da7d4bd2863c0c0",
-  "dirty": true
+  "commit": "e6bf1e06b93bdaf737688d3cf1272b07440a00f1",
+  "dirty": false
  },
  "benchmark": {
   "id": "working-day",
@@ -2607,7 +2607,7 @@
       {
        "point": "end-work-3",
        "at": "2026-12-01T12:44:05.206Z",
-       "usd": 6.432812,
+       "usd": 6.308056,
        "context_tokens": 158260
       },
       {
@@ -4047,7 +4047,7 @@
       {
        "point": "after-coffee",
        "at": "2026-12-01T10:30:11.808Z",
-       "usd": 3.103802,
+       "usd": 3.052034,
        "context_tokens": 127794
       },
       {
@@ -4071,7 +4071,7 @@
       {
        "point": "end-work-3",
        "at": "2026-12-01T12:44:06.374Z",
-       "usd": 5.795368,
+       "usd": 5.726158,
        "context_tokens": 41721
       },
       {
@@ -4101,7 +4101,7 @@
       {
        "point": "end-work-5",
        "at": "2026-12-01T16:06:07.564Z",
-       "usd": 6.465316,
+       "usd": 6.442704,
        "context_tokens": 48773
       },
       {
@@ -4119,7 +4119,7 @@
       {
        "point": "end-work-6",
        "at": "2026-12-01T17:32:21.086Z",
-       "usd": 7.071401,
+       "usd": 7.069977,
        "context_tokens": 58738
       },
       {
@@ -5753,13 +5753,13 @@
       {
        "point": "end-recall",
        "at": "2026-12-01T17:50:20.169Z",
-       "usd": 8.708147,
+       "usd": 8.708148,
        "context_tokens": 64458
       },
       {
        "point": "end",
        "at": "2026-12-01T18:10:07.703Z",
-       "usd": 8.912433,
+       "usd": 8.912434,
        "context_tokens": 66031
       }
      ],

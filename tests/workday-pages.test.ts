@@ -210,6 +210,36 @@ describe("the working-day benchmark's pages, on run 1", () => {
     for (const entry of run.prices.entries) expect(html, entry.ref).toContain(entry.ref);
   });
 
+  it("draws the summary and refreshes over lunch, then the first reply, on both charts", async () => {
+    const html = main(await (await ask(workdayRunHref(RUN))).text());
+    const charts = [...html.matchAll(/<svg class="wd-chart [^"]*"[\s\S]*?<\/svg>/g)];
+    expect(charts).toHaveLength(2);
+    for (const [chart] of charts) {
+      const lines = [...chart.matchAll(/<path class="wd-line [^"]*" d="([^"]+)"/g)];
+      for (const id of ["A", "N", "K"]) {
+        const index = run.arms.findIndex((arm) => arm.id === id);
+        const arm = run.arms[index]!;
+        const steps = arm.steps.filter((step) => step.sent !== null);
+        const back = steps.findIndex((step) => step.step === "b4-01");
+        // Each message has two vertices after the origin, at send and at the end of the reply.
+        const vertices = lines[index]![1]!.split(" L");
+        const y = (vertex: number) => Number(vertices[vertex]!.split(" ")[1]);
+        const before = 2 * back;
+        const point = arm.points.find((point) => point.point === "end-work-3")!;
+        const scale = (y(0) - y(vertices.length - 1)) / arm.totals!.usd;
+        expect(Math.abs(y(before) - (y(0) - point.usd! * scale)), id).toBeLessThan(0.11);
+        if (id === "A") {
+          expect(y(before)).toBe(y(before + 1));
+          const [x, cost] = vertices[before + 1]!.split(" ");
+          expect(chart).toContain(`class="wd-cold-dot" cx="${x}" cy="${cost}"`);
+        } else {
+          expect(y(before)).toBeGreaterThan(y(before + 1));
+        }
+        expect(y(before + 1)).toBeGreaterThan(y(before + 2));
+      }
+    }
+  });
+
   it.each([
     { what: "less than direct", usd: -3.62, pct: -18.11, margin_pct: 10, passes: true, difference: "−$3.62, −18.11%" },
     { what: "exactly the margin above direct", usd: 2, pct: 10, margin_pct: 10, passes: true, difference: "+$2.00, +10%" },

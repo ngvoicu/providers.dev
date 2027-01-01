@@ -1,8 +1,7 @@
 // The working-day benchmark (src/core/workday.ts, API 1.23.0): the schema that mirrors groundtruth's, the sync of its
-// workday.json, and the build's three kinds of file. tests/fixtures/workday.json is
-// groundtruth's published file as its commit cde9805 built it, run 1 (2026-12-01, GPT-6.2 Astra on the OpenAI key) and
-// scenario 1.0; tests/fixtures/workday-schema/ holds that commit's schemas of the file, a run and a scenario. Both are
-// copied again from groundtruth when its format changes.
+// workday.json, and the build's three kinds of file. tests/fixtures/workday.json is groundtruth's workday.json
+// at 3606633 with runs and index limited to run 1 (2026-12-01, GPT-6.2 Astra on the OpenAI key).
+// tests/fixtures/workday-schema/ holds the schemas from cde9805. Copy both again when the format changes.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";

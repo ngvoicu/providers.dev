@@ -221,8 +221,8 @@ const step = z.strictObject({
   settled_s: z.number().min(0).nullable(),
   requests: count,
   usd: usd.describe("The step's own requests."),
-  idle_usd: usd.describe("What the arm sent after the step settled and before the next step."),
-  running_usd: usd,
+  idle_usd: usd.describe("Other requests from this send up to the next, including refreshes while the step runs."),
+  running_usd: usd.describe("Cumulative cost including idle_usd up to the next send."),
   context_tokens: count.nullable(),
 });
 const pause = z.strictObject({
