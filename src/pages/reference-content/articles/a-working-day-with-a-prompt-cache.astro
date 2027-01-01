@@ -49,36 +49,38 @@ const pause = measured(`${benchmark}runs/${claude}/#caveat-k-lunch-miss`, "Claud
   </LabelledPicture>
 
   <p>
-    We used subscriptions and priced each request at that day’s API list prices for comparison.
-    These figures can’t predict your bill or how fast you’ll use up your allowance.
-  </p>
-  <p>
-    Two copies of Pi, a coding tool, followed the same script. One used an extension called <strong>pi-cache-keeper</strong>.
-    We call the other <strong>plain Pi</strong>.
-    We enabled two extension features that are <Ev {...defaults} backs="Refreshing during breaks and a fixed size for automatic summaries">off by default</Ev>.
-    One kept the chat ready during breaks. The other shortened it at a size we chose.
+    We used subscriptions, so we compared requests at that day’s API list prices.
   </p>
 
   <h2 id="codex">Why a short question cost so much</h2>
   <p>
-    We spent the morning adding filters to an API. Plain Pi caught us up in <Ev {...answer} backs="What Codex said about the filters and tests">five lines</Ev>.
-    The filters were in. The new tests passed. We still needed to rerun the full suite.
-  </p>
-  <p>
-    Almost all of those 34 cents went toward reading the morning’s work. The AI doesn’t remember your chat between messages.
+    The AI doesn’t remember your chat between messages.
     Each time you ask something, it needs the conversation again from the first line, including files and test results.
   </p>
   <p>
     The service saves what it’s already processed for a while. That saved work is the <strong>prompt cache</strong>.
     While it’s <strong>warm</strong>, the service can reuse the unchanged part at very little cost.
-    Once it’s gone, the cache is <strong>cold</strong>. The service processes everything again at full price.
+    Once it’s gone, the cache is <strong>cold</strong> and the service processes everything again at full price.
   </p>
   <p>
-    Codex reported a 30-minute lifetime. The saved work can last longer. Plain Pi sent nothing for over two hours at lunch.
-    When we came back, Codex reused none of the chat.
+    We spent the morning adding filters to an API. After lunch, Codex caught us up in <Ev {...answer} backs="What Codex said about the filters and tests">five lines</Ev>.
+    The filters were in and the new tests had passed, but we still needed to rerun the full suite.
+  </p>
+  <p>
+    Codex reported a 30-minute lifetime, though the saved work can last longer.
+    After more than two hours of silence over lunch, Codex reused nothing.
+    Almost all of those 34 cents went toward reading the morning’s work again.
   </p>
 
   <h2 id="setups">What kept the chat warm</h2>
+  <p>
+    We ran the same script in two copies of Pi, a coding tool. One used an extension called <strong>pi-cache-keeper</strong>.
+    We call the other <strong>plain Pi</strong>.
+  </p>
+  <p>
+    We switched on two features of the extension that are <Ev {...defaults} backs="Refreshing during breaks and a fixed size for automatic summaries">off by default</Ev>.
+    One kept the chat ready during breaks and the other shortened it at a size we chose.
+  </p>
   <p>
     Just before time ran out, the extension restarted the clock by resending the whole chat with very little new text.
     That’s a <strong>refresh</strong>.
@@ -88,8 +90,8 @@ const pause = measured(`${benchmark}runs/${claude}/#caveat-k-lunch-miss`, "Claud
     With the first reply back, that’s about <strong>4 cents</strong> altogether.
   </p>
   <p>
-    Before coffee, using the extension cost slightly more. By the time we got back from lunch, it cost less.
-    After a long client call, plain Pi’s cache was cold again. The extension’s was still warm.
+    Using the extension cost slightly more before coffee but less by the time we got back from lunch.
+    After a long client call, plain Pi’s cache was cold again while the extension’s was still warm.
   </p>
 
   <Columns
@@ -147,7 +149,7 @@ const pause = measured(`${benchmark}runs/${claude}/#caveat-k-lunch-miss`, "Claud
   </Columns>
 
   <p>
-    Plain Pi never shortened its chat. It ended near 200,000 tokens. Even a warm cache costs something to read.
+    Plain Pi never shortened its chat and ended near 200,000 tokens. Even a warm cache costs something to read.
     Leave a long test log in the chat and you keep paying to read it with every follow-up.
   </p>
 
@@ -175,7 +177,8 @@ const pause = measured(`${benchmark}runs/${claude}/#caveat-k-lunch-miss`, "Claud
 
   <h2 id="limits">What one day can tell us</h2>
   <p>
-    Each comparison covers one day on one account. The setups connected to Codex in different ways.
+    One day on one account can’t predict your bill or how quickly you’ll use up your allowance.
+    The setups connected to Codex in different ways.
     Shortening the chat makes both a refresh and a cold return cheaper.
     We changed both features together, so the <Ev href={`${benchmark}methodology/`} source="Working-day benchmark method" date={read} backs="Script, setups, prices and limits">benchmark</Ev> can’t tell us what either saves alone.
   </p>
