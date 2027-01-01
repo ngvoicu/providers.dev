@@ -1,0 +1,312 @@
+---
+// Follow a context window, a cache price and a measured lifetime back to their sources.
+import Article from "../../../layouts/Article.astro";
+import Bars from "../../../components/articles/Bars.astro";
+import Ev from "../../../components/articles/Ev.astro";
+import Fold from "../../../components/articles/Fold.astro";
+import KeyFigure from "../../../components/articles/KeyFigure.astro";
+import KeyFigures from "../../../components/articles/KeyFigures.astro";
+import Note from "../../../components/articles/Note.astro";
+import Ref from "../../../components/articles/Ref.astro";
+import Table from "../../../components/articles/Table.astro";
+
+const READ = "2027-01-01";
+const site = (href: string, source: string) => ({ href, kind: "entry" as const, source, date: READ });
+const proof = (anchor: string, source: string) => site(`/docs/proof/#${anchor}`, `How we know, ${source}`);
+const RESULTS = "https://github.com/ngvoicu/groundtruth/blob/58f74173e3a9579a60bcd9c498f4c41fd9b2bd84/results";
+const measured = (path: string, source: string) =>
+  ({ href: `${RESULTS}/${path}`, kind: "measured" as const, source: `groundtruth, ${source}`, date: READ });
+
+const P = {
+  dataset: site("/docs/proof/", "How we know, dataset version"),
+  meta: site("/api/v3/meta", "Publication metadata and source health"),
+  glance: proof("proof-glance", "cell counts by status, quantity and group"),
+  checks: proof("proof-checks", "provider pages, client checks and exclusions"),
+  statuses: proof("proof-statuses", "what each status means"),
+  table: proof("proof-table", "filter by cell status"),
+  claude: proof("claude", "Claude on the API, subscription, Bedrock and Vertex AI"),
+  opus: proof("anthropic/claude-opus-5-6", "Claude Opus 5.6 on Anthropic’s API"),
+  luna: proof("openai-codex/gpt-6-luna", "GPT-6 Luna on the Codex login"),
+  terra: proof("devin/gpt-6-1-terra", "GPT-6.1 Terra on Devin"),
+  sol: proof("devin/gpt-6-1-sol", "GPT-6.1 Sol on Devin"),
+  devinLuna: proof("devin/gpt-6-luna", "GPT-6 Luna on Devin"),
+  astra: proof("devin/gpt-6-astra", "GPT-6 Astra on Devin"),
+  swe: proof("devin/swe-2", "swe-2 on Devin"),
+  swe21: proof("devin/swe-2-1", "swe-2-1 on Devin"),
+  limits: site("/entries/devin/gpt-6-1-terra#limits", "GPT-6.1 Terra on Devin, limit evaluations"),
+  probe: measured("logins-2026-11-17/limits-devin.jsonl", "requests sent to Devin, including GPT-6.1 Terra"),
+  choice: site("/docs/methodology/#safe-values", "How the site chooses a value and flags a conflict"),
+  window: site("/docs/methodology/#input-window", "What a context window includes"),
+  glm: proof("devin/glm-5-4", "GLM-5.4 on Devin"),
+  price: site("/entries/devin/glm-5-4#price", "GLM-5.4 on Devin, price per charge"),
+  cache: site("/entries/devin/glm-5-4#cache", "GLM-5.4 on Devin, unknown lifetimes"),
+  raw: site("/entries/devin/glm-5-4#raw", "GLM-5.4 on Devin, raw record"),
+  tools: site("/entries/devin/glm-5-4#used-by", "GLM-5.4 on Devin, what each client receives"),
+  api: site("/entries/google/gemini-helium#cache", "Gemini Helium with a Google API key, cache evaluations"),
+  ultra: site("/entries/google-ai-ultra/gemini-helium#cache", "Gemini Helium with Google AI Ultra, cache evaluations"),
+  apiRun: measured("google-api-2026-12-21/gemini-helium-generate-content-low-2026-12-21T12-06-44.json", "Gemini Helium with an API key"),
+  ultraRun: measured("google-ai-ultra-2027-01-01/gemini-helium-pi.json", "Gemini Helium in Pi with Google AI Ultra"),
+  pool: site("/docs/methodology/#pooled-lifetime", "How cache hits at each age count"),
+  proven: site("/docs/methodology/#proven", "Which runs a cache lifetime needs for proof"),
+};
+---
+
+<Article
+  published="2027-01-01"
+  title="How we know"
+  description="Trace a disputed input limit, a cache price with no known lifetime and different results for Gemini Helium back to their sources on providers.dev."
+  lead="Your editor says the whole project will fit. You send it and the provider refuses the request. Where did the editor get its number, and how much can you actually send?"
+>
+  <p>
+    Take <Ev {...P.terra}>GPT-6.1 Terra on Devin</Ev>. Devin’s model list gives a context window that the prompt and reply share.
+    When we tried sending long prompts, Devin refused one well below that figure.
+  </p>
+
+  <KeyFigures>
+    <KeyFigure label="Tokens in the listed window, including the reply">
+      <Ev {...P.terra} backs="listed shared window of 1,000,000 tokens">1,000,000</Ev>
+    </KeyFigure>
+    <KeyFigure label="Input tokens Devin accepted">
+      <Ev {...P.limits} backs="921,500 input tokens accepted">921,500</Ev>
+    </KeyFigure>
+    <KeyFigure label="Estimated input tokens in the request Devin refused">
+      <Ev {...P.limits} backs="922,300 input tokens refused, by the probe’s count">922,300</Ev>
+    </KeyFigure>
+  </KeyFigures>
+
+  <p>
+    A table with just the model name leaves out how you reached it. You might use an API key directly, buy through OpenRouter, run on{" "}
+    <Ev {...P.claude}>Amazon Bedrock or Google Vertex AI</Ev>, or sign in with Claude, Codex, Devin or Google AI Ultra. That <strong>route</strong> can change
+    the price, how much input fits and how long the service can reuse a prompt. Even a figure copied correctly can go stale when the provider edits its docs.
+  </p>
+  <p>
+    The <a href="/docs/proof/">proof table</a> lets you check each figure separately. We read dataset{" "}
+    <Ev {...P.dataset}><code>326a6c69c6dbaae3</code></Ev> on <Ev {...P.checks}>1 January 2027</Ev>, the day of the Devin price check.
+    The links go to the live pages, so the counts can change.
+  </p>
+
+  <h2 id="devin">How much input will Devin take?</h2>
+  <p>
+    Open <Ev {...P.table}>the table</Ev>, choose <strong>Disagrees</strong> and find <Ev {...P.terra}><code>devin/gpt-6-1-terra</code></Ev>.
+    Under <strong>Context window</strong>, expand <strong>Evidence</strong>. The listing is dated <Ev {...P.terra}>2026-11-29</Ev>.
+    The test ran through Provimux on <Ev {...P.limits}>2026-11-17</Ev>. In the <Ev {...P.probe}>raw requests</Ev>, the successful reply reports how much input Devin counted.
+    The refusal gives no token count. We estimated the rejected size from the extra text in that request.
+  </p>
+  <p>
+    The <Ev {...P.choice}>rule for flagging a conflict</Ev> leaves a small margin around the listed window for counting errors.
+    A refusal below that range raises a warning. So does an accepted input above it.
+  </p>
+  <p>
+    Click the model name and open the warning under <Ev {...P.limits}>Limits</Ev>. The entry keeps both sources and publishes{" "}
+    <Ev {...P.limits}><strong>at least 921,500 tokens</strong></Ev>. The <Ev {...P.choice}>measurement takes precedence</Ev>, and “at least” matters.
+    We know that much got through on the account we tested. We don’t know the exact cutoff. Leave room for your editor’s{" "}
+    <Ev {...P.window}>instructions and tool definitions</Ev> before you count how many files will fit.
+  </p>
+
+  <Fold summary="Where else the listed window and the requests disagree">
+    <p>
+      All <Ev {...P.glance} backs="6 Disagrees cells, all in Devin context windows">6 disagreements</Ev> are in Devin’s context windows.
+      <Ev {...P.sol}>GPT-6.1 Sol</Ev>, <Ev {...P.devinLuna}>GPT-6 Luna</Ev> and <Ev {...P.astra}>GPT-6 Astra</Ev> show the same accepted and refused sizes as Terra.
+    </p>
+    <p>
+      The other readings go the opposite way. <Ev {...P.swe}><code>swe-2</code> accepted 300,499 input tokens against a listed 262,000</Ev>.
+      <Ev {...P.swe21}><code>swe-2-1</code> accepted 282,338 against 262,144</Ev>. A client using the listed window would have cut those prompts short.
+    </p>
+  </Fold>
+
+  <h2 id="cells">Read across the row</h2>
+  <p>
+    In the <Ev {...P.terra}>same Terra row</Ev>, the price is <strong>Proved</strong>. The maximum output and both cache lifetimes are <strong>Explained</strong>.
+    The label beside the model reflects its weakest cell. If you’re checking a price, open the evidence in the price column.
+  </p>
+  <p>
+    The <Ev {...P.glance}>“At a glance” summary</Ev> covers <Ev {...P.glance}>85 rows</Ev> in <Ev {...P.glance}>5 groups</Ev> spanning Claude, OpenAI, Meta, Devin and recent releases.
+    Each row gives the price, context window, maximum output, short cache lifetime and long cache lifetime. That makes{" "}
+    <Ev {...P.glance}>425 cells</Ev>. The <Ev {...P.statuses}>labels</Ev> tell you what we checked for each one.
+  </p>
+
+  <Table id="status-counts" caption="What the evidence tells you about a single value." stack wide>
+    <thead>
+      <tr>
+        <th scope="col">Status</th>
+        <th scope="col" class="num">Cells</th>
+        <th scope="col">What you can check</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row" data-label="Status">Proved</th>
+        <td data-label="Cells" class="num"><Ev {...P.glance} backs="101 Proved">101</Ev></td>
+        <td data-label="What you can check">A recent check confirms the provider’s price or limit. For a cache lifetime, qualifying tests cover{" "}
+          <Ev {...P.proven}>every required client</Ev>.</td>
+      </tr>
+      <tr>
+        <th scope="row" data-label="Status">Explained</th>
+        <td data-label="Cells" class="num"><Ev {...P.glance} backs="209 Explained">209</Ev></td>
+        <td data-label="What you can check">The cell says what’s still missing. A measured limit, an incomplete cache test or a value withheld for a stated reason can all appear here.</td>
+      </tr>
+      <tr>
+        <th scope="row" data-label="Status">Documented</th>
+        <td data-label="Cells" class="num"><Ev {...P.glance} backs="10 Documented">10</Ev></td>
+        <td data-label="What you can check">A confirmed page or dated citation gives a cache lifetime we haven’t measured yet, like{" "}
+          <Ev {...P.opus}>Claude Opus 5.6’s short cache</Ev>.</td>
+      </tr>
+      <tr>
+        <th scope="row" data-label="Status">Secondary</th>
+        <td data-label="Cells" class="num"><Ev {...P.glance} backs="85 Secondary">85</Ev></td>
+        <td data-label="What you can check">Only another catalog, such as models.dev or pi.dev, supplies the value.</td>
+      </tr>
+      <tr>
+        <th scope="row" data-label="Status">Disagrees</th>
+        <td data-label="Cells" class="num"><Ev {...P.glance} backs="6 Disagrees">6</Ev></td>
+        <td data-label="What you can check">Sources conflict and neither has proof, or a fresh read of the provider’s page contradicts the earlier one.</td>
+      </tr>
+      <tr>
+        <th scope="row" data-label="Status">Not applicable</th>
+        <td data-label="Cells" class="num"><Ev {...P.glance} backs="14 Not applicable">14</Ev></td>
+        <td data-label="What you can check">The route has no such option. For instance, <Ev {...P.luna}>GPT-6 Luna on the Codex login</Ev> doesn’t support long retention.</td>
+      </tr>
+    </tbody>
+  </Table>
+
+  <Note>
+    <Ref to="status-counts" /> accounts for every cell. That leaves <Ev {...P.glance} backs="all statuses together leave 0 Missing">0 Missing</Ev>.
+    <Ev {...P.statuses}>Missing</Ev> means there’s neither a value nor an explanation. A cell can still say <strong>Unknown</strong> and tell you why.
+  </Note>
+
+  <h2 id="page-checks">Does the provider still say that?</h2>
+  <p>
+    Open <Ev {...P.checks}>The checks behind the table</Ev>. During scheduled imports an automated check visits each registered URL and looks for the figures
+    and wording recorded from it. <strong>Read</strong> tells you when we recorded the figures. <strong>Confirmed</strong> gives the last recorded match.
+  </p>
+  <p>
+    For example, the checker confirmed Anthropic’s prompt caching page on <Ev {...P.checks}>2026-12-28</Ev>. That supports the{" "}
+    <Ev {...P.opus}>5-minute short cache for Claude Opus 5.6</Ev>. The cell still says <strong>Documented</strong>. To measure it you’d have to send a prompt again
+    and see whether the service reused it.
+  </p>
+  <p>
+    The check confirmed <Ev {...P.checks}>61 of 65 pages</Ev>, with <Ev {...P.checks}>0 Unchecked</Ev>, <Ev {...P.checks}>0 Differs</Ev> and{" "}
+    <Ev {...P.checks}>4 Unreadable</Ev>. Even with <Ev {...P.meta}><code>sources.provider_docs.ok</code> set to <code>true</code></Ev>, individual checks can be inconclusive.
+    The report gives the dates below but no cause for those failures.
+  </p>
+
+  <Fold summary="Which pages were unreadable, and when were they last confirmed?">
+    <ul>
+      <li>
+        Qwen Cloud pricing, last confirmed <Ev {...P.checks} backs="Qwen Cloud pricing last confirmed 2026-12-20">2026-12-20</Ev><br />
+        <code class="break">https://docs.qwencloud.com/developer-guides/getting-started/pricing</code>
+      </li>
+      <li>
+        Alibaba Cloud explicit caching, last confirmed <Ev {...P.checks} backs="Alibaba Cloud explicit caching last confirmed 2026-12-27">2026-12-27</Ev><br />
+        <code class="break">https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4</code>
+      </li>
+      <li>
+        Google AI Studio pricing, last confirmed <Ev {...P.checks} backs="Google pricing last confirmed 2026-12-27">2026-12-27</Ev><br />
+        <code class="break">https://aistudio.google.com/docs/pricing</code>
+      </li>
+      <li>
+        Google AI Studio caching, last confirmed <Ev {...P.checks} backs="Google caching last confirmed 2026-12-27">2026-12-27</Ev><br />
+        <code class="break">https://aistudio.google.com/docs/caching</code>
+      </li>
+    </ul>
+    <p>Expand <Ev {...P.checks}>Every page</Ev> to follow the original links. An unreadable page keeps its last confirmation date. The current figures could still have changed.</p>
+  </Fold>
+
+  <h2 id="unknown">A price for a cache read. How long do you have?</h2>
+  <p>
+    The separate <Ev {...P.checks}>Devin price check matched 39 of 39 entries</Ev>. Look up <Ev {...P.glm}><code>devin/glm-5-4</code></Ev>.
+    Devin charges <Ev {...P.price}>$0.26 per million tokens</Ev> when it reuses the start of a prompt from its cache.
+    That’s a cache hit. Can you count on getting that rate after lunch?
+  </p>
+  <p>
+    Both cache cells say <strong>Explained</strong>. <Ev {...P.cache}>We haven’t measured the short lifetime on Devin yet</Ev>.
+    Devin documents neither a duration nor a way to ask for a longer one. A measurement of the same model elsewhere can’t tell you when Devin will drop your prompt.
+  </p>
+  <p>
+    Under <Ev {...P.raw}>Data</Ev>, expand <strong>Show the full entry as published</strong> and search for <code>safe_s</code>.
+    Both lifetimes are <Ev {...P.raw}><code>null</code></Ev>. The compact <a href="/api/v3/readings/devin">Devin readings</a> omit the cache block for this entry.
+    If you’re estimating the cost of coming back, allow for processing the prompt again.
+  </p>
+
+  <h2 id="helium">What changes when you sign in?</h2>
+  <p>
+    The <Ev {...P.checks}>“Not in the table” list</Ev> names the Gemini API, Antigravity and Google AI Ultra. Those routes sit outside the totals in{" "}
+    <Ref to="status-counts" />. You can still check their individual entries. Try <code>gemini-helium</code> with a Google API key and with an Ultra login.
+  </p>
+
+  <Bars
+    id="helium-cache"
+    head={["How the request reached Gemini Helium", "Short cache lifetime"]}
+    items={[
+      { label: "Google API key", note: "Direct test request", value: 0, text: "0 s", series: 4, ...P.api },
+      { label: "Google AI Ultra", note: "Pi signed in directly", value: 1200, text: "20 min", series: 3, ...P.ultra },
+    ]}
+  >
+    <Fragment slot="caption">Measured short cache lifetimes. A measured <Ev {...P.api}>0 s</Ev> means no tested delay was reliable.</Fragment>
+  </Bars>
+
+  <ul>
+    <li>
+      <strong>API key.</strong> On <Ev {...P.api}>2026-12-21</Ev> an immediate repeat hit the cache.
+      At <Ev {...P.api}>2½ minutes, all 3 checks missed</Ev> (see the <Ev {...P.apiRun}>raw run</Ev>). The <Ev {...P.api}>entry says “No safe lifetime”</Ev>.
+      We saw caching work, but can’t tell you how long you can step away.
+    </li>
+    <li>
+      <strong>Ultra login.</strong> On <Ev {...P.ultra}>2027-01-01</Ev> Pi sent the prompts straight to Google.
+      <Ev {...P.ultra}>All 19 checks through 20 minutes hit</Ev>, including the initial check. At{" "}
+      <Ev {...P.ultra}>30 minutes, 2 of 3 hit</Ev> (see the <Ev {...P.ultraRun}>raw run</Ev>).
+      That falls below the <Ev {...P.pool}>hit rate we require</Ev> to rely on the cache that long.
+    </li>
+  </ul>
+  <p>
+    The runs used different clients on different days. We can’t tell how much of the difference came from the login alone.
+    The <Ev {...P.ultra}>Ultra entry</Ev> still says <strong>Not proven yet</strong>. It needs a qualifying run through Pi via Provimux too.
+  </p>
+
+  <h2 id="clients">Will your tool use the same value?</h2>
+  <p>
+    The section <Ev {...P.checks}>“The clients read the same values”</Ev> describes how we compare what providers.dev, Provimux, pi-provimux and pi-cache-keeper read
+    from the same data. The <Ev {...P.checks}>217 worked cases</Ev> include the prices and cache lifetimes a client should return for a given request.
+    The check runs on demand. The page gives no pass or fail result.
+  </p>
+  <p>
+    The full check needs the client checkouts with dependencies installed. Run <code>npm run check:clients -- --provimux /path/to/provimux</code>{" "}
+    with the path to your gateway binary, or pass <code>--gateway-answers</code> with a saved answer file instead.
+    The <code>--header-only</code> option checks publication details such as the examples file’s checksum and skips running the Pi extensions.
+  </p>
+  <p>
+    For a particular entry, open <Ev {...P.tools}>Used by</Ev>. On <Ev {...P.glm}>GLM-5.4</Ev> there’s no direct pairing between Devin and Pi.
+    The model reaches Pi through Provimux and pi-provimux. The table shows the limits and prices they receive, with both lifetimes still unknown.
+  </p>
+
+  <h2 id="check">Check a model yourself</h2>
+  <p>
+    Find the provider and model ID in your client. Open <a href="/docs/proof/">the proof table</a> or its <a href="/docs/proof/index.html.md">Markdown version</a> and search for the pair.
+    Click the model name to check the date, source and warning beside the value you need. If the route is outside the table, go straight to{" "}
+    <code>/entries/&#123;provider&#125;/&#123;model&#125;</code>.
+  </p>
+  <p>
+    With <code>curl</code> and <code>jq</code> you can also see what a client gets. These requests only read public data. Change the provider and model to try your own entry.
+  </p>
+  <pre>{`base=https://providers.dev
+provider=devin
+model=gpt-6-1-terra
+
+echo "$base/docs/proof/"
+echo "$base/entries/$provider/$model"
+curl -fsS "$base/api/v3/meta" | jq '.dataset_version'
+curl -fsS "$base/api/v3/readings/$provider" | jq -e --arg id "$model" '
+  .meta.dataset_version as $version
+  | .data.readings[]
+  | select(.model == $id)
+  | {version: $version, model, limits, price, cache}'`}</pre>
+  <p>
+    Check that the versions match the one at the top of the proof table. If they differ, refresh before comparing values.
+    The filter prints <code>null</code> for an omitted field. For cache timing, follow <code>cache.short_profile</code> to the matching item in{" "}
+    <code>cache.profiles</code> and read <code>rely_on_s</code> in seconds.
+  </p>
+  <p>
+    For Terra, look for <code>at_least</code> under <code>limits.input_window</code>. It’s the <Ev {...P.limits}>“at least” on the entry</Ev>.
+    Keep that flag when you copy the number into a spreadsheet. Leave it out and the largest prompt we saw work becomes a limit nobody measured.
+  </p>
+</Article>
