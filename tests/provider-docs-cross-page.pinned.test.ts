@@ -93,9 +93,9 @@ describe("Gemini non-Batch cache write schedules", () => {
   const file = docs("google");
   const scheduled = ["gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-helium"];
   const unrelated = ["gemini-decision-1", "gemini-decision-2", "gemini-transcribe-1", "gemini-transcribe-live-1"];
-  const baseline = check(file, "2026-12-21");
+  const baseline = check(file, "2027-01-01");
   const drift = (body: string) => body.replace("cost 1.25x", "cost 1.50x");
-  const changed = check(file, "2026-12-22", { pricing: drift }, baseline);
+  const changed = check(file, "2027-01-02", { pricing: drift }, baseline);
   const exemption = "* Batch API: Batch jobs are not part of this change and continue to use free implicit caching with no " +
     "cache-write charges for now. Batch API support for the updated caching model will follow in a future update.\n";
   const later = "will follow in a future update.";
@@ -351,27 +351,47 @@ describe("Gemini non-Batch cache write schedules", () => {
       () => "### Tokens written to the cache get a 50% discount")],
     ["beside a heading outside the section with caching input tokens off", replaced("### What breaks your cache",
       () => "### Caching new input tokens is 50% off")],
+    // The opt-out Batch cache_control note is pinned whole; any change, addition, duplicate or move fails closed.
+    ["beside a Batch opt-out note accepting cache_control", replaced("Batch API rejects `cache_control` with HTTP `400` (`INVALID_ARGUMENT`)",
+      () => "Batch API accepts `cache_control` and bills 1.25x")],
+    ["beside a Batch opt-out note adding a paid Batch sentence", replaced("via `generateContent`).",
+      (text) => text + " Batch jobs pay the 1.25x write rate starting January 12, 2027.")],
+    ["beside a Batch opt-out note naming paid cache writes", replaced("because it only supports automatic implicit caching",
+      () => "because it supports paid cache writes")],
+    ["beside a duplicated Batch opt-out note", replaced(
+      "> **Note:**\n>\n> Do not pass `cache_control` in [Batch API](/docs/batch-api) requests. Batch API rejects `cache_control` with HTTP `400` (`INVALID_ARGUMENT`) because it only supports automatic implicit caching (and explicit `cached_content` on supported Gemini 3 and Gemini 2.5 models via `generateContent`).",
+      (text) => text + "\n\n" + text,
+    )],
+    ["beside the Batch opt-out note moved under What stays the same", (body) => {
+      const note = "> **Note:**\n>\n> Do not pass `cache_control` in [Batch API](/docs/batch-api) requests. Batch API rejects `cache_control` with HTTP `400` (`INVALID_ARGUMENT`) because it only supports automatic implicit caching (and explicit `cached_content` on supported Gemini 3 and Gemini 2.5 models via `generateContent`).";
+      const target = "### What stays the same {#caching-unchanged-jan-2027}\n";
+      expect(body).toContain("\n\n" + note);
+      expect(body).toContain(target);
+      return body.replace("\n\n" + note, "").replace(target, target + "\n" + note + "\n");
+    }],
+    ["beside a Batch opt-out note outside the section claiming a write rate", replaced("## Limitations",
+      (text) => "Do not pass `cache_control` in [Batch API](/docs/batch-api) requests; Batch API cache writes cost 1.25x.\n\n" + text)],
     ["wrong page", (body) => "---\nurl: https://other.example/fake\n---\n" + body],
     ["offline", "503"],
     ["unfetched", "omit"],
   ])("holds the previous date and any previous withdrawal when the exemption is %s", (_name, caching) => {
-    const held = check(file, "2026-12-30", { caching }, baseline);
-    const withdrawn = check(file, "2026-12-30", { caching }, changed);
-    const recovered = check(file, "2027-01-03", {}, withdrawn);
+    const held = check(file, "2027-01-09", { caching }, baseline);
+    const withdrawn = check(file, "2027-01-09", { caching }, changed);
+    const recovered = check(file, "2027-01-10", {}, withdrawn);
     for (const id of scheduled) {
       const record = file.models[id]!;
-      expect(held.values[id]!.price).toMatchObject({ page: "pricing", status: caching === "omit" ? "unchecked" : "unreadable", confirmed: "2026-12-21" });
-      expect(docsDates(file, record, held, id).price).toEqual({ date: "2026-12-21", evidence_url: file.pages.pricing!.url });
+      expect(held.values[id]!.price).toMatchObject({ page: "pricing", status: caching === "omit" ? "unchecked" : "unreadable", confirmed: "2027-01-01" });
+      expect(docsDates(file, record, held, id).price).toEqual({ date: "2027-01-01", evidence_url: file.pages.pricing!.url });
       expect(applyDocsCheck(file, id, record, held).withdrawn).toEqual([]);
       expect(changed.values[id]!.price!.status).toBe("differs");
       expect(withdrawn.values[id]!.price).toEqual(changed.values[id]!.price);
       expect(applyDocsCheck(file, id, record, withdrawn).record.price).toBeUndefined();
-      expect(recovered.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2027-01-03" });
+      expect(recovered.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2027-01-10" });
       expect(applyDocsCheck(file, id, record, recovered).record.price).toEqual(record.price);
     }
     for (const id of unrelated) {
-      expect(held.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-30" });
-      expect(withdrawn.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-30" });
+      expect(held.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2027-01-09" });
+      expect(withdrawn.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2027-01-09" });
     }
   });
 
@@ -391,6 +411,7 @@ describe("Gemini non-Batch cache write schedules", () => {
       callout((text) => text.replace("January 12, 2027", "2027-01-12"))(body))],
     ["another label on an unrelated bullet", (body) => body.replace("More predictable cache discounts", "Predictable read discounts")],
     ["the warning callout removed", (body) => body.replace(/^> \*\*Warning:\*\*\n(?:>.*\n)+\n/m, "")],
+    ["the Batch cache_control opt-out note removed", (body) => body.replace(/^> \*\*Note:\*\*\n>\n> Do not pass `cache_control` in \[Batch API\][^\n]+\n\n/m, "")],
     ["the space Google leaves on an empty line of a callout", (body) => body.replace(/^>$/gm, "> ")],
     ["a wrapped callout", callout((text) => text.replace("cost 1.25x", "cost\n> 1.25x"))],
     ["a callout continued without its mark", callout((text) => text.replace("cost 1.25x", "cost\n1.25x"))],
@@ -459,10 +480,10 @@ describe("Gemini non-Batch cache write schedules", () => {
     ["a cached read discount heading on written tokens outside the section", replaced("### What breaks your cache",
       () => "### Tokens written to the cache get the 95% discount on cached reads")],
   ])("renews the schedule through %s", (_name, caching) => {
-    const result = check(file, "2026-12-30", { caching }, changed);
+    const result = check(file, "2027-01-09", { caching }, changed);
     expect(result.pages.caching!.status).toBe("confirmed");
     for (const id of scheduled) {
-      expect(result.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-30" });
+      expect(result.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2027-01-09" });
       expect(applyDocsCheck(file, id, file.models[id]!, result).record.price).toEqual(file.models[id]!.price);
     }
   });
@@ -485,7 +506,7 @@ describe("Gemini non-Batch cache write schedules", () => {
     ["input_factor", replaced("### What stays the same", () => "### Caching new input tokens costs 150% of the base input rate")],
     ["input_factor", replaced("### What stays the same", () => "### Interactions API requests incur zero caching charges")],
   ])("names the unsupported schedule field %s without a withdrawal", (field, caching) => {
-    const result = check(file, "2026-12-23", { caching });
+    const result = check(file, "2027-01-03", { caching });
     expect(result.pages.caching!.differences).toEqual([]);
     for (const id of scheduled) {
       expect(result.values[id]!.price).toEqual({
@@ -497,15 +518,15 @@ describe("Gemini non-Batch cache write schedules", () => {
   it("still withdraws a clear price change during a failed cache read, in either page order", () => {
     const reversed = { ...file, pages: Object.fromEntries(Object.entries(file.pages).reverse()) };
     for (const order of [file, reversed]) {
-      const result = check(order, "2026-12-23", { pricing: drift, caching: "503" }, baseline);
+      const result = check(order, "2027-01-03", { pricing: drift, caching: "503" }, baseline);
       for (const id of scheduled) expect(result.values[id]!.price!.status).toBe("differs");
     }
   });
 
   it("does not make the price depend on the unrelated cache control quotes", () => {
-    const result = check(file, "2026-12-30", { caching: (body) => body.replace("All Gemini 4 models support implicit caching only.", "") }, baseline);
+    const result = check(file, "2027-01-09", { caching: (body) => body.replace("All Gemini 4 models support implicit caching only.", "") }, baseline);
     expect(result.pages.caching!.status).toBe("unreadable");
-    for (const id of scheduled) expect(result.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-30" });
+    for (const id of scheduled) expect(result.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2027-01-09" });
   });
 
   it("binds the pricing fingerprint to the caching source and exemption quote only", () => {
@@ -571,16 +592,16 @@ describe("Gemini caching headings stating a billing rule, as published", () => {
   const expected = (source: string, date: string) =>
     Object.fromEntries(scheduled.map((id) => [id, { stamp: [source, date], ...RATES[id] }]));
 
-  const baseline = check(file, "2026-12-21");
-  const changed = check(file, "2026-12-27", { pricing: drift }, baseline);
+  const baseline = check(file, "2027-01-01");
+  const changed = check(file, "2027-01-03", { pricing: drift }, baseline);
 
   it("withdraws the pricing page's 1.25x to 1.50x change to models.dev at the same rates", () => {
-    expect(published(baseline, "2026-12-21")).toEqual(expected("provider-docs", "2026-12-21"));
+    expect(published(baseline, "2027-01-01")).toEqual(expected("provider-docs", "2027-01-01"));
     for (const id of scheduled) {
-      expect(changed.values[id]!.price).toMatchObject({ status: "differs", confirmed: "2026-12-21" });
+      expect(changed.values[id]!.price).toMatchObject({ status: "differs", confirmed: "2027-01-01" });
       expect(applyDocsCheck(file, id, file.models[id]!, changed).withdrawn.map((item) => item.quantity)).toEqual(["price"]);
     }
-    expect(published(changed, "2026-12-27")).toEqual(expected("models.dev", "2026-12-11"));
+    expect(published(changed, "2027-01-03")).toEqual(expected("models.dev", "2026-12-11"));
   });
 
   const STATING = [
@@ -616,10 +637,10 @@ describe("Gemini caching headings stating a billing rule, as published", () => {
       ["a paragraph outside the section: " + claim, paragraph(claim + ".")],
     ]),
   ])("holds, keeps a withdrawal, withdraws a direct change and recovers: %s", (_name, edit) => {
-    const held = check(file, "2026-12-30", { caching: edit }, baseline);
-    const kept = check(file, "2026-12-30", { caching: edit }, changed);
-    const direct = check(file, "2026-12-30", { caching: edit, pricing: drift }, baseline);
-    const recovered = check(file, "2027-01-08", {}, kept);
+    const held = check(file, "2027-01-09", { caching: edit }, baseline);
+    const kept = check(file, "2027-01-09", { caching: edit }, changed);
+    const direct = check(file, "2027-01-09", { caching: edit, pricing: drift }, baseline);
+    const recovered = check(file, "2027-01-10", {}, kept);
     for (const set of [held, kept, direct]) {
       expect(set.pages.caching!.unreadable).toEqual(scheduled.map((id) => ({
         target: id + "#price", reason: "missing or ambiguous " + id + " scheduled_cache_write.input_factor",
@@ -629,20 +650,20 @@ describe("Gemini caching headings stating a billing rule, as published", () => {
     for (const id of scheduled) {
       const record = file.models[id]!;
       expect(held.values[id]!.price).toEqual({
-        page: "pricing", status: "unreadable", confirmed: "2026-12-21", detail: "missing or ambiguous " + id + " scheduled_cache_write.input_factor",
+        page: "pricing", status: "unreadable", confirmed: "2027-01-01", detail: "missing or ambiguous " + id + " scheduled_cache_write.input_factor",
       });
-      expect(docsDates(file, record, held, id).price).toEqual({ date: "2026-12-21", evidence_url: file.pages.pricing!.url });
+      expect(docsDates(file, record, held, id).price).toEqual({ date: "2027-01-01", evidence_url: file.pages.pricing!.url });
       expect(applyDocsCheck(file, id, record, held).withdrawn).toEqual([]);
       expect(kept.values[id]!.price).toEqual(changed.values[id]!.price);
       expect(applyDocsCheck(file, id, record, kept).record.price).toBeUndefined();
-      expect(direct.values[id]!.price).toMatchObject({ status: "differs", confirmed: "2026-12-21" });
-      expect(recovered.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2027-01-08" });
+      expect(direct.values[id]!.price).toMatchObject({ status: "differs", confirmed: "2027-01-01" });
+      expect(recovered.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2027-01-10" });
       expect(applyDocsCheck(file, id, record, recovered).record.price).toEqual(record.price);
     }
-    expect(published(held, "2026-12-30")).toEqual(expected("provider-docs", "2026-12-21"));
-    expect(published(kept, "2026-12-30")).toEqual(expected("models.dev", "2026-12-11"));
-    expect(published(direct, "2026-12-30")).toEqual(expected("models.dev", "2026-12-11"));
-    expect(published(recovered, "2027-01-08")).toEqual(expected("provider-docs", "2027-01-08"));
+    expect(published(held, "2027-01-09")).toEqual(expected("provider-docs", "2027-01-01"));
+    expect(published(kept, "2027-01-09")).toEqual(expected("models.dev", "2026-12-11"));
+    expect(published(direct, "2027-01-09")).toEqual(expected("models.dev", "2026-12-11"));
+    expect(published(recovered, "2027-01-10")).toEqual(expected("provider-docs", "2027-01-10"));
     // The schedule's start reads as before the heading: the day before it and the day it starts.
     for (const day of ["2027-01-11", "2027-01-12"]) {
       const clean = published(baseline, day);
@@ -662,12 +683,12 @@ describe("Gemini caching headings stating a billing rule, as published", () => {
     ["a paragraph outside the section: Cached reads keep their 95% discount.", paragraph("Cached reads keep their 95% discount.")],
     ["a paragraph outside the section: requests incur no storage fees", paragraph("Interactions API requests incur no storage fees.")],
   ])("renews a neutral title, clears the withdrawal and publishes the docs again: %s", (_name, edit) => {
-    const renewed = check(file, "2026-12-30", { caching: edit }, changed);
+    const renewed = check(file, "2027-01-09", { caching: edit }, changed);
     expect(renewed.pages.caching!.unreadable).toEqual([]);
     for (const id of scheduled) {
-      expect(renewed.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2026-12-30" });
+      expect(renewed.values[id]!.price).toMatchObject({ status: "confirmed", confirmed: "2027-01-09" });
       expect(applyDocsCheck(file, id, file.models[id]!, renewed).withdrawn).toEqual([]);
     }
-    expect(published(renewed, "2026-12-30")).toEqual(expected("provider-docs", "2026-12-30"));
+    expect(published(renewed, "2027-01-09")).toEqual(expected("provider-docs", "2027-01-09"));
   });
 });

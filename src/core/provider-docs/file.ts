@@ -296,7 +296,7 @@ export const ProviderDocsFile = z
         if (conditional && (record.retention.default !== null || !record.cache?.lifetimes?.includes(conditional))) {
           ctx.addIssue({ code: "custom", path: at("retention"), message: "The explicit-only default needs a documented TTL and no unconditional default." });
         }
-        if (conditional && !file.quotes.some((quote) => quote.page === record.retention?.page && quote.states === "cache_control" && quote.text.includes("The default is `" + conditional + "`."))) {
+        if (conditional && !file.quotes.some((quote) => quote.page === record.retention?.page && quote.states === "cache_control" && quote.text.includes("The default cache TTL is `" + conditional + "`"))) {
           ctx.addIssue({ code: "custom", path: at("retention"), message: "Quote the explicit cache's conditional default on its source page." });
         }
       }

@@ -452,9 +452,16 @@ function qwenSearchFee(text: string): string | undefined {
 
 function qwenMax(body: string, price: NonNullable<DocsRecord["price"]>, compare: Compare): void {
   // The Beijing Batch table of the section has its own unit line, which never stands for this table's.
-  // Only the specific US-only rates in this separate paragraph can be ignored.
-  const text = extent(body, "### Qwen4-Max prices").replace(
-    /^The Global scope is available in Singapore, Germany \(Frankfurt\), China \(Hong Kong\), Japan \(Tokyo\), and US \(Virginia\)\. In US \(Virginia\), the US scope costs \\\$1\.5 per million input tokens and \\\$4\.5 per million output tokens for real-time inference\.$/m, "");
+  // Only the specific free-quota and US-only rate paragraphs can be ignored.
+  const text = extent(body, "### Qwen4-Max prices")
+    .replace(
+      /^In Singapore, the \[Qwen4-Max price table\]\(\/developer-guides\/getting-started\/model-prices\) lists 1 million free tokens for the International scope\. It lists no free quota for the Global scope\.$/m,
+      "",
+    )
+    .replace(
+      /^The Global scope is available in Singapore, Germany \(Frankfurt\), China \(Hong Kong\), Japan \(Tokyo\), and US \(Virginia\)\. In US \(Virginia\), the US scope costs \\\$1\.5 per million input tokens and \\\$4\.5 per million output tokens for real-time inference\.$/m,
+      "",
+    );
   const rates = singaporeTable(text, QWEN_RATES,
     /\bper\b|\b(?:USD|CNY|RMB)\b|\$/, ["USD per million tokens.", "Real-time and cache prices are in USD per million tokens."]);
   const expected = price.rows[0]!;

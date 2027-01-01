@@ -7,10 +7,10 @@ providers: [google]
 pages:
   pricing:
     url: https://aistudio.google.com/docs/pricing
-    read: "2026-12-20"
+    read: "2027-01-01"
   caching:
     url: https://aistudio.google.com/docs/caching
-    read: "2026-12-12"
+    read: "2027-01-01"
   thinking:
     url: https://aistudio.google.com/docs/thinking
     read: "2026-12-20"
@@ -295,8 +295,8 @@ quotes:
   - page: pricing
     states: web_search_per_1000
     text: >-
-      5,000 free search requests per month (shared across all Gemini 3 and newer models), then $14 per 1,000 requests
-      (subject to a daily cap of 1,500 requests per day).
+      5,000 free search queries per month (shared across all Gemini 3 and newer models), then $14 per 1,000 search
+      queries (subject to a default daily cap of 1,500 grounded API requests per day).
   - page: pricing
     states: audio_input
     text: >-

@@ -121,6 +121,47 @@ describe("Google 2027-01-12 UTC pricing and cache transition", () => {
       }
     }
   });
+
+  describe("google-vertex", () => {
+    it.each([
+      { model: "gemini-4-neon", standard: [3, 15, 0.15], write: 3.75 },
+      { model: "gemini-4-hydrogen", standard: [1.5, 7.5, 0.075], write: 1.875 },
+      { model: "gemini-helium", standard: [1.5, 7.5, 0.075], write: 1.875 },
+    ])("applies the 1.25x cache write across Standard, Priority, regional and Batch on google-vertex/$model", ({ model, standard, write }) => {
+      const reading = readingOf("google-vertex", model);
+      const scale = (n: number, f: number) => Math.round(n * f * 1e6) / 1e6;
+      for (const [label, facts, factor] of [
+        ["standard global", { service_tier: "standard", region: "global", batch: false }, 1],
+        ["standard regional", { service_tier: "standard", region: "regional", batch: false }, 1.1],
+        ["priority global", { service_tier: "priority", region: "global", batch: false }, 1.8],
+        ["priority regional", { service_tier: "priority", region: "regional", batch: false }, 1.98],
+        ["batch global", { service_tier: "standard", region: "global", batch: true }, 0.5],
+        ["batch regional", { service_tier: "standard", region: "regional", batch: true }, 0.55],
+      ] as const) {
+        const base = standard.map((n) => scale(n, factor));
+        const request = { api: "generate-content", ...facts };
+        expect(evaluateReading(reading, { ...request, at: before }, before).price, label).toEqual([...base, null]);
+        expect(evaluateReading(reading, { ...request, at: transition }, before).price, label).toEqual([...base, scale(write, factor)]);
+        expect(evaluateReading(reading, { ...request, at: transition }, transition).price, label).toEqual([...base, scale(write, factor)]);
+      }
+    });
+
+    it.each(["gemini-4-carbon", "gemini-4-argon"])("leaves cache write absent on google-vertex/%s on and after January 12", (model) => {
+      const reading = readingOf("google-vertex", model);
+      for (const at of [before, transition]) {
+        for (const facts of [
+          { service_tier: "standard", region: "global", batch: false },
+          { service_tier: "standard", region: "regional", batch: false },
+          { service_tier: "priority", region: "global", batch: false },
+          { service_tier: "priority", region: "regional", batch: false },
+          { service_tier: "standard", region: "global", batch: true },
+          { service_tier: "standard", region: "regional", batch: true },
+        ] as const) {
+          expect(evaluateReading(reading, { api: "generate-content", ...facts, at }, before).price[3]).toBeNull();
+        }
+      }
+    });
+  });
 });
 
 it("discounts Tencent HY4 once through March and expires only the non-batch discount on April 1 UTC", () => {

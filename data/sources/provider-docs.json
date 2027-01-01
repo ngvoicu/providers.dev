@@ -27,32 +27,24 @@
     },
     "ali-cache": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4",
+     "read": "2027-01-01",
+     "checked": "2027-01-01",
+     "confirmed": "2027-01-01",
+     "status": "confirmed",
+     "outcome": "confirmed",
      "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4.md",
      "final_url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4.md",
      "redirected": false,
-     "read": "2026-12-12",
-     "checked": "2026-12-31",
-     "confirmed": "2026-12-27",
-     "status": "unreadable",
-     "outcome": "unreadable",
      "http_status": 200,
      "content_type": "text/markdown;charset=UTF-8",
      "format": "markdown",
      "content_sha256": "aeb1987b218f001d60fe61999bd7897040afa9c814ed2cca22ccea07ff874bab",
-     "authored_sha256": "ef8538bbd751e9483ce62ebbda3098ded2d8a3307ab35bb83eed2ddb8f216f81",
-     "matched_facts": 15,
+     "authored_sha256": "a834921fb4869858eba89bb89d91e2ab31f0eb51d5210e13d1a28682f095042c",
+     "matched_facts": 16,
      "total_facts": 16,
      "differences": [],
-     "unreadable": [
-      {
-       "target": "ali-cache#quote.cache_control",
-       "reason": "quote missing or reworded for cache_control: The default is `5m`.",
-       "control": "request_controls.cache.retention"
-      }
-     ],
-     "warnings": [
-      "request_controls.cache.retention: quote missing or reworded for cache_control: The default is `5m`."
-     ]
+     "unreadable": [],
+     "warnings": []
     },
     "ali-decision": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/decision-model-stable",
@@ -211,44 +203,23 @@
     },
     "qwen-pricing": {
      "url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing",
+     "read": "2027-01-01",
+     "checked": "2027-01-01",
+     "confirmed": "2027-01-01",
+     "status": "confirmed",
+     "outcome": "confirmed",
      "fetch_url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing.md",
      "final_url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing.md",
      "redirected": false,
-     "read": "2026-12-20",
-     "checked": "2026-12-24",
-     "confirmed": "2026-12-20",
-     "status": "unreadable",
-     "outcome": "unreadable",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
      "content_sha256": "16e93f5fac500292d55dd2af1bc4bf91c09856a599cc9f0bb5d260b1fc5833e8",
-     "authored_sha256": "173238fa12123fc4f45ab0d62f1dbcbd4e4b00e656695affdd5143ccab2f13d2",
-     "matched_facts": 2,
+     "authored_sha256": "e3b0696fc50446cc63267d02fe6f7d02f2b899d6b35d7e7060522ac3549fb4ea",
+     "matched_facts": 7,
      "total_facts": 7,
      "differences": [],
-     "unreadable": [
-      {
-       "target": "qwen4-max#price",
-       "reason": "missing or ambiguous qwen4-max input"
-      },
-      {
-       "target": "qwen4-max#price",
-       "reason": "missing or ambiguous qwen4-max output"
-      },
-      {
-       "target": "qwen4-max#price",
-       "reason": "missing or ambiguous qwen4-max cache_read"
-      },
-      {
-       "target": "qwen4-max#price",
-       "reason": "missing or ambiguous qwen4-max cache_write.5m"
-      },
-      {
-       "target": "qwen4-max#price",
-       "reason": "missing or ambiguous qwen4-max cache_write.1h"
-      }
-     ],
+     "unreadable": [],
      "warnings": []
     }
    },
@@ -286,22 +257,22 @@
      "cache_short": {
       "page": "ali-cache",
       "status": "confirmed",
-      "confirmed": "2026-12-31"
+      "confirmed": "2027-01-01"
      },
      "cache_long": {
       "page": "ali-cache",
       "status": "confirmed",
-      "confirmed": "2026-12-31"
+      "confirmed": "2027-01-01"
      },
      "min_tokens": {
       "page": "ali-cache",
       "status": "confirmed",
-      "confirmed": "2026-12-31"
+      "confirmed": "2027-01-01"
      },
      "max_breakpoints": {
       "page": "ali-cache",
       "status": "confirmed",
-      "confirmed": "2026-12-31"
+      "confirmed": "2027-01-01"
      }
     },
     "qwen4-max": {
@@ -317,29 +288,28 @@
      },
      "price": {
       "page": "qwen-pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-20",
-      "detail": "missing or ambiguous qwen4-max input"
+      "status": "confirmed",
+      "confirmed": "2027-01-01"
      },
      "cache_short": {
       "page": "ali-cache",
       "status": "confirmed",
-      "confirmed": "2026-12-31"
+      "confirmed": "2027-01-01"
      },
      "cache_long": {
       "page": "ali-cache",
       "status": "confirmed",
-      "confirmed": "2026-12-31"
+      "confirmed": "2027-01-01"
      },
      "min_tokens": {
       "page": "ali-cache",
       "status": "confirmed",
-      "confirmed": "2026-12-31"
+      "confirmed": "2027-01-01"
      },
      "max_breakpoints": {
       "page": "ali-cache",
       "status": "confirmed",
-      "confirmed": "2026-12-31"
+      "confirmed": "2027-01-01"
      }
     }
    }
@@ -890,53 +860,20 @@
      "fetch_url": "https://aistudio.google.com/docs/caching.md",
      "final_url": "https://aistudio.google.com/docs/caching.md",
      "redirected": false,
-     "read": "2026-12-12",
-     "checked": "2026-12-30",
-     "confirmed": "2026-12-27",
-     "status": "unreadable",
-     "outcome": "unreadable",
+     "read": "2027-01-01",
+     "checked": "2027-01-01",
+     "confirmed": "2027-01-01",
+     "status": "confirmed",
+     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
      "content_sha256": "6430e8130cdb6390b45c7a6126f7def19ea0711b69661bcefb9257bd0dcfc5fa",
-     "authored_sha256": "9177f1eb2c0d2f768b6aca2310df3a7438d04db9ac43a9519ce5ff3994897d67",
+     "authored_sha256": "871846d69809d0b9d0341d3e67af728365a81a139becba095bbc93895e41b741",
      "matched_facts": 3,
-     "total_facts": 11,
+     "total_facts": 3,
      "differences": [],
-     "unreadable": [
-      {
-       "target": "gemini-4-carbon#price",
-       "reason": "missing or ambiguous gemini-4-carbon scheduled_cache_write.exclude_batch"
-      },
-      {
-       "target": "gemini-4-carbon#price",
-       "reason": "missing or ambiguous gemini-4-carbon scheduled_cache_write.input_factor"
-      },
-      {
-       "target": "gemini-4-neon#price",
-       "reason": "missing or ambiguous gemini-4-neon scheduled_cache_write.exclude_batch"
-      },
-      {
-       "target": "gemini-4-neon#price",
-       "reason": "missing or ambiguous gemini-4-neon scheduled_cache_write.input_factor"
-      },
-      {
-       "target": "gemini-4-hydrogen#price",
-       "reason": "missing or ambiguous gemini-4-hydrogen scheduled_cache_write.exclude_batch"
-      },
-      {
-       "target": "gemini-4-hydrogen#price",
-       "reason": "missing or ambiguous gemini-4-hydrogen scheduled_cache_write.input_factor"
-      },
-      {
-       "target": "gemini-helium#price",
-       "reason": "missing or ambiguous gemini-helium scheduled_cache_write.exclude_batch"
-      },
-      {
-       "target": "gemini-helium#price",
-       "reason": "missing or ambiguous gemini-helium scheduled_cache_write.input_factor"
-      }
-     ],
+     "unreadable": [],
      "warnings": []
     },
     "gemini-4-carbon": {
@@ -1238,73 +1175,20 @@
      "fetch_url": "https://aistudio.google.com/docs/pricing.md",
      "final_url": "https://aistudio.google.com/docs/pricing.md",
      "redirected": false,
-     "read": "2026-12-20",
-     "checked": "2026-12-30",
-     "confirmed": "2026-12-27",
-     "status": "unreadable",
-     "outcome": "unreadable",
+     "read": "2027-01-01",
+     "checked": "2027-01-01",
+     "confirmed": "2027-01-01",
+     "status": "confirmed",
+     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
      "content_sha256": "d32484b7d377da65b9e0af5b4d0bdd81650368e39b040d4b42a3503df6567465",
-     "authored_sha256": "a4cbdfdaca8c7fc77139f353d39baf4670555619482613fa8c58cc5f990fa07f",
-     "matched_facts": 66,
-     "total_facts": 79,
+     "authored_sha256": "261967f2d1a2ab9a5758e74159edce622c593380dd8a936b14d514fc00d8f990",
+     "matched_facts": 75,
+     "total_facts": 75,
      "differences": [],
-     "unreadable": [
-      {
-       "target": "pricing#quote.web_search_per_1000",
-       "reason": "quote missing or reworded for web_search_per_1000: 5,000 free search requests per month (shared across all Gemini 3 and newer models), then …"
-      },
-      {
-       "target": "gemini-4-carbon#price",
-       "reason": "missing or ambiguous gemini-4-carbon standard.web_search_per_1000"
-      },
-      {
-       "target": "gemini-4-carbon#price",
-       "reason": "missing or ambiguous gemini-4-carbon priority.web_search_per_1000"
-      },
-      {
-       "target": "gemini-4-carbon#price",
-       "reason": "missing or ambiguous gemini-4-carbon web_search_per_1000"
-      },
-      {
-       "target": "gemini-4-neon#price",
-       "reason": "missing or ambiguous gemini-4-neon standard.web_search_per_1000"
-      },
-      {
-       "target": "gemini-4-neon#price",
-       "reason": "missing or ambiguous gemini-4-neon priority.web_search_per_1000"
-      },
-      {
-       "target": "gemini-4-neon#price",
-       "reason": "missing or ambiguous gemini-4-neon web_search_per_1000"
-      },
-      {
-       "target": "gemini-4-hydrogen#price",
-       "reason": "missing or ambiguous gemini-4-hydrogen standard.web_search_per_1000"
-      },
-      {
-       "target": "gemini-4-hydrogen#price",
-       "reason": "missing or ambiguous gemini-4-hydrogen priority.web_search_per_1000"
-      },
-      {
-       "target": "gemini-4-hydrogen#price",
-       "reason": "missing or ambiguous gemini-4-hydrogen web_search_per_1000"
-      },
-      {
-       "target": "gemini-helium#price",
-       "reason": "missing or ambiguous gemini-helium standard.web_search_per_1000"
-      },
-      {
-       "target": "gemini-helium#price",
-       "reason": "missing or ambiguous gemini-helium priority.web_search_per_1000"
-      },
-      {
-       "target": "gemini-helium#price",
-       "reason": "missing or ambiguous gemini-helium web_search_per_1000"
-      }
-     ],
+     "unreadable": [],
      "warnings": []
     },
     "thinking": {
@@ -1343,9 +1227,8 @@
      },
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-27",
-      "detail": "missing or ambiguous gemini-4-carbon standard.web_search_per_1000"
+      "status": "confirmed",
+      "confirmed": "2027-01-01"
      },
      "default_effort": {
       "page": "thinking",
@@ -1366,9 +1249,8 @@
      },
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-27",
-      "detail": "missing or ambiguous gemini-4-hydrogen standard.web_search_per_1000"
+      "status": "confirmed",
+      "confirmed": "2027-01-01"
      },
      "default_effort": {
       "page": "thinking",
@@ -1413,9 +1295,8 @@
      },
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-27",
-      "detail": "missing or ambiguous gemini-4-neon standard.web_search_per_1000"
+      "status": "confirmed",
+      "confirmed": "2027-01-01"
      },
      "default_effort": {
       "page": "thinking",
@@ -1432,7 +1313,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-30"
+      "confirmed": "2027-01-01"
      }
     },
     "gemini-decision-2": {
@@ -1444,7 +1325,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-30"
+      "confirmed": "2027-01-01"
      }
     },
     "gemini-helium": {
@@ -1460,9 +1341,8 @@
      },
      "price": {
       "page": "pricing",
-      "status": "unreadable",
-      "confirmed": "2026-12-27",
-      "detail": "missing or ambiguous gemini-helium standard.web_search_per_1000"
+      "status": "confirmed",
+      "confirmed": "2027-01-01"
      },
      "default_effort": {
       "page": "thinking",
@@ -1530,7 +1410,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-30"
+      "confirmed": "2027-01-01"
      }
     },
     "gemini-transcribe-live-1": {
@@ -1547,7 +1427,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-30"
+      "confirmed": "2027-01-01"
      }
     },
     "lyria-4": {

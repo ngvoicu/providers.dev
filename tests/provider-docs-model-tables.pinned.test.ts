@@ -18,7 +18,7 @@ import { ROOT } from "./helpers.ts";
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 const docs = (provider: string) => ProviderDocsFile.parse(parseDocsYaml(read("data/authored/provider-docs/" + provider + ".yaml")));
 const override = (provider: string) => OverrideFile.parse(yaml(read("data/authored/overrides/" + provider + ".yaml")));
-const today = "2026-12-20";
+const today = "2027-01-01";
 const sets = ["meta", "alibaba", "zai", "zhipuai"].map(docs);
 const overrides = ["meta", "alibaba", "zai-coding-plan"].map(override);
 const providers = ["meta", "alibaba", "zai", "zhipuai", "zai-coding-plan", "alibaba-token-plan", "alibaba-token-plan-cn"];
@@ -69,8 +69,8 @@ describe("primary model cards, regional rates and cross-page evidence", () => {
     ["ali-35b", ">0.003<", ">0.006<", small, "price"],
     ["ali-glm", ">0.28<", ">0.26<", glm, "price"],
     ["ali-search", "$10.00", "$11.00", small, "price"],
-    ["ali-cache", "5m` or `1h", "5m` or `2h", max, "cache_long"],
-    ["ali-cache", "1,024 tokens", "2,048 tokens", small, "min_tokens"],
+    ["ali-cache", "TTL can only be `5m` or `1h`.", "TTL can only be `5m` or `2h`.", max, "cache_long"],
+    ["ali-cache", "- The cached prefix must contain at least 1,024 tokens.", "- The cached prefix must contain at least 2,048 tokens.", small, "min_tokens"],
     ["zai-api", "maximum: 131072", "maximum: 65536", legal, "max_output"],
     ["zhipu-models", "1M | 128K", "2M | 128K", glm, "input_window"],
   ])("withdraws just the contradicted quantity on %s (%s)", (key, from, to, id, quantity) => {
@@ -89,7 +89,10 @@ describe("primary model cards, regional rates and cross-page evidence", () => {
     ["qwen-pricing", "Web search", "Web fetch"],
     ["qwen-pricing", "1,000 searches", "100 searches"],
     ["qwen-pricing", "US scope costs", "International scope costs"],
+    ["qwen-pricing", "1 million free tokens", "1 million billed tokens"],
+    ["qwen-pricing", "lists no free quota", "costs $2 per million tokens"],
     ["qwen-pricing", "Billing unit", "Per request"],
+    ["ali-cache", "The default cache TTL is `5m` (5 minutes).", "The default cache TTL is `10m` (10 minutes)."],
     ["ali-35b", "Deployment scope: International", "Deployment scope: Global"],
     ["ali-35b", "Price (USD)", "Unit"],
     ["ali-search", "International deployment scope", "Global deployment scope"],
@@ -173,7 +176,7 @@ describe("cache retention controls against authored evidence", () => {
 
   it("checks before live withdrawal and reports real control drift as a build error", () => {
     const file = docs("alibaba");
-    const checked = fixtures(file, ["ali-cache", "5m` or `1h", "5m` or `2h"]);
+    const checked = fixtures(file, ["ali-cache", "TTL can only be `5m` or `1h`.", "TTL can only be `5m` or `2h`."]);
     const config = { ...input, providerDocsCheck: { schema: 1 as const, sets: { [file.id]: checked } } };
     expect(resolve(config).issues.some((issue) => issue.code === "provider-docs-control")).toBe(false);
     const changed = structuredClone(sets);

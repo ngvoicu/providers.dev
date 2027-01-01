@@ -7,3 +7,4 @@ Where a value changes, refresh its fixture together with its authored page, quot
 stores the hash of the unmodified response.
 
 Updated the pricing page, the Helium thinking row and the Helium model properties on 2026-12-20 UTC.
+Updated the pricing and caching pages on 2027-01-01 UTC.

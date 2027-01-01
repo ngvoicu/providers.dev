@@ -29,7 +29,7 @@ function checked(today: string, sentence = TTL): ProviderDocsCheckFile {
   const fetched: Record<string, FetchedDocPage> = {};
   for (const [id, page] of Object.entries(file.pages)) {
     const url = page.url + ".md";
-    let body = read("tests/fixtures/provider-docs/alibaba/" + id + ".md");
+    let body = read("tests/fixtures/provider-docs/alibaba/" + (id === "qwen-pricing" ? "singapore" : id) + ".md");
     if (id === "ali-cache") {
       expect(body).toContain(TTL);
       body = body.replace(TTL, sentence);
@@ -41,7 +41,7 @@ function checked(today: string, sentence = TTL): ProviderDocsCheckFile {
 
 function build(stored: ProviderDocsCheckFile | undefined, rules = overrides, docs = [file]) {
   const { catalog, issues } = resolve({ upstream, access, overrides: [rules], providerDocs: docs, ...(stored ? { providerDocsCheck: stored } : {}), additions: [], routes: {}, upstreamDate: IMPORTED });
-  const at = "2026-12-22T12:00:00Z";
+  const at = "2027-01-09T12:00:00Z";
   const make = entryBuilder(catalog, { generated_at: at, contract_version: 3, dataset_version: "test" }, upstream);
   return {
     issues,
@@ -62,14 +62,15 @@ const changes = [
 ];
 
 describe.each(changes)("withdrawing $label", ({ sentence, withdrawn }) => {
-  const stored = checked("2026-12-22", sentence);
+  const stored = checked("2027-01-09", sentence);
   const built = build(stored);
   const of = (quantity: string) => withdrawn.includes(quantity)
     ? { value: quantity === "cache_short" ? 300 : 3600, source: "models.dev", date: IMPORTED }
-    : { value: quantity === "cache_short" ? 300 : 3600, source: "provider-docs", date: "2026-12-22" };
+    : { value: quantity === "cache_short" ? 300 : 3600, source: "provider-docs", date: "2027-01-09" };
 
   it.each(models)("keeps each lifetime on its own profile for $id", ({ id, writes }) => {
     const set = stored.sets[file.id]!;
+    expect(set.pages["qwen-pricing"]!.status).toBe("confirmed");
     expect(set.pages["ali-cache"]!.status).toBe("differs");
     const applied = applyDocsCheck(file, id, file.models[id]!, set);
     expect(applied.withdrawn.map((item) => item.quantity)).toEqual(withdrawn);
@@ -81,7 +82,7 @@ describe.each(changes)("withdrawing $label", ({ sentence, withdrawn }) => {
       const want = of(quantity);
       expect(model.safe[quantity], quantity).toMatchObject(want);
       const docs = model.safe[quantity].sources.filter((item) => item.source === "provider-docs");
-      expect(docs, quantity).toEqual(withdrawn.includes(quantity) ? [] : [expect.objectContaining({ value: want.value, date: "2026-12-22", evidence_url: file.pages["ali-cache"]!.url })]);
+      expect(docs, quantity).toEqual(withdrawn.includes(quantity) ? [] : [expect.objectContaining({ value: want.value, date: "2027-01-09", evidence_url: file.pages["ali-cache"]!.url })]);
       expect(model.cache.lifetime[profile], quantity).toMatchObject({ safe_s: want.value, source: want.source, date: want.date });
     }
     const ref = "alibaba/" + id;
@@ -103,14 +104,14 @@ describe.each(changes)("withdrawing $label", ({ sentence, withdrawn }) => {
   });
 
   it("publishes both documented lifetimes again once the page states them", () => {
-    const merged = mergeDocsCheckFile(checked("2026-12-15", sentence), checked("2026-12-22"), "2026-12-22").file;
+    const merged = mergeDocsCheckFile(checked("2027-01-02", sentence), checked("2027-01-09"), "2027-01-09").file;
     const recovered = build(merged);
     for (const { id } of models) {
       expect(applyDocsCheck(file, id, file.models[id]!, merged.sets[file.id]!).withdrawn).toEqual([]);
       const model = recovered.model(id);
-      expect(model.safe.cache_short).toMatchObject({ value: 300, source: "provider-docs", date: "2026-12-22" });
-      expect(model.safe.cache_long).toMatchObject({ value: 3600, source: "provider-docs", date: "2026-12-22" });
-      expect(recovered.entry(id).cache.profiles["5m"]).toMatchObject({ retention_s: 300, rely_on_s: 300, stamp: { source: "provider-docs", date: "2026-12-22" } });
+      expect(model.safe.cache_short).toMatchObject({ value: 300, source: "provider-docs", date: "2027-01-09" });
+      expect(model.safe.cache_long).toMatchObject({ value: 3600, source: "provider-docs", date: "2027-01-09" });
+      expect(recovered.entry(id).cache.profiles["5m"]).toMatchObject({ retention_s: 300, rely_on_s: 300, stamp: { source: "provider-docs", date: "2027-01-09" } });
     }
     expect(recovered.issues.filter((issue) => issue.code === "provider-docs-withdrawn")).toEqual([]);
   });
@@ -128,7 +129,7 @@ describe.each(changes)("withdrawing $label", ({ sentence, withdrawn }) => {
 });
 
 it("dates a lifetime the page still states, and an unread page keeps both (D6)", () => {
-  const unread = build(checked("2026-12-22", "TTL can be any value.")).model("qwen4-max");
+  const unread = build(checked("2027-01-09", "TTL can be any value.")).model("qwen4-max");
   expect(unread.safe.cache_short).toMatchObject({ value: 300, source: "provider-docs", date: READ });
   expect(unread.safe.cache_long).toMatchObject({ value: 3600, source: "provider-docs", date: READ });
 });

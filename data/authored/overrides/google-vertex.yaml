@@ -45,8 +45,8 @@ rules:
         evidence: *source
   # ---- Why the Gemini 4 cache lifetimes are blank on Vertex AI: Google states no lifetime for implicit caching there,
   # only a ceiling. Explicit caching with a set lifetime ("cache control features with TTL configuration") starts on
-  # January 12, 2027 for Gemini 4 Hydrogen and later models.
-  - models: [gemini-4-carbon, gemini-4-hydrogen]
+  # January 12, 2027 for Gemini Hydrogen and later models.
+  - models: [gemini-4-argon, gemini-4-carbon, gemini-4-hydrogen, gemini-4-neon, gemini-helium]
     unknown:
       cache_short: &vertexImplicit { kind: not_published, text: "Google states no lifetime for implicit caching on Vertex AI. A cached prefix expires no later than 24 hours after it is written, and most are evicted earlier." }
       cache_long: *vertexImplicit
@@ -54,20 +54,16 @@ rules:
     evidence: &vertexCaching
       - kind: documented
         url: https://cloud.google.com/vertex-ai/generative-ai/docs/context-cache/context-cache-overview
-        date: "2026-11-30"
+        date: "2027-01-01"
         note: >-
-          The page shows no date. "Implicit caching stores prefixes in two storage tiers: In-memory caching ...
-          prefixes are evicted as capacity is reclaimed. Durable caching ..." "A cached prefix expires no later than 24
-          hours after it's created, and most entries are evicted earlier." Limits: "Maximum lifetime of an implicitly
-          cached prefix: Up to 24 hours". "Starting on January 12, 2027, Gemini 4 Hydrogen and later models support
-          cache control features with TTL configuration." The in-memory and durable caching lists name Gemini 4
-          Hydrogen, Carbon and Argon; neither names Gemini 4 Neon or Gemini Omni.
-  - models: [gemini-4-neon]
-    unknown:
-      cache_short: &vertexNeon { kind: not_published, text: "Google's caching page for Vertex AI does not name Gemini 4 Neon, and states no lifetime for implicit caching: only that a cached prefix expires within 24 hours." }
-      cache_long: *vertexNeon
-    reason: Google's context caching page for Vertex AI does not name Gemini 4 Neon among the models with implicit caching, and states no lifetime.
-    evidence: *vertexCaching
+          Redirects to https://docs.cloud.google.com/gemini/platform/models/capabilities/context-caching (page shows
+          "Last updated 2026-12-25 UTC."). "Implicit caching stores prefixes in two storage tiers: In-memory caching ... prefixes are evicted as
+          capacity is reclaimed. Durable caching ..." "A cached prefix expires no later than 24 hours after it's
+          created, and most entries are evicted earlier." Limits: "Maximum lifetime of an implicitly cached prefix: Up
+          to 24 hours". "Starting on January 12, 2027, Gemini Hydrogen and later models support cache control features
+          with TTL configuration. ... For these models, cache writes are billed at 1.25x the standard input token price
+          by default, and longer retention costs more." The in-memory and durable caching lists name Gemini Neon,
+          Hydrogen, Helium, Carbon and Argon; neither names Gemini Omni.
   - models: [gemini-omni-1.2-flash]
     unknown:
       cache_short: &vertexOmni { kind: not_published, text: "Google's caching page for Vertex AI does not name Gemini Omni, and Google states no cache lifetime for it." }
@@ -111,44 +107,12 @@ rules:
           xAI's Grok models, columns "Price (/1M tokens) =< 200K input tokens" and "Price (/1M tokens) > 200K input
           tokens": "Grok 4.3 | Input | $1.25 | $2.50 | Output | $2.50 | $5.00 | Cache Hit | $0.20 | $0.40". Under the
           table: "* If a query input context is longer than 200K tokens, all tokens are charged at long context rates."
-  # ---- Cache writes of Gemini 4 Neon and Hydrogen from January 12, 2027 (when explicit caching with a set lifetime
-  # starts on Vertex AI). models.dev gives no cache-write price. The page prices text, image, video and audio input alike, so the write is
-  # given to text and to audio. The global price is written; the non-global (x1.1)
-  # and Priority (x1.8) prices on the page are the multipliers models.dev already has, applied to it.
-  - models: [gemini-4-neon]
-    set:
-      cost:
-        text:
-          input:
-            overrides:
-              - { when: { date: { gte: "2027-01-12" } }, cache: { write: 3.75 } }
-        audio:
-          input:
-            overrides:
-              - { when: { date: { gte: "2027-01-12" } }, cache: { write: 3.75 } }
-    reason: &vertexWrite >-
-      Google's Vertex AI pricing gives Gemini 4 Neon and Hydrogen a cache-write price effective January 12, 2027:
-      $3.75 and $1.875 per million tokens (global). models.dev gives none.
-    evidence: &vertexWriteSource
-      - kind: documented
-        url: https://cloud.google.com/vertex-ai/generative-ai/pricing
-        date: "2026-12-01"
-        note: >-
-          Gemini 4, Standard (Model | Type | Region | Price | Cache read | Cache write): "Gemini 4 Neon | Input (text,
-          image, video, audio) | Global | $3.00 | $0.15 | $3.75 *** | Non-global | $3.30 | $0.165 | $4.125 ***";
-          "Gemini 4 Hydrogen | Input (text, image, video, audio) | Global | $1.50 | $0.075 | $1.875 *** | Non-global |
-          $1.65 | $0.0825 | $2.0625 ***". Priority: Neon cache write $6.75 global, Hydrogen $3.375. "*** Pricing for
-          cache write effective January 12, 2027".
-  - models: [gemini-4-hydrogen]
-    set:
-      cost:
-        text:
-          input:
-            overrides:
-              - { when: { date: { gte: "2027-01-12" } }, cache: { write: 1.875 } }
-        audio:
-          input:
-            overrides:
-              - { when: { date: { gte: "2027-01-12" } }, cache: { write: 1.875 } }
-    reason: *vertexWrite
-    evidence: *vertexWriteSource
+  # ---- Cache writes from January 12, 2027 (verified 2027-01-01 on https://cloud.google.com/vertex-ai/generative-ai/pricing,
+  # which redirects to https://cloud.google.com/model-garden/pricing): models.dev now carries the exact dated write prices
+  # on gemini-4-neon ($3.75), gemini-4-hydrogen ($1.875) and gemini-helium ($1.875) for text and audio, including the
+  # non-global (x1.1), Priority (x1.8) and Batch / Deferred (x0.5: $1.875/$2.0625 on Neon, $0.9375/$1.03125 on Hydrogen
+  # and Helium, all footnoted "*** Pricing for cache write effective January 12, 2027") multipliers. Unlike google/*,
+  # Vertex's pricing page lists explicit Batch / Deferred cache-write prices and explicitly lists "N/A" for Cache write
+  # on Gemini 4 Carbon and Gemini 4 Argon across Standard Model, Priority and Batch / Deferred (matching the context
+  # caching page: "Starting on January 12, 2027, Gemini Hydrogen and later models support cache control features...").
+  # No hand pricing override is needed.

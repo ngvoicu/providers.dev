@@ -141,10 +141,12 @@ Implicit caching is enabled by default on all Gemini 2.5 and newer models. When 
 
 | Model | Minimum input tokens | Cache discount | Storage fee |
 | :--- | :--- | :--- | :--- |
-| Gemini 4 Neon (`gemini-4-neon`) | 4,096 | 95% (all tiers) | None |
-| Gemini 4 Carbon (`gemini-4-carbon`) | 4,096 | 95% (all tiers) | None |
-| Gemini 4 Hydrogen (`gemini-4-hydrogen`) | 4,096 | 95% (all tiers) | None |
-| Gemini 4 Argon (`gemini-4-argon`) | 4,096 | 95% (all tiers) | None |
+| Gemini Neon (`gemini-4-neon`) | 4,096 | 95% (all tiers) | None |
+| Gemini Carbon (`gemini-4-carbon`) | 4,096 | 95% (all tiers) | None |
+| Gemini Helium (`gemini-helium`) | 4,096 | 95% (all tiers) | None |
+| Gemini Hydrogen (`gemini-4-hydrogen`) | 4,096 | 95% (all tiers) | None |
+| Gemini Live 1 (`gemini-live-1`) | Automatic (session prefix) | 95% (Standard; implicit only) | None |
+| Gemini Live Duplex 1 (`gemini-live-duplex-1`) | Automatic (thinking tokens) | 95% (Standard; implicit only) | None |
 | Gemini 3.8 Flash (`gemini-3.8-flash`) | 4,096 | 90% (all tiers) | None |
 | Gemini 3.6 Flash (`gemini-3.6-flash`) | 4,096 | 90% (all tiers) | None |
 | Gemini 3.1 Pro Preview (`gemini-3.1-pro-preview`) | 4,096 | 90% (Standard, Priority), 80% (Flex, Batch) | None |
@@ -189,6 +191,10 @@ Starting January 12, 2027, prompt caching behavior and pricing will update for a
 For workloads that do not benefit from caching, disable new cache writes on a request to pay your service tier's base input rate (1.0x) instead of 1.25x. Opting out disables new cache writes for that turn while still allowing cached-read lookups for prefixes already in the cache.
 
 You can add `cache_control` to your requests ahead of time. It takes effect when paid cache writes begin on January 12, 2027.
+
+> **Note:**
+>
+> Do not pass `cache_control` in [Batch API](/docs/batch-api) requests. Batch API rejects `cache_control` with HTTP `400` (`INVALID_ARGUMENT`) because it only supports automatic implicit caching (and explicit `cached_content` on supported Gemini 3 and Gemini 2.5 models via `generateContent`).
 
 On the Interactions API, `cache_control` is input-only and is not stored or inherited across `previous_interaction_id` turns. Pass it on every turn where you want to disable cache writes.
 

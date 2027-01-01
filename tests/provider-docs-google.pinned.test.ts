@@ -14,7 +14,7 @@ const file = ProviderDocsFile.parse(parseDocsYaml(read("data/authored/provider-d
 const overrides = OverrideFile.parse(yaml(read("data/authored/overrides/google.yaml")));
 const upstream = JSON.parse(read("data/upstream/providers/google.json")) as UpstreamCatalog[string];
 const catalogRules = CatalogRules.parse(yaml(read("data/authored/catalog-rules.yaml")));
-const today = "2026-12-20";
+const today = "2027-01-01";
 const carbon = "gemini-4-carbon";
 const neon = "gemini-4-neon";
 const hydrogen = "gemini-4-hydrogen";
@@ -111,7 +111,13 @@ describe("Gemini Developer API documentation", () => {
   });
 
   it("never confirms an ambiguous table, a changed control quote, a challenge, or an unfetched page", () => {
-    for (const [from, to] of [["$4.00", "$4.00 or more"], ["Paid Tier, per 1M", "Paid Tier, per 1K"], ["\n\nBatch\n\n", "\n\nFlex\n\n"]] as const) {
+    for (const [from, to] of [
+      ["$4.00", "$4.00 or more"],
+      ["Paid Tier, per 1M", "Paid Tier, per 1K"],
+      ["\n\nBatch\n\n", "\n\nFlex\n\n"],
+      ["per 1,000 search queries", "per 1,000 grounded prompts"],
+      ["per 1,000 search queries", "per 1,000 requests"],
+    ] as const) {
       const result = check("pricing", from, to);
       expect(result.values[carbon]!.price!.status).toBe("unreadable");
       expect(applyDocsCheck(file, carbon, file.models[carbon]!, result).withdrawn).toEqual([]);

@@ -14,6 +14,7 @@ type Schedule = NonNullable<NonNullable<DocsRecord["price"]>["scheduled_cache_wr
 const CHANGES = "gemini-4-caching-pricing-changes";
 const WHAT_CHANGES = "caching-changes-jan-2027";
 const UNCHANGED = "caching-unchanged-jan-2027";
+const OPT_OUT_SECTION = "opt-out-cache-writes";
 // The authored quote is the first sentence of the Batch bullet. The reader pins the rest so the complete bullet must stand.
 const BATCH_LATER = "Batch API support for the updated caching model will follow in a future update.";
 // A factor of a rate: 1.25x, or a percentage of a rate or a number of times a rate (150% of the base input rate, one and
@@ -69,6 +70,11 @@ const SLOTS: Record<string, string> = {
   "{label}": "(?<free>[^:]+)", "{title}": "(?<free>.+)", "{see}": "(?: \\(see (?<free>[^()]+)\\))?",
   "{when}": "(?: (?:ahead of time|in advance|before then|before that date|at any time|on any request))?",
 };
+const compileShape = (shape: readonly string[]) => shape.map((text) => ({
+  pattern: new RegExp("^" + text.split(/({[^{}]*})/).map((part) => SLOTS[part] ??
+    (/^{.*\|.*}$/.test(part) ? "(?:" + part.slice(1, -1).split("|").map(escape).join("|") + ")" : escape(part))).join("") + "$"),
+  rates: rates(text.replace("{rate}", "1x")),
+}));
 const SUPPORTED = [
   ["Paid cache writes: Tokens written to the cache are billed at {rate} your service tier's base input rate.",
     "You can turn off cache writes on any request."],
@@ -96,11 +102,15 @@ const SUPPORTED = [
     "When a request matches a cached prefix above the model's token floor, the API bills those tokens at the cached input rate.",
     "{You pay no|There are no} storage fees.", "Cache writes have no surcharge today.",
     "Starting {date}, cache writes on all Gemini 4 models cost {rate} your service tier's base input rate{see}."],
-].map((shape) => shape.map((text) => ({
-  pattern: new RegExp("^" + text.split(/({[^{}]*})/).map((part) => SLOTS[part] ??
-    (/^{.*\|.*}$/.test(part) ? "(?:" + part.slice(1, -1).split("|").map(escape).join("|") + ")" : escape(part))).join("") + "$"),
-  rates: rates(text.replace("{rate}", "1x")),
-})));
+].map(compileShape);
+// The opt-out note reminding callers that Batch API rejects cache_control and uses implicit caching only.
+// It names Batch API without contradicting the exemption, so it is the one other Batch statement allowed in the section.
+const BATCH_OPT_OUT = compileShape([
+  "Do not pass {`cache_control`|cache_control} in Batch API requests.",
+  "Batch API rejects {`cache_control`|cache_control} with HTTP {`400`|400} ({`INVALID_ARGUMENT`|INVALID_ARGUMENT}) " +
+    "because it only supports automatic implicit caching (and explicit {`cached_content`|cached_content} on supported " +
+    "Gemini 3 and Gemini 2.5 models via {`generateContent`|generateContent}).",
+]);
 type Shape = (typeof SUPPORTED)[number];
 
 // The slots of a statement that has the shape, sentence for sentence, with no other multiplier; undefined otherwise.
@@ -221,16 +231,18 @@ function unsupported(
   const scope = [...said, ...restated];
   const tiers = new RegExp(`\\b(?:${["standard", ...(price.service_tiers ?? []).map((t) => t.tier)].join("|")})\\b`, "i");
   const exemption = said.filter((s) => s.item && s.under === UNCHANGED && s.text === words(quote) + " " + BATCH_LATER);
-  const batch = exemption.length !== 1 || scope.some((s) => s !== exemption[0] && /batch/i.test(s.text));
+  const batchNote = said.filter((s) => !s.heading && !s.item && s.under === OPT_OUT_SECTION && !!fit(BATCH_OPT_OUT, s.text));
+  const batch = exemption.length !== 1 || batchNote.length > 1 ||
+    scope.some((s) => s !== exemption[0] && s !== batchNote[0] && /batch/i.test(s.text));
   const dated = (text: string) => DATE_LIKE.test(text.replaceAll(start, "").replaceAll(schedule.from, ""));
   let from = !said.some((s) => s.text.includes(start) || s.text.includes(schedule.from)) || scope.some((s) => dated(s.text));
   const paid = unique(said.filter((s) => s.item && s.under === WHAT_CHANGES && s.text.startsWith("Paid cache writes:")));
   const changes = said.filter((s) => s.under === WHAT_CHANGES);
   let input = !paid || !fit(SUPPORTED[0]!, paid.text) || changes.length !== 3 || changes.filter((s) => s.item).length !== 2 ||
-    said.some((s) => !s.heading && s !== exemption[0] && !SUPPORTED.slice(0, 11).some((shape) => fit(shape, s.text))) ||
+    said.some((s) => !s.heading && s !== exemption[0] && s !== batchNote[0] && !SUPPORTED.slice(0, 11).some((shape) => fit(shape, s.text))) ||
     scope.some((s) => tiers.test(s.text) || models.test(s.text)) ||
     SUPPORTED.slice(0, 5).some((shape) => said.filter((s) => fit(shape, s.text)).length !== 1);
-  const priced = (s: Statement) => s !== exemption[0] && (s.heading ? !label(s.text) : pricing.has(s));
+  const priced = (s: Statement) => s !== exemption[0] && s !== batchNote[0] && (s.heading ? !label(s.text) : pricing.has(s));
   for (const { text } of scope.filter(priced)) {
     const slots = SUPPORTED.map((shape) => fit(shape, text)).find(Boolean);
     if (!slots) input = true;
@@ -369,7 +381,7 @@ function checkPrice(
     }
     if (price.web_search_per_1000 && (name === "standard" || name === "priority")) {
       const search = paid(/^Grounding with Google Search\*$/);
-      const cost = /then \$(\d+(?:\.\d{1,6})?) per 1,000 requests\b/.exec(search ?? "")?.[1];
+      const cost = /then \$(\d+(?:\.\d{1,6})?) per 1,000 search queries\b/.exec(search ?? "")?.[1];
       compare(name + ".web_search_per_1000", price.web_search_per_1000, cost, true);
     }
   }

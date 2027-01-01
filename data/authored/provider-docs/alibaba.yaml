@@ -3,8 +3,8 @@ name: "Alibaba Cloud Model Studio documentation (Singapore International)"
 providers: [alibaba]
 pages:
   ali-max: { url: "https://www.alibabacloud.com/help/en/model-studio/qwen4-max", read: "2026-12-12" }
-  qwen-pricing: { url: "https://docs.qwencloud.com/developer-guides/getting-started/pricing", read: "2026-12-20" }
-  ali-cache: { url: "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4", read: "2026-12-12" }
+  qwen-pricing: { url: "https://docs.qwencloud.com/developer-guides/getting-started/pricing", read: "2027-01-01" }
+  ali-cache: { url: "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4", read: "2027-01-01" }
   qwen-cache: { url: "https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4", read: "2026-12-12" }
   ali-35b: { url: "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b", read: "2026-12-12" }
   ali-search: { url: "https://www.alibabacloud.com/help/en/model-studio/web-search", read: "2026-12-12" }
@@ -68,7 +68,7 @@ quotes:
   - { page: qwen-cache, states: cache_control, text: "`qwen4-max`, `qwen4-35b-a3b`", control: "request_controls.cache.retention" }
   - { page: qwen-cache, states: cache_control, text: "Without cache parameters, the implicit cache is used.", control: "request_controls.cache.retention" }
   - { page: ali-cache, states: cache_control, text: "TTL applies only to explicit cache.", control: "request_controls.cache.retention" }
-  - { page: ali-cache, states: cache_control, text: "The default is `5m`.", control: "request_controls.cache.retention" }
+  - { page: ali-cache, states: cache_control, text: "The default cache TTL is `5m` (5 minutes).", control: "request_controls.cache.retention" }
   - { page: ali-cache, states: lifetimes, text: "TTL can only be `5m` or `1h`." }
   - { page: ali-cache, states: min_tokens, text: "at least 1,024 tokens." }
   - { page: ali-cache, states: max_breakpoints, text: "last 4 valid breakpoints." }
