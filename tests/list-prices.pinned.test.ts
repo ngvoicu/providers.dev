@@ -67,7 +67,24 @@ describe("OpenRouter: an entry's list price is the price its own model list stat
   it.skipIf(!published)("published: the three at the list's base price", () => {
     expect(base("minimax/minimax-m3.1-flash")).toEqual({ "text.input": 0.15, "text.cache_read": 0.015, "text.output": 0.6 });
     expect(base("minimax/minimax-m3")).toEqual({ "text.input": 0.3, "text.cache_read": 0.06, "text.output": 1.2 });
-    expect(base("google/gemini-3.8-flash")).toMatchObject({ "text.input": 0.825, "text.cache_read": 0.0825, "text.output": 4.125, "text.reasoning_output": 4.125 });
+    expect(base("google/gemini-3.8-flash")).toEqual({
+      "text.input": 1.65, "text.cache_read": 0.165, "text.cache_write": 1.733333, "text.output": 8.25, "text.reasoning_output": 8.25,
+    });
+  });
+
+  it.skipIf(!published)("published: Gemini 3.8 Flash uses the listed batch rates plus five minutes of storage on writes", () => {
+    const batch = { kind: "predicate", field: "request.batch", op: "eq", value: true };
+    const rates = rulesOf("google/gemini-3.8-flash").filter((rule) => rule.when !== null);
+    expect(rates.map((rule) => [rule.meter, rule.amount, rule.when])).toEqual([
+      ["text.input", 0.75, batch],
+      ["text.cache_read", 0.075, batch],
+      ["text.cache_write", 0.833333, batch],
+      ["text.output", 3.75, batch],
+      ["text.reasoning_output", 3.75, batch],
+      ["image.input", 0.75, batch],
+      ["audio.input", 0.75, batch],
+      ["audio.cache_read", 0.075, batch],
+    ]);
   });
 
   it.skipIf(!published)("published: MiniMax M3.1 Flash's half price from 15:00 to 01:00 UTC is an off-peak rule, not its base", () => {
