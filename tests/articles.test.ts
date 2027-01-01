@@ -400,10 +400,10 @@ describe("the articles of the build in dist/", () => {
     return [address, page.text === twin.text, JSON.stringify(page.tables) === JSON.stringify(twin.tables)];
   };
 
-  // Astro can drop the newline before an evidence link. Check its rendered text, including drafts, as soon as the templates are built.
+  // Astro can drop the newline before an inline tag. Check its rendered text, including drafts, as soon as the templates are built.
   for (const { slug, body_html } of [...publishedArticles(articles), ...drafts]) {
     it(`${slug} keeps spaces before links and after inline tags`, () => {
-      expect(body_html.match(/[.!?,;:]<a\b/g)).toBeNull();
+      expect(body_html.match(/[A-Za-z0-9.!?,;:%)”’]<(?:a|code|strong|em)\b/g)).toBeNull();
       expect(body_html.match(/<\/(?:code|a|strong|em)>[A-Za-z0-9]/g)).toBeNull();
     });
   }

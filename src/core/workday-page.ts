@@ -291,7 +291,7 @@ function unproved(day: Day, run: WorkdayRun, plain: Setup): (readonly [claim: st
     ["That you would save as much.", `This is one day, one account, one task and one person's pace. Someone who always answers within ${number(day.life ?? 5)} minutes, or who leaves for the afternoon, pays differently.`],
     onClaude(day)
       ? ["That other models would show the same.", `${PI_CATALOG} On another provider's model ${PLAIN} sends no refreshes, so this result does not carry over.`]
-      : ["That Claude would show the same.", `${PI_CATALOG} On ${day.model} ${PLAIN} sent none. In the Claude run on 23 December 2026, Pi stopped refreshing about 27 minutes into both lunch and the client call. See All runs for the details.`],
+      : ["That Claude would show the same.", `${PI_CATALOG} On ${day.model} ${PLAIN} sent none. In the Claude run on 23 December 2026, Pi stopped refreshing about 27 minutes into both lunch and the client call. See the 23 December run under All runs.`],
     compacted.length && !plain.compactions.length
       ? ["That the live cache did all of it.", `${who} also compacted the conversation${before && after ? `, for example from about ${thousands(before)} tokens to ${thousands(after)}` : ""}. Default Pi carried up to ${thousands(plain.largest)} to the end, so every later message cost more, with or without its cache.`]
       : null,
