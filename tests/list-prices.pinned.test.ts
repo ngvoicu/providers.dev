@@ -62,18 +62,27 @@ describe("OpenRouter: an entry's list price is the price its own model list stat
 
   const openrouter = published ? readCatalog(PUBLISHED)["openrouter"]!.models : {};
   const rulesOf = (id: string) => ext(openrouter[id]!).pricing.rules ?? [];
-  const base = (id: string) => Object.fromEntries(rulesOf(id).filter((rule) => rule.when === null && rule.meter.startsWith("text.")).map((rule) => [rule.meter, rule.amount]));
+  const base = (id: string) => Object.fromEntries(rulesOf(id).filter((rule) => rule.when === null && rule.unit?.name === "token").map((rule) => [rule.meter, rule.amount]));
+  const batch = { kind: "predicate", field: "request.batch", op: "eq", value: true };
 
   it.skipIf(!published)("published: the three at the list's base price", () => {
     expect(base("minimax/minimax-m3.1-flash")).toEqual({ "text.input": 0.15, "text.cache_read": 0.015, "text.output": 0.6 });
     expect(base("minimax/minimax-m3")).toEqual({ "text.input": 0.3, "text.cache_read": 0.06, "text.output": 1.2 });
     expect(base("google/gemini-3.8-flash")).toEqual({
       "text.input": 1.65, "text.cache_read": 0.165, "text.cache_write": 1.733333, "text.output": 8.25, "text.reasoning_output": 8.25,
+      "image.input": 1.65, "audio.input": 1.65, "audio.cache_read": 0.165,
     });
   });
 
+  it.skipIf(!published).each(["google/gemini-3.6-flash", "google/gemini-3.7-flash"])("published: %s adds storage to standard and batch input prices on writes", (id) => {
+    const writes = rulesOf(id).filter((rule) => rule.meter === "text.cache_write");
+    expect(writes.map((rule) => [rule.when, rule.operation, rule.amount])).toEqual([
+      [null, "set", 1.583333],
+      [batch, "set", 0.833333],
+    ]);
+  });
+
   it.skipIf(!published)("published: Gemini 3.8 Flash uses the listed batch rates plus five minutes of storage on writes", () => {
-    const batch = { kind: "predicate", field: "request.batch", op: "eq", value: true };
     const rates = rulesOf("google/gemini-3.8-flash").filter((rule) => rule.when !== null);
     expect(rates.map((rule) => [rule.meter, rule.amount, rule.when])).toEqual([
       ["text.input", 0.75, batch],

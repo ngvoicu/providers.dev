@@ -401,9 +401,8 @@ rules:
           "input_cache_write", in dollars per million tokens: 0.375 for google/gemini-3-pro-image,
           google/gemini-3.1-pro-preview and google/gemini-3.1-pro-preview-customtools; 0.083333 for
           google/gemini-3.1-flash-lite, google/gemini-3.1-flash-lite-preview, google/gemini-3.5-flash and
-          google/gemini-3.5-flash-lite. For google/gemini-3.6-flash and google/gemini-3.7-flash the price is
-          0.041667, including the ":batch" version of each. These rates cover five minutes of storage and are
-          below each model's own input price ("prompt").
+          google/gemini-3.5-flash-lite. These rates cover five minutes of storage and are below each model's
+          own input price ("prompt").
   - models: [google/gemini-3.1-flash-lite]
     set: { cost: { text: { input: { cache: { write: 0.333333 } } } } }
     reason: *orGeminiWrite
@@ -426,11 +425,20 @@ rules:
             factor: { text: { input: { price: 0.5, cache: { read: 0.5 } }, output: 0.5 }, image: 0.5, audio: 0.5 }
         text:
           input:
-            cache: { write: 0.791667 }
+            cache: { write: 1.583333 }
             overrides:
-              - { when: { batch: { equals: true } }, cache: { write: 0.416667 } }
+              - { when: { batch: { equals: true } }, cache: { write: 0.833333 } }
     reason: *orGeminiWrite
-    evidence: *orGeminiWriteSource
+    evidence:
+      - *orGeminiWriteGuide
+      - kind: listed
+        url: https://openrouter.ai/api/v1/models
+        date: "2027-01-01"
+        note: >-
+          google/gemini-3.6-flash and google/gemini-3.7-flash both list "prompt": "0.0000015" and
+          "input_cache_write": "0.0000000833333333333333".
+          google/gemini-3.6-flash:batch and google/gemini-3.7-flash:batch both list "prompt": "0.00000075" and
+          "input_cache_write": "0.0000000833333333333333".
   # "List prices" below sets the $1.65 input price and this model's batch rates.
   - models: [google/gemini-3.8-flash]
     set: { cost: { text: { input: { cache: { write: 1.733333 } } } } }
