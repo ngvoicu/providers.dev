@@ -130,6 +130,8 @@ export interface Day {
   through: WorkdayRun["through_provimux"];
   /** The list price of the main model. */
   price: WorkdayRun["prices"]["entries"][number] | null;
+  /** All setups reported uncached input and no cache writes. */
+  noCacheWrites: boolean;
 }
 
 export const sum = <T>(rows: readonly T[], amount: (row: T) => number): number => rows.reduce((total, row) => total + amount(row), 0);
@@ -186,11 +188,33 @@ function unnamedCosts(arm: Arm, minute: (at: string) => number): { at: number; u
   }).filter(({ usd }) => usd >= NOTHING);
 }
 
+function sessionPrice(run: WorkdayRun, arm: Arm | undefined, session: string): Day["price"] {
+  const entry = arm?.sessions.find((item) => item.session === session)?.entry;
+  return run.prices.entries.find((item) => item.ref === entry) ?? null;
+}
+
+const noCacheWrites = (arm: Arm): boolean => arm.totals?.tokens.cache_write === 0 && arm.totals.tokens.uncached > 0;
+
 /**
- * What a miss added to its step. The record prices it as if all of it had been written to the cache; where the route
- * reported no such write, that is more than the step cost.
+ * The record estimates misses at the write rate. With no writes reported, the day's total priced the uncached
+ * tokens as input. Charge only the difference from a read, at this session's rates for this prompt size.
  */
-const extraOf = (arm: Arm, miss: Arm["misses"][number]): number => Math.min(miss.usd_over_hit, arm.steps.find((step) => step.step === miss.step)?.usd ?? 0);
+function extraOf(run: WorkdayRun, arm: Arm, miss: Arm["misses"][number]): number {
+  const step = arm.steps.find((step) => step.step === miss.step);
+  if (!step) return 0;
+  let extra = miss.usd_over_hit;
+  const price = noCacheWrites(arm) && sessionPrice(run, arm, miss.session);
+  if (price) {
+    const rates = [...price.rates, ...price.tiers.flatMap((tier) => miss.prompt_tokens > tier.input_tokens_above ? tier.rates : [])];
+    const input = rates.findLast((rate) => rate.meter === "input")?.usd_per_million;
+    const read = rates.findLast((rate) => rate.meter === "cache_read")?.usd_per_million;
+    if (input !== undefined && read !== undefined) {
+      const unread = miss.prompt_tokens - miss.read_tokens;
+      extra = Math.max(0, unread * (input - read) / 1_000_000);
+    }
+  }
+  return Math.min(extra, step.usd);
+}
 
 function readSetup(run: WorkdayRun, arm: Arm, day: { pauses: Pause[]; messages: Message[] }, session: string, baseline: string | null, minute: (at: string) => number): Setup {
   const own = <T extends { session: string }>(rows: readonly T[]): T[] => rows.filter((row) => row.session === session);
@@ -211,7 +235,7 @@ function readSetup(run: WorkdayRun, arm: Arm, day: { pauses: Pause[]; messages: 
   const misses = own(arm.misses).map((miss) => {
     const to = minute(miss.at);
     const idle = miss.idle_s / 60;
-    return { step: miss.step, at: miss.at, from: to - idle + (miss.explained ? (miss.lifetime_s ?? 0) / 60 : 0), to, idle, expired: miss.explained, usd: extraOf(arm, miss) };
+    return { step: miss.step, at: miss.at, from: to - idle + (miss.explained ? (miss.lifetime_s ?? 0) / 60 : 0), to, idle, expired: miss.explained, usd: extraOf(run, arm, miss) };
   });
   // A refresh that came too late is a miss as well. Its cost is the refresh's own, and no message's.
   const refreshed = new Set(arm.events.map((event) => event.at));
@@ -244,7 +268,7 @@ function readSetup(run: WorkdayRun, arm: Arm, day: { pauses: Pause[]; messages: 
   });
 
   const sideMisses = arm.misses.filter((miss) => miss.session !== session && !refreshed.has(miss.at));
-  const extra = sum(costs, (cost) => cost?.extra ?? 0) + sum(sideMisses, (miss) => extraOf(arm, miss));
+  const extra = sum(costs, (cost) => cost?.extra ?? 0) + sum(sideMisses, (miss) => extraOf(run, arm, miss));
   const between = sum(unnamed, (item) => item.usd);
   return {
     id: arm.id,
@@ -285,7 +309,6 @@ export function readDay(run: WorkdayRun, scenario: WorkdayScenario, names: { mai
   const [hours, minutes] = run.clock.start.split(":").map(Number) as [number, number];
   const startsAt = hours * 60 + minutes;
   const lifetimes = setups.flatMap((setup) => setup.lifetime ?? []);
-  const entry = (baseline ?? arms[0])?.sessions.find((item) => item.session === session)?.entry;
   return {
     ...day,
     date: run.date,
@@ -304,7 +327,8 @@ export function readDay(run: WorkdayRun, scenario: WorkdayScenario, names: { mai
     dearest: Math.max(...setups.flatMap((setup) => setup.costs.map((cost) => cost?.usd ?? 0))),
     margin: run.noise.margin_pct,
     through: run.through_provimux,
-    price: run.prices.entries.find((item) => item.ref === entry) ?? null,
+    price: sessionPrice(run, baseline ?? arms[0], session),
+    noCacheWrites: arms.every(noCacheWrites),
   };
 }
 

@@ -70,13 +70,18 @@ function rate(day: Day, meter: "input" | "cache_read" | "cache_write", lifetime 
   return found ? cents(found.usd_per_million) : null;
 }
 
-/** What a million tokens cost once their cache is gone: written into a cache of this lifetime, or as input where a write has no price of its own. */
-const sentAgain = (day: Day, lifetime: number): string | null => rate(day, "cache_write", lifetime) ?? rate(day, "input");
+/** What a million tokens cost once their cache is gone, at the rate used in the day's totals. */
+const sentAgain = (day: Day, lifetime: number): string | null => (day.noCacheWrites ? null : rate(day, "cache_write", lifetime)) ?? rate(day, "input");
 
 function priceWords(day: Day, life: number, longer: number | null): string {
   const read = rate(day, "cache_read"), again = sentAgain(day, life), longWrite = longer && sentAgain(day, longer);
   if (!read || !again) return "";
-  return ` While the provider still has it in its cache, ${day.model} reads it for ${read} per million tokens. Once the cache is gone, the same tokens cost ${again}${longer && longWrite && longWrite !== again ? `, or ${longWrite} where they go into a ${lifetimeName(longer)} cache` : ""}.`;
+  const warm = ` While the provider still has it in its cache, ${day.model} reads it for ${read} per million tokens.`;
+  if (day.noCacheWrites) {
+    const write = rate(day, "cache_write", life);
+    return `${warm} The provider reported no cache writes, so the benchmark priced uncached input at ${again} per million tokens.${write && write !== again ? ` The run's separate estimate for a miss uses the ${write} write rate.` : ""}`;
+  }
+  return `${warm} Once the cache is gone, the same tokens cost ${again}${longer && longWrite && longWrite !== again ? `, or ${longWrite} where they go into a ${lifetimeName(longer)} cache` : ""}.`;
 }
 
 function pauseWords(day: Day, life: number, longer: number | null): string {
@@ -286,7 +291,7 @@ function unproved(day: Day, run: WorkdayRun, plain: Setup): (readonly [claim: st
     ["That you would save as much.", `This is one day, one account, one task and one person's pace. Someone who always answers within ${number(day.life ?? 5)} minutes, or who leaves for the afternoon, pays differently.`],
     onClaude(day)
       ? ["That other models would show the same.", `${PI_CATALOG} On another provider's model ${PLAIN} sends no refreshes, so this result does not carry over.`]
-      : ["That Claude would show the same.", `${PI_CATALOG} On ${day.model} ${PLAIN} sent none. On Claude it does, so the difference there may be smaller.`],
+      : ["That Claude would show the same.", `${PI_CATALOG} On ${day.model} ${PLAIN} sent none. In the Claude run on 23 December 2026, Pi stopped refreshing about 27 minutes into both lunch and the client call. See All runs for the details.`],
     compacted.length && !plain.compactions.length
       ? ["That the live cache did all of it.", `${who} also compacted the conversation${before && after ? `, for example from about ${thousands(before)} tokens to ${thousands(after)}` : ""}. Default Pi carried up to ${thousands(plain.largest)} to the end, so every later message cost more, with or without its cache.`]
       : null,
@@ -331,6 +336,7 @@ export function workdayHtml(shown: { run: WorkdayRun; scenario: WorkdayScenario 
       <li><a href="${href}">This run in full</a><span>Every break, every cache miss, the second session, the recall questions with their answers, and the raw data.</span></li>
       <li><a href="${WORKDAY_RUNS}">All runs</a><span>Each day that was run, by date, model and setup.</span></li>
       <li><a href="${WORKDAY_METHOD}">Methodology</a><span>How the day is scripted, how two setups are told apart, and which differences have held from one day to the next.</span></li>
+      <li><a href="/articles/a-working-day-with-a-prompt-cache/">Codex and Claude</a><span>What the breaks cost and what Pi remembered after shortening the conversation on each day.</span></li>
     </ul>
   </section>`;
 }

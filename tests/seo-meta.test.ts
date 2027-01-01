@@ -218,6 +218,22 @@ describe("titles and descriptions", () => {
     expect(cacheWords(life(0, false, "providers.dev"), life(0, false, "providers.dev"))).toBe("no prompt cache");
   });
 
+  it("describes the unsupported long lifetime on google-ai-ultra/gemini-helium even if the short lifetime is unknown", () => {
+    const entry = variant({ provider: "google-ai-ultra", model: "gemini-helium", name: "Gemini Helium" });
+    const unsupported = { kind: "unsupported", text: "No request-level cache retention.", date: null, evidence_url: null } as const;
+    entry.safe = {
+      ...entry.safe,
+      cache_short: { ...entry.safe.cache_short, value: 1200, agreement: "single" },
+      cache_long: { ...entry.safe.cache_long, value: null, agreement: "none", unknown_reason: unsupported },
+    };
+    const description = () => entryMeta(entry, [entry], new Map([["google-ai-ultra", "Google AI Ultra"]])).description;
+    expect(description()).toContain("prompt cache lifetime 20 min (short), long lifetime not supported");
+    entry.safe.cache_short.value = null;
+    expect(description()).toContain("prompt cache lifetime unknown (short), long lifetime not supported");
+    entry.safe.cache_long.unknown_reason = { ...unsupported, kind: "not_evaluated" };
+    expect(description()).toContain("prompt cache lifetime unknown.");
+  });
+
   it("says a total context window and a usable input providers.dev withholds on purpose apart, from the entry's data", () => {
     // An entry whose provider states a 1,000,000-token context and no usable input that holds for every request.
     const base = variant({});

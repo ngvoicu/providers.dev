@@ -36,6 +36,8 @@ const codex = run("2026-12-26-codex-subscription-gpt-6.2-sol", "Codex, 26 Decemb
 const claude = run("2026-12-23-claude-subscription-claude-opus-5-6", "Claude, 23 December 2026");
 
 const P = {
+  openai: run("2026-12-01-openai-api-gpt-6.2-astra", "OpenAI API, 1 December 2026").day,
+  earlierCodex: run("2026-12-15-codex-subscription-gpt-6.2-sol", "Codex, 15 December 2026").day,
   cache: site("/articles/why-can-try-again-cost-a-dollar/#what-a-prompt-cache-is", "What a prompt cache is"),
   refresh: site("/articles/why-can-try-again-cost-a-dollar/#keeping-a-cache-warm", "How a refresh resets the clock"),
   summary: site("/articles/why-can-try-again-cost-a-dollar/#compacting-in-cache", "Compacting a conversation in cache"),
@@ -79,6 +81,8 @@ const P = {
     <Ev {...codex.day}>Codex subscription on 26 December 2026</Ev> and the{" "}
     <Ev {...claude.day}>Claude subscription on 23 December 2026</Ev>. On each day the setups worked side by side, on the{" "}
     <Ev {...P.setups}>same schedule and login</Ev>.
+    The <a href={`${DAY}runs/`}>archive</a> includes the <Ev {...P.openai}>1 December OpenAI API run</Ev> on older versions
+    and the <Ev {...P.earlierCodex}>15 December Codex run</Ev> without plain Pi.
   </p>
   <Note title="What the dollars mean.">
     We used that day’s <Ev {...P.prices}>API list prices</Ev> for comparison. The figures tell you neither the price of a plan
@@ -88,7 +92,7 @@ const P = {
   <p>
     Each comparison here rests on <Ev {...P.limits}>one day on one account</Ev>. Both the <Ev {...codex.account}>Codex</Ev> and{" "}
     <Ev {...claude.account}>Claude</Ev> accounts allowed other sessions. For a cost difference to stand,{" "}
-    <Ev {...P.margin}>two runs on different days</Ev>, using the same major version of the scenario, must show a gap beyond the margin in the same direction for the same model and route.
+    <Ev {...P.margin}>two runs on different days</Ev>, using the same major version of the scenario, must show a gap beyond the margin in the same direction for the same model and route.{" "}
     <Ev {...P.margin}>No difference has met that test yet</Ev>.
   </p>
 
@@ -174,7 +178,7 @@ const P = {
   </Timeline>
 
   <p>
-    After the <Ev {...P.share}>54-minute client call</Ev>, the developer wanted a similar filter on another list.
+    After the <Ev {...P.share}>54-minute client call</Ev>, the developer wanted a similar filter on another list.{" "}
     <Ev {...P.script}>That request</Ev> caught plain Pi with a cold cache again.
     Together the cold starts added <Ev {...P.share}>$0.66</Ev> to its day.
   </p>

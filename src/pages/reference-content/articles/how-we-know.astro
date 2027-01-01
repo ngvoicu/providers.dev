@@ -53,7 +53,7 @@ const P = {
 
 <Article
   published="2027-01-01"
-  title="How we know"
+  title="How providers.dev knows"
   description="Trace a disputed input limit, a cache price with no known lifetime and different results for Gemini Helium back to their sources on providers.dev."
   lead="Your editor says the whole project will fit. You send it and the provider refuses the request. Where did the editor get its number, and how much can you actually send?"
 >
@@ -105,11 +105,11 @@ const P = {
 
   <Fold summary="Where else the listed window and the requests disagree">
     <p>
-      All <Ev {...P.glance} backs="6 Disagrees cells, all in Devin context windows">6 disagreements</Ev> are in Devin’s context windows.
+      All <Ev {...P.glance} backs="6 Disagrees cells, all in Devin context windows">6 disagreements</Ev> are in Devin’s context windows.{" "}
       <Ev {...P.sol}>GPT-6.1 Sol</Ev>, <Ev {...P.devinLuna}>GPT-6 Luna</Ev> and <Ev {...P.astra}>GPT-6 Astra</Ev> show the same accepted and refused sizes as Terra.
     </p>
     <p>
-      The other readings go the opposite way. <Ev {...P.swe}><code>swe-2</code> accepted 300,499 input tokens against a listed 262,000</Ev>.
+      The other readings go the opposite way. <Ev {...P.swe}><code>swe-2</code> accepted 300,499 input tokens against a listed 262,000</Ev>.{" "}
       <Ev {...P.swe21}><code>swe-2-1</code> accepted 282,338 against 262,144</Ev>. A client using the listed window would have cut those prompts short.
     </p>
   </Fold>
@@ -252,7 +252,7 @@ const P = {
       We saw caching work, but can’t tell you how long you can step away.
     </li>
     <li>
-      <strong>Ultra login.</strong> On <Ev {...P.ultra}>2027-01-01</Ev> Pi sent the prompts straight to Google.
+      <strong>Ultra login.</strong> On <Ev {...P.ultra}>2027-01-01</Ev> Pi sent the prompts straight to Google.{" "}
       <Ev {...P.ultra}>All 19 checks through 20 minutes hit</Ev>, including the initial check. At{" "}
       <Ev {...P.ultra}>30 minutes, 2 of 3 hit</Ev> (see the <Ev {...P.ultraRun}>raw run</Ev>).
       That falls below the <Ev {...P.pool}>hit rate we require</Ev> to rely on the cache that long.
@@ -275,8 +275,8 @@ const P = {
     The <code>--header-only</code> option checks publication details such as the examples file’s checksum and skips running the Pi extensions.
   </p>
   <p>
-    For a particular entry, open <Ev {...P.tools}>Used by</Ev>. On <Ev {...P.glm}>GLM-5.4</Ev> there’s no direct pairing between Devin and Pi.
-    The model reaches Pi through Provimux and pi-provimux. The table shows the limits and prices they receive, with both lifetimes still unknown.
+    For a particular entry, open <Ev {...P.tools}>Used by</Ev>. If your Provimux gateway lists <Ev {...P.glm}>GLM-5.4</Ev> for your Devin login, pi-provimux can expose it in Pi.
+    The table shows the limits and prices the tools receive, with both lifetimes still unknown.
   </p>
 
   <h2 id="check">Check a model yourself</h2>

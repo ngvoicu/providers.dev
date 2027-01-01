@@ -260,14 +260,18 @@ const noCache = (safe: Pick<SafeValue, "value" | "source">): boolean => safe.val
  * "prompt cache lifetime unknown" where both are, "prompt cache lifetime 5 min (short), long lifetime unknown" where
  * one is, "prompt cache lifetime 5 min (short) and 1 h (long)", "prompt cache lifetime 1 h, short and long", "no prompt
  * cache" where a source states that the entry does not cache (both tiles "No cache"). A warning stays with the lifetime
- * its tile warns on.
+ * its tile warns on. A long lifetime explicitly marked unsupported stays distinct from an unknown one.
  */
 export function cacheWords(short: SafeValue, long: SafeValue): string {
   const warned = (safe: SafeValue, kind: string): string => (safe.agreement === "differ" ? ` (${kind}, not all sources agree)` : ` (${kind})`);
-  if (short.value === null && long.value === null) return `prompt cache lifetime unknown${disagree(short) || disagree(long)}`;
+  if (long.value === null) {
+    const unsupported = long.unknown_reason?.kind === "unsupported";
+    if (short.value === null && !unsupported) return `prompt cache lifetime unknown${disagree(short) || disagree(long)}`;
+    const shortText = short.value === null ? "unknown" : lifetime(short.value);
+    return `prompt cache lifetime ${shortText}${warned(short, "short")}, long lifetime ${unsupported ? "not supported" : "unknown"}${disagree(long)}`;
+  }
   if (noCache(short) && noCache(long)) return `no prompt cache${disagree(short) || disagree(long)}`;
-  if (short.value === null) return `prompt cache lifetime ${lifetime(long.value!)}${warned(long, "long")}, short lifetime unknown${disagree(short)}`;
-  if (long.value === null) return `prompt cache lifetime ${lifetime(short.value)}${warned(short, "short")}, long lifetime unknown${disagree(long)}`;
+  if (short.value === null) return `prompt cache lifetime ${lifetime(long.value)}${warned(long, "long")}, short lifetime unknown${disagree(short)}`;
   if (short.value === long.value) return `prompt cache lifetime ${lifetime(short.value)}, short and long${disagree(short) || disagree(long)}`;
   return `prompt cache lifetime ${lifetime(short.value)}${warned(short, "short")} and ${lifetime(long.value)}${warned(long, "long")}`;
 }

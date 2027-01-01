@@ -131,13 +131,14 @@ describe("the working-day benchmark's pages, on run 1", () => {
     expect(layout).toContain(`<li><a href="${WORKDAY}">Working-day benchmark</a></li>`);
   });
 
-  it("shows on the benchmark's page the newest run that counts, and leads to it, to all runs and to the methodology", async () => {
+  it("shows the newest run that counts and links to the run, archive, methodology and article", async () => {
     const html = main(await (await ask(WORKDAY)).text());
     for (const arm of run.arms.filter((arm) => arm.totals !== null)) {
       expect(html, arm.id).toContain(escapeHtml(setupName(arm.label)));
       expect(html, arm.id).toContain(dollars(arm.totals!.usd));
     }
     for (const href of [workdayRunHref(RUN), WORKDAY_RUNS, WORKDAY_METHOD]) expect(html, href).toContain(`href="${href}"`);
+    expect(html.slice(html.indexOf('id="more"'))).toContain('href="/articles/a-working-day-with-a-prompt-cache/"');
   });
 
   it("prints on the page of all runs each row of the API's index: every arm's total, its difference and verdict, its cold breaks and recall, and every run", async () => {

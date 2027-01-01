@@ -391,14 +391,22 @@ describe("a draft and the build", () => {
 describe("the articles of the build in dist/", () => {
   const built = join(ROOT, "dist");
   const ready = existsSync(join(built, "articles", "index.html")) && existsSync(join(built, "site-shell", "index.html")) && existsSync(join(ROOT, "data", "published", "v3", "index.json"));
-  const articles = ready ? compiledArticles(built) : [];
+  const articles = compiledArticles(built);
   /** The drafts as the build kept them, outside dist/. */
-  const drafts = ready ? articleRecords(join(ROOT, DRAFTS_KEPT)) : [];
+  const drafts = articleRecords(join(ROOT, DRAFTS_KEPT));
   const says = (address: string, html: string, markdown: string): [string, boolean, boolean] => {
     const page = htmlText(html);
     const twin = markdownText(markdown);
     return [address, page.text === twin.text, JSON.stringify(page.tables) === JSON.stringify(twin.tables)];
   };
+
+  // Astro can drop the newline before an evidence link. Check its rendered text, including drafts, as soon as the templates are built.
+  for (const { slug, body_html } of [...publishedArticles(articles), ...drafts]) {
+    it(`${slug} keeps spaces before links and after inline tags`, () => {
+      expect(body_html.match(/[.!?,;:]<a\b/g)).toBeNull();
+      expect(body_html.match(/<\/(?:code|a|strong|em)>[A-Za-z0-9]/g)).toBeNull();
+    });
+  }
 
   it.skipIf(!ready)("has the page of every article built into it, its markdown saying what it says, and lists exactly the published ones", () => {
     const listed = publishedArticles(articles).map((article) => articleHref(article.slug));
@@ -431,8 +439,6 @@ describe("the articles of the build in dist/", () => {
     expect(draft?.draft).toBe(true);
     const html = draft!.body_html;
     for (const part of ['class="key-figures"', 'class="art-quote"', 'class="note art-note"', 'class="art-fold"', 'class="art-figure art-table"', 'class="art-figure art-bars"', '<fieldset class="art-picker" data-picker hidden>', "<span data-picked=", 'class="art-figure art-wide art-day"', '<table class="day day-of-2">', 'class="ev ev-entry"', 'class="ev ev-measured"', 'class="ev ev-documented"', '<section class="art-evidence">', "<b>Figure 3.</b>", "<b>Table 2.</b>", "<pre>", "<ol>", "<ul>"]) expect([part, html.includes(part)]).toEqual([part, true]);
-    // No words run together where a component ends: a number, then the next word.
-    expect(/<\/a>[A-Za-z]/.test(html)).toBe(false);
     // Its page as a build made with drafts writes it, whatever this build holds.
     const data = loadPageData(join(ROOT, "data", "published"), built);
     const shell = readFileSync(join(built, "site-shell", "index.html"), "utf8");

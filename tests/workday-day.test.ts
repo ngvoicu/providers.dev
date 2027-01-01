@@ -214,6 +214,8 @@ describe("what the page says of run 1", () => {
     expect(text).toContain("Through Provimux the day cost 20.5% more than with pi-cache-keeper alone, which is more than the 10% by which two runs of one setup may differ.");
     expect(text).toContain("Planned as well, but not run: the vendor's own client ( why ).");
     expect(text).toContain("That Claude would show the same.");
+    expect(text).toContain("In the Claude run on 23 December 2026, Pi stopped refreshing about 27 minutes into both lunch and the client call.");
+    expect(text).not.toContain("the difference there may be smaller");
     expect(text).not.toContain("What a subscription costs.");
     // Pi's long setting gives GPT-6.2 Astra the 30 minutes that it has anyway.
     expect(text).not.toContain("Pi can also ask for");
@@ -537,6 +539,43 @@ describe("a day that did not go by the script", () => {
 
 describe("a day at other prices", () => {
   type Rate = WorkdayRun["prices"]["entries"][number]["rates"][number];
+
+  it("uses the input rate for the cold starts when the provider reported no cache writes", () => {
+    // The two cold requests of 26 December on Codex, with the fixture's Sol prices and script.
+    const run = structuredClone(RUN_1), plain = run.arms[0]!;
+    run.arms = [plain];
+    plain.sessions[0]!.entry = "openai/gpt-6.2-sol";
+    plain.totals!.tokens.cache_write = 0;
+    plain.misses = plain.misses.filter((miss) => miss.session === "main");
+    for (const [step, prompt_tokens, usd_over_hit, usd] of [["b4-01", 169106, 0.405586, 0.339522], ["b6-01", 176863, 0.424277, 0.398148]] as const) {
+      Object.assign(plain.misses.find((miss) => miss.step === step)!, { prompt_tokens, usd_over_hit });
+      plain.steps.find((item) => item.step === step)!.usd = usd;
+    }
+    const day = read(run), setup = day.setups[0]!;
+    expect(setup.pauses.flatMap((pause) => pause?.lost ? [cents(pause.lost.usd)] : [])).toEqual(["$0.32", "$0.34"]);
+    expect(setup.parts.extra).toBeCloseTo(0.6573411, 7);
+    const cold = readout(day).messages.filter(({ costs }) => costs[0]![2] !== "none");
+    expect(cold.map(({ costs }) => costs[0]!.slice(0, 3))).toEqual([
+      ["$0.34", "$0.02", "$0.32"], ["$0.40", "$0.06", "$0.34"],
+    ]);
+    const text = words(pageOf(run));
+    expect(text).toContain("$0.66 extra");
+    expect(text).toContain("no cache writes");
+    expect(text).toContain("$2.00 per million");
+    expect(text).toContain("$2.50 write rate");
+  });
+
+  it("prices just the unread tokens at the side session's tier for the whole prompt", () => {
+    const run = structuredClone(RUN_1), plain = run.arms[0]!;
+    plain.totals!.tokens.cache_write = 0;
+    const side = plain.misses.find((miss) => miss.session === "side")!;
+    plain.misses = [side];
+    side.read_tokens = side.prompt_tokens - 10_000;
+    // The full 11,396 tokens cross the tier. It changes only the read rate, so input stays at $2.
+    const sol = run.prices.entries.find((entry) => entry.ref === "openai/gpt-6.2-sol")!;
+    sol.tiers = [{ input_tokens_above: 11_000, rates: [{ meter: "cache_read", lifetime_s: null, usd_per_million: 0.2 }] }];
+    expect(read(run).setups[0]!.parts.extra).toBeCloseTo(0.018, 6);
+  });
 
   it("has a price for the longer cache only where writing to it has a price of its own", () => {
     const written = (rates: Rate[]): string => words(pageOf(change("A", (_, run) => { for (const entry of run.prices.entries) entry.rates = [...entry.rates.filter((rate) => rate.meter !== "cache_write"), ...rates]; })));

@@ -62,6 +62,11 @@ const cellHtmls = (row: string): string[] => row.split("<td ").slice(1);
 const count = (text: string, part: string): number => text.split(part).length - 1;
 
 describe("the report behind the page", () => {
+  it("links from the proof table to the article explaining how to read it", () => {
+    const header = proofHtml(report).split("</header>")[0]!;
+    expect(header).toContain('<a href="/articles/how-we-know/">How providers.dev knows</a>');
+  });
+
   it("is the same through the build's proofDataset loader as direct loadProofDataset", () => {
     const { proofDataset } = publicationDeps(published, dist);
     const viaLoader = buildProofReport(proofDataset(), DEFAULT_PROOF_SCOPE);
