@@ -16,16 +16,6 @@
 # Kept as dated rules (not introductory): the databricks x1.25 from 2027-02-01 (a scheduled rise), and the
 # gpt-6.2-astra/sol ultrafast x3 before 2027-03-01, x6 from it (a service tier tied to a date).
 folds:
-  - entry: databricks/databricks-gemini-3-7-flash
-    date: "2026-12-20"
-    when: {"date": {"lt": "2027-01-01"}}
-    factor: 0.5
-    reason: "The half-price introductory period ends on January 1, 2027. The entry shows the regular price."
-  - entry: databricks/databricks-gemini-3-8-flash
-    date: "2026-12-20"
-    when: {"date": {"lt": "2027-01-01"}}
-    factor: 0.5
-    reason: "The half-price introductory period ends on January 1, 2027. The entry shows the regular price."
   - entry: google-vertex/gemini-3.6-flash
     date: "2026-12-20"
     when: {"date": {"lt": "2027-01-01"}}
