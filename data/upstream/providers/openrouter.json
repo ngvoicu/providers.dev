@@ -1254,12 +1254,12 @@
       "factor": {
        "text": {
         "input": {
-         "price": 0.44,
+         "price": 0.409,
          "cache": {
           "read": 0.5
          }
         },
-        "output": 0.439
+        "output": 0.4086667
        }
       }
      }
@@ -11785,41 +11785,20 @@
       "high",
       "max"
      ]
-    },
-    "batch": true
+    }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.13,
       "cache": {
-       "read": 0.024
+       "read": 0.002
       }
      },
      "output": {
-      "price": 0.24
+      "price": 0.59
      }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "batch": {
-        "equals": true
-       }
-      },
-      "factor": {
-       "text": {
-        "input": {
-         "price": 1,
-         "cache": {
-          "read": 0.16667
-         }
-        },
-        "output": 0.625
-       }
-      }
-     }
-    ]
+    }
    },
    "modalities": {
     "input": [
@@ -16095,15 +16074,15 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "write": 0.041667
+       "read": 0.15,
+       "write": 0.083333
       }
      },
      "output": {
-      "price": 3.75,
-      "reasoning": 3.75
+      "price": 7.5,
+      "reasoning": 7.5
      }
     },
     "multipliers": [
@@ -16131,14 +16110,14 @@
     ],
     "image": {
      "input": {
-      "price": 0.75
+      "price": 1.5
      }
     },
     "audio": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075
+       "read": 0.15
       }
      }
     },
@@ -16291,15 +16270,15 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "write": 0.041667
+       "read": 0.15,
+       "write": 0.083333
       }
      },
      "output": {
-      "price": 3.75,
-      "reasoning": 3.75
+      "price": 7.5,
+      "reasoning": 7.5
      }
     },
     "multipliers": [
@@ -16327,14 +16306,14 @@
     ],
     "image": {
      "input": {
-      "price": 0.75
+      "price": 1.5
      }
     },
     "audio": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075
+       "read": 0.15
       }
      }
     },
@@ -16486,15 +16465,15 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "write": 0.041667
+       "read": 0.15,
+       "write": 0.083333
       }
      },
      "output": {
-      "price": 3.75,
-      "reasoning": 3.75
+      "price": 7.5,
+      "reasoning": 7.5
      }
     },
     "multipliers": [
@@ -16522,14 +16501,14 @@
     ],
     "image": {
      "input": {
-      "price": 0.75
+      "price": 1.5
      }
     },
     "audio": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075
+       "read": 0.15
       }
      }
     },
@@ -16665,12 +16644,12 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5
+      "price": 1
      }
     },
     "audio": {
      "output": {
-      "price": 6
+      "price": 12
      }
     }
    },
@@ -16725,12 +16704,12 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5
+      "price": 1
      }
     },
     "audio": {
      "output": {
-      "price": 9
+      "price": 18
      }
     }
    },
@@ -18931,13 +18910,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0455,
+      "price": 0.032878,
       "cache": {
-       "read": 0.02275
+       "read": 0.009225
       }
      },
      "output": {
-      "price": 0.221
+      "price": 0.120553
      }
     }
    },
@@ -19280,13 +19259,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.079,
+      "price": 0.059,
       "cache": {
-       "read": 0.039
+       "read": 0.029
       }
      },
      "output": {
-      "price": 0.132
+      "price": 0.098
      }
     }
    },
@@ -22352,14 +22331,13 @@
    "last_updated": "2026-11-05",
    "recommended_api": "chat-completions"
   },
-  "langchain/raven-1:free": {
-   "id": "langchain/raven-1:free",
-   "name": "raven-1 (free)",
+  "langchain/raven-1": {
+   "id": "langchain/raven-1",
+   "name": "raven-1",
    "description": "LangChain trajectory model that answers typed questions about long agent trajectories with probabilities and evidence spans",
    "type": "decision",
    "family": "raven",
    "canonical_id": "langchain/raven-1",
-   "status": "beta",
    "release_date": "2026-12-16",
    "limit": {
     "context": 5000000
@@ -22380,7 +22358,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0
+      "price": 0.001875
      },
      "output": {
       "price": 0
@@ -23145,7 +23123,7 @@
    "release_date": "2024-07-23",
    "limit": {
     "context": 131072,
-    "output": 4096
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -23164,13 +23142,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.025
-      }
+      "price": 0.02
      },
      "output": {
-      "price": 0.08
+      "price": 0.04
      }
     }
    },
@@ -41791,7 +41766,7 @@
    "release_date": "2025-10-29",
    "limit": {
     "context": 131072,
-    "output": 65536
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -41815,13 +41790,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.17,
-      "cache": {
-       "read": 0.09
-      }
+      "price": 0.07
      },
      "output": {
-      "price": 0.36
+      "price": 0.2
      }
     }
    },
@@ -47811,7 +47783,7 @@
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
-    "output": 81920
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -47831,10 +47803,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.26
+      "price": 0.195
      },
      "output": {
-      "price": 2.6
+      "price": 1.56
      }
     }
    },

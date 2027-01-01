@@ -16089,13 +16089,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.076,
+      "price": 0.285,
       "cache": {
-       "read": 0.001425
+       "read": 0.0095
       }
      },
      "output": {
-      "price": 0.285
+      "price": 1.14
      }
     }
    },
@@ -22114,14 +22114,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "write": 0.083335
+       "read": 0.15,
+       "write": 0.16667
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     }
    },
@@ -22215,14 +22215,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "write": 0.083335
+       "read": 0.15,
+       "write": 0.16667
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     }
    },
@@ -23453,14 +23453,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "write": 0.083335
+       "read": 0.15,
+       "write": 0.16667
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     }
    },
@@ -23554,14 +23554,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "write": 0.083335
+       "read": 0.15,
+       "write": 0.16667
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     }
    },
@@ -24122,262 +24122,6 @@
    "open_weights": false,
    "knowledge": "2026-03",
    "last_updated": "2026-12-18",
-   "recommended_api": "chat-completions"
-  },
-  "greenference/glm-5.3-flash": {
-   "id": "greenference/glm-5.3-flash",
-   "name": "GLM-5.3 Flash (greenference)",
-   "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
-   "type": "chat",
-   "family": "glm-flash",
-   "canonical_id": "zhipuai/glm-5.3-flash",
-   "release_date": "2026-08-26",
-   "limit": {
-    "context": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.07,
-      "cache": {
-       "read": 0.014
-      }
-     },
-     "output": {
-      "price": 0.245
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "video/mp4",
-     "video/x-matroska",
-     "video/quicktime",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-26",
-   "recommended_api": "chat-completions"
-  },
-  "greenference/qwen3-14b": {
-   "id": "greenference/qwen3-14b",
-   "name": "Qwen3 14B (greenference)",
-   "description": "Tool-capable chat model for instruction following and agentic application workflows",
-   "type": "chat",
-   "release_date": "2025-04-28",
-   "limit": {
-    "context": 16384,
-    "output": 8192
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.0608
-     },
-     "output": {
-      "price": 0.1824
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-04-28",
-   "recommended_api": "chat-completions"
-  },
-  "greenference/qwen3-30b-a3b": {
-   "id": "greenference/qwen3-30b-a3b",
-   "name": "Qwen3 30B A3B (greenference)",
-   "description": "Sparse MoE Qwen model with 3B active parameters for efficient chat and reasoning",
-   "type": "chat",
-   "family": "qwen",
-   "canonical_id": "alibaba/qwen3-30b-a3b",
-   "release_date": "2025-04-28",
-   "limit": {
-    "context": 8192,
-    "output": 4096
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.076
-     },
-     "output": {
-      "price": 0.228
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-04-28",
-   "recommended_api": "chat-completions"
-  },
-  "greenference/qwen3.6-27b": {
-   "id": "greenference/qwen3.6-27b",
-   "name": "Qwen3.6 27B (greenference)",
-   "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
-   "type": "chat",
-   "family": "qwen",
-   "canonical_id": "alibaba/qwen3.6-27b",
-   "release_date": "2026-04-22",
-   "limit": {
-    "context": 16384,
-    "output": 8192
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.12
-     },
-     "output": {
-      "price": 1.08
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-04-22",
    "recommended_api": "chat-completions"
   },
   "groq/gpt-oss-120b": {

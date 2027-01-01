@@ -3486,9 +3486,9 @@
     "allowEmptySignature": true
    },
    "cost": {
-    "input": 0.75,
-    "output": 3.75,
-    "cacheRead": 0.075,
+    "input": 1.5,
+    "output": 7.5,
+    "cacheRead": 0.15,
     "cacheWrite": 0
    },
    "contextWindow": 1000000,
@@ -3520,9 +3520,9 @@
     "allowEmptySignature": true
    },
    "cost": {
-    "input": 0.375,
-    "output": 1.875,
-    "cacheRead": 0.0375,
+    "input": 0.75,
+    "output": 3.75,
+    "cacheRead": 0.075,
     "cacheWrite": 0
    },
    "contextWindow": 1000000,
@@ -3554,9 +3554,9 @@
     "allowEmptySignature": true
    },
    "cost": {
-    "input": 0.75,
-    "output": 3.75,
-    "cacheRead": 0.075,
+    "input": 1.5,
+    "output": 7.5,
+    "cacheRead": 0.15,
     "cacheWrite": 0
    },
    "contextWindow": 1000000,
@@ -3588,9 +3588,9 @@
     "allowEmptySignature": true
    },
    "cost": {
-    "input": 0.75,
-    "output": 3.75,
-    "cacheRead": 0.075,
+    "input": 1.5,
+    "output": 7.5,
+    "cacheRead": 0.15,
     "cacheWrite": 0
    },
    "contextWindow": 1000000,
@@ -4740,29 +4740,6 @@
      }
     }
    },
-   "type": "chat"
-  },
-  "mistral/codestral": {
-   "id": "mistral/codestral",
-   "name": "Mistral Codestral",
-   "api": "anthropic-messages",
-   "baseUrl": "https://ai-gateway.vercel.sh",
-   "provider": "vercel-ai-gateway",
-   "reasoning": false,
-   "input": [
-    "text"
-   ],
-   "compat": {
-    "allowEmptySignature": true
-   },
-   "cost": {
-    "input": 0.3,
-    "output": 0.9,
-    "cacheRead": 0.03,
-    "cacheWrite": 0
-   },
-   "contextWindow": 128000,
-   "maxTokens": 4000,
    "type": "chat"
   },
   "mistral/ministral-14b": {

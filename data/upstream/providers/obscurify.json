@@ -357,13 +357,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.975,
+      "price": 1.95,
       "cache": {
-       "read": 0.0975
+       "read": 0.195
       }
      },
      "output": {
-      "price": 4.875
+      "price": 9.75
      }
     }
    },
@@ -524,13 +524,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.195,
+      "price": 0.12675,
       "cache": {
-       "read": 0.0195
+       "read": 0.012675
       }
      },
      "output": {
-      "price": 0.78
+      "price": 0.585
      }
     }
    },
@@ -896,9 +896,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.182,
+      "price": 0.195,
       "cache": {
-       "read": 0.0546
+       "read": 0.0585
       }
      },
      "output": {
@@ -1129,7 +1129,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07605
+      "price": 0.104
      },
      "output": {
       "price": 0.3055

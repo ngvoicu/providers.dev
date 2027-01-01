@@ -4734,14 +4734,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "write": 0.083335
+       "read": 0.15,
+       "write": 0.16667
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     }
    },
@@ -4836,14 +4836,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "write": 0.083335
+       "read": 0.15,
+       "write": 0.16667
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     }
    },
@@ -4938,14 +4938,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "write": 0.083335
+       "read": 0.15,
+       "write": 0.16667
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     }
    },
@@ -16733,131 +16733,6 @@
    "last_updated": "2025-01-25",
    "recommended_api": "chat-completions"
   },
-  "qwen3-14b": {
-   "id": "qwen3-14b",
-   "name": "Qwen3 14B",
-   "description": "Dense 14B Qwen3 model with switchable thinking for chat, reasoning, and tool use",
-   "type": "chat",
-   "family": "qwen",
-   "canonical_id": "alibaba/qwen3-14b",
-   "release_date": "2025-04-28",
-   "limit": {
-    "context": 16384,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.0608
-     },
-     "output": {
-      "price": 0.1824
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-04-28",
-   "recommended_api": "chat-completions"
-  },
-  "qwen3-30b-a3b": {
-   "id": "qwen3-30b-a3b",
-   "name": "Qwen3 30B A3B",
-   "description": "Sparse MoE Qwen model with 3B active parameters for efficient chat and reasoning",
-   "type": "chat",
-   "family": "qwen",
-   "canonical_id": "alibaba/qwen3-30b-a3b",
-   "release_date": "2025-04-28",
-   "limit": {
-    "context": 8192,
-    "output": 8192
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.076
-     },
-     "output": {
-      "price": 0.228
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-04-28",
-   "recommended_api": "chat-completions"
-  },
   "qwen3-32b": {
    "id": "qwen3-32b",
    "name": "Qwen3 32B",
@@ -17585,10 +17460,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12
+      "price": 0.6
      },
      "output": {
-      "price": 1.08
+      "price": 3.6
      }
     }
    },

@@ -2077,20 +2077,10 @@
    "type": "chat",
    "lab": "Mistral AI",
    "cost": {
-    "input": 0.105,
-    "output": 0.3,
-    "cacheRead": 0.0125,
+    "input": 0.21,
+    "output": 0.6,
+    "cacheRead": 0.025,
     "cacheWrite": 0
-   },
-   "discount": {
-    "percent": 50,
-    "endsAt": "2027-01-01T00:00:00Z",
-    "listCost": {
-     "input": 0.21,
-     "output": 0.6,
-     "cacheRead": 0.025,
-     "cacheWrite": 0
-    }
    },
    "enabled": true,
    "providers": [
@@ -2137,20 +2127,10 @@
    "type": "chat",
    "lab": "Mistral AI",
    "cost": {
-    "input": 0.0525,
-    "output": 0.15,
-    "cacheRead": 0.00625,
+    "input": 0.105,
+    "output": 0.3,
+    "cacheRead": 0.0125,
     "cacheWrite": 0
-   },
-   "discount": {
-    "percent": 50,
-    "endsAt": "2027-01-01T00:00:00Z",
-    "listCost": {
-     "input": 0.105,
-     "output": 0.3,
-     "cacheRead": 0.0125,
-     "cacheWrite": 0
-    }
    },
    "enabled": true,
    "providers": [

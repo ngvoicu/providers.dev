@@ -2580,6 +2580,51 @@
    },
    "type": "chat"
   },
+  "global.moonshotai.kimi-k3.2-flash": {
+   "id": "global.moonshotai.kimi-k3.2-flash",
+   "name": "Kimi K3.2 Flash (Global)",
+   "api": "bedrock-converse-stream",
+   "provider": "amazon-bedrock",
+   "baseUrl": "https://bedrock-runtime.us-east-1.amazonaws.com",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "cost": {
+    "input": 0.36,
+    "output": 1.44,
+    "cacheRead": 0.0072,
+    "cacheWrite": 0.54
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 1048576,
+   "thinkingLevelMap": {
+    "off": null,
+    "minimal": null,
+    "low": "low",
+    "medium": "medium",
+    "high": "high",
+    "xhigh": "xhigh",
+    "max": "max"
+   },
+   "compat": {
+    "supportsStrictMode": true,
+    "supportsReasoningReplay": false
+   },
+   "inputLimits": {
+    "images": {
+     "maxPerMessage": 20,
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
   "global.openai.gpt-5.6-luna": {
    "id": "global.openai.gpt-5.6-luna",
    "name": "GPT-5.6 Luna (Global)",
@@ -6610,6 +6655,51 @@
    "maxTokens": 1048576,
    "thinkingLevelMap": {
     "off": "none",
+    "minimal": null,
+    "low": "low",
+    "medium": "medium",
+    "high": "high",
+    "xhigh": "xhigh",
+    "max": "max"
+   },
+   "compat": {
+    "supportsStrictMode": true,
+    "supportsReasoningReplay": false
+   },
+   "inputLimits": {
+    "images": {
+     "maxPerMessage": 20,
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "us.moonshotai.kimi-k3.2-flash": {
+   "id": "us.moonshotai.kimi-k3.2-flash",
+   "name": "Kimi K3.2 Flash (US)",
+   "api": "bedrock-converse-stream",
+   "provider": "amazon-bedrock",
+   "baseUrl": "https://bedrock-runtime.us-east-1.amazonaws.com",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "cost": {
+    "input": 0.396,
+    "output": 1.584,
+    "cacheRead": 0.00792,
+    "cacheWrite": 0.594
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 1048576,
+   "thinkingLevelMap": {
+    "off": null,
     "minimal": null,
     "low": "low",
     "medium": "medium",

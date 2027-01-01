@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "status": "differs",
- "checked_at": "2026-12-31",
+ "status": "matches",
+ "checked_at": "2027-01-01",
  "source_url": "https://docs.devin.ai/desktop/models",
  "as_of": "2026-11-09",
  "checked": 39,
@@ -33,6 +33,7 @@
   "gpt-6-sol",
   "grok-4-6",
   "grok-4-7",
+  "kimi-k2-6",
   "kimi-k2-7",
   "kimi-k3",
   "kimi-k3-1-pro",
@@ -289,6 +290,13 @@
     "cache_write": null
    }
   },
+  "kimi-k2-6": {
+   "input": 0.95,
+   "output": 4,
+   "cache_read": 0.16,
+   "cache_write": null,
+   "long_context": null
+  },
   "kimi-k2-7": {
    "input": 0.95,
    "output": 4,
@@ -367,10 +375,5 @@
    "long_context": null
   }
  },
- "differences": [
-  {
-   "entry_id": "kimi-k2-6",
-   "message": "name of kimi-k2-6: page \"Kimi K2.6\", providers.dev \"kimi-k2-6\""
-  }
- ]
+ "differences": []
 }

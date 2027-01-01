@@ -10254,13 +10254,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12,
+      "price": 0.15,
       "cache": {
-       "read": 0.024
+       "read": 0.03
       }
      },
      "output": {
-      "price": 0.4
+      "price": 0.5
      }
     }
    },

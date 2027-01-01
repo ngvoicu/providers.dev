@@ -3494,8 +3494,8 @@
    "canonical_id": "deepseek/deepseek-chat",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 128000,
-    "output": 16000
+    "context": 163840,
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -6762,12 +6762,12 @@
       "price": 1.5,
       "cache": {
        "read": 0.15,
-       "write": 0.041667
+       "write": 0.083333
       }
      },
      "output": {
       "price": 7.5,
-      "reasoning": 3.75
+      "reasoning": 7.5
      }
     },
     "web_search": {
@@ -6867,12 +6867,12 @@
       "price": 1.5,
       "cache": {
        "read": 0.15,
-       "write": 0.041667
+       "write": 0.083333
       }
      },
      "output": {
       "price": 7.5,
-      "reasoning": 3.75
+      "reasoning": 7.5
      }
     },
     "web_search": {
@@ -6972,12 +6972,12 @@
       "price": 1.5,
       "cache": {
        "read": 0.15,
-       "write": 0.041667
+       "write": 0.083333
       }
      },
      "output": {
       "price": 7.5,
-      "reasoning": 3.75
+      "reasoning": 7.5
      }
     },
     "web_search": {
@@ -8454,7 +8454,7 @@
      "input": {
       "price": 0.14,
       "cache": {
-       "read": 0.039
+       "read": 0.029
       }
      },
      "output": {
@@ -10602,13 +10602,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.025
-      }
+      "price": 0.02
      },
      "output": {
-      "price": 0.08
+      "price": 0.04
      }
     }
    },
@@ -13115,7 +13112,7 @@
    "release_date": "2024-07-18",
    "limit": {
     "context": 131072,
-    "output": 128000
+    "output": 104857
    },
    "capabilities": {
     "temperature": true,
@@ -21677,10 +21674,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07,
-      "cache": {
-       "read": 0.09
-      }
+      "price": 0.07
      },
      "output": {
       "price": 0.2
@@ -24389,7 +24383,7 @@
    "release_date": "2025-10-04",
    "limit": {
     "context": 262144,
-    "output": 32768
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -24699,10 +24693,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.26
+      "price": 0.195
      },
      "output": {
-      "price": 2.6
+      "price": 1.56
      }
     }
    },
@@ -25472,7 +25466,7 @@
    "release_date": "2026-04-22",
    "limit": {
     "context": 256000,
-    "output": 235929
+    "output": 81920
    },
    "capabilities": {
     "temperature": true,
@@ -26865,8 +26859,8 @@
    "canonical_id": "alibaba/qwen4-35b-a3b",
    "release_date": "2026-12-04",
    "limit": {
-    "context": 262144,
-    "output": 262144
+    "context": 1048576,
+    "output": 235929
    },
    "capabilities": {
     "temperature": true,

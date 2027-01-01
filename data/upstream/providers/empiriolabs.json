@@ -2188,7 +2188,8 @@
      "video/mpg",
      "video/webm",
      "video/wmv",
-     "video/3gpp"
+     "video/3gpp",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -2869,7 +2870,8 @@
      "image/png",
      "image/jpeg",
      "image/webp",
-     "image/gif"
+     "image/gif",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -5624,7 +5626,8 @@
      "video/x-matroska",
      "video/quicktime",
      "video/x-flv",
-     "video/x-ms-wmv"
+     "video/x-ms-wmv",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -5716,7 +5719,8 @@
      "video/x-matroska",
      "video/quicktime",
      "video/x-flv",
-     "video/x-ms-wmv"
+     "video/x-ms-wmv",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -5808,7 +5812,8 @@
      "video/x-matroska",
      "video/quicktime",
      "video/x-flv",
-     "video/x-ms-wmv"
+     "video/x-ms-wmv",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -6088,7 +6093,8 @@
      "video/x-matroska",
      "video/quicktime",
      "video/x-flv",
-     "video/x-ms-wmv"
+     "video/x-ms-wmv",
+     "application/pdf"
     ],
     "output": [
      "text"
