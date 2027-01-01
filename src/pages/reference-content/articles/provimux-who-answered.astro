@@ -12,6 +12,7 @@ const guide = "https://github.com/ngvoicu/provimux/blob/v8.1.41-pmx.1/.github/RE
 const documented = (href: string, source: string) => ({ href, source, kind: "documented" as const, date: read });
 const routing = documented(`${guide}#what-provimux-adds`, "Provimux guide to switching keys");
 const affinity = documented(`${guide}#a-conversation-that-fell-back-goes-back-by-itself`, "Returning to the first account");
+const provider = documented(`${guide}#which-account-serves-each-model-and-which-one-answered`, "The service named in a reply");
 const marker = documented(`${guide}#which-account-answered`, "How Provimux identifies accounts");
 const entry = documented(`${guide}#which-model-entry-answered`, "Matching a reply to a model and provider");
 const savings = documented(`${guide}#savings-cost-estimates-by-model-and-client-key-and-what-prompt-caching-was-worth`, "Savings in the Provimux console");
@@ -76,7 +77,7 @@ const setup = measured("README.md", "The 1 Dec setup and account labels");
     Anthropic can <a href="/articles/why-can-try-again-cost-a-dollar/#what-a-prompt-cache-is">reuse the work of reading the chat</a> at a lower price while its <strong>prompt cache</strong> is warm.
   </p>
   <p>
-    In this example, the backup key uses a different workspace that’s never seen your chat.
+    In this example, OpenRouter hasn’t seen your chat before.
     Its cache is <strong>cold</strong>. OpenRouter’s rates apply to the whole input, even if Anthropic still has the work saved.
   </p>
   <p>
@@ -93,14 +94,18 @@ const setup = measured("README.md", "The 1 Dec setup and account labels");
     In our example you’d see <strong>answered: OpenRouter api</strong>. The last word means you used an API key.
   </p>
   <p>
-    Provimux can attach a short label to each reply so your tool can compare who answered.
-    This <Ev {...marker} backs="When the label identifies an account or just one login or key">account marker</Ev> keeps the key secret.
-    Sometimes it identifies just the key, so a different marker can mean a different key on the same account.
+    Using another editor? If it shows the details sent with each reply, look in the <Ev {...provider} backs="Which service answered after a switch">response headers</Ev>.
+    The service that answered is in <code>X-CPA-AUTH-PROVIDER</code>.
+  </p>
+  <p>
+    To tell two accounts at the same service apart, your tool can compare a <Ev {...marker} backs="When the label identifies an account or just one login or key">short label</Ev> on each reply.
+    The label keeps the key secret. Sometimes it identifies only the key, so two labels can still mean one account.
   </p>
   <p>
     <strong>A cold cache alone can’t tell you that the account changed.</strong>{" "}
     In a separate test, Pi used <Ev {...setup} backs="One OpenAI API key labelled Account 1 for publication">one OpenAI API key</Ev> through Provimux all day.
-    Here’s part of the <Ev {...answer} backs="The line about failed tests">reply after lunch</Ev> from GPT-6.2 Astra.
+    The model version we used was GPT-6.2 Astra.
+    When Pi <Ev {...answer} backs="The line about failed tests">reported test failures</Ev> after lunch, we checked the record for that reply to see which key it used and how much of the chat OpenAI reused.
   </p>
 
   <Figure id="figure-2">
@@ -135,8 +140,12 @@ const setup = measured("README.md", "The 1 Dec setup and account labels");
   <h2 id="getting-started">Try it with one chat</h2>
   <p>
     Follow the <a href={`${guide}#install`}>setup guide</a>, then <a href={`${guide}#your-accounts`}>add both accounts</a>.
-    Give Anthropic priority. In the console, choose <strong>Models</strong>, then <strong>New virtual model</strong>, and pick Opus from both accounts.
-    Send a short question and check who answered before sharing your project.
+    Give Anthropic priority. In the console, choose <strong>Models</strong>, then <strong>New virtual model</strong>.
+    Pick Opus from both accounts and save it as “opus”.
+  </p>
+  <p>
+    In your editor, set the API address to your Provimux server and enter the <strong>client key</strong> you created during setup.
+    Select “opus” from that server’s model list. Send a short question and <a href="#providers-dev-metadata">check who answered</a> before sharing your project.
   </p>
   <p id="vs-cliproxyapi">
     For a team, you can give each person a <a href={`${guide}#for-a-team`}>separate key</a> and keep the company’s keys on the server.

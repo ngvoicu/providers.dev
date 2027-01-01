@@ -32,8 +32,8 @@ const plan = {
     { date: "2026-12-18", text: "Clarified what the prices cover and what readers can control in Claude Code, Codex CLI, or their own API client." },
   ]}
   title="Why can “try again” cost a dollar?"
-  description="Claude can reuse a long chat for 4 cents, but saving it again after a break can cost a dollar."
-  lead="A test fails and you type “try again”. Those two words cost almost nothing. It’s going back over the old chat that can cost a dollar, or just 4 cents if Claude can reuse its work."
+  description="For a chat with 200,000 pieces of text, Claude can reuse its work for 4 cents. Saving it again after a break can cost a dollar."
+  lead="A test fails and you type “try again”. Those two words cost almost nothing. Suppose Claude counts 200,000 small pieces of text, or tokens, in the chat so far. Going over it again can cost a dollar, or just 4 cents if Claude can reuse its work."
   evidenceIntro="The prices below are for the API. The timing tests show when the service actually reused the chat."
 >
   <LabelledPicture
@@ -69,8 +69,7 @@ const plan = {
 
   <h2 id="rates-and-terms">Where the dollar goes</h2>
   <p>
-    Claude counts text in small pieces called <strong>tokens</strong>. Suppose the old chat has 200,000 of them.
-    At Anthropic’s standard API prices, reusing all of it costs 4 cents. That’s a <strong>cache read</strong>.
+    At Anthropic’s standard API prices, reusing all 200,000 tokens costs 4 cents. That’s a <strong>cache read</strong>.
     Processing it again and saving it for five minutes costs a dollar. That’s a <strong>cache write</strong>.
   </p>
 
@@ -98,7 +97,10 @@ const plan = {
 
   <h2 id="how-long-a-cache-lasts">When the five minutes start</h2>
   <p>
-    The clock starts when you send the request. If Claude takes four minutes to answer, you have about a minute left to follow up.
+    Five minutes is the default for caching through the API. On a subscription, <Ev {...claude} backs="Main chat defaults, lifetime controls and summaries">Claude Code</Ev> normally asks for an hour for the main chat.
+  </p>
+  <p>
+    The clock starts when you send the request. On the five-minute setting, a four-minute reply leaves about a minute to follow up.
     Each time Claude reuses the saved work, the clock starts again.
   </p>
 
@@ -117,7 +119,7 @@ const plan = {
   </Figure>
 
   <p>
-    Five minutes is the default when you use caching through the API. You can also ask for an hour, which costs $1.60 to save this chat.
+    You can ask for an hour through the API too. Saving this chat for that long costs $1.60.
     In our <Ev href={`${opus}#cache`} source="Claude Opus 5.5 timing tests, 17 November 2026" date={read} backs="Short and long cache hits and misses">API tests</Ev>,
     the short cache worked at five minutes and missed at seven and a half. The long one worked at an hour and missed five minutes later.
   </p>
@@ -133,15 +135,14 @@ const plan = {
     That’s <strong>compaction</strong>. It gives the next request less to read, but the summary can leave out a detail that matters.
   </p>
   <p id="compaction-bars">
-    In our example, generating a 1,000-token summary costs 2 cents. Add 4 cents to read the old chat and that’s 6 cents in all.
-    If you wait until the cache has expired, the same summary costs 82 cents without caching or $1.02 with a fresh five-minute cache write.
-    This leaves out the short instruction and assumes your tool can reuse all the saved text for the summary.
+    A 1,000-token summary costs 6 cents if your tool can reuse the whole chat.
+    Once the cache expires, reading it again and writing the summary costs 82 cents even without saving the chat.
+    Both estimates leave out the short instruction.
   </p>
 
   <h2 id="what-you-can-control-in-your-app">Check your app first</h2>
   <p>
-    <Ev {...claude} backs="Main chat defaults, lifetime controls and summaries">Claude Code</Ev> normally asks for an hour for the main chat within a subscription’s included usage.
-    Once you pass your plan’s limit and pay for extra use with <strong>usage credits</strong>, it asks for five minutes. You can choose either duration.
+    Once you pass your plan’s limit and pay for extra use with <strong>usage credits</strong>, Claude Code asks for five minutes. You can choose either duration.
     When we set Claude Code to <Ev {...plan} backs="Claude Code and Pi with five-minute caches on Opus 5.5">five minutes in a test</Ev>,
     both Claude Code and Pi reused the chat after four minutes and missed after six and a half.
   </p>

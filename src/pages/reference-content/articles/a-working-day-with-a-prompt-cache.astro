@@ -36,7 +36,7 @@ const pause = measured(`${benchmark}runs/${claude}/#caveat-k-lunch-miss`, "Claud
   published="2027-01-01"
   title="A working day with a prompt cache"
   description="We ran the coding tool Pi with and without my extension to compare costs and see what Codex remembered."
-  lead="After lunch, we asked Codex, OpenAI’s coding assistant, “Where were we?” At API list prices, the reply cost 34 cents. Keeping a shorter chat ready over lunch and getting the reply cost about 4 cents."
+  lead="After lunch, we asked “Where were we?” in Pi, a coding tool running on an OpenAI Codex subscription. At API list prices, the reply cost 34 cents. Keeping a shorter chat ready over lunch and getting the reply cost about 4 cents in all."
   evidenceIntro="Each figure links to its source. Here’s where to check the numbers and read the original replies."
 >
   <LabelledPicture
@@ -53,11 +53,10 @@ const pause = measured(`${benchmark}runs/${claude}/#caveat-k-lunch-miss`, "Claud
   </LabelledPicture>
 
   <p>
-    Pi is a coding tool that can use OpenAI’s models through a Codex subscription.
-    We compared two of the day’s three setups, plain Pi and Pi with my extension, <strong>pi-cache-keeper</strong>. Both followed the same script.
+    We compared two copies of Pi following the same script. One ran as installed. The other used my extension, <strong>pi-cache-keeper</strong>.
   </p>
 
-  <h2 id="codex">Why a short question cost so much</h2>
+  <h2 id="codex">Why a short question can cost so much</h2>
   <p>
     The AI doesn’t remember your chat between messages. Each question brings the conversation back with it, including files and test results.
     The service can save the work of reading that text. That’s the <strong>prompt cache</strong>.
@@ -66,60 +65,15 @@ const pause = measured(`${benchmark}runs/${claude}/#caveat-k-lunch-miss`, "Claud
     While the cache is <strong>warm</strong>, reusing unchanged text costs very little.
     Once the saved work is gone, the cache is <strong>cold</strong> and the service reads everything again at full price.
   </p>
-  <p>
-    We took more than two hours for lunch. When we got back, Codex reused nothing from plain Pi’s chat.
-    It caught us up in <Ev {...answer} backs="What Codex said about the filters and tests">five lines</Ev>.
-    We’d added filters to an API and still had to rerun the tests. Almost all of the 34 cents went toward reading the morning’s work again.
-  </p>
 
-  <h2 id="setups">What kept the chat warm</h2>
-  <p>
-    Sending the chat again just before time runs out can restart the clock. That’s a <strong>refresh</strong>.
-  </p>
-  <p>
-    Pi’s <Ev {...plain} backs="Why plain Pi refreshed on Claude but not Codex">built-in refresher</Ev> needs to know how long the cache lasts.
-    Pi’s model list didn’t say for GPT, so plain Pi sent nothing. My extension used the 30 minutes listed on providers.dev.
-  </p>
+  <h2 id="setups">Before coffee, a shorter chat</h2>
   <p>
     We turned on two options in the extension, both <Ev {...defaults} backs="Refreshes, fixed-size summaries and summaries before expiry">off by default</Ev>.
-    One refreshed the chat during breaks. The other summarized it when it reached a size we chose.
+    One shortened the chat at a size we chose. The other kept it warm during breaks.
     A separate option to <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/#cached-compaction">summarize idle chats before the cache expires</a> is on by default.
   </p>
   <p>
-    That morning’s summary left less text to read at lunch.
-    Four refreshes cost just over three cents. With the first reply after lunch, the total came to about <strong>4 cents</strong>.
-  </p>
-
-  <Columns
-    id="codex-clock"
-    title="Plain Pi cost $1.57 more by day’s end"
-    subtitle="Total cost so far on Codex, at API list prices"
-    category="Checkpoint"
-    series={["Plain Pi", "Pi with pi-cache-keeper"]}
-    format={value => `$${value.toFixed(2)}`}
-    rows={[
-      { label: "Before coffee", values: [0.6738, 0.745409] },
-      { label: "After lunch", values: [1.983448, 1.337002] },
-      { label: "After call", values: [2.873764, 1.631254] },
-      { label: "Finish", values: [3.672419, 2.100036] },
-    ]}
-  >
-    <Ev {...totals} backs="Totals before coffee, after lunch, after the call and at the finish">Codex running totals</Ev>. We applied that day’s API prices to the text each setup sent, reused and received.
-    Lunch and the call include the first reply back.
-  </Columns>
-
-  <p>
-    Codex <Ev {...pricing} backs="No separate charge assumed for saving text">reported no cache writes</Ev>, so we priced text it didn’t reuse as ordinary input.
-  </p>
-
-  <h2 id="codex-cost">Why the gap kept growing</h2>
-  <p>
-    Before coffee, the copy with the extension cost a little more. It processed more new text and spent <Ev {...coffee} backs="Cost of generating the summary">nearly 3 cents</Ev> generating a summary.
-    By the time we got back from lunch, it was cheaper. Plain Pi came back cold twice, after lunch and a client call.
-    That accounts for <Ev {...gap} backs="Cost of the two cold returns and the final chat sizes">less than half the saving</Ev>. Most came from reading a shorter chat.
-  </p>
-  <p>
-    Codex counts text in pieces called <strong>tokens</strong>. At 10:15 the chat passed our chosen limit of 136,000 tokens.
+    Codex counts text in pieces called <strong>tokens</strong>. At 10:15 our chat passed the limit we’d set, 136,000 tokens.
     The extension replaced older messages with a summary. That’s <strong>compaction</strong>.
     The <Ev {...next} backs="26,628 input tokens including the new question">next request</Ev> took about 27,000 tokens.
   </p>
@@ -144,29 +98,71 @@ const pause = measured(`${benchmark}runs/${claude}/#caveat-k-lunch-miss`, "Claud
   </Columns>
 
   <p>
-    Plain Pi ended near 200,000 tokens. Even a warm cache costs something to read with every follow-up.
+    Before coffee, the copy with the extension cost a little more. It processed more new text and spent <Ev {...coffee} backs="Cost of generating the summary">nearly 3 cents</Ev> on the summary.
+  </p>
+
+  <h2 id="codex-cost">What happened over lunch</h2>
+  <p>
+    Sending the chat again just before time runs out can restart the clock. That’s a <strong>refresh</strong>.
+    Pi’s <Ev {...plain} backs="Why plain Pi refreshed on Claude but not Codex">built-in refresher</Ev> needs to know how long the cache lasts.
+    Pi’s model list didn’t say for GPT, so plain Pi sent nothing.
+  </p>
+  <p>
+    My extension used the 30 minutes listed on providers.dev. Four refreshes of the shorter chat cost just over three cents.
+    With the first reply after lunch, that came to about <strong>4 cents</strong>.
+  </p>
+  <p>
+    After more than two hours away, we found plain Pi’s cache cold. Codex reused nothing.
+    It caught us up in <Ev {...answer} backs="What Codex said about the filters and tests">five lines</Ev>.
+    We’d added filters to an API and still had to rerun the tests. Almost all of the 34 cents went toward reading the morning’s work again.
+  </p>
+
+  <Columns
+    id="codex-clock"
+    title="Plain Pi cost $1.57 more by day’s end"
+    subtitle="Total cost so far on Codex, at API list prices"
+    category="Checkpoint"
+    series={["Plain Pi", "Pi with pi-cache-keeper"]}
+    format={value => `$${value.toFixed(2)}`}
+    rows={[
+      { label: "Before coffee", values: [0.6738, 0.745409] },
+      { label: "After lunch", values: [1.983448, 1.337002] },
+      { label: "After call", values: [2.873764, 1.631254] },
+      { label: "Finish", values: [3.672419, 2.100036] },
+    ]}
+  >
+    <Ev {...totals} backs="Totals before coffee, after lunch, after the call and at the finish">Codex running totals</Ev>. We applied that day’s API prices to the text each setup sent, reused and received.
+    Lunch and the call include the first reply back.
+  </Columns>
+
+  <p>
+    Plain Pi came back cold again after a client call. Paying full price twice accounts for <Ev {...gap} backs="Cost of the two cold returns and the final chat sizes">less than half the saving</Ev>.
+    Most came from having less to read with every question. Plain Pi ended near 200,000 tokens.
+  </p>
+  <p>
+    Codex <Ev {...pricing} backs="No separate charge assumed for saving text">reported no cache writes</Ev>, so we priced text it didn’t reuse as ordinary input.
   </p>
 
   <h2 id="recall">What Pi remembered after the summary</h2>
   <p>
-    Plain Pi got all nine questions right without looking anything up.
-    With the extension, Pi got <Ev {...recall} backs="Nine questions, four extra checks and the test timeout">seven right</Ev>, one wrong and one we couldn’t score.
+    Each copy had to answer nine questions about the day’s work without looking anything up.
+    We asked four after lunch and five at the end. One was about the project’s API guide. What did it say the API wasn’t?
   </p>
   <p>
-    What did the guide say the API wasn’t? Plain Pi remembered “not a quote calculator”.
-    With the extension, Pi said it wasn’t an inference API or a proxy.
-    It gave that same wrong answer just after the summary, in one of four extra checks outside the nine.
+    Plain Pi remembered “not a quote calculator” and got all nine right.
+    With the extension, Pi said the API wasn’t an inference API or a proxy.
+    That was its one wrong answer. It got <Ev {...recall} backs="The nine questions, the wrong answer and the test timeout">seven right</Ev>.
   </p>
   <p>
-    How many tests were skipped? The first run timed out before printing totals.
+    We couldn’t score the answer about how many tests were skipped. The test run timed out before printing totals.
     Only plain Pi ran it again in that step, so only it had a count to remember.
   </p>
 
   <h2 id="budget">On Claude, the refreshes ran out</h2>
   <p id="claude">
-    On another day with Anthropic’s Claude, both setups got five minutes at a time.
-    The extension <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/#lunch">stopped refreshing</a> at its spending limit.{" "}
-    <Ev {...pause} backs="Refresh spending and cache use after lunch">Lunch refreshes</Ev> cost 55 cents with the extension, yet we came back cold.
+    On another day with Anthropic’s Claude, the cache lasted five minutes in both setups.
+    The extension <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/#lunch">stops refreshing</a> before it spends more than a warm return would save.
+    We spent 55 cents on <Ev {...pause} backs="Refresh spending and cache use after lunch">lunch refreshes</Ev> and still came back cold.
   </p>
   <p id="claude-cost">
     At API list prices, <Ev {...claudeCosts} backs="Daily totals and the cost of reading saved text">the day on Claude</Ev> cost $14.21 in plain Pi and $8.18 with the extension.
@@ -177,9 +173,8 @@ const pause = measured(`${benchmark}runs/${claude}/#caveat-k-lunch-miss`, "Claud
 
   <h2 id="limits">What one day can tell us</h2>
   <p>
-    Plain Pi tried its usual two-way connection first (WebSocket). The extension needed replies streamed over HTTP (SSE) to refresh on Codex.
-    We changed the <Ev {...connection} backs="WebSocket first in plain Pi and SSE with the extension">connection</Ev>, summaries and refreshes together, so we can’t tell how much each change saved.
-    One day at API prices can’t predict your bill or how quickly you’ll use your subscription allowance.
+    We can see where the money went. But the two copies used <Ev {...connection} backs="How the two copies of Pi connected to Codex">different kinds of connection</Ev> on Codex, and we turned on summaries and refreshes together.
+    We can’t tell what either option would save on its own or predict your bill or subscription use.
   </p>
 
   <h2 id="your-day">What to try in your own chat</h2>

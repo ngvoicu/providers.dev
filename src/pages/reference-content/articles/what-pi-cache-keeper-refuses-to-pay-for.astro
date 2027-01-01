@@ -46,8 +46,8 @@ const pause = (label: string, count: number, returnCost: number) => ({
     { date: "2026-12-15", text: "Rewritten around one question, with a new title (it was “What pi-cache-keeper refuses to pay for”) and an illustration. Every place it links to was read again." },
   ]}
   title="When is it worth keeping Pi’s cache warm?"
-  description="Keeping a chat ready in Pi, a coding tool, can save 92 cents over coffee and waste just as much over lunch."
-  lead="Keeping a long chat ready can save you 92 cents over coffee or waste 92 cents over lunch. The difference is whether you get back while Claude can still reuse the chat."
+  description="Keeping a chat ready in Pi, a coding tool, can save you 92 cents over coffee or waste 92 cents if lunch stretches to two hours."
+  lead="Keeping a long chat ready can save you 92 cents over coffee or waste 92 cents if lunch stretches to two hours. It depends on whether you get back while Claude can still reuse the chat."
   evidenceIntro="Check the rates behind the chart and the rules Pi and pi-cache-keeper use to decide when to send a refresh."
 >
   <LabelledPicture
@@ -88,23 +88,29 @@ const pause = (label: string, count: number, returnCost: number) => ({
     It can keep a five-minute cache warm during breaks of up to half an hour.
   </p>
   <p>
-    <strong>Back within an hour?</strong> You can buy the full hour up front for 60 cents extra and skip the refreshes.
-    My extension, <strong>pi-cache-keeper</strong>, asks Claude for five minutes <Ev {...settings} backs="Cache duration, refreshes and fixed-size summaries">by default</Ev>.
-    Choose the hour before you save the chat.
+    <strong>Back within an hour?</strong> For a 45-minute break, refreshes and the first read back cost 40 cents.
+    Asking Claude for an hour instead of five minutes costs 60 cents extra up front, or 64 cents with the read.
+    The hour can pay off if your laptop will be asleep and can’t send refreshes. Coming back cold costs a dollar.
   </p>
   <p>
-    <strong>For longer breaks,</strong> the extension can keep refreshing beyond Pi’s half hour.
+    My extension, <strong>pi-cache-keeper</strong>, asks Claude for five minutes <Ev {...settings} backs="Cache duration, refreshes and fixed-size summaries">by default</Ev>.
+    To get the hour, run <code>/cache-keeper-settings</code> before starting the chat and set <strong>Cache retention</strong> to <code>long</code>.
+    This applies to all sessions in the same Pi settings folder.
+  </p>
+  <p>
+    <strong>Prefer to keep refreshing?</strong> The extension can go beyond Pi’s half hour.
     Refreshes are off until you set a time limit. When the extension takes over, it asks Pi to sit out the rest of that break, even if the extension stops early.
   </p>
 
   <h2 id="lunch">How lunch can cost more than starting cold</h2>
   <p>
     Say you give the extension two hours. On a five-minute cache it plans a refresh every four minutes and 35 seconds.
-    For a 45-minute lunch that’s nine refreshes. Add the first read when you get back and you’re at 40 cents.
+    For a 45-minute lunch that’s nine refreshes. With the first read back, you pay 40 cents and save 60.
   </p>
   <p>
     What if lunch runs late? Coming back warm saves 96 cents on the old chat, so the extension uses those 96 cents as its budget.
-    That buys 23 refreshes because a 24th would put us just over 96 cents. After about an hour and 45 minutes it has spent 92 cents and stops.
+    Each tiny reply puts the cost of a refresh just over 4 cents. A 24th refresh would take us past 96 cents.
+    After about an hour and 45 minutes the extension stops at 23 refreshes, about 92 cents.
   </p>
   <p>
     Once the last five minutes run out, the chat can go cold again. Come back after two hours and you pay the dollar anyway, bringing the total to $1.92.
@@ -160,11 +166,11 @@ const pause = (label: string, count: number, returnCost: number) => ({
     Afterward, check the <Ev {...log} backs="Actual cache use and refresh costs outside Pi’s session total">line in the chat</Ev> for how much was reused.
     Pi’s own session total leaves out the extension’s refreshes.
   </p>
-  <p id="cached-compaction">
+  <p>
     Done for the day? Run <Ev {...stop} backs="Scope of the stop command and what can still run"><code>/cache-keeper-stop</code></Ev> to stop new idle refreshes across Pi windows sharing the same settings directory.
     Each window can resume after your next message there.
   </p>
-  <p>
+  <p id="cached-compaction">
     Summaries have their own settings. By default, if a chat of 140,000 tokens or more sits idle, the extension can <Ev {...summaries} backs="Automatic summaries before expiry">generate one summary</Ev> just before the cache expires.
     Summarizing whenever the chat reaches a fixed size is off by default.
   </p>

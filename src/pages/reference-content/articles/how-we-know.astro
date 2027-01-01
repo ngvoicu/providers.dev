@@ -13,6 +13,7 @@ const records = "https://github.com/ngvoicu/groundtruth/blob/58f74173e3a9579a60b
 const measured = (path: string, source: string) => ({ href: `${records}/${path}`, source, kind: "measured" as const, date: read });
 const terra = site("/docs/proof/#devin/gpt-6-1-terra", "GPT-6.1 Terra on Devin, both sources");
 const limits = site("/entries/devin/gpt-6-1-terra#limits", "Terra’s listed window and measured input");
+const listed = measured("results/logins-2026-11-17/README.md#L16-L19", "Devin’s listing in the 17 Nov 2026 test notes");
 const requests = measured("results/logins-2026-11-17/limits-devin.jsonl#L11-L12", "Both requests to Devin, 17 Nov 2026");
 const test = measured("results/logins-2026-11-17/window_walk.py#L41-L46", "How the test limited the reply");
 const estimate = measured("results/logins-2026-11-17/README.md#1-input-windows-window_walkpy-run-windowssh", "How we estimated the refused size");
@@ -49,7 +50,8 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
 
   <h2 id="devin">How much could we send?</h2>
   <p>
-    Here’s one model we tested on Devin, GPT-6.1 Terra. It counts text in small pieces called <strong>tokens</strong>. Devin listed a million of them for the request and reply together.
+    We tried GPT-6.1 Terra on Devin. It counts text in small pieces called <strong>tokens</strong>.
+    Our <Ev {...listed} backs="The million tokens Devin listed for its GPT models on the test date">notes from 17 November 2026</Ev> say Devin listed a million of them for the request and reply together.
   </p>
   <p>
     We sent <Ev {...requests} backs="Filler word counts, the refusal and the accepted token count">two requests</Ev> full of the word “hello” through Provimux, a program that passes requests on to the provider.
@@ -71,7 +73,7 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
       { label: "Accepted input", values: [921500] },
     ]}
   >
-    <Ev {...limits} backs="1,000,000 shared tokens and at least 921,500 input tokens">Devin’s listed window and accepted input</Ev>. We tested on 17 November 2026. The listing is dated 29 November.
+    <Ev {...limits} backs="1,000,000 shared tokens and at least 921,500 input tokens">Devin’s listed window and accepted input</Ev>. The 29 November listing still said one million.
   </Columns>
 
   <p>
@@ -88,7 +90,8 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
 
   <h2 id="cells">Where did the number come from?</h2>
   <p id="status-counts">
-    On a model’s page on providers.dev, a price and a limit can come from <Ev {...sources} backs="The three labels on an entry and what each means">different sources</Ev>. Look for one of three labels beside each figure.
+    Open the page on providers.dev for your model, provider and way of signing in. We call this page an <strong>entry</strong>.
+    Look in the <strong>Source</strong> column beside each price or limit for <Ev {...sources} backs="The three labels on an entry and what each means">one of three labels</Ev>.
   </p>
   <p id="page-checks">
     <strong>The provider says so.</strong> We label a figure <strong>Stated with evidence</strong> when we can point to the provider’s page or model list. A published price can differ from your bill.
@@ -102,6 +105,7 @@ const rule = site("/docs/methodology/#pooled-lifetime", "How we choose a cache l
   </p>
 
   <h2 id="helium">How long can you step away?</h2>
+  <p>Once we know how much text fits, we test how long the service can keep it ready to reuse.</p>
   <p>
     After a five-minute break, Google’s Gemini Helium reused our chat every time on a Google AI Ultra subscription.
     With a Google API key, a way for a program to sign in, it never did.

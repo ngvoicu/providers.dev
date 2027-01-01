@@ -22,7 +22,7 @@ import { pageFiles } from "../src/core/site-files.ts";
 import { OWNER } from "../src/core/structured-data.ts";
 import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
-import { htmlText, markdownText } from "./page-text.ts";
+import { bare, htmlText, markdownText } from "./page-text.ts";
 import { readBuildMeta, readIndex } from "../scripts/lib/publication.ts";
 
 /** An evidence link as src/components/articles/Ev.astro writes it. */
@@ -450,11 +450,18 @@ describe("the articles of the build in dist/", () => {
     });
   }
 
-  it.skipIf(!ready)("keeps the working-day links to Claude costs and cache reads", () => {
-    const day = articles.find(article => article.slug === "a-working-day-with-a-prompt-cache");
-    expect(day?.body_html).toMatch(/<p id="claude-cost">.*?\$14\.21.*?\$8\.18.*?<\/p>/s);
-    expect(day?.body_html).toMatch(/<p id="claude-reads">.*?\$8\.40.*?\$3\.73.*?<\/p>/s);
-  });
+  for (const [slug, id, phrases] of [
+    ["a-working-day-with-a-prompt-cache", "claude-cost", ["$14.21", "$8.18"]],
+    ["a-working-day-with-a-prompt-cache", "claude-reads", ["$8.40", "$3.73"]],
+    ["what-pi-cache-keeper-refuses-to-pay-for", "cached-compaction", ["140,000 tokens", "generate one summary"]],
+  ] as const) {
+    it.skipIf(!ready)(`keeps the explanation in the paragraph linked by ${slug}#${id}`, () => {
+      const body = articles.find(article => article.slug === slug)?.body_html;
+      const paragraph = body?.match(new RegExp(`<p id="${id}">(.*?)</p>`, "s"))?.[1];
+      const { text } = htmlText(paragraph ?? "");
+      for (const phrase of phrases) expect(text).toContain(bare(phrase));
+    });
+  }
 
   it.skipIf(!ready)("has the page of every article built into it, its markdown saying what it says, and lists exactly the published ones", () => {
     const listed = publishedArticles(articles).map((article) => articleHref(article.slug));
