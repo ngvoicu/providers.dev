@@ -1,7 +1,6 @@
 // The articles of providers.dev: long pieces on measurements, prices and the products, at /articles/ and
 // /articles/{slug}/. An article is authored text, like a product site's page: it reads no dataset and is not in the
-// API. Its numbers are typed by its writer, and each one that states a fact links to where it can be checked (an
-// entry's page, a measurement, the provider's documentation), which this module lists again at the article's end.
+// API. Writers link to sources in the text or a figure caption. This module lists them at the article’s end.
 //
 // Astro compiles each article (src/pages/reference-content/articles/{slug}.astro, src/layouts/Article.astro) into the
 // record below; scripts/finalize-site.ts checks it and stores it as JSON; the build puts it into the site's shell with
@@ -233,7 +232,7 @@ export function articleHtml(article: Article, articles: readonly Article[]): str
   const more = `<div class="article-more">${others.length > 0 ? `<h2 id="more">More articles</h2><ol class="article-list">${others.map((one) => listItem(one, 3)).join("")}</ol>` : ""}<p class="article-all"><a class="button" href="${ARTICLES}">All articles</a> <a class="button" href="${ARTICLES_FEED}">Feed</a></p></div>`;
   // The contents sit beside the text where there is room. Where there is not, they are folded under the head, a tap
   // away, so that the text starts on the first screen: a details element, which needs no script.
-  return `<div class="article-page grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">${contents ? `<aside class="hidden lg:block"><nav class="toc" aria-label="On this page"><p>On this page</p>${links.join("")}</nav></aside>` : '<div class="hidden lg:block"></div>'}<article class="article min-w-0"><header class="article-head"><p class="crumbs"><a href="${ARTICLES}">Articles</a></p>${draft}<h1>${e(article.title)}</h1><p class="lead">${e(article.lead)}</p><p class="article-meta">By <a href="https://ngvoicu.dev/" rel="author">Gabriel Voicu</a> · ${dates} · ${minutes(article)}${article.sources > 0 ? ` · <a href="#evidence">checked against ${placesText(article.sources)}</a>` : ""}</p></header>${contents ? `<details class="toc-fold lg:hidden"><summary>On this page</summary><nav aria-label="On this page"><ul>${links.map((link) => `<li>${link}</li>`).join("")}</ul></nav></details>` : ""}<div class="article-body">${article.body_html}</div>${changes}${more}</article></div>`;
+  return `<div class="article-page grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">${contents ? `<aside class="hidden lg:block"><nav class="toc" aria-label="On this page"><p>On this page</p>${links.join("")}</nav></aside>` : '<div class="hidden lg:block"></div>'}<article class="article min-w-0"><header class="article-head"><p class="crumbs"><a href="${ARTICLES}">Articles</a></p>${draft}<h1>${e(article.title)}</h1><p class="lead">${e(article.lead)}</p><p class="article-meta">By <a href="https://ngvoicu.dev/" rel="author">Gabriel Voicu</a> · ${dates} · ${minutes(article)}${article.sources > 0 ? ` · <a href="#evidence">${article.sources} ${article.sources === 1 ? "source" : "sources"}</a>` : ""}</p></header>${contents ? `<details class="toc-fold lg:hidden"><summary>On this page</summary><nav aria-label="On this page"><ul>${links.map((link) => `<li>${link}</li>`).join("")}</ul></nav></details>` : ""}<div class="article-body">${article.body_html}</div>${changes}${more}</article></div>`;
 }
 
 /** What an article's page adds to its head: the feed, and what a link preview reads of an article. */
@@ -251,13 +250,16 @@ const instant = (value: string): string => `${value}T00:00:00Z`;
 /** A picker (src/components/articles/Picker.astro): hidden until its script runs, which no feed reader does. */
 const PICKER = /<fieldset\b[^>]*\bdata-picker\b[^>]*>[\s\S]*?<\/fieldset>/g;
 
+/** Without the site's theme styles a feed reader would show both copies of each picture. */
+const DARK_PICTURE = /<img\b[^>]*\sclass="art-dark"[^>]*>/g;
+
 /**
  * An article's text as a feed carries it: every address in full, since a reader shows it away from its page, and no
  * picker, since a reader may drop the `hidden` that keeps it out of sight.
  */
 function feedContent(article: Article, site: string): string {
   const base = new URL(articleHref(article.slug), site).toString();
-  return article.body_html.replace(PICKER, "").replace(/\s(href|src)="([^"]*)"/g, (_whole, name: string, value: string) => {
+  return article.body_html.replace(PICKER, "").replace(DARK_PICTURE, "").replace(/\s(href|src)="([^"]*)"/g, (_whole, name: string, value: string) => {
     let address = value;
     try { address = new URL(unescape(value), base).toString(); } catch { /* left as written */ }
     return ` ${name}="${e(address)}"`;

@@ -1,0 +1,46 @@
+---
+// A row per observation, one value per named series in order. Only the labels
+// use format(). The plot uses the original values and a shared zero baseline.
+// CSS turns the table into columns, leaving its cells for Markdown and Atom.
+import Figure from "./Figure.astro";
+
+interface Props {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  series: readonly string[];
+  rows: readonly { label: string; values: readonly number[] }[];
+  format?: (value: number) => string;
+}
+
+const { id, title, subtitle, category, series, rows, format = (n: number) => n.toLocaleString("en-US") } = Astro.props;
+if (!series.length || !rows.length || rows.some(({ values }) => values.length !== series.length)) {
+  throw new Error(`Columns "${id}" needs rows with one value per series.`);
+}
+const values = rows.flatMap(row => row.values);
+if (values.some(n => !Number.isFinite(n) || n < 0)) throw new Error(`Columns "${id}" needs non-negative measurements.`);
+const largest = Math.max(...values);
+const height = (n: number) => `--height:${largest ? (n / largest * 100).toFixed(3) : 0}%`;
+---
+<Figure id={id}>
+  <p class="art-visual-title" id={`${id}-title`}>{title}</p>
+  <p class="art-visual-subtitle" id={`${id}-unit`}>{subtitle}</p>
+  <table class="art-columns" style={`--columns:${series.length}`} aria-labelledby={`${id}-title ${id}-unit`} role="table">
+    <thead role="rowgroup">
+      <tr role="row">
+        <th scope="col" role="columnheader" class="sr-only">{category}</th>
+        {series.map(name => <th scope="col" role="columnheader">{name}</th>)}
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {rows.map(({ label, values }) => (
+        <tr role="row">
+          <th scope="row" role="rowheader">{label}</th>
+          {values.map(n => <td role="cell" style={height(n)}><span>{format(n)}</span></td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <Fragment slot="caption"><slot /></Fragment>
+</Figure>

@@ -118,6 +118,15 @@ describe("an article's text, finished", () => {
     expect(publishedArticles(list).map((one) => one.slug)).toEqual(["newer", "b-same-day", "older"]);
   });
 
+  it("feeds a single picture and keeps both rows of labels when the page has two themes", () => {
+    const html = '<figure><p>What you see</p><img class="art-light" src="/light.webp" alt="Work"><img class="art-dark" src="/dark.webp" alt="Work"><p>What happens underneath</p></figure>';
+    const feed = atomFeed([finishArticle(source({ html }))], "https://providers.dev");
+    expect(feed).toContain("https://providers.dev/light.webp");
+    expect(feed).not.toContain("dark.webp");
+    expect(feed).toContain("What you see");
+    expect(feed).toContain("What happens underneath");
+  });
+
   it("feeds its text without the picker, which only the page's script shows, and keeps the texts it picks", () => {
     const picker = '<fieldset class="art-picker" data-picker hidden><legend>Size</legend><div class="art-picker-choices"><label><input type="radio" name="art-picker" value="1" checked><span>One</span></label></div><p class="hint">It changes <a href="#day">Figure 1</a>.</p></fieldset>';
     const picked = `<span data-picked="{&quot;1&quot;:&quot;$1&quot;}">$1</span>`;
@@ -218,7 +227,7 @@ describe("the section with two articles and, in a build made with drafts, a draf
     expect(html).toContain('<link rel="alternate" type="text/markdown" href="https://providers.dev/articles/a-working-day/index.html.md">');
     expect(html).not.toContain('name="robots"');
     expect(html).toContain('<a href="/articles/" aria-current="page">Articles</a>');
-    expect(html).toContain('By <a href="https://ngvoicu.dev/" rel="author">Gabriel Voicu</a> · <time datetime="2026-12-09">9 Dec 2026</time> · updated <time datetime="2026-12-11">11 Dec 2026</time> · 1 min read · <a href="#evidence">checked against one place</a>');
+    expect(html).toContain('By <a href="https://ngvoicu.dev/" rel="author">Gabriel Voicu</a> · <time datetime="2026-12-09">9 Dec 2026</time> · updated <time datetime="2026-12-11">11 Dec 2026</time> · 1 min read · <a href="#evidence">1 source</a>');
     // Its contents twice: beside the text on a wide screen; on a narrow one folded under the head, closed, with no script.
     expect(html).toContain('<aside class="hidden lg:block"><nav class="toc" aria-label="On this page"><p>On this page</p><a href="#the-day">The day</a><a href="#evidence">The evidence</a></nav></aside>');
     expect(html).toContain('</header><details class="toc-fold lg:hidden"><summary>On this page</summary><nav aria-label="On this page"><ul><li><a href="#the-day">The day</a></li><li><a href="#evidence">The evidence</a></li></ul></nav></details><div class="article-body">');

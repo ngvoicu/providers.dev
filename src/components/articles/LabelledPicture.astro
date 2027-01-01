@@ -1,0 +1,37 @@
+---
+// Two rows of HTML labels around the same artwork in both themes. The columns
+// share the width left after the side insets and gaps, all in percent.
+// Three at 20/50/80 use inset={5}. Two at 20/80 use gap={20}.
+import Figure from "./Figure.astro";
+
+interface Props {
+  id: string;
+  src: string;
+  srcDark?: string;
+  alt: string;
+  width: number;
+  height: number;
+  inset?: number;
+  gap?: number;
+  aboveLabel?: string;
+  belowLabel?: string;
+  columns: readonly { above: string; below: string; term?: string; tone?: "good" | "warn" }[];
+}
+
+const { columns, inset = 0, gap = 0, aboveLabel = "What you see", belowLabel = "What happens underneath", ...picture } = Astro.props;
+const layout = `--columns:${columns.length};--inset:${inset}%`;
+const spacing = gap ? `column-gap:${gap}%` : undefined;
+---
+<Figure {...picture}>
+  <div slot="above" class="art-labels" style={layout}>
+    <p>{aboveLabel}</p>
+    <ol style={spacing}>{columns.map(({ above }) => <li>{above}</li>)}</ol>
+  </div>
+  <div slot="below" class="art-labels" style={layout}>
+    <p>{belowLabel}</p>
+    <ol style={spacing}>{columns.map(({ below, term, tone }) => (
+      <li>{below}{term && <Fragment>{" "}<b data-tone={tone}>{term}</b></Fragment>}</li>
+    ))}</ol>
+  </div>
+  <Fragment slot="caption"><slot /></Fragment>
+</Figure>
