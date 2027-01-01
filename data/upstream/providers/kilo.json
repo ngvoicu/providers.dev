@@ -8454,7 +8454,7 @@
      "input": {
       "price": 0.14,
       "cache": {
-       "read": 0.029
+       "read": 0.039
       }
      },
      "output": {
@@ -11482,7 +11482,7 @@
    "release_date": "2026-04-08",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 1048576
    },
    "capabilities": {
     "temperature": true,
@@ -13112,7 +13112,7 @@
    "release_date": "2024-07-18",
    "limit": {
     "context": 131072,
-    "output": 104857
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -14408,7 +14408,7 @@
   },
   "moonshotai/kimi-k3.2-flash": {
    "id": "moonshotai/kimi-k3.2-flash",
-   "name": "MoonshotAI: Kimi K3.2 Flash (new)",
+   "name": "MoonshotAI: Kimi K3.2 Flash",
    "description": "Kimi K3.2 Flash is a fast, cost-efficient multimodal reasoning model from Moonshot AI, and the first Flash tier in the Kimi family. It is suited for high-volume and latency-sensitive work...",
    "type": "chat",
    "family": "kimi-flash",
@@ -14926,6 +14926,75 @@
      },
      "output": {
       "price": 2.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-09",
+   "last_updated": "2026-06-04",
+   "recommended_api": "chat-completions"
+  },
+  "nvidia/nemotron-3-ultra-550b-a55b:free": {
+   "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "name": "NVIDIA: Nemotron 3 Ultra (free)",
+   "description": "NVIDIA Nemotron 3 Ultra is an open frontier-reasoning and orchestration model from NVIDIA, with 55B active parameters out of 550B total (MoE). Built on a hybrid Transformer-Mamba mixture-of-experts architecture, it... **Terms of service** For NVIDIA free endpoints (Super/Ultra/etc): Trial use only - do not submit personal or confidential data. Your use is logged for security purposes and to improve NVIDIA products and services. The logged session data for improvement purposes is not linked to your identity or any persistent identifier. For more information about our data processing practices, see our [Privacy Policy](https://www.nvidia.com/en-us/about-nvidia/privacy-policy/). By interacting with this endpoint, you consent to our collection, recording, and use of such information and the [NVIDIA API Trial Terms of Service](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf).",
+   "type": "chat",
+   "family": "nemotron-ultra",
+   "canonical_id": "nvidia/nemotron-3-ultra-550b-a55b",
+   "release_date": "2026-06-04",
+   "limit": {
+    "context": 1000000,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
      }
     }
    },
@@ -24383,7 +24452,7 @@
    "release_date": "2025-10-04",
    "limit": {
     "context": 262144,
-    "output": 16384
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -25466,7 +25535,7 @@
    "release_date": "2026-04-22",
    "limit": {
     "context": 256000,
-    "output": 81920
+    "output": 235929
    },
    "capabilities": {
     "temperature": true,
@@ -27661,6 +27730,62 @@
    },
    "open_weights": true,
    "last_updated": "2026-11-04",
+   "recommended_api": "chat-completions"
+  },
+  "river/river-1-base": {
+   "id": "river/river-1-base",
+   "name": "River: River-1 Base (new)",
+   "description": "River-1 Base is a pretrained base model, not a chat or instruction-tuned model. It predicts the continuation of raw text or code, so it won't reliably answer questions or follow...",
+   "type": "chat",
+   "release_date": "2027-01-01",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2027-01-01",
    "recommended_api": "chat-completions"
   },
   "sakana/fugu-max": {
@@ -35520,8 +35645,8 @@
    "family": "glm",
    "release_date": "2026-08-19",
    "limit": {
-    "context": 1048576,
-    "output": 943718
+    "context": 262144,
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -35543,13 +35668,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.8,
+      "price": 1.4,
       "cache": {
-       "read": 0.45
+       "read": 0.25998
       }
      },
      "output": {
-      "price": 5.75
+      "price": 4.4
      }
     }
    },

@@ -7036,7 +7036,8 @@
    "canonical_id": "openai/gpt-5",
    "release_date": "2025-08-07",
    "limit": {
-    "context": 272000,
+    "context": 400000,
+    "input": 272000,
     "output": 128000
    },
    "capabilities": {
@@ -7123,7 +7124,8 @@
    "canonical_id": "openai/gpt-5-mini",
    "release_date": "2025-08-07",
    "limit": {
-    "context": 272000,
+    "context": 400000,
+    "input": 272000,
     "output": 128000
    },
    "capabilities": {
@@ -7207,7 +7209,8 @@
    "canonical_id": "openai/gpt-5-nano",
    "release_date": "2025-08-07",
    "limit": {
-    "context": 272000,
+    "context": 400000,
+    "input": 272000,
     "output": 128000
    },
    "capabilities": {
@@ -7291,7 +7294,8 @@
    "canonical_id": "openai/gpt-5-pro",
    "release_date": "2025-10-06",
    "limit": {
-    "context": 272000,
+    "context": 400000,
+    "input": 272000,
     "output": 272000
    },
    "capabilities": {
@@ -7526,7 +7530,8 @@
    "canonical_id": "openai/gpt-5.1-codex",
    "release_date": "2025-11-13",
    "limit": {
-    "context": 272000,
+    "context": 400000,
+    "input": 272000,
     "output": 128000
    },
    "capabilities": {
@@ -7603,7 +7608,8 @@
    "canonical_id": "openai/gpt-5.1-codex-max",
    "release_date": "2025-11-13",
    "limit": {
-    "context": 272000,
+    "context": 400000,
+    "input": 272000,
     "output": 128000
    },
    "capabilities": {
@@ -7681,7 +7687,8 @@
    "canonical_id": "openai/gpt-5.1-codex-mini",
    "release_date": "2025-11-13",
    "limit": {
-    "context": 272000,
+    "context": 400000,
+    "input": 272000,
     "output": 128000
    },
    "capabilities": {
@@ -7848,7 +7855,8 @@
    "canonical_id": "openai/gpt-5.2-codex",
    "release_date": "2025-12-11",
    "limit": {
-    "context": 272000,
+    "context": 400000,
+    "input": 272000,
     "output": 128000
    },
    "capabilities": {

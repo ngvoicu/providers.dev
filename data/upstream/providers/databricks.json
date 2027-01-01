@@ -434,7 +434,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -1298,7 +1302,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -1891,7 +1899,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
     }
    },
    "cost": {
@@ -1996,7 +2008,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
     }
    },
    "cost": {
@@ -2368,7 +2384,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "low"
+     }
     }
    },
    "cost": {
@@ -2526,7 +2546,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "low"
+     }
     }
    },
    "cost": {
@@ -2709,7 +2733,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "low"
+     }
     }
    },
    "cost": {
@@ -2865,7 +2893,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "low"
+     }
     }
    },
    "cost": {
@@ -3021,7 +3053,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -3044,14 +3080,6 @@
        }
       },
       "factor": 1.8
-     },
-     {
-      "when": {
-       "date": {
-        "lt": "2027-01-01"
-       }
-      },
-      "factor": 0.5
      },
      {
       "when": {
@@ -3173,7 +3201,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -3189,14 +3221,6 @@
      }
     },
     "multipliers": [
-     {
-      "when": {
-       "date": {
-        "lt": "2027-01-01"
-       }
-      },
-      "factor": 0.5
-     },
      {
       "when": {
        "not": {
@@ -3311,7 +3335,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "low"
+     }
     }
    },
    "cost": {
@@ -3555,7 +3583,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -3846,7 +3878,11 @@
       "none",
       "high",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
     }
    },
    "cost": {
@@ -3946,7 +3982,11 @@
       "low",
       "high",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
     }
    },
    "cost": {
@@ -4049,7 +4089,11 @@
       "low",
       "high",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
     }
    },
    "cost": {
@@ -4153,7 +4197,11 @@
       "low",
       "high",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -4243,7 +4291,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "none"
+     }
     }
    },
    "cost": {
@@ -4377,7 +4429,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "none"
+     }
     }
    },
    "cost": {
@@ -5033,7 +5089,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -5191,7 +5251,11 @@
       "medium",
       "high",
       "xhigh"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -6271,7 +6335,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -6433,7 +6501,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -6581,7 +6653,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -6653,7 +6729,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -7011,7 +7091,11 @@
       "low",
       "high",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
     }
    },
    "cost": {
@@ -8128,7 +8212,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {
@@ -8397,7 +8485,11 @@
       "low",
       "medium",
       "high"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
     }
    },
    "cost": {

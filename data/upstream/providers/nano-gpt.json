@@ -17533,13 +17533,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.049,
+      "price": 0.062,
       "cache": {
-       "read": 0.025
+       "read": 0.031
       }
      },
      "output": {
-      "price": 0.177
+      "price": 0.224
      }
     }
    },
@@ -20127,68 +20127,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-10",
-   "recommended_api": "chat-completions"
-  },
-  "lyber/hy4.1-flash-abliterated": {
-   "id": "lyber/hy4.1-flash-abliterated",
-   "name": "HY4.1 Flash Uncensored NVFP4",
-   "description": "An uncensored NVFP4 checkpoint derived from Tencent HY4.1 Flash. Input and output share the context window.",
-   "type": "chat",
-   "release_date": "2026-12-25",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 262144
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.002
-      }
-     },
-     "output": {
-      "price": 0.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-25",
    "recommended_api": "chat-completions"
   },
   "lyber/kimi-k3.1-pro-abliterated": {
@@ -24137,77 +24075,6 @@
    "last_updated": "2026-06-12",
    "recommended_api": "chat-completions"
   },
-  "moonshotai/kimi-k2.7-code-highspeed": {
-   "id": "moonshotai/kimi-k2.7-code-highspeed",
-   "name": "Kimi K2.7 Code High-Speed",
-   "description": "Lower-latency Kimi Code variant for interactive edits and coding-agent loops",
-   "type": "chat",
-   "family": "kimi-code",
-   "canonical_id": "moonshotai/kimi-k2.7-code-highspeed",
-   "release_date": "2026-06-12",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.9,
-      "cache": {
-       "read": 0.38
-      }
-     },
-     "output": {
-      "price": 8
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-01",
-   "last_updated": "2026-06-12",
-   "recommended_api": "chat-completions"
-  },
   "moonshotai/kimi-k3": {
    "id": "moonshotai/kimi-k3",
    "name": "Kimi K3",
@@ -25397,68 +25264,6 @@
    },
    "open_weights": true,
    "last_updated": "2025-04-15",
-   "recommended_api": "chat-completions"
-  },
-  "nvidia/nemotron-3-nano-30b-a3b": {
-   "id": "nvidia/nemotron-3-nano-30b-a3b",
-   "name": "Nvidia Nemotron 3 Nano 30B",
-   "description": "Small Nemotron 3 MoE for efficient coding, math, and long-context agents",
-   "type": "chat",
-   "family": "nemotron-nano",
-   "canonical_id": "nvidia/nemotron-3-nano-30b-a3b",
-   "release_date": "2025-12-15",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 235929
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.06,
-      "cache": {
-       "read": 0.012
-      }
-     },
-     "output": {
-      "price": 0.24
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-06-25",
-   "last_updated": "2025-12-15",
    "recommended_api": "chat-completions"
   },
   "nvidia/nemotron-3-super-120b-a12b": {
@@ -29841,9 +29646,9 @@
    "canonical_id": "openai/gpt-oss-safeguard-20b",
    "release_date": "2025-10-29",
    "limit": {
-    "context": 131072,
-    "input": 131072,
-    "output": 65536
+    "context": 128000,
+    "input": 128000,
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -29867,13 +29672,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.17,
+      "price": 0.07,
       "cache": {
-       "read": 0.09
+       "read": 0.07
       }
      },
      "output": {
-      "price": 0.36
+      "price": 0.2
      }
     }
    },
