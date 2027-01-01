@@ -2031,132 +2031,6 @@
    "last_updated": "2024-12-13",
    "recommended_api": "chat-completions"
   },
-  "deep-research-max-preview-04-2026": {
-   "id": "deep-research-max-preview-04-2026",
-   "name": "Deep Research Max Preview",
-   "description": "Maximum-comprehensiveness agentic researcher for multi-step investigation, synthesis, and cited reports",
-   "type": "chat",
-   "family": "gemini-deep-research-max",
-   "canonical_id": "google/deep-research-max-preview-04-2026",
-   "release_date": "2026-04-21",
-   "limit": {
-    "context": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2
-     },
-     "output": {
-      "price": 12
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.edenai.run/v3",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01",
-   "last_updated": "2026-04-21",
-   "recommended_api": "chat-completions"
-  },
-  "deep-research-preview-04-2026": {
-   "id": "deep-research-preview-04-2026",
-   "name": "Gemini Deep Research Preview",
-   "description": "Agentic model for autonomous multi-step research, synthesis, and cited reports",
-   "type": "chat",
-   "family": "gemini-deep-research",
-   "canonical_id": "google/deep-research-preview-04-2026",
-   "release_date": "2026-04-21",
-   "limit": {
-    "context": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2
-     },
-     "output": {
-      "price": 12
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.edenai.run/v3",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01",
-   "last_updated": "2026-04-21",
-   "recommended_api": "chat-completions"
-  },
   "deepseek-chat": {
    "id": "deepseek-chat",
    "name": "DeepSeek Chat",
@@ -4341,20 +4215,20 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "write": 0.041667
+       "read": 0.15,
+       "write": 0.083333
       }
      },
      "output": {
-      "price": 3.75,
-      "reasoning": 3.75
+      "price": 7.5,
+      "reasoning": 7.5
      }
     },
     "audio": {
      "input": {
-      "price": 0.75
+      "price": 1.5
      }
     }
    },
@@ -4451,20 +4325,20 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "write": 0.041667
+       "read": 0.15,
+       "write": 0.083333
       }
      },
      "output": {
-      "price": 3.75,
-      "reasoning": 3.75
+      "price": 7.5,
+      "reasoning": 7.5
      }
     },
     "audio": {
      "input": {
-      "price": 0.75
+      "price": 1.5
      }
     }
    },
@@ -4561,20 +4435,20 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "write": 0.041667
+       "read": 0.15,
+       "write": 0.083333
       }
      },
      "output": {
-      "price": 3.75,
-      "reasoning": 3.75
+      "price": 7.5,
+      "reasoning": 7.5
      }
     },
     "audio": {
      "input": {
-      "price": 0.75
+      "price": 1.5
      }
     }
    },
@@ -5367,19 +5241,19 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 2,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      },
      "output": {
-      "price": 5,
-      "reasoning": 5
+      "price": 10,
+      "reasoning": 10
      }
     },
     "audio": {
      "input": {
-      "price": 1
+      "price": 2
      }
     }
    },
@@ -5662,7 +5536,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -5938,7 +5812,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0605
+      "price": 0.06
      },
      "output": {
       "price": 0.4
@@ -6389,82 +6263,6 @@
    "last_updated": "2026-08-26",
    "recommended_api": "chat-completions"
   },
-  "glm-5.3-flashx": {
-   "id": "glm-5.3-flashx",
-   "name": "GLM-5.3-FlashX",
-   "description": "High-speed GLM-5.3-Flash serving option for coding and agent workflows",
-   "type": "chat",
-   "family": "glm-flash",
-   "canonical_id": "zhipuai/glm-5.3-flashx",
-   "release_date": "2026-09-18",
-   "limit": {
-    "context": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.37,
-      "cache": {
-       "read": 0.075
-      }
-     },
-     "output": {
-      "price": 1.25
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "video/mp4",
-     "video/x-matroska",
-     "video/quicktime"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.edenai.run/v3",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-18",
-   "recommended_api": "chat-completions"
-  },
   "glm-5.3-flashx-legal": {
    "id": "glm-5.3-flashx-legal",
    "name": "GLM-5.3-FlashX-Legal",
@@ -6575,13 +6373,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.19,
+      "price": 0.7,
       "cache": {
-       "read": 0.221
+       "read": 0.15
       }
      },
      "output": {
-      "price": 3.74
+      "price": 2.2
      }
     }
    },
@@ -8818,7 +8616,7 @@
      "input": {
       "price": 30,
       "cache": {
-       "read": 3,
+       "read": 30,
        "write": 30
       },
       "overrides": [
@@ -11716,9 +11514,9 @@
           "gt": 200000
          }
         },
-        "price": 4.00002,
+        "price": 4,
         "cache": {
-         "read": 0.99999,
+         "read": 1,
          "write": 4.00002
         }
        }
@@ -11733,7 +11531,7 @@
           "gt": 200000
          }
         },
-        "price": 12.00002
+        "price": 12
        }
       ]
      }
@@ -12298,73 +12096,6 @@
    "last_updated": "2026-06-12",
    "recommended_api": "chat-completions"
   },
-  "kimi-k2.7-code-highspeed": {
-   "id": "kimi-k2.7-code-highspeed",
-   "name": "Kimi K2.7 Code Highspeed",
-   "description": "Lower-latency Kimi Code variant for interactive edits and coding-agent loops",
-   "type": "chat",
-   "family": "kimi-code",
-   "canonical_id": "moonshotai/kimi-k2.7-code-highspeed",
-   "release_date": "2026-06-12",
-   "limit": {
-    "context": 256000,
-    "output": 256000
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.9,
-      "cache": {
-       "read": 0.38
-      }
-     },
-     "output": {
-      "price": 8
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.edenai.run/v3",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-01",
-   "last_updated": "2026-06-12",
-   "recommended_api": "chat-completions"
-  },
   "kimi-k3": {
    "id": "kimi-k3",
    "name": "Kimi K3",
@@ -12486,102 +12217,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.837,
+      "price": 1,
       "cache": {
-       "read": 0.184,
-       "write": 1.837
+       "read": 0.1
       }
      },
      "output": {
-      "price": 9.611
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "image/bmp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.edenai.run/v3",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-23",
-   "recommended_api": "chat-completions"
-  },
-  "kimi-k3.1-pro-highspeed": {
-   "id": "kimi-k3.1-pro-highspeed",
-   "name": "Kimi K3.1 Pro Highspeed",
-   "description": "Faster-serving Kimi K3.1 Pro with a 1M-token context window and always-on reasoning",
-   "type": "chat",
-   "family": "kimi-pro",
-   "canonical_id": "moonshotai/kimi-k3.1-pro-highspeed",
-   "release_date": "2026-10-23",
-   "limit": {
-    "context": 1048576,
-    "output": 1048576
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 4,
-      "cache": {
-       "read": 0.2,
-       "write": 4
-      }
-     },
-     "output": {
-      "price": 20
+      "price": 5
      }
     }
    },
@@ -13591,13 +13233,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.135,
       "cache": {
-       "read": 0.0075
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.54
      }
     }
    },
@@ -13716,79 +13358,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-03",
-   "recommended_api": "chat-completions"
-  },
-  "minimax-m4-highspeed": {
-   "id": "minimax-m4-highspeed",
-   "name": "MiniMax-M4-Highspeed",
-   "description": "High-speed MiniMax-M4 with the same performance and about 2-3x output speed",
-   "type": "chat",
-   "family": "minimax-m",
-   "canonical_id": "minimax/MiniMax-M4-Highspeed",
-   "release_date": "2026-12-14",
-   "limit": {
-    "context": 1000000,
-    "output": 262144
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.6,
-      "cache": {
-       "read": 0.1
-      }
-     },
-     "output": {
-      "price": 6.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.edenai.run/v3",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "ministral-14b": {
@@ -15968,64 +15537,6 @@
    "last_updated": "2026-03-26",
    "recommended_api": "chat-completions"
   },
-  "phi-4": {
-   "id": "phi-4",
-   "name": "Phi-4",
-   "description": "Compact Microsoft model trained on synthetic data for reasoning, math, and coding in English",
-   "type": "chat",
-   "family": "phi",
-   "canonical_id": "microsoft/phi-4",
-   "release_date": "2024-12-12",
-   "limit": {
-    "context": 16384,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.07
-     },
-     "output": {
-      "price": 0.14
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.edenai.run/v3",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-06",
-   "last_updated": "2024-12-12",
-   "recommended_api": "chat-completions"
-  },
   "phonellm-mini-alpha-2": {
    "id": "phonellm-mini-alpha-2",
    "name": "PhoneLLM Mini Alpha 2",
@@ -16042,7 +15553,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -16055,10 +15566,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0011
+      "price": 0.06
      },
      "output": {
-      "price": 0.0011
+      "price": 0.24
      }
     }
    },
@@ -19638,13 +19149,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.19,
+      "price": 0.7,
       "cache": {
-       "read": 0.221
+       "read": 0.15
       }
      },
      "output": {
-      "price": 3.74
+      "price": 2.2
      }
     }
    },
@@ -20271,9 +19782,9 @@
           "gt": 200000
          }
         },
-        "price": 4.00002,
+        "price": 4,
         "cache": {
-         "read": 0.99999,
+         "read": 1,
          "write": 4.00002
         }
        }
@@ -20288,7 +19799,7 @@
           "gt": 200000
          }
         },
-        "price": 12.00002
+        "price": 12
        }
       ]
      }
@@ -20432,14 +19943,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.837,
+      "price": 1,
       "cache": {
-       "read": 0.184,
-       "write": 1.837
+       "read": 0.1
       }
      },
      "output": {
-      "price": 9.611
+      "price": 5
      }
     }
    },

@@ -19911,6 +19911,97 @@
    "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
+  "fireworks/kimi-k3.2-flash": {
+   "id": "fireworks/kimi-k3.2-flash",
+   "name": "Kimi K3.2 Flash (Fireworks AI)",
+   "description": "Smaller, faster multimodal Kimi model with a 1M-token context window and always-on reasoning for everyday coding, research, and agentic tasks",
+   "type": "chat",
+   "family": "kimi-flash",
+   "canonical_id": "moonshotai/kimi-k3.2-flash",
+   "release_date": "2026-12-22",
+   "limit": {
+    "context": 1048571,
+    "output": 1048571
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.006
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-22",
+   "recommended_api": "chat-completions"
+  },
   "fireworks/minimax-m3.1-flash": {
    "id": "fireworks/minimax-m3.1-flash",
    "name": "MiniMax M3.1 Flash (Fireworks AI)",
@@ -23261,14 +23352,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
+      "price": 1.5,
       "cache": {
-       "read": 0.075,
-       "write": 0.083335
+       "read": 0.15,
+       "write": 0.16667
       }
      },
      "output": {
-      "price": 3.75
+      "price": 7.5
      }
     }
    },

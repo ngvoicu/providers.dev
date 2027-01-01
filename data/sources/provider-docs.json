@@ -27,14 +27,14 @@
     },
     "ali-cache": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-31",
      "confirmed": "2026-12-27",
      "status": "unreadable",
      "outcome": "unreadable",
-     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4.md",
-     "final_url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown;charset=UTF-8",
      "format": "markdown",
@@ -933,18 +933,18 @@
     },
     "gemini-4-carbon": {
      "url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+     "read": "2026-12-12",
+     "checked": "2027-01-01",
+     "confirmed": "2027-01-01",
+     "status": "confirmed",
+     "outcome": "confirmed",
      "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-carbon.md",
      "final_url": "https://aistudio.google.com/docs/models/gemini-4-carbon.md",
      "redirected": false,
-     "read": "2026-12-12",
-     "checked": "2026-12-25",
-     "confirmed": "2026-12-25",
-     "status": "confirmed",
-     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "8fd4a1daab7abda7419b296d9a4b5c2b119bcca509b42e3caeeff58d9234c4d6",
+     "content_sha256": "c404500eaa795573ba29371d8610579a119eadda07b15b98ba0e860ad611da2b",
      "authored_sha256": "76152accccddadb9e333295f02980f87921026de64f75addbd8b0fbef2c7a69b",
      "matched_facts": 3,
      "total_facts": 3,
@@ -1326,12 +1326,12 @@
      "input_window": {
       "page": "gemini-4-carbon",
       "status": "confirmed",
-      "confirmed": "2026-12-25"
+      "confirmed": "2027-01-01"
      },
      "max_output": {
       "page": "gemini-4-carbon",
       "status": "confirmed",
-      "confirmed": "2026-12-25"
+      "confirmed": "2027-01-01"
      },
      "price": {
       "page": "pricing",

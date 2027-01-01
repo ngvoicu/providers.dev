@@ -57,7 +57,7 @@
      "base_url": "https://api.elevenlabs.io",
      "sdk": {
       "aisdk": "@ai-sdk/elevenlabs",
-      "opencodeai": "@opencode/ai/providers/elevenlabs"
+      "opencodeai": "@opencode/ai/providers/elevenlabs/speech"
      }
     }
    },
@@ -116,7 +116,7 @@
      "base_url": "https://api.elevenlabs.io",
      "sdk": {
       "aisdk": "@ai-sdk/elevenlabs",
-      "opencodeai": "@opencode/ai/providers/elevenlabs"
+      "opencodeai": "@opencode/ai/providers/elevenlabs/speech"
      }
     }
    },
@@ -175,7 +175,7 @@
      "base_url": "https://api.elevenlabs.io",
      "sdk": {
       "aisdk": "@ai-sdk/elevenlabs",
-      "opencodeai": "@opencode/ai/providers/elevenlabs"
+      "opencodeai": "@opencode/ai/providers/elevenlabs/speech"
      }
     }
    },
@@ -235,7 +235,7 @@
      "base_url": "https://api.elevenlabs.io",
      "sdk": {
       "aisdk": "@ai-sdk/elevenlabs",
-      "opencodeai": "@opencode/ai/providers/elevenlabs"
+      "opencodeai": "@opencode/ai/providers/elevenlabs/speech"
      }
     }
    },
@@ -295,7 +295,7 @@
      "base_url": "https://api.elevenlabs.io",
      "sdk": {
       "aisdk": "@ai-sdk/elevenlabs",
-      "opencodeai": "@opencode/ai/providers/elevenlabs"
+      "opencodeai": "@opencode/ai/providers/elevenlabs/speech"
      }
     }
    },
@@ -354,7 +354,7 @@
      "base_url": "https://api.elevenlabs.io",
      "sdk": {
       "aisdk": "@ai-sdk/elevenlabs",
-      "opencodeai": "@opencode/ai/providers/elevenlabs"
+      "opencodeai": "@opencode/ai/providers/elevenlabs/speech"
      }
     }
    },
@@ -413,7 +413,7 @@
      "base_url": "https://api.elevenlabs.io",
      "sdk": {
       "aisdk": "@ai-sdk/elevenlabs",
-      "opencodeai": "@opencode/ai/providers/elevenlabs"
+      "opencodeai": "@opencode/ai/providers/elevenlabs/speech"
      }
     }
    },
@@ -472,7 +472,7 @@
      "base_url": "https://api.elevenlabs.io",
      "sdk": {
       "aisdk": "@ai-sdk/elevenlabs",
-      "opencodeai": "@opencode/ai/providers/elevenlabs"
+      "opencodeai": "@opencode/ai/providers/elevenlabs/speech"
      }
     }
    },
@@ -531,7 +531,7 @@
      "base_url": "https://api.elevenlabs.io",
      "sdk": {
       "aisdk": "@ai-sdk/elevenlabs",
-      "opencodeai": "@opencode/ai/providers/elevenlabs"
+      "opencodeai": "@opencode/ai/providers/elevenlabs/speech"
      }
     }
    },
@@ -612,7 +612,7 @@
      "base_url": "https://api.elevenlabs.io",
      "sdk": {
       "aisdk": "@ai-sdk/elevenlabs",
-      "opencodeai": "@opencode/ai/providers/elevenlabs"
+      "opencodeai": "@opencode/ai/providers/elevenlabs/transcriptions"
      }
     }
    },
@@ -693,7 +693,7 @@
      "base_url": "https://api.elevenlabs.io",
      "sdk": {
       "aisdk": "@ai-sdk/elevenlabs",
-      "opencodeai": "@opencode/ai/providers/elevenlabs"
+      "opencodeai": "@opencode/ai/providers/elevenlabs/transcriptions"
      }
     }
    },

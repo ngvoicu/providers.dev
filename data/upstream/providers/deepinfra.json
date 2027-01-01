@@ -6406,6 +6406,7 @@
    "type": "chat",
    "family": "phi",
    "canonical_id": "microsoft/phi-4",
+   "status": "deprecated",
    "release_date": "2024-12-12",
    "limit": {
     "context": 16384,

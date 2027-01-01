@@ -2145,7 +2145,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -2212,7 +2213,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -2276,7 +2278,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -2358,7 +2361,9 @@
    "api": {
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
-     "sdk": {}
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
+     }
     }
    },
    "open_weights": false,
@@ -2431,7 +2436,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -2505,7 +2511,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -2576,7 +2583,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -2682,7 +2690,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -2820,7 +2829,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -10849,7 +10859,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -10944,7 +10955,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -11084,7 +11096,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -11218,7 +11231,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -11336,7 +11350,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -11407,7 +11422,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -11603,7 +11619,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -11669,7 +11686,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -11752,7 +11770,9 @@
    "api": {
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
-     "sdk": {}
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
+     }
     }
    },
    "open_weights": false,
@@ -11852,7 +11872,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -11953,7 +11974,8 @@
     "videos": {
      "base_url": "https://dashscope-intl.aliyuncs.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },

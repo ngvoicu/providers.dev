@@ -524,13 +524,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12675,
+      "price": 0.195,
       "cache": {
-       "read": 0.012675
+       "read": 0.0195
       }
      },
      "output": {
-      "price": 0.585
+      "price": 0.78
      }
     }
    },
@@ -896,13 +896,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.26,
+      "price": 0.182,
       "cache": {
-       "read": 0.195
+       "read": 0.0546
       }
      },
      "output": {
-      "price": 1.495
+      "price": 1.755
      }
     }
    },

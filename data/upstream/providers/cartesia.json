@@ -1,0 +1,312 @@
+{
+ "id": "cartesia",
+ "name": "Cartesia",
+ "doc": "https://docs.cartesia.ai/get-started/overview",
+ "env": [
+  "CARTESIA_API_KEY"
+ ],
+ "models": {
+  "ink-2": {
+   "id": "ink-2",
+   "name": "Ink 2",
+   "description": "Multilingual streaming speech-to-text model in 5 languages with built-in semantic turn detection",
+   "type": "transcription",
+   "family": "ink",
+   "canonical_id": "cartesia/ink-2",
+   "release_date": "2026-05",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.0117
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/pcm",
+     "audio/basic",
+     "audio/alaw"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.cartesia.ai",
+     "path": "/stt/turns/websocket",
+     "sdk": {
+      "aisdk": "@ai-sdk/cartesia"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-13",
+   "recommended_api": "transcriptions"
+  },
+  "ink-whisper": {
+   "id": "ink-whisper",
+   "name": "Ink Whisper",
+   "description": "Low-latency speech-to-text model supporting 100 languages for batch and streaming transcription with word timestamps",
+   "type": "transcription",
+   "family": "ink",
+   "canonical_id": "cartesia/ink-whisper",
+   "release_date": "2025-06-04",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.00195,
+      "overrides": [
+       {
+        "when": {
+         "websocket": {
+          "equals": true
+         }
+        },
+        "price": 0.0039
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/flac",
+     "audio/mp4",
+     "audio/mpeg",
+     "audio/ogg",
+     "audio/wav",
+     "audio/webm",
+     "audio/pcm",
+     "audio/basic",
+     "audio/alaw"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.cartesia.ai",
+     "path": "/stt",
+     "sdk": {
+      "aisdk": "@ai-sdk/cartesia"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-06-04",
+   "recommended_api": "transcriptions"
+  },
+  "sonic-3": {
+   "id": "sonic-3",
+   "name": "Sonic 3",
+   "description": "Real-time text-to-speech model in 42 languages with volume, speed and emotion controls",
+   "type": "speech",
+   "family": "sonic",
+   "canonical_id": "cartesia/sonic-3",
+   "release_date": "2025-10-27",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 65,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/pcm",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/basic",
+     "audio/alaw"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://api.cartesia.ai",
+     "path": "/tts/bytes",
+     "sdk": {
+      "aisdk": "@ai-sdk/cartesia"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-01-12",
+   "recommended_api": "speech"
+  },
+  "sonic-3.5": {
+   "id": "sonic-3.5",
+   "name": "Sonic 3.5",
+   "description": "Real-time text-to-speech model in 42 languages with conversational delivery and context-aware pronunciation",
+   "type": "speech",
+   "family": "sonic",
+   "canonical_id": "cartesia/sonic-3.5",
+   "release_date": "2026-05-04",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 65,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/pcm",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/basic",
+     "audio/alaw"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://api.cartesia.ai",
+     "path": "/tts/bytes",
+     "sdk": {
+      "aisdk": "@ai-sdk/cartesia"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-05-04",
+   "recommended_api": "speech"
+  },
+  "sonic-3.6": {
+   "id": "sonic-3.6",
+   "name": "Sonic 3.6",
+   "description": "Real-time text-to-speech model in 44 languages with expressive pacing, regional locales, and speed, volume, and emotion controls",
+   "type": "speech",
+   "family": "sonic",
+   "canonical_id": "cartesia/sonic-3.6",
+   "release_date": "2026-08-27",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 65,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/pcm",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/basic",
+     "audio/alaw"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://api.cartesia.ai",
+     "path": "/tts/bytes",
+     "sdk": {
+      "aisdk": "@ai-sdk/cartesia"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-08-27",
+   "recommended_api": "speech"
+  }
+ }
+}

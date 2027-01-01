@@ -3971,13 +3971,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.9375,
+      "price": 1.875,
       "cache": {
-       "read": 0.09375
+       "read": 0.1875
       }
      },
      "output": {
-      "price": 4.6875
+      "price": 9.375
      }
     },
     "web_search": {
@@ -4090,13 +4090,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.9375,
+      "price": 1.875,
       "cache": {
-       "read": 0.09375
+       "read": 0.1875
       }
      },
      "output": {
-      "price": 4.6875
+      "price": 9.375
      }
     },
     "web_search": {
@@ -4209,13 +4209,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.9375,
+      "price": 1.875,
       "cache": {
-       "read": 0.09375
+       "read": 0.1875
       }
      },
      "output": {
-      "price": 4.6875
+      "price": 9.375
      }
     },
     "web_search": {

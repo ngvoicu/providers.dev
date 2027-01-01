@@ -1,0 +1,524 @@
+{
+ "id": "deepgram",
+ "name": "Deepgram",
+ "doc": "https://developers.deepgram.com/docs/models-languages-overview",
+ "env": [
+  "DEEPGRAM_API_KEY"
+ ],
+ "models": {
+  "aura": {
+   "id": "aura",
+   "name": "Aura-1",
+   "description": "Low-latency text-to-speech model for conversational voice agents",
+   "type": "speech",
+   "family": "aura",
+   "canonical_id": "deepgram/aura-1",
+   "release_date": "2024-03-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 15,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/wav",
+     "audio/pcm",
+     "audio/basic",
+     "audio/alaw",
+     "audio/mpeg",
+     "audio/opus",
+     "audio/flac",
+     "audio/aac"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://api.deepgram.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepgram"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-03-12",
+   "recommended_api": "speech"
+  },
+  "aura-2": {
+   "id": "aura-2",
+   "name": "Aura-2",
+   "description": "Enterprise text-to-speech model for real-time voice agents",
+   "type": "speech",
+   "family": "aura",
+   "canonical_id": "deepgram/aura-2",
+   "release_date": "2025-04-15",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 30,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/wav",
+     "audio/pcm",
+     "audio/basic",
+     "audio/alaw",
+     "audio/mpeg",
+     "audio/opus",
+     "audio/flac",
+     "audio/aac"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://api.deepgram.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepgram"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-04-15",
+   "recommended_api": "speech"
+  },
+  "flux": {
+   "id": "flux",
+   "name": "Flux TTS",
+   "description": "Conversation-native text-to-speech model for real-time voice agents",
+   "type": "speech",
+   "family": "deepgram-flux",
+   "canonical_id": "deepgram/flux-tts",
+   "release_date": "2026-08-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 45,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/wav",
+     "audio/pcm",
+     "audio/basic",
+     "audio/alaw",
+     "audio/mpeg",
+     "audio/opus",
+     "audio/flac",
+     "audio/aac"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://api.deepgram.com",
+     "path": "/v2/speak",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepgram"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-08-12",
+   "recommended_api": "speech"
+  },
+  "flux-general-en": {
+   "id": "flux-general-en",
+   "name": "Flux General (English)",
+   "description": "Conversational streaming speech-to-text model for English voice agents with integrated turn detection",
+   "type": "transcription",
+   "family": "deepgram-flux-transcribe",
+   "canonical_id": "deepgram/flux-general-en",
+   "release_date": "2025-10-02",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.0065
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/pcm",
+     "audio/pcmu",
+     "audio/pcma",
+     "audio/opus",
+     "audio/ogg",
+     "audio/wav",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.deepgram.com",
+     "path": "/v2/listen",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepgram"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-10-02",
+   "recommended_api": "transcriptions"
+  },
+  "flux-general-multi": {
+   "id": "flux-general-multi",
+   "name": "Flux General (Multilingual)",
+   "description": "Multilingual conversational streaming speech-to-text model for voice agents with integrated turn detection and code-switching",
+   "type": "transcription",
+   "family": "deepgram-flux-transcribe",
+   "canonical_id": "deepgram/flux-general-multi",
+   "release_date": "2026-04-15",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.0078
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/pcm",
+     "audio/pcmu",
+     "audio/pcma",
+     "audio/opus",
+     "audio/ogg",
+     "audio/wav",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.deepgram.com",
+     "path": "/v2/listen",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepgram"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-04-15",
+   "recommended_api": "transcriptions"
+  },
+  "nova-2": {
+   "id": "nova-2",
+   "name": "Nova-2",
+   "description": "Previous-generation general-purpose speech-to-text model supporting filler word identification and additional languages",
+   "type": "transcription",
+   "family": "deepgram-nova",
+   "canonical_id": "deepgram/nova-2",
+   "release_date": "2023-11-14",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.0043,
+      "overrides": [
+       {
+        "when": {
+         "websocket": {
+          "equals": true
+         }
+        },
+        "price": 0.0058333
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/aac",
+     "audio/wav",
+     "audio/flac",
+     "audio/ogg",
+     "audio/opus",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.deepgram.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepgram",
+      "opencodeai": "@opencode/ai/providers/deepgram/transcriptions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2023-11-14",
+   "recommended_api": "transcriptions"
+  },
+  "nova-3": {
+   "id": "nova-3",
+   "name": "Nova-3",
+   "description": "General-purpose speech-to-text model with monolingual and multilingual transcription",
+   "type": "transcription",
+   "family": "deepgram-nova",
+   "canonical_id": "deepgram/nova-3",
+   "release_date": "2025-02-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.0043,
+      "overrides": [
+       {
+        "when": {
+         "websocket": {
+          "equals": true
+         }
+        },
+        "price": 0.0048
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/aac",
+     "audio/wav",
+     "audio/flac",
+     "audio/ogg",
+     "audio/opus",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.deepgram.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepgram",
+      "opencodeai": "@opencode/ai/providers/deepgram/transcriptions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-02-12",
+   "recommended_api": "transcriptions"
+  },
+  "nova-3-medical": {
+   "id": "nova-3-medical",
+   "name": "Nova-3 Medical",
+   "description": "Speech-to-text model tuned for clinical vocabulary, medication names, and healthcare workflows",
+   "type": "transcription",
+   "family": "deepgram-nova",
+   "canonical_id": "deepgram/nova-3-medical",
+   "release_date": "2025-03-03",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.0043,
+      "overrides": [
+       {
+        "when": {
+         "websocket": {
+          "equals": true
+         }
+        },
+        "price": 0.0048
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/aac",
+     "audio/wav",
+     "audio/flac",
+     "audio/ogg",
+     "audio/opus",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.deepgram.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepgram",
+      "opencodeai": "@opencode/ai/providers/deepgram/transcriptions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-03-03",
+   "recommended_api": "transcriptions"
+  }
+ }
+}

@@ -5594,10 +5594,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0515,
+      "price": 0.0824,
       "cache": {
-       "read": 0.00515,
-       "write": 0.064375
+       "read": 0.00824,
+       "write": 0.103
       },
       "overrides": [
        {
@@ -5606,16 +5606,16 @@
           "gt": 272000
          }
         },
-        "price": 0.103,
+        "price": 0.1648,
         "cache": {
-         "read": 0.0103,
-         "write": 0.12875
+         "read": 0.01648,
+         "write": 0.206
         }
        }
       ]
      },
      "output": {
-      "price": 0.2575,
+      "price": 0.412,
       "overrides": [
        {
         "when": {
@@ -5623,7 +5623,7 @@
           "gt": 272000
          }
         },
-        "price": 0.38625
+        "price": 0.618
        }
       ]
      }

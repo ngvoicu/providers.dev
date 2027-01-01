@@ -1223,13 +1223,13 @@
    "release_date": "2026-12-14",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {

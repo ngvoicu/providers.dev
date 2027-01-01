@@ -1645,7 +1645,8 @@
     "speech": {
      "base_url": "https://api.x.ai/v1",
      "sdk": {
-      "aisdk": "@ai-sdk/xai"
+      "aisdk": "@ai-sdk/xai",
+      "opencodeai": "@opencode/ai/providers/xai/speech"
      }
     }
    },

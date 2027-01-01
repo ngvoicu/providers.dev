@@ -1496,7 +1496,8 @@
     "videos": {
      "base_url": "https://token-plan.maas.qianwenaiapi.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -1550,7 +1551,8 @@
     "videos": {
      "base_url": "https://token-plan.maas.qianwenaiapi.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -1601,7 +1603,8 @@
     "videos": {
      "base_url": "https://token-plan.maas.qianwenaiapi.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -1667,7 +1670,8 @@
     "videos": {
      "base_url": "https://token-plan.maas.qianwenaiapi.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },
@@ -3858,7 +3862,8 @@
     "videos": {
      "base_url": "https://token-plan.maas.qianwenaiapi.com",
      "sdk": {
-      "aisdk": "@ai-sdk/alibaba"
+      "aisdk": "@ai-sdk/alibaba",
+      "opencodeai": "@opencode/ai/providers/alibaba/videos"
      }
     }
    },

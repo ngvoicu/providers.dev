@@ -18831,7 +18831,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -18850,10 +18850,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05
+      "price": 0.04,
+      "cache": {
+       "read": 0.02
+      }
      },
      "output": {
-      "price": 0.1
+      "price": 0.05
      }
     }
    },
@@ -19277,13 +19280,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.059,
+      "price": 0.079,
       "cache": {
-       "read": 0.029
+       "read": 0.039
       }
      },
      "output": {
-      "price": 0.098
+      "price": 0.132
      }
     }
    },
@@ -23142,7 +23145,7 @@
    "release_date": "2024-07-23",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 4096
    },
    "capabilities": {
     "temperature": true,
@@ -23161,10 +23164,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.02
+      "price": 0.05,
+      "cache": {
+       "read": 0.025
+      }
      },
      "output": {
-      "price": 0.04
+      "price": 0.08
      }
     }
    },
@@ -34509,6 +34515,7 @@
    "type": "chat",
    "family": "gpt",
    "canonical_id": "openai/gpt-5.1",
+   "status": "deprecated",
    "release_date": "2025-11-13",
    "limit": {
     "context": 400000,
@@ -35495,6 +35502,7 @@
    "type": "chat",
    "family": "gpt-codex",
    "canonical_id": "openai/gpt-5.3-codex",
+   "status": "deprecated",
    "release_date": "2026-02-05",
    "limit": {
     "context": 400000,
@@ -36065,6 +36073,7 @@
    "type": "chat",
    "family": "gpt-nano",
    "canonical_id": "openai/gpt-5.4-nano",
+   "status": "deprecated",
    "release_date": "2026-03-17",
    "limit": {
     "context": 400000,
@@ -48802,7 +48811,7 @@
    "release_date": "2026-04-22",
    "limit": {
     "context": 262144,
-    "output": 32768
+    "output": 81920
    },
    "capabilities": {
     "temperature": true,
@@ -48822,10 +48831,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.45,
-      "cache": {
-       "read": 0.1
-      }
+      "price": 0.32
      },
      "output": {
       "price": 3.2
@@ -57572,7 +57578,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.021
+      "price": 0.042
      },
      "output": {
       "price": 0
@@ -65913,7 +65919,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.021
+      "price": 0.042
      },
      "output": {
       "price": 0
