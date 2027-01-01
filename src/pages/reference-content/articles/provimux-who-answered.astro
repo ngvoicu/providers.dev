@@ -1,297 +1,154 @@
 ---
-// One model, two API keys, which one answered: how Provimux puts multiple provider keys behind one self-hosted
-// endpoint, exports providers.dev metadata (Protocol 3) so tools handle caching and pricing accurately, what concrete
-// fixes and advantages Provimux adds over stock CLIProxyAPI, and how the web console tracks usage and cost estimates.
-// Every place below was read on the date named beside it.
 import Article from "../../../layouts/Article.astro";
 import Ev from "../../../components/articles/Ev.astro";
 import Figure from "../../../components/articles/Figure.astro";
-import Fold from "../../../components/articles/Fold.astro";
-import Table from "../../../components/articles/Table.astro";
+import LabelledPicture from "../../../components/articles/LabelledPicture.astro";
 
-/** Dates when external references were read. */
-const READ_OLD = "2026-12-15";
-const READ = "2026-12-17";
-/** A file of a release, as tagged on GitHub. */
-const released = (repository: string, tag: string, name: string, date = READ) => (path: string, source: string) =>
-  ({ href: `https://github.com/ngvoicu/${repository}/blob/${tag}/${path}`, kind: "documented" as const, source: `${name}, ${source}`, date });
-const provimux = released("provimux", "v8.1.25-pmx.3", "Provimux 8.1.25-pmx.3", READ);
-const readme = (anchor: string, title: string) => provimux(`.github/README.md#${anchor}`, `README: ${title}`);
-const models = (anchor: string, title: string) => released("provimux-ui", "v1.29.6-pmx.4", "provimux-ui 1.29.6-pmx.4", READ_OLD)(`.github/provimux/design/models-page.md#${anchor}`, `design of the Models page: ${title}`);
-const piProvimux = released("pi-provimux", "v105.1.6", "pi-provimux 105.1.6", READ_OLD);
-const openRouter = (path: string, source: string) => ({ href: `https://openrouter.ai/docs/${path}`, kind: "documented" as const, source: `OpenRouter, ${source}`, date: READ_OLD });
-const site = (href: string, source: string) => ({ href, kind: "entry" as const, source, date: READ_OLD });
-const PICTURES = "/articles/provimux-who-answered";
-
-/** The places this article's statements rest on, each named with the day it was read. */
-const P = {
-  adds: readme("what-provimux-adds", "What Provimux adds"),
-  team: readme("for-a-team", "For a team"),
-  accounts: readme("your-accounts", "Your accounts"),
-  openRouterBuiltIn: readme("openrouter-built-in", "OpenRouter built in"),
-  openaiLongCache: readme("the-longer-prompt-cache-on-openai-api-keys", "The longer prompt cache on OpenAI API keys"),
-  overloaded: readme("an-overloaded-provider-does-not-cost-you-your-first-account", "An overloaded provider does not cost you your first account"),
-  whichServes: readme("which-account-serves-each-model-and-which-one-answered", "Which account serves each model"),
-  whichAccount: readme("which-account-answered", "Which account answered"),
-  whichEntry: readme("which-model-entry-answered", "Which model entry answered"),
-  pricesAndCache: readme("prices-and-cache-lifetimes-for-your-tools", "Prices and cache lifetimes for your tools"),
-  savings: readme("savings-cost-estimates-by-model-and-client-key-and-what-prompt-caching-was-worth", "Savings"),
-  virtualModels: readme("virtual-models", "Virtual models"),
-  onlyVirtual: readme("serve-only-virtual-models", "Serve only virtual models"),
-  limits: readme("the-right-context-and-output-limits-for-configured-models", "The right context and output limits for configured models"),
-  restarts: readme("restarts-and-upgrades", "Restarts and upgrades"),
-  restart: readme("conversations-keep-their-account-across-a-restart", "Conversations keep their account across a restart"),
-  sendBack: readme("send-a-conversation-back-to-your-first-account", "Send a conversation back to your first account"),
-  goesBack: readme("a-conversation-that-fell-back-goes-back-by-itself", "A conversation that fell back goes back by itself"),
-  codexReplay: readme("codex-websocket-a-full-replay-stays-a-replay", "Codex WebSocket: a full replay stays a replay"),
-  console: readme("the-console-provimux-ui", "The console: provimux-ui"),
-  subscriptions: readme("subscription-logins", "Subscription logins"),
-  builtOn: readme("built-on-cliproxyapi", "Built on CLIProxyAPI"),
-  affinity: provimux("config.example.yaml#L282", "config.example.yaml, line 282"),
-  receipts: provimux(".github/provimux/design/prices-and-cache/openapi.yaml#L31-L48", "protocol 3: when a receipt is sent, openapi.yaml, lines 31 to 48"),
-  receiptFields: provimux(".github/provimux/design/prices-and-cache/openapi.yaml#L253-L302", "protocol 3: the receipt’s fields, openapi.yaml, lines 253 to 302"),
-  piFooter: piProvimux("README.md#footer-indicators", "README: Footer indicators"),
-  piPrices: { href: "https://github.com/ngvoicu/pi-provimux#how-providersdev-apiv3-readings--pricing-work", kind: "documented" as const, source: "pi-provimux, README: readings and pricing", date: READ_OLD },
-  consoleRow: models("31-the-closed-row", "a model’s row"),
-  consoleExclude: models("65-a-rows-exclude", "Exclude"),
-  charged: openRouter("cookbook/administration/usage-accounting#cost-breakdown", "Usage accounting: cost"),
-  activity: openRouter("faq#how-do-i-get-billed-for-my-usage-on-openrouter", "FAQ: How do I get billed for my usage"),
-  subscriptionPrice: site("/entries/claude-subscription/claude-opus-5-5#price", "Claude Opus 5.5 with a Claude subscription, its entry: price"),
-};
-/** The same README, for installation and account setup links. */
-const README = "https://github.com/ngvoicu/provimux/blob/v8.1.25-pmx.3/.github/README.md";
+const pictures = "/articles/provimux-who-answered";
+const read = "2027-01-01";
+const guide = "https://github.com/ngvoicu/provimux/blob/v8.1.41-pmx.1/.github/README.md";
+const documented = (href: string, source: string) => ({ href, source, kind: "documented" as const, date: read });
+const routing = documented(`${guide}#what-provimux-adds`, "Provimux guide to switching keys");
+const affinity = documented(`${guide}#a-conversation-that-fell-back-goes-back-by-itself`, "Returning to the first account");
+const marker = documented(`${guide}#which-account-answered`, "How Provimux identifies accounts");
+const entry = documented(`${guide}#which-model-entry-answered`, "Matching a reply to a model and provider");
+const savings = documented(`${guide}#savings-cost-estimates-by-model-and-client-key-and-what-prompt-caching-was-worth`, "Savings in the Provimux console");
+const footer = documented("https://github.com/ngvoicu/pi-provimux/blob/v105.3.2/README.md#footer-indicators", "What Pi shows after a reply");
+const records = "https://github.com/ngvoicu/groundtruth/blob/58f74173e3a9579a60bcd9c498f4c41fd9b2bd84/results/workday/2026-12-01-openai-api-gpt-6.2-astra";
+const measured = (path: string, source: string) => ({ href: `${records}/${path}`, source, kind: "measured" as const, date: read });
+const answer = measured("KP/steps.jsonl#L34", "Pi’s reply after lunch, 1 Dec 2026");
+const account = measured("KP/main-recorder.jsonl#L457-L460", "The account and usage for that reply");
+const setup = measured("README.md", "The 1 Dec setup and account labels");
 ---
 
 <Article
   published="2026-12-15"
-  updated="2026-12-17"
-  changes={[{ date: "2026-12-17", text: "Rewritten around what Provimux does: routing, exporting providers.dev metadata for cache handling (Protocol 3), concrete fixes over CLIProxyAPI, and usage tracking in the web console." }]}
+  updated={read}
+  changes={[
+    { date: read, text: "Followed one request to a second account and added a recorded reply showing which key answered." },
+    { date: "2026-12-17", text: "Rewritten around what Provimux does: routing, exporting providers.dev metadata for cache handling (Protocol 3), concrete fixes over CLIProxyAPI, and usage tracking in the web console." },
+  ]}
   title="One model, two API keys. Which one answered?"
-  description="How Provimux puts multiple AI API keys behind one self-hosted endpoint, what it fixes over CLIProxyAPI, how it exports providers.dev metadata for cache handling, and how it tracks usage."
-  lead="Put multiple API keys behind one self-hosted endpoint and your tools keep working when a provider hits a limit. Here is how Provimux routes, what it fixes over CLIProxyAPI, how it exports providers.dev metadata for cache handling, and how it tracks usage."
+  description="When one account hits a rate limit, Provimux can try another. See which key answered and why the same chat can suddenly cost more."
+  lead="You ask your coding assistant to fix a failing test. The service says “too many requests”, yet you get a patch. Provimux, a program that handles your editor’s requests, tries your second API key. The model stays the same, but the other account has to read the whole chat again."
+  evidenceIntro="The switch is an example from the Provimux guide. The reply and its account come from a separate test with one key."
 >
+  <LabelledPicture
+    id="figure-1"
+    src={`${pictures}/hero-light.webp`}
+    srcDark={`${pictures}/hero-dark.webp`}
+    width={1600}
+    height={900}
+    inset={7}
+    alt="A developer keeps typing. Below, a barrier cuts off the first account’s saved work. A second path opens and the other account builds its own stack from scratch."
+    columns={[
+      { above: "You ask for a test", below: "First key reuses the chat.", term: "Warm cache", tone: "good" },
+      { above: "You ask for a fix", below: "Second key starts fresh.", term: "Cold cache", tone: "warn" },
+    ]}
+  >
+    <Ev {...routing} backs="Key order, rate limits and reuse of a saved prompt">How Provimux switches keys</Ev> when the first account hits a limit.
+  </LabelledPicture>
+
+  <h2 id="routing-and-fallback">How the second key takes over</h2>
   <p>
-    Putting provider keys directly into every editor and CLI breaks the moment one provider rate-limits you—and turns key management for a team into a mess.{" "}
-    <strong>Provimux</strong> is an open-source, self-hosted AI gateway built on <Ev {...P.builtOn}>CLIProxyAPI</Ev> that sits between your tools and your Anthropic, OpenAI,
-    Gemini, Vertex, xAI, Meta and OpenRouter keys. Your editor gets one endpoint URL, a revocable <Ev {...P.team}>client key</Ev> and a virtual model name like <code>opus</code>.
+    Suppose you use Claude Opus, an AI model from Anthropic. You have one key from Anthropic and another from OpenRouter,
+    a service that also offers Opus. You want to use Anthropic first and keep OpenRouter in reserve.
   </p>
   <p>
-    When your primary Anthropic key returns <code>429</code>, Provimux automatically fails over to OpenRouter while your editor still asks for <code>opus</code>. Every reply
-    names the account and <code>providers.dev</code> entry that actually answered—so downstream tools can handle caching and pricing accurately, and Provimux’s web console
-    aggregates daily usage and cost estimates on its <strong>Savings</strong> page.
-  </p>
-
-  <Figure
-    wide
-    src={`${PICTURES}/provimux-fallback-light.webp`}
-    srcDark={`${PICTURES}/provimux-fallback-dark.webp`}
-    width={1344}
-    height={756}
-    alt="An editor asks Provimux for opus. Provimux tries Anthropic first, which refuses with a 429, then falls back to OpenRouter, which answers. Two separate things follow. A compatible client gets a receipt that says who answered. Savings adds the usage to the totals of all accounts."
-    caption="Anthropic is tried first, returns 429, and Provimux falls back to OpenRouter. A compatible client (such as pi-provimux) receives a per-request receipt naming the account and providers.dev entry; the console’s Savings page aggregates daily usage across all accounts."
-  />
-
-  <h2 id="routing-and-fallback">One endpoint, virtual models, and automatic fallback</h2>
-  <p>
-    In Provimux, you map multiple provider models behind one <Ev {...P.virtualModels}>virtual model</Ev> name—for example, Anthropic’s <code>claude-opus-5-5</code> at higher
-    priority and OpenRouter’s <code>anthropic/claude-opus-5.5</code> as fallback. You can swap backends behind <code>opus</code> later without editing any tool config, issue and
-    revoke one client key per teammate, and use the console’s Models page to inspect <Ev {...P.consoleRow} backs="the accounts behind a name">which accounts serve each name</Ev>,{" "}
-    <Ev {...P.consoleExclude} backs="excluding a model">exclude</Ev> raw models, or expose <Ev {...P.onlyVirtual}>only virtual models</Ev>.
+    Provimux runs on your computer or server and passes requests from your editor to either service. A program that does this is called an <strong>AI gateway</strong>.
   </p>
   <p>
-    When the first key hits a rate limit (<code>429</code>), Provimux hands the request to <Ev {...P.adds} backs="the next key takes the request">the next key</Ev> and{" "}
-    <Ev {...P.whichServes} backs="the next key answers while the first cools down">serves from it while the primary cools down</Ev>, then switches back once the primary recovers.
-    On an overloaded Anthropic or OpenAI key, Provimux waits about a second and{" "}
-    <Ev {...P.overloaded} backs="one quick retry on the same account when overloaded">retries the same account once</Ev> before failing over—so a brief hiccup doesn’t needlessly
-    throw away your warm cache.
+    Give Provimux both keys and choose which one to try first. Your editor can ask for “opus” either way.
+    Provimux calls <a href="https://provimux.providers.dev/#virtual-models">that shared name</a> a <strong>virtual model</strong>.
+  </p>
+  <p>
+    Anthropic handles your first few requests, including one to write a test. Then you ask for a fix and Anthropic says you’ve sent too many requests in a short time.
+    You’ve hit a <strong>rate limit</strong>. Since Anthropic hasn’t started writing the reply, Provimux can send the request to OpenRouter instead.
+    That switch is a <strong>fallback</strong>.
+  </p>
+  <p>
+    In this example OpenRouter answers, so you get the patch in the same chat. That also means OpenRouter gets the code and messages your editor sent.
+    Only add a backup service you’re happy to share that project with.
   </p>
 
-  <Figure
-    wide
-    src={`${PICTURES}/virtual-model-light.webp`}
-    srcDark={`${PICTURES}/virtual-model-dark.webp`}
-    width={1488}
-    height={636}
-    alt="A virtual model card named opus on the Provimux console Models page showing 4 accounts in priority order: priority 10 Claude subscription (cooling down, 46 min left on quota), priority 5 Devin subscription, and priority 0 Claude API key and OpenRouter API key."
-    caption="A virtual model card (opus) on the console’s Models page: accounts ordered by priority, live cooldown state, and the exact upstream model each key sends (example data)."
-  />
-
-  <Fold summary="Example config for two keys behind one name">
-    <pre>{`api-keys:
-  claude:
-    - name: anthropic
-      priority: 10
-      keys:
-        - api-key: "sk-ant-..."
-      models:
-        - name: claude-opus-5-5
-          alias: opus
-  openai-compatibility:
-    - name: openrouter
-      priority: 0
-      base-url: https://openrouter.ai/api/v1
-      keys:
-        - api-key: "sk-or-v1-..."
-      models:
-        - name: anthropic/claude-opus-5.5
-          alias: opus`}</pre>
-    <p>
-      Higher <code>priority</code> is tried first. See Provimux’s README to <a href={`${README}#install`}>install it</a> and{" "}
-      <a href={`${README}#your-accounts`}>add your accounts</a>.
-    </p>
-  </Fold>
-
-  <h2 id="vs-cliproxyapi">What Provimux fixes and adds over CLIProxyAPI</h2>
+  <h2 id="cost-of-a-switch">Why the same chat can cost more</h2>
   <p>
-    Provimux is an open-source (MIT) distribution of CLIProxyAPI, tested against each upstream release. Out of the box, stock CLIProxyAPI drops cache metadata, cuts in-flight
-    replies on restart, and hides which account answered. Here is what Provimux fixes and adds on top:
+    Think about what’s behind “fix it”. Your editor sends the earlier messages, the file you changed and the test failure along with those two words.
+    Anthropic can save the work of processing the first part of that request. That saved work is the <strong>prompt cache</strong>.
+    While it’s available, or <strong>warm</strong>, reading the same text again can cost much less.
+  </p>
+  <p>
+    Even if Anthropic still has the work saved when you hit the limit, your OpenRouter account has a separate cache.
+    If this is the first time that account sees the chat, its cache is <strong>cold</strong>.
+    OpenRouter’s rates apply to the whole input.
+  </p>
+  <p>
+    Now suppose you ask for another change. OpenRouter may already have the work saved.
+    If your editor identifies the chat, you can tell Provimux to keep sending it to the same account. That option is called <strong>session affinity</strong>.
+    With it on, you can also set a <Ev {...affinity} backs="Optional return after a quiet period">quiet period</Ev>.
+    After that pause, your next message can go back to Anthropic if it’s available again. Automatic return is off until you set it up.
   </p>
 
-  <Table id="cliproxyapi-diff" caption="Concrete fixes and additions Provimux ships on top of upstream CLIProxyAPI." stack wide>
-    <thead>
-      <tr>
-        <th scope="col">Area</th>
-        <th scope="col">Stock CLIProxyAPI</th>
-        <th scope="col">Provimux</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th scope="row" data-label="Area">OpenRouter prompt caching</th>
-        <td data-label="Stock CLIProxyAPI">Drops Claude cache markers in translation, adds none when missing, generic model limits</td>
-        <td data-label="Provimux"><Ev {...P.openRouterBuiltIn} backs="cache markers, 1-hour TTL and stable session on OpenRouter">Adds cache markers, keeps 1-hour TTLs, pins one upstream per chat (<code>X-Session-Id</code>)</Ev>, and exposes real limits</td>
-      </tr>
-      <tr>
-        <th scope="row" data-label="Area">OpenAI long cache TTLs</th>
-        <td data-label="Stock CLIProxyAPI">Strips <code>prompt_cache_options</code> on Codex/OpenAI credentials</td>
-        <td data-label="Provimux"><Ev {...P.openaiLongCache} backs="forwards prompt_cache_options.ttl on OpenAI API keys">Forwards <code>prompt_cache_options.ttl</code></Ev> (such as <code>"12h"</code>) on OpenAI API keys</td>
-      </tr>
-      <tr>
-        <th scope="row" data-label="Area">Overloaded primary key</th>
-        <td data-label="Stock CLIProxyAPI">Immediately moves to the next account (cold cache, potentially higher price)</td>
-        <td data-label="Provimux">Waits ~1 s and retries the same Anthropic or OpenAI account once before failing over</td>
-      </tr>
-      <tr>
-        <th scope="row" data-label="Area">Session affinity &amp; restarts</th>
-        <td data-label="Stock CLIProxyAPI">Bindings live in memory only (restarts shuffle ~half of chats to cold accounts); fallen-back chats stay stuck</td>
-        <td data-label="Provimux"><Ev {...P.restart} backs="conversations keep their account across a restart or upgrade">Persists bindings across restarts</Ev> (when <Ev {...P.affinity} backs="session affinity is off by default">session affinity</Ev> is on), lets clients <Ev {...P.sendBack} backs="send a conversation back manually">release a pin</Ev>, and <Ev {...P.goesBack} backs="auto-return after a quiet gap">auto-returns after a quiet gap (<code>cold-after</code>)</Ev></td>
-      </tr>
-      <tr>
-        <th scope="row" data-label="Area">Graceful restarts</th>
-        <td data-label="Stock CLIProxyAPI">Default <code>shutdown-timeout: 0</code> cuts every answer still being written</td>
-        <td data-label="Provimux"><Ev {...P.restarts} backs="drains in-flight HTTP replies for up to 25 seconds on restart">Drains in-flight HTTP replies for up to 25 s</Ev> before exiting</td>
-      </tr>
-      <tr>
-        <th scope="row" data-label="Area">Codex WebSocket replay</th>
-        <td data-label="Stock CLIProxyAPI">Merges a full-history replay with the previous turn (billed at ~2× input)</td>
-        <td data-label="Provimux"><Ev {...P.codexReplay} backs="full replay answered as sent, not merged into a double transcript">Answers the replay as sent</Ev>, without duplicating the transcript</td>
-      </tr>
-      <tr>
-        <th scope="row" data-label="Area">Attribution, limits &amp; console</th>
-        <td data-label="Stock CLIProxyAPI">No account/entry attribution; virtual models can report wrong limits (e.g. 500k / no output limit); no Savings dashboard</td>
-        <td data-label="Provimux">Exports account markers &amp; <code>providers.dev</code> entries (Protocol 3), reports <Ev {...P.limits} backs="real context and output limits from providers.dev">real model limits</Ev>, and ships <Ev {...P.console} backs="web console pages: Accounts, Models, Savings, Restarts"><code>provimux-ui</code></Ev> (Accounts, Models, Savings, Restarts)</td>
-      </tr>
-    </tbody>
-  </Table>
-
-  <h2 id="providers-dev-metadata">Exporting providers.dev metadata for cache handling and tracing</h2>
+  <h2 id="providers-dev-metadata">How to tell who answered</h2>
   <p>
-    Behind a proxy, an editor asking for <code>opus</code> normally has no idea whether Anthropic or OpenRouter answered—so it cannot know the real cache lifetime, context window
-    or token price (see <a href="/articles/why-can-try-again-cost-a-dollar/">Why can “try again” cost a dollar?</a>). Provimux exports <code>providers.dev</code> entry metadata
-    and account identity both <strong>before</strong> and <strong>after</strong> each turn:
+    If you use the coding tool Pi, look <Ev {...footer} backs="Service and key type for the completed turn">at the bottom of the screen</Ev>.
+    An extension called <strong>pi-provimux</strong> shows the service that answered and how you signed in.
+    In our example you’d see <strong>answered: OpenRouter api</strong>. The last word means you used an API key.
   </p>
-  <ul>
-    <li>
-      <strong>Before a turn (<code>GET /v1/models</code> with <code>X-Provimux-Protocol: 3</code>).</strong> Lists the accounts behind each model in priority order, each account’s{" "}
-      <Ev {...P.pricesAndCache} backs="providers.dev entry forecast, cache defaults and billing mode on /v1/models"><code>providers.dev</code> entry forecast</Ev>{" "}
-      (<code>answered</code> / <code>expected</code>), any cache retention default Provimux applies (<code>adds</code>, such as <code>1h</code>), and observed{" "}
-      <code>billing_mode</code> (<code>included</code> vs <code>usage_credits</code>). Provimux keeps a local disk copy of <code>providers.dev</code> v3 readings (sending
-      nothing about your accounts) so model lists carry accurate context windows and output limits.
-    </li>
-    <li>
-      <strong>On every reply (headers or Protocol 3 receipt).</strong> Default headers{" "}
-      <Ev {...P.whichServes} backs="the provider and the kind of account, in the headers">name the provider</Ev>, access kind (<code>apikey</code> or <code>oauth</code>), an opaque
-      account marker that <Ev {...P.whichAccount} backs="a marker for each account, which doesn’t reveal the key">tells two keys at one provider apart</Ev> without exposing keys,
-      and <Ev {...P.whichEntry} backs="X-Provimux-Entry names the providers.dev entry that answered"><code>X-Provimux-Entry</code></Ev>. Clients negotiating{" "}
-      <Ev {...P.receipts} backs="a receipt on request, none for a failed answer">Protocol 3</Ev> receive a terminal receipt on each completed reply with the account marker,{" "}
-      <code>providers.dev</code> entry, requested cache lifetimes and cache-write tokens—shown right in Pi’s footer as{" "}
-      <Ev {...P.piFooter}><code>answered: OpenRouter api</code></Ev>.
-    </li>
-  </ul>
   <p>
-    Downstream tools such as <code>pi-provimux</code> and <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/"><code>pi-cache-keeper</code></a> look up that entry on{" "}
-    <code>providers.dev</code> to read its published prices and short/long cache lifetimes—so they can count down expiry, trigger warm compaction, or pin refreshes to the exact
-    account holding the cache (and refuse to guess when an entry is <code>null</code>).
-    To trace a price or cache lifetime back to its source, see <a href="/articles/how-we-know/">How providers.dev knows</a>.
+    What if you have two keys at the same service? Provimux can attach a short, stable label to the reply.
+    Your tool can compare that <Ev {...marker} backs="What the marker identifies and what it keeps private">account marker</Ev> across replies without seeing the secret key.
+  </p>
+  <p>
+    Here’s what Pi <Ev {...answer} backs="The line about failed tests">told us about the tests</Ev> after lunch one day.
+    We ran Pi through Provimux with OpenAI’s GPT-6.2 Astra. We used <Ev {...setup} backs="One OpenAI API key, labelled Account 1 for publication">one API key</Ev>, labelled “Account 1” in the published log, so there was no switch.
   </p>
 
-  <Fold summary="Response headers, Protocol 3 fields and curl check">
-    <p>Default headers on every response:</p>
-    <ul>
-      <li><code>X-CPA-AUTH-PROVIDER</code> — configured provider name, e.g. <code>openai-compatible-openrouter</code>;</li>
-      <li><code>X-CPA-AUTH-KIND</code> — <code>apikey</code> or <code>oauth</code>;</li>
-      <li><code>X-CPA-AUTH-HOST</code> — upstream host, e.g. <code>openrouter.ai</code>;</li>
-      <li><code>X-Provimux-Account</code> — opaque account marker;</li>
-      <li><code>X-Provimux-Entry</code> — <code>providers.dev</code> entry (e.g. <code>openrouter/anthropic/claude-opus-5.5</code>) when Provimux can map the request.</li>
-    </ul>
-    <p>
-      Clients sending <code>X-Provimux-Protocol: 3</code> get <code>X-Provimux-Request-Id</code> and a terminal <code>provimux.answered_attempt</code> receipt.{" "}
-      <Ev {...P.receiptFields} backs="the receipt’s fields, no cost among them">Receipt fields</Ev> carry the account, entry, <code>billing_mode</code>, requested cache lifetimes
-      and cache-write tokens (unknown fields are <code>null</code>; no dollar cost is on the receipt). Set <code>models.published-lists: false</code> to stop Provimux from
-      contacting <code>providers.dev</code>.
-    </p>
-    <p>Check the headers directly with <code>curl</code>:</p>
-    <pre>{`curl -si http://127.0.0.1:8317/v1/chat/completions \\
-  -H "Authorization: Bearer <your client key>" \\
-  -H "Content-Type: application/json" \\
-  -d '{"model": "opus", "messages": [{"role": "user", "content": "Hi"}]}' \\
-  | grep -i "^x-"`}</pre>
-  </Fold>
+  <Figure id="figure-2">
+    <div class="art-labels">
+      <p>From the reply after lunch</p>
+      <div class="art-visual-title">“5 tests failed across 4 files.”</div>
+    </div>
+    <div class="art-labels mt-6">
+      <p>What happened underneath</p>
+      <ol style="--columns: 2; --inset: 0%">
+        <li>OpenAI API key <b>Account 1</b></li>
+        <li>No chat reused <b data-tone="warn">Cold cache</b></li>
+      </ol>
+    </div>
+    <Fragment slot="caption">
+      <Ev {...account} backs="Account 1, an API key, and no input reused">The record for this reply</Ev> on 1 December 2026. Labels simplified.
+    </Fragment>
+  </Figure>
 
-  <h2 id="console-and-costs">Usage and cost tracking in the web console</h2>
   <p>
-    Provimux’s web console (<code>provimux-ui</code>) includes a <strong>Savings</strong> page that tracks daily token usage across restarts, estimates spend from{" "}
-    <code>providers.dev</code> list prices by provider, model and client key, and estimates what prompt caching saved you—alongside{" "}
-    <Ev {...P.charged} backs="the amount charged to your account">the exact charge OpenRouter returns</Ev> on each reply.
+    OpenAI had to process the whole input again even though we came back to the same key. That’s why a cold cache alone can’t tell you whether the account changed.
   </p>
 
-  <Table id="where-to-look" caption="Where to look for per-request attribution, daily estimates, and your final invoice." stack wide>
-    <thead>
-      <tr>
-        <th scope="col">Place</th>
-        <th scope="col">Scope</th>
-        <th scope="col">What it gives you</th>
-        <th scope="col">Limit</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th scope="row" data-label="Place">Headers / <code>pi-provimux</code> footer</th>
-        <td data-label="Scope">One request</td>
-        <td data-label="What it gives you">Which account answered + <Ev {...P.piPrices} backs="the cost at list prices, not your bill">list-price estimate</Ev> in Pi</td>
-        <td data-label="Limit">Estimate only; <Ev {...P.whichEntry} backs="shows no price when entry is unknown">no price</Ev> if the entry is unmapped</td>
-      </tr>
-      <tr>
-        <th scope="row" data-label="Place">Web console → Savings</th>
-        <td data-label="Scope">Daily / monthly</td>
-        <td data-label="What it gives you"><Ev {...P.savings} backs="estimates at list prices, OpenRouter reported cost, prompt-cache savings">Usage, cache savings and list-price spend</Ev> by model, provider and client key (+ OpenRouter reported charges)</td>
-        <td data-label="Limit">Not per-request; <Ev {...P.savings} backs="two keys of one provider counted together">two keys on the same host</Ev> are summed together</td>
-      </tr>
-      <tr>
-        <th scope="row" data-label="Place">Provider billing</th>
-        <td data-label="Scope">Account invoice</td>
-        <td data-label="What it gives you">Exact billed total (e.g. <Ev {...P.activity} backs="your usage history">OpenRouter Activity</Ev>, Anthropic console)</td>
-        <td data-label="Limit">Does not know which local client key sent a request</td>
-      </tr>
-    </tbody>
-  </Table>
-
-  <h2 id="getting-started">Running Provimux for yourself or a team</h2>
+  <h2 id="console-and-costs">Which price applies?</h2>
+  <p id="where-to-look">
+    Back in our two-key example, OpenRouter’s price applies to the patch even though Anthropic answered earlier. When Provimux can identify the model it sent,
+    it points your tool to <Ev {...entry} backs="How a tool finds the applicable prices and cache lifetime">the matching entry</Ev> on providers.dev, a catalog of models, prices and limits. If the match is missing, the model name alone won’t tell you the price.
+  </p>
   <p>
-    Install locally with <code>brew install ngvoicu/tap/provimux</code> or run the Docker image on a <Ev {...P.team} backs="Provimux on a server for a team">team server</Ev>, then
-    open the console to add accounts and client keys. For a company, use <Ev {...P.accounts} backs="API keys for a company">company-billed API keys</Ev>; Provimux can also route
-    through personal <Ev {...P.subscriptions} backs="subscription logins subject to provider terms">subscription logins</Ev> where the provider’s terms allow (in which case
-    list-price figures are only for comparison, since included usage isn’t <Ev {...P.subscriptionPrice} backs="what a plan includes isn’t billed per token">billed per token</Ev>).
-    Full setup, Docker Compose and feature reference live at <a href="https://provimux.providers.dev/">provimux.providers.dev</a>.
+    For a day’s totals, open <Ev {...savings} backs="Daily list-price estimates, reported amounts and how keys are grouped">Savings</Ev> in the Provimux console. It estimates costs at public prices and shows OpenRouter’s reported charges when available.
+    Two keys at the same provider and host count together. Check your provider’s bill for the final amount.
+  </p>
+
+  <h2 id="getting-started">When to use Provimux</h2>
+  <p>
+    If you have a second way to reach a model and want to keep working through a rate limit, start with one chat.
+    For a team, you can give each person a <a href={`${guide}#for-a-team`}>separate key to the gateway</a> and keep the company’s provider keys on the server.
+  </p>
+  <p id="vs-cliproxyapi">
+    If you already use CLIProxyAPI, the project Provimux builds on, see <a id="cliproxyapi-diff" href="https://provimux.providers.dev/#adds">what Provimux adds</a>.
+    Follow the <a href={`${guide}#install`}>setup guide</a> to install Provimux and create two keys for the gateway.
+    You’ll use one to sign in to the console (the <strong>management key</strong>) and one to connect your editor (the <strong>client key</strong>).
+  </p>
+  <p>
+    Add your <a href={`${guide}#your-accounts`}>provider keys</a> and give Anthropic higher priority.
+    In the console, open <strong>Models</strong>, choose <strong>New virtual model</strong> and pick Opus from both accounts.
+    Point your editor at the gateway, select your new name and send a short question.
+    Check which account answered before sending your project.
   </p>
 </Article>
