@@ -1,201 +1,178 @@
 ---
-// When is it worth keeping Pi's cache warm: how Pi's three break-handling options compare, when a refresh saves money
-// and when it stops, the four guards where pi-cache-keeper refuses to pay, how cached compaction works, and how to
-// verify cache hits. Every place below was read on the day in READ; links to pi-cache-keeper point to release 0.13.5
-// as tagged on GitHub.
 import Article from "../../../layouts/Article.astro";
-import Bars from "../../../components/articles/Bars.astro";
+import Columns from "../../../components/articles/Columns.astro";
 import Ev from "../../../components/articles/Ev.astro";
-import Figure from "../../../components/articles/Figure.astro";
 import Fold from "../../../components/articles/Fold.astro";
-import KeyFigure from "../../../components/articles/KeyFigure.astro";
-import KeyFigures from "../../../components/articles/KeyFigures.astro";
-import Table from "../../../components/articles/Table.astro";
+import LabelledPicture from "../../../components/articles/LabelledPicture.astro";
 
-/** The day every place below was read. */
-const READ = "2026-12-15";
-/** pi-cache-keeper as released: 0.13.5, its tag on GitHub. */
-const KEEPER = "https://github.com/ngvoicu/pi-cache-keeper/blob/v0.13.5";
-const keeper = (path: string, source: string) => ({ href: `${KEEPER}/${path}`, kind: "documented" as const, source: `pi-cache-keeper 0.13.5, ${source}`, date: READ });
-const site = (href: string, source: string) => ({ href, kind: "entry" as const, source, date: READ });
-const PICTURES = "/articles/what-pi-cache-keeper-refuses-to-pay-for";
-
-/** The places this article's numbers and statements rest on, each named with the day it was read. */
-const P = {
-  quickStart: keeper("README.md#install--quick-start", "README: Install & quick start"),
-  settings: keeper("README.md#settings", "README: Settings"),
-  origins: keeper("README.md#origins--credit", "README: Origins & credit"),
-  pin: keeper("README.md#guarded-claude-messages-warming-keeper-pin", "README: Guarded Claude Messages warming"),
-  oneWarmer: keeper("docs/keep-warm.md#one-warmer-per-idle-period", "docs/keep-warm.md: One warmer per idle period"),
-  budget: keeper("docs/keep-warm.md#budget-timing-and-limits", "docs/keep-warm.md: Budget, timing, and limits"),
-  responses: keeper("docs/keep-warm.md#provimux-guarded-warming--responses-warming", "docs/keep-warm.md: Provimux guarded warming & Responses warming"),
-  transcript: keeper("docs/keep-warm.md#transcript-lines--notices", "docs/keep-warm.md: Transcript lines & notices"),
-  compaction: keeper("docs/reference.md#compaction", "docs/reference.md: Compaction"),
-  piWarmer: { href: "https://github.com/earendil-works/pi/blob/v1.9.0/packages/coding-agent/docs/settings.md#model-and-thinking", kind: "documented" as const, source: "Pi 1.9.0, its settings: cacheWarming", date: READ },
-  caching: { href: "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", kind: "documented" as const, source: "Anthropic, Prompt caching", date: READ },
-  opusPrice: site("/entries/anthropic/claude-opus-5-5#price", "Claude Opus 5.5 at Anthropic, its entry: price"),
+const read = "2027-01-01";
+const pictures = "/articles/what-pi-cache-keeper-refuses-to-pay-for";
+const docs = "https://github.com/ngvoicu/pi-cache-keeper/blob/86a608537e9882dc9f7d40eaf622536e1fdce8da";
+const keeper = (path: string, source: string) => ({ href: `${docs}/${path}`, kind: "documented" as const, source, date: read });
+const budget = keeper("docs/keep-warm.md#budget-timing-and-limits", "pi-cache-keeper timing and spending limits");
+const settings = keeper("README.md#settings", "pi-cache-keeper defaults and settings");
+const handoff = keeper("docs/keep-warm.md#one-warmer-per-idle-period", "How Pi and the extension share a break");
+const routing = keeper("docs/keep-warm.md#provimux-guarded-warming--responses-warming", "Account checks through Provimux");
+const summaries = keeper("docs/reference.md#compaction", "When the extension can summarize the chat");
+const log = keeper("docs/keep-warm.md#transcript-lines--notices", "Reading a refresh in Pi’s chat history");
+const stop = keeper("docs/keep-warm.md#stopping-warming-in-every-window-cache-keeper-stop", "Stopping idle refreshes across Pi windows");
+const price = { href: "/entries/anthropic/claude-opus-5-5#price", source: "Claude Opus 5.5 at Anthropic, standard API prices", date: read };
+const pi = {
+  href: "https://github.com/earendil-works/pi/blob/v1.11.0/packages/coding-agent/docs/settings.md#model-and-thinking",
+  source: "Pi’s built-in cache warming",
+  kind: "documented" as const,
+  date: read,
 };
+
+// Same 200,000 tokens throughout. Each successful refresh reads the chat
+// and produces one token. Only the displayed totals round to cents.
+const warm = 0.04;
+const cold = 1;
+const refresh = warm + 20 / 1_000_000;
+const pause = (label: string, count: number, returnCost: number) => ({
+  label, values: [count * refresh + returnCost, cold],
+});
 ---
 
 <Article
   published="2026-12-12"
-  updated="2026-12-17"
+  updated={read}
   changes={[
+    { date: read, text: "Updated Pi’s defaults and account checks, and compared the cost of four breaks. The extension now asks for the short cache unless you choose otherwise." },
     { date: "2026-12-17", text: "Reorganized for clarity with a break-handling table and break-cost bar chart." },
     { date: "2026-12-15", text: "Rewritten around one question, with a new title (it was “What pi-cache-keeper refuses to pay for”) and an illustration. Every place it links to was read again." },
   ]}
   title="When is it worth keeping Pi’s cache warm?"
-  description="A tiny request while you step away can save a $1 cold rewrite—or waste money on a chat you never return to. How Pi’s three break options compare, and when pi-cache-keeper refuses to pay."
-  lead="A tiny request while you’re away can save you from paying to rewrite a long chat—or be money wasted. Here is how to tell, and when pi-cache-keeper refuses to send one."
+  description="Compare the cost of keeping a long chat ready over coffee or lunch with the cost of letting it go cold. See when Pi already handles the break for you."
+  lead="Keeping a long chat ready can save you 92 cents over coffee or waste 92 cents over lunch. The difference is whether you get back while Claude can still reuse the chat."
+  evidenceIntro="Check the rates behind the chart and the rules Pi and pi-cache-keeper use to decide when to send a refresh."
 >
-  <p>
-    In a long Pi coding session, stepping away for ten minutes lets a five-minute prompt cache expire. On a 200,000-token Claude Opus 5.5 chat, your next message then jumps from{" "}
-    <Ev {...P.opusPrice}>4¢</Ev> (warm read) to <Ev {...P.opusPrice}>$1</Ev> (cold rewrite). If you are new to prompt caching and its rates, start with{" "}
-    <a href="/articles/why-can-try-again-cost-a-dollar/">Why can “try again” cost a dollar?</a>
-  </p>
-  <p>
-    My Pi extension, <strong>pi-cache-keeper</strong>, has an opt-in refresher called <code>keep-warm</code> that sends a 1-token request shortly before expiry to reset the clock.
-    Because only you know when you’ll come back, <code>keep-warm</code> is <Ev {...P.quickStart} backs="keep-warm is off by default">off by default</Ev> and checks the time left
-    and price before spending a cent.
-  </p>
-
-  <KeyFigures>
-    <KeyFigure label="Cost per refresh on a 200,000-token Opus 5.5 chat"><Ev {...P.opusPrice}>4¢</Ev></KeyFigure>
-    <KeyFigure label="Hard cap before refreshes match a $1 cold miss"><Ev {...P.budget}>23 refreshes</Ev></KeyFigure>
-    <KeyFigure label="keep-warm default; enabled per user in settings"><Ev {...P.quickStart} backs="keep-warm is off by default">Off</Ev></KeyFigure>
-  </KeyFigures>
-
-  <Figure
-    wide
-    src={`${PICTURES}/pi-cache-timeline-light.webp`}
-    srcDark={`${PICTURES}/pi-cache-timeline-dark.webp`}
-    width={1344}
-    height={756}
-    alt="Two timelines of a 200,000-token prompt on a cache that lasts five minutes. In the first, a refresh goes out before the five minutes are up, and the prompt costs 4¢ to read. In the second, the cache expires at five minutes, and the prompt costs $1 to write again."
-  >
-    <Fragment slot="caption">Claude Opus 5.5 on Anthropic’s five-minute cache. Refreshing before minute five keeps the return read at <Ev {...P.opusPrice}>4¢</Ev> (plus ~4¢ for the refresh); letting it expire costs <Ev {...P.opusPrice}>$1</Ev> to write the prompt again. New input and output are extra.</Fragment>
-  </Figure>
-
-  <h2 id="three-options">Three ways Pi handles a break</h2>
-  <p>
-    Before turning on <code>keep-warm</code>, check what is already handling short breaks in Pi—you may not need paid refreshes at all:
-  </p>
-
-  <Table id="break-options" caption="The three mechanisms that can keep a Pi chat warm during idle gaps." stack wide>
-    <thead>
-      <tr>
-        <th scope="col">Mechanism</th>
-        <th scope="col">Default</th>
-        <th scope="col">When it runs</th>
-        <th scope="col">Cost pattern</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th scope="row" data-label="Mechanism">1-hour cache (pi-cache-keeper)</th>
-        <td data-label="Default"><Ev {...P.quickStart} backs="asks for an hour of cache in interactive use">On</Ev> (interactive Anthropic)</td>
-        <td data-label="When it runs">Requested on the turn itself (<Ev {...P.settings} backs="the setting for the one-hour cache">setting</Ev>)</td>
-        <td data-label="Cost pattern">Higher write once (<Ev {...P.opusPrice}>$1.60</Ev> vs $1.00); zero refreshes for an hour</td>
-      </tr>
-      <tr>
-        <th scope="row" data-label="Mechanism">Pi’s built-in refresher</th>
-        <td data-label="Default"><Ev {...P.piWarmer} backs="Pi’s own refresher">On</Ev></td>
-        <td data-label="When it runs">Idle gaps up to 30 min on short caches</td>
-        <td data-label="Cost pattern">~4¢ per refresh (billed on pay-per-token APIs)</td>
-      </tr>
-      <tr>
-        <th scope="row" data-label="Mechanism">keep-warm (pi-cache-keeper)</th>
-        <td data-label="Default">Off</td>
-        <td data-label="When it runs">Longer breaks up to your time limit (every <Ev {...P.budget}>4 min 35 s</Ev> on 5-min cache)</td>
-        <td data-label="Cost pattern">~4¢ per refresh; stops at 23 refreshes or on any guard refusal</td>
-      </tr>
-    </tbody>
-  </Table>
-
-  <p>
-    Back in eight minutes? On Anthropic with the one-hour cache active, leave <code>keep-warm</code> off. On a five-minute cache (<Ev {...P.caching}>Anthropic’s default</Ev>),
-    Pi’s own refresher already covers gaps up to 30 minutes. When <code>pi-cache-keeper</code> declines a break from the start, it hands off to Pi and shows why in the footer; if
-    it started refreshing and later stops, it <Ev {...P.oneWarmer} backs="holds back Pi’s refresher">holds back Pi’s refresher</Ev> too until your next message.
-  </p>
-
-  <h2 id="when-a-refresh-pays">When a refresh pays—and when it stops</h2>
-  <p>
-    A refresh re-sends the same prompt and asks for <Ev {...P.oneWarmer} backs="a refresh asks for one token">one output token</Ev> shortly before the cache expires (at{" "}
-    <Ev {...P.budget} backs="when a refresh goes out">4 min 35 s</Ev> on a five-minute cache). On a 200,000-token Claude Opus 5.5 chat already in cache, one refresh plus your
-    warm read at minute eight costs <strong>$0.08</strong> instead of <strong>$1.00</strong> for a cold miss.
-  </p>
-
-  <Bars
-    id="break-costs"
-    head={["What happens during the break + your next turn", "Extra cost"]}
-    items={[
-      { label: "1 refresh + warm return (8 min)", note: "$0.04 refresh + $0.04 read", value: 0.08, text: "$0.08", series: 3 },
-      { label: "1-hour cache up front instead", note: "$0.60 extra write + $0.04 read", value: 0.64, text: "$0.64", series: 2 },
-      { label: "No refresh (cold miss on return)", note: "full 5-min rewrite", value: 1.0, text: "$1.00", series: 4 },
-      { label: "23 refreshes, then miss anyway", note: "$0.92 refreshes + $1.00 rewrite", value: 1.92, text: "$1.92", series: 1 },
+  <LabelledPicture
+    id="figure-1"
+    src={`${pictures}/hero-light.webp`}
+    srcDark={`${pictures}/hero-dark.webp`}
+    width={1600}
+    height={900}
+    alt="A developer steps away for coffee, leaves a desk empty at lunch and finally closes the laptop. Below, one green top-up keeps the stack ready. Amber top-ups pile up, then sit beside an empty outline when the developer leaves for good."
+    inset={3.5}
+    columns={[
+      { above: "Coffee", below: "One refresh.", term: "Still warm", tone: "good" },
+      { above: "Long lunch", below: "Time’s up.", term: "Cold again", tone: "warn" },
+      { above: "Going home", below: "No return.", term: "Wasted" },
     ]}
-    caption="Incremental API cost of an idle break plus your return turn on a 200,000-token Claude Opus 5.5 chat (starting from a warm 5-minute cache). New input and reply tokens are extra."
-  />
+  >
+    Three possible breaks under <Ev {...budget} backs="Refresh schedule, spending limit and reasons to stop">pi-cache-keeper’s rules</Ev>.
+  </LabelledPicture>
 
   <p>
-    If you leave for lunch, every few minutes another 4¢ goes out. After <Ev {...P.budget}>23 refreshes</Ev> (just under two hours), the refreshes have cost nearly as much as the
-    $0.96 miss penalty they were trying to avoid, so <code>pi-cache-keeper</code> stops (or earlier if your time limit runs out). Return more than five minutes after the last
-    refresh and you pay for both the refreshes and the rewrite ($1.92); never return to the chat and every refresh was wasted.
+    We calculated these examples at API list prices. On a subscription, keeping the chat ready can use up part of your allowance.
   </p>
 
-  <Fold summary="Exact arithmetic for this 200,000-token chat">
-    <ul>
-      <li>
-        Claude Opus 5.5 standard global API rates per million tokens: <Ev {...P.opusPrice}>$0.20</Ev> cache read, <Ev {...P.opusPrice}>$5</Ev> 5-minute write,{" "}
-        <Ev {...P.opusPrice}>$8</Ev> 1-hour write, <Ev {...P.opusPrice}>$20</Ev> output.
-      </li>
-      <li>At 200,000 tokens: cache read = $0.04, 5-minute write = $1.00, 1-hour write = $1.60 ($0.60 more up front). Miss penalty = $1.00 − $0.04 = $0.96.</li>
-      <li>One refresh (read + 1 output token) = $0.04002. $0.96 ÷ $0.04002 = 23 refreshes (just under 24).</li>
-      <li>Warming also stops after a refresh misses the cache, or once refreshes have written <Ev {...P.budget} backs="10% of the chat">10%</Ev> of the chat.</li>
-    </ul>
-  </Fold>
-
-  <p>For an example, see <a href="/articles/a-working-day-with-a-prompt-cache/#budget">why pi-cache-keeper stopped refreshing before lunch ended on Claude</a>.</p>
-
-  <h2 id="four-guards">Four reasons pi-cache-keeper refuses to pay</h2>
+  <h2 id="when-a-refresh-pays">What you buy for 4 cents</h2>
   <p>
-    Before sending any paid refresh, the extension <Ev {...P.budget} backs="the estimates before a refresh">checks time left and cost</Ev>. It refuses when:
+    Imagine you’re working in Pi, a coding tool. You leave to make coffee and come back eight minutes later.
+    Claude only promised to keep the chat ready for five minutes. If it’s gone cold, saving the old chat again costs a dollar.
   </p>
-  <ul>
-    <li><strong>It’s too late.</strong> Once the cache has expired, a refresh pays for the exact $1 rewrite it was meant to prevent.</li>
-    <li><strong>A price is missing.</strong> Without full pricing, there is no way to tell whether a refresh saves money.</li>
-    <li><strong>You are near a long-context price cliff.</strong> Within <Ev {...P.budget}>1%</Ev> of a higher price tier, it won’t risk pushing the prompt over the line.</li>
-    <li><strong>Refreshes keep missing.</strong> After <Ev {...P.budget} backs="two misses in a row">two misses</Ev> in a row, it pauses warming on that model until you restart or resume.</li>
-  </ul>
+  <p>
+    Pi can send the chat again just before time runs out and ask for a tiny reply.
+    This restarts the clock if the service reuses the saved work. That’s a <strong>refresh</strong>.
+    One refresh costs about 4 cents and reading the chat when you get back costs another 4 cents.
+  </p>
+  <p>
+    We’re using the <a href="/articles/why-can-try-again-cost-a-dollar/#rates-and-terms">same 200,000 tokens on Claude Opus 5.5</a> throughout.
+    The new question and answer cost extra.
+  </p>
 
-  <Fold summary="If your chat goes through Provimux">
+  <h2 id="three-options">Check what Pi already does</h2>
+  <p id="break-options">
+    <strong>For coffee,</strong> you may need nothing extra. Pi’s <Ev {...pi} backs="Default idle warming for up to 30 minutes on eligible models">built-in refresher</Ev> is on by default for supported chats.
+    It can keep a five-minute cache warm during breaks of up to half an hour.
+  </p>
+  <p>
+    <strong>For a longer break,</strong> you can ask for an hour when you save the chat.
+    My extension, <strong>pi-cache-keeper</strong>, now asks for five minutes on Claude <Ev {...settings} backs="Short cache by default, one-hour option and optional refreshes">by default</Ev>.
+    Choosing an hour costs 60 cents more up front, even if you come back in two minutes.
+  </p>
+  <p>
+    <strong>For breaks you can predict,</strong> the extension can keep refreshing beyond Pi’s half hour.
+    That option is off until you set a time limit. When the extension takes over, it asks Pi to sit out the rest of that break, even if the extension stops early.
+  </p>
+
+  <h2 id="lunch">How lunch can cost more than starting cold</h2>
+  <p>
+    Say you give the extension two hours. On a five-minute cache it plans a refresh every four minutes and 35 seconds.
+    For a 45-minute lunch that’s nine refreshes. Add the first read when you get back and you’re at 40 cents.
+  </p>
+  <p>
+    What if lunch runs late? Coming back warm saves 96 cents on the old chat, so the extension uses those 96 cents as its budget.
+    That buys 23 refreshes. After about an hour and 45 minutes it has spent 92 cents and stops.
+  </p>
+  <p>
+    Once the last five minutes run out, the chat can go cold again. Come back after two hours and you pay the dollar anyway, bringing the total to $1.92.
+    If you never come back, the 92 cents bought you nothing.
+  </p>
+
+  <Columns
+    id="break-costs"
+    title="After two hours, refreshing nearly doubles the cost"
+    subtitle="Break plus return · Claude Opus 5.5"
+    category="Time away"
+    series={["With refreshes", "Let it go cold"]}
+    format={value => `$${value.toFixed(2)}`}
+    rows={[
+      pause("8 min", 1, warm),
+      pause("45 min", 9, warm),
+      pause("90 min", 19, warm),
+      pause("2 hours", 23, cold),
+    ]}
+  >
+    Calculated from <Ev {...price} backs="Reads, writes and one output token per refresh for the 200,000-token example">API list prices</Ev> for a 200,000-token chat.
+    Both paths start with the same five-minute cache already paid for.
+  </Columns>
+
+  <p>
+    The chart assumes each refresh succeeds on schedule, the chat stays the same size and the cache goes cold after five minutes without a request.
+    We left automatic summaries out to show what refreshing alone costs.
+    See <a href="/articles/a-working-day-with-a-prompt-cache/#budget">what happened in a real lunch break</a>.
+  </p>
+
+  <Fold summary="How the numbers work">
     <p>
-      A gateway can sit in front of multiple accounts, each with its own cache. On single-model Claude routes, <code>pi-cache-keeper</code> pins each refresh to{" "}
-      <Ev {...P.pin} backs="each refresh tied to one account">the account that last answered</Ev>; if Provimux refuses that account, it does not fail over to another one.
+      Reading the chat costs $0.04. Add one token of output and a refresh costs $0.04002.
+      A cold return costs $1, so a 24th refresh would push spending past the 96 cents at stake.
     </p>
     <p>
-      OpenAI’s Responses routes have no such pin—if the gateway switches accounts mid-break, a refresh can <Ev {...P.responses} backs="a refresh that pays for a write">pay for a write</Ev>{" "}
-      on the second account.
+      For a twelve-minute break, include the first write too. Two refreshes and a warm return bring the total to $1.12.
+      Skipping caching costs $1.60, buying an hour and reading once costs $1.64, and two five-minute writes cost $2.
     </p>
   </Fold>
 
-  <h2 id="cached-compaction">Cached compaction (summaries)</h2>
+  <h2 id="four-guards">When the extension won’t send</h2>
   <p>
-    <strong>Cached compaction</strong>—summarizing older messages while leaving the cached prefix untouched—is{" "}
-    <Ev {...P.quickStart} backs="cached summaries are on by default">on by default</Ev> (built on <Ev {...P.origins}>Nico Bailon’s</Ev> <code>pi-cached-compaction</code>). It
-    can run when a chat fills up or <Ev {...P.compaction} backs="cached summaries and pre-expiry compaction">just before a long idle chat expires</Ev>, reading the history from
-    cache instead of paying for a cold rewrite. If a model’s price is missing, Pi falls back to its own summarizer when you asked for one, and an automatic pre-expiry summary is
-    cancelled.
+    The extension won’t refresh if it’s too late, if a price is missing or if a slightly larger request could push the whole chat into a higher price tier.
+    It may leave the break to Pi, but if the cache lifetime is uncertain it can <Ev {...handoff} backs="When the extension leaves Pi in charge or stops both refreshers">stop both refreshers</Ev>.
+  </p>
+  <p>
+    If a refresh reuses too little of the chat, the extension counts that as a <strong>miss</strong> and stops for this break.
+    Two misses in a row on the same model pause refreshes from the extension on that model until you restart Pi or run <code>/cache-keeper-warm</code>.
+  </p>
+  <p>
+    If you use several accounts, refreshing the wrong one could cost a full rewrite.
+    Where <Ev {...routing} backs="Which refreshes stay on the account that answered">Provimux can lock the request</Ev> to the account that answered, the extension won’t try a different account if the first refuses.
+    That protection is available for both Claude and OpenAI on supported routes.
   </p>
 
-  <h2 id="setup-and-verify">How to turn it on and verify it works</h2>
+  <h2 id="setup-and-verify">What to try in your next chat</h2>
   <p>
-    Turn <code>keep-warm</code> on in <code>/cache-keeper-settings</code>—with a time limit matching your real breaks—only when you have long pay-per-token chats and take breaks
-    longer than the cache lifetime that reliably end. Leave it off if you already use the one-hour cache for short breaks, if Pi’s built-in refresher covers your gaps, or once
-    you stop for the day.
+    If Pi already covers your breaks, leave the extension’s refreshes off.
+    Otherwise, use <code>/cache-keeper-settings</code> to choose a time limit for this session that fits a break you reliably come back from.
+    Afterward, check the <Ev {...log} backs="Actual cache use and refresh costs outside Pi’s session total">line in the chat</Ev> for how much was reused.
+    Pi’s own session total leaves out the extension’s refreshes.
   </p>
-  <p>
-    After each refresh, check the <Ev {...P.transcript} backs="the line after each refresh">transcript line</Ev> the extension logs in your chat: the footer countdown is only an
-    estimate, while that line shows how many tokens the provider actually served from cache.
+  <p id="cached-compaction">
+    Done for the day? Run <Ev {...stop} backs="Scope of the stop command and what can still run"><code>/cache-keeper-stop</code></Ev> to stop new idle refreshes across Pi windows sharing the same settings directory.
+    Each window can resume after your next message there.
+    The extension can still <Ev {...summaries} backs="Automatic summaries before expiry">summarize a large chat</Ev> before the cache expires.
+    That’s on by default and leaves less text to read next time.
   </p>
 </Article>
