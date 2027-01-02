@@ -27,8 +27,7 @@ const orGemini = entry("/entries/openrouter/google/gemini-4-hydrogen#cache", "Ge
 const devinProv = entry("/providers/devin/", "Devin entries on providers.dev");
 const copilotProv = entry("/providers/github-copilot/", "GitHub Copilot entries on providers.dev");
 
-// All values read from live https://providers.dev/api/v3/readings/{provider} (dataset e419d7d52c9e0d9f) on 2027-01-02.
-// Gemini 4 Neon (90 min) and Gemini 4 Hydrogen (50 min) on Google AI Ultra wait for the owner's yes; uncomment when live.
+// All values read from live https://providers.dev/api/v3/readings/{provider} (dataset 2da52b32cc28e9a1) on 2027-01-02.
 const lifetimes: readonly DurationRow[] = [
   { service: "OpenAI API key", model: "GPT-6.2 Astra (default)", measured: 1800, documented: 1800 },
   { service: "OpenAI API key", model: "GPT-6.2 Astra (12 h)", measured: 43200, documented: 43200 },
@@ -40,11 +39,10 @@ const lifetimes: readonly DurationRow[] = [
   { service: "OpenRouter", model: "Gemini 4 Hydrogen", measured: 0, documented: null },
   { service: "Google API key", model: "Gemini 4 Hydrogen (before\u00A012\u00A0Jan)", measured: 3600, documented: null },
   { service: "Google API key", model: "Gemini Helium (before\u00A012\u00A0Jan)", measured: 0, documented: null },
+  { service: "Google AI Ultra", model: "Gemini 4 Neon", measured: 5400, documented: null },
+  { service: "Google AI Ultra", model: "Gemini 4 Hydrogen", measured: 3000, documented: null },
   { service: "Google AI Ultra", model: "Gemini Helium", measured: 1200, documented: null },
   { service: "Google AI Ultra", model: "Gemini 4 Carbon", measured: 150, documented: null },
-  // Add when live:
-  // { service: "Google AI Ultra", model: "Gemini 4 Neon", measured: 5400, documented: null },
-  // { service: "Google AI Ultra", model: "Gemini 4 Hydrogen", measured: 3000, documented: null },
   { service: "Devin", model: "Kimi K3", measured: 3000, documented: null },
   { service: "Devin", model: "Gemini 4 Neon", measured: 0, documented: null },
   { service: "GitHub Copilot", model: "All models", measured: null, documented: null },
@@ -52,8 +50,8 @@ const lifetimes: readonly DurationRow[] = [
 ---
 
 <Article
-  draft
   cover={cover}
+  published="2027-01-02"
   title="How long can you step away from an AI chat?"
   description="We compared measured and promised prompt-cache lifetimes across nine AI services, eight measured and one still unknown."
   lead="You step away from a long coding chat for twenty minutes to grab coffee. When you come back and send a short follow-up, one service still has your chat ready to reuse. Another has dropped it and has to process the whole conversation again."
