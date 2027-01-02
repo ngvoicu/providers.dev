@@ -7649,7 +7649,7 @@
    "canonical_id": "google/gemini-nano-banana-2.1",
    "release_date": "2026-10-06",
    "limit": {
-    "context": 131072,
+    "context": 65536,
     "output": 32768
    },
    "capabilities": {
@@ -8454,7 +8454,7 @@
      "input": {
       "price": 0.14,
       "cache": {
-       "read": 0.039
+       "read": 0.029
       }
      },
      "output": {
@@ -13115,7 +13115,7 @@
    "release_date": "2024-07-18",
    "limit": {
     "context": 131072,
-    "output": 128000
+    "output": 104857
    },
    "capabilities": {
     "temperature": true,
@@ -30476,6 +30476,72 @@
    "open_weights": false,
    "knowledge": "2026-08",
    "last_updated": "2026-12-03",
+   "recommended_api": "chat-completions"
+  },
+  "upstage/solar-mini4": {
+   "id": "upstage/solar-mini4",
+   "name": "Upstage: Solar Mini 4",
+   "description": "Solar Mini 4 is Upstage's compact, cost-efficient language model, a 35B-parameter mixture-of-experts with 3B active parameters and a 524K context window. It is built for agentic use cases where response...",
+   "type": "chat",
+   "family": "solar",
+   "release_date": "2026-09-23",
+   "limit": {
+    "context": 524288,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05,
+      "cache": {
+       "read": 0.005
+      }
+     },
+     "output": {
+      "price": 0.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-23",
    "recommended_api": "chat-completions"
   },
   "upstage/solar-pro-4-contributor": {

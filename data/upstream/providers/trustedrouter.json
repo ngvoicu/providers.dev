@@ -2310,7 +2310,7 @@
       }
      },
      "output": {
-      "price": 0.1899
+      "price": 0.15825
      }
     }
    },
@@ -2985,7 +2985,7 @@
       }
      },
      "output": {
-      "price": 0.13926
+      "price": 0.201505
      }
     }
    },
@@ -5511,7 +5511,7 @@
    "release_date": "2024-07-23",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 4096
    },
    "capabilities": {
     "temperature": true,
@@ -7507,7 +7507,7 @@
       }
      },
      "output": {
-      "price": 3.587
+      "price": 3.52792
      }
     }
    },
@@ -14406,7 +14406,7 @@
       }
      },
      "output": {
-      "price": 0.914334
+      "price": 1.00225
      }
     }
    },
@@ -16887,7 +16887,7 @@
    "release_date": "2026-04-07",
    "limit": {
     "context": 204800,
-    "output": 65535
+    "output": 131072
    },
    "capabilities": {
     "cache": {

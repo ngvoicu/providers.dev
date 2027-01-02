@@ -13663,13 +13663,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.084,
+      "price": 0.168,
       "cache": {
-       "read": 0.01
+       "read": 0.02
       }
      },
      "output": {
-      "price": 0.24
+      "price": 0.48
      }
     }
    },
@@ -13738,13 +13738,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.042,
+      "price": 0.084,
       "cache": {
-       "read": 0.005
+       "read": 0.01
       }
      },
      "output": {
-      "price": 0.12
+      "price": 0.24
      }
     }
    },

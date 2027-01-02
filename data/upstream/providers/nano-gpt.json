@@ -5392,8 +5392,8 @@
    "canonical_id": "amazon/ergo-1.0",
    "release_date": "2026-12-01",
    "limit": {
-    "context": 1000000,
-    "input": 1000000,
+    "context": 1048576,
+    "input": 1048576,
     "output": 131072
    },
    "capabilities": {
@@ -17593,13 +17593,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.024,
+      "price": 0.05625,
       "cache": {
-       "read": 0.012
+       "read": 0.028125
       }
      },
      "output": {
-      "price": 0.086
+      "price": 0.16875
      }
     }
    },
