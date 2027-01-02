@@ -3406,6 +3406,25 @@
   .art-bars thead,
   .art-bars tbody {
     display: block;
+    position: relative;
+  }
+  /* One continuous vertical dashed guide running down the plot column at --mark-frac. */
+  .art-bars tbody[data-has-mark]::after {
+    content: "";
+    position: absolute;
+    top: 1.35rem;
+    bottom: 0.25rem;
+    left: calc(
+      var(--label-col) + var(--col-gap) +
+      (100% - var(--label-col) - var(--col-gap) - var(--val-col) - 0.45rem) * var(--mark-frac)
+    );
+    border-left: 1.5px dashed color-mix(in oklab, var(--brand) 30%, transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .art-bars tbody tr {
+    position: relative;
+    z-index: 1;
   }
   .art-bars thead tr {
     display: flex;
@@ -3487,6 +3506,9 @@
   }
   .art-bars-axis i[data-end]::after {
     transform: translateX(-100%);
+  }
+  .art-bars-axis i[data-nudge]::after {
+    transform: translateX(-25%);
   }
   .art-bars-axis i[data-highlight]::after {
     color: var(--brand);
@@ -3570,9 +3592,6 @@
     align-items: center;
     height: 0.82rem;
     border-left: 1px solid var(--line-strong);
-    background-image:
-      linear-gradient(to right, transparent calc(var(--mark, -10%) - 0.5px), color-mix(in oklab, var(--brand) 30%, var(--line)) calc(var(--mark, -10%) - 0.5px), color-mix(in oklab, var(--brand) 30%, var(--line)) calc(var(--mark, -10%) + 0.5px), transparent calc(var(--mark, -10%) + 0.5px)),
-      linear-gradient(to right, transparent calc(var(--linear-end, 100%) - 0.5px), var(--line) calc(var(--linear-end, 100%) - 0.5px), var(--line) calc(var(--linear-end, 100%) + 0.5px), transparent calc(var(--linear-end, 100%) + 0.5px));
   }
   .art-bars td[data-kind="documented"] .art-bars-track {
     height: 0.62rem;
@@ -3654,6 +3673,26 @@
   @container (max-width: 31rem) {
     .art-bars {
       --val-col: 3.6rem;
+    }
+    .art-bars tbody[data-has-mark]::after {
+      display: none;
+    }
+    .art-bars tbody[data-has-mark] td[data-kind] {
+      position: relative;
+    }
+    .art-bars tbody[data-has-mark] td[data-kind]::after {
+      content: "";
+      position: absolute;
+      top: -0.14rem;
+      bottom: -0.14rem;
+      left: calc((100% - var(--val-col) - 0.45rem) * var(--mark-frac));
+      border-left: 1.5px dashed color-mix(in oklab, var(--brand) 34%, transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .art-bars tbody[data-has-mark] td[data-kind] > * {
+      position: relative;
+      z-index: 1;
     }
     .art-bars tbody tr.art-bars-ruler {
       margin-left: 0;

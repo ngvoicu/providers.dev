@@ -521,7 +521,7 @@ describe("the articles of the build in dist/", () => {
     const draft = drafts.find((article) => article.slug === "how-long-a-prompt-cache-really-lasts");
     expect(draft?.draft).toBe(true);
     expect(draft!.words).toBeLessThanOrEqual(750);
-    for (const part of ['class="art-labels"', 'class="art-bars"', "No safe lifetime", "Unknown", "Not documented", "<b>Figure 2.</b>"]) {
+    for (const part of ['class="art-labels"', 'class="art-bars"', "No safe time", "Unknown", "No promise", "<b>Figure 2.</b>"]) {
       expect(draft!.body_html).toContain(part);
     }
     for (const [figure] of draft!.body_html.matchAll(/<figure\b[^>]*>.*?<\/figure>/gs)) {

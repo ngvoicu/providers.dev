@@ -1,7 +1,7 @@
 ---
 // Horizontal paired duration chart for comparing measured safe cache lifetimes
-// beside what each provider documents. CSS turns the semantic table into
-// horizontal bars on a shared scale (with an explicit break above the linear
+// beside what each provider promises. CSS turns the semantic table into
+// horizontal bars on a shared scale (with an explicit jump above the linear
 // cap), while keeping clean table cells for screen readers, Markdown and Atom.
 import Figure from "./Figure.astro";
 
@@ -10,7 +10,7 @@ export interface DurationRow {
   model: string;
   /** Measured safe lifetime in seconds (0 = No safe lifetime, null = Unknown). */
   measured: number | null;
-  /** Documented lifetime in seconds (0 = No cache, null = Not documented). */
+  /** Promised minimum lifetime in seconds (0 = No cache, null = No promise). */
   documented: number | null;
 }
 
@@ -22,7 +22,7 @@ interface Props {
   series?: readonly [string, string];
   /** Upper bound of the linear scale in seconds (default 3600 = 1 h). */
   linearMax?: number;
-  /** Highlighted vertical reference mark in seconds on the linear scale (e.g. 1200 = 20 min). */
+  /** Highlighted vertical reference line in seconds on the linear scale (e.g. 1200 = 20 min). */
   mark?: number;
   rows: readonly DurationRow[];
 }
@@ -32,7 +32,7 @@ const {
   title,
   subtitle,
   category = "Service and model",
-  series = ["Measured safe", "Provider documents"],
+  series = ["Measured safe", "Provider promises"],
   linearMax = 3600,
   mark,
   rows,
@@ -60,8 +60,8 @@ const formatDuration = (seconds: number): string => {
 
 const allValues = rows.flatMap((row) => [row.measured, row.documented]).filter((v): v is number => v !== null);
 const maxVal = allValues.length ? Math.max(...allValues) : linearMax;
-// Keep intermediate durations (e.g. 90 min alongside 12 h) on the linear scale;
-// only values far beyond the linear band cross the // scale break.
+// Keep intermediate durations (up to 2 h) on the linear scale;
+// only values far beyond the linear band cross the // jump.
 const nonOutliers = allValues.filter((v) => v <= maxVal / 4);
 const linearCap = maxVal > linearMax * 2 ? Math.max(linearMax, ...nonOutliers) : Math.max(linearMax, maxVal);
 const hasBreak = maxVal > linearCap;
@@ -76,27 +76,35 @@ interface CellModel {
 }
 
 const cellOf = (value: number | null, kind: "measured" | "documented"): CellModel => {
-  if (value === null) return { state: "unknown", text: kind === "measured" ? "Unknown" : "Not documented" };
-  if (value === 0) return { state: "zero", text: kind === "measured" ? "No safe lifetime" : "No cache" };
+  if (value === null) return { state: "unknown", text: kind === "measured" ? "Unknown" : "No promise" };
+  if (value === 0) return { state: "zero", text: kind === "measured" ? "No safe time" : "No cache" };
   if (value > linearCap) return { state: "value", text: formatDuration(value), width: "100%", broken: true };
   const pct = (value / linearCap) * linearSpan;
   return { state: "value", text: formatDuration(value), width: `${pct.toFixed(3)}%` };
 };
 
 const pctAt = (seconds: number): string => `${((seconds / linearCap) * linearSpan).toFixed(3)}%`;
-const markPct = mark !== undefined && mark > 0 && mark <= linearCap ? pctAt(mark) : undefined;
-const ticks: { x: string; label: string; highlight?: boolean; end?: boolean }[] = [
-  { x: "0%", label: "0" },
-  { x: pctAt(linearCap / 3), label: formatDuration(linearCap / 3).replace(" min", "m"), highlight: mark === linearCap / 3 },
-  { x: pctAt((linearCap * 2) / 3), label: formatDuration((linearCap * 2) / 3).replace(" min", "m"), highlight: mark === (linearCap * 2) / 3 },
-  { x: `${linearSpan}%`, label: formatDuration(linearCap), end: !hasBreak },
-  ...(hasBreak ? [{ x: "100%", label: formatDuration(maxVal), end: true }] : []),
-];
+const fracAt = (seconds: number): string => ((seconds / linearCap) * (linearSpan / 100)).toFixed(5);
+const hasMark = mark !== undefined && mark > 0 && mark <= linearCap;
+const markFrac = hasMark ? fracAt(mark) : undefined;
+
+const ticks: { x: string; label: string; highlight?: boolean; end?: boolean; nudge?: boolean }[] = (() => {
+  const out: { x: string; label: string; highlight?: boolean; end?: boolean; nudge?: boolean }[] = [{ x: "0%", label: "0" }];
+  if (linearCap === 7200) {
+    if (hasMark && mark === 1200) out.push({ x: pctAt(1200), label: "20m", highlight: true, nudge: true });
+    out.push({ x: pctAt(3600), label: "1 h" });
+  } else {
+    out.push({ x: pctAt(linearCap / 3), label: formatDuration(linearCap / 3).replace(" min", "m"), highlight: mark === linearCap / 3 });
+    out.push({ x: pctAt((linearCap * 2) / 3), label: formatDuration((linearCap * 2) / 3).replace(" min", "m"), highlight: mark === (linearCap * 2) / 3 });
+  }
+  out.push({ x: `${linearSpan}%`, label: formatDuration(linearCap), end: !hasBreak });
+  if (hasBreak) out.push({ x: "100%", label: formatDuration(maxVal), end: true });
+  return out;
+})();
 
 const trackVars = [
-  `--linear-end:${linearSpan}%`,
   hasBreak ? `--break:${breakPos}%` : "",
-  markPct ? `--mark:${markPct}` : "",
+  markFrac ? `--mark-frac:${markFrac}` : "",
 ].filter(Boolean).join(";");
 ---
 <Figure id={id}>
@@ -109,7 +117,7 @@ const trackVars = [
         {series.map((name, index) => <th scope="col" role="columnheader" data-series={index === 0 ? "measured" : "documented"}>{name}</th>)}
       </tr>
     </thead>
-    <tbody role="rowgroup" data-has-break={hasBreak || undefined}>
+    <tbody role="rowgroup" data-has-mark={hasMark || undefined}>
       <tr class="art-bars-ruler" aria-hidden="true">
         <td colspan="3">
           <div class="art-bars-axis">
@@ -119,6 +127,7 @@ const trackVars = [
                 data-t={tick.label}
                 data-highlight={tick.highlight || undefined}
                 data-end={tick.end || undefined}
+                data-nudge={tick.nudge || undefined}
               />
             ))}
             {hasBreak && <i class="art-bars-break" style={`--x:${breakPos}%`} data-t="//" />}
@@ -132,8 +141,7 @@ const trackVars = [
         return (
           <tr role="row" data-group-start={index > 0 && !sameService ? "" : undefined} data-same-service={sameService ? "" : undefined}>
             <th scope="row" role="rowheader">
-              <span class:list={["art-bars-service", { "art-bars-repeat": sameService }]}>{row.service}</span>
-              <span class="sr-only"> · </span>
+              <span class:list={["art-bars-service", { "art-bars-repeat": sameService }]}>{row.service}<span class="sr-only">:</span></span>{" "}
               <span class="art-bars-model">{row.model}</span>
             </th>
             <td role="cell" data-kind="measured" data-state={measured.state} data-broken={measured.broken || undefined}>
