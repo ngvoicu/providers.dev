@@ -105,10 +105,10 @@ describe("Google 2027-01-12 UTC pricing and cache transition", () => {
   it("keeps measured lifetimes separate from write charges and from subscription pricing", () => {
     const liveHelium = readingOf("google", "gemini-helium");
     const liveHydrogen = readingOf("google", "gemini-4-hydrogen");
-    const ultraRelyOnS: Record<string, number | null> = {
+    const ultraRelyOnS: Record<string, number> = {
       "gemini-helium": 1200,
-      "gemini-4-hydrogen": null,
-      "gemini-4-neon": null,
+      "gemini-4-hydrogen": 3000,
+      "gemini-4-neon": 5400,
       "gemini-4-carbon": 150,
     };
     for (const at of [before, transition]) {
