@@ -1,8 +1,8 @@
 ---
 // Horizontal paired duration chart for comparing measured safe cache lifetimes
 // beside what each provider documents. CSS turns the semantic table into
-// horizontal bars on a shared scale (with an explicit break above linearMax),
-// while keeping clean table cells for screen readers, Markdown and Atom.
+// horizontal bars on a shared scale (with an explicit break above the linear
+// cap), while keeping clean table cells for screen readers, Markdown and Atom.
 import Figure from "./Figure.astro";
 
 export interface DurationRow {
@@ -52,7 +52,7 @@ const formatDuration = (seconds: number): string => {
   if (seconds >= 3600) {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.round((seconds % 3600) / 60);
-    return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
+    return minutes ? `${hours} h ${minutes}` : `${hours} h`;
   }
   const minutes = seconds / 60;
   return `${Number.isInteger(minutes) ? minutes : minutes.toFixed(1)} min`;
@@ -60,7 +60,11 @@ const formatDuration = (seconds: number): string => {
 
 const allValues = rows.flatMap((row) => [row.measured, row.documented]).filter((v): v is number => v !== null);
 const maxVal = allValues.length ? Math.max(...allValues) : linearMax;
-const hasBreak = maxVal > linearMax;
+// Keep intermediate durations (e.g. 90 min alongside 12 h) on the linear scale;
+// only values far beyond the linear band cross the // scale break.
+const nonOutliers = allValues.filter((v) => v <= maxVal / 4);
+const linearCap = maxVal > linearMax * 2 ? Math.max(linearMax, ...nonOutliers) : Math.max(linearMax, maxVal);
+const hasBreak = maxVal > linearCap;
 const linearSpan = hasBreak ? 72 : 100;
 const breakPos = 81;
 
@@ -74,18 +78,18 @@ interface CellModel {
 const cellOf = (value: number | null, kind: "measured" | "documented"): CellModel => {
   if (value === null) return { state: "unknown", text: kind === "measured" ? "Unknown" : "Not documented" };
   if (value === 0) return { state: "zero", text: kind === "measured" ? "No safe lifetime" : "No cache" };
-  if (value > linearMax) return { state: "value", text: formatDuration(value), width: "100%", broken: true };
-  const pct = (value / linearMax) * linearSpan;
+  if (value > linearCap) return { state: "value", text: formatDuration(value), width: "100%", broken: true };
+  const pct = (value / linearCap) * linearSpan;
   return { state: "value", text: formatDuration(value), width: `${pct.toFixed(3)}%` };
 };
 
-const pctAt = (seconds: number): string => `${((seconds / linearMax) * linearSpan).toFixed(3)}%`;
-const markPct = mark !== undefined && mark > 0 && mark <= linearMax ? pctAt(mark) : undefined;
+const pctAt = (seconds: number): string => `${((seconds / linearCap) * linearSpan).toFixed(3)}%`;
+const markPct = mark !== undefined && mark > 0 && mark <= linearCap ? pctAt(mark) : undefined;
 const ticks: { x: string; label: string; highlight?: boolean; end?: boolean }[] = [
   { x: "0%", label: "0" },
-  { x: pctAt(linearMax / 3), label: formatDuration(linearMax / 3).replace(" min", "m"), highlight: mark === linearMax / 3 },
-  { x: pctAt((linearMax * 2) / 3), label: formatDuration((linearMax * 2) / 3).replace(" min", "m"), highlight: mark === (linearMax * 2) / 3 },
-  { x: `${linearSpan}%`, label: formatDuration(linearMax), end: !hasBreak },
+  { x: pctAt(linearCap / 3), label: formatDuration(linearCap / 3).replace(" min", "m"), highlight: mark === linearCap / 3 },
+  { x: pctAt((linearCap * 2) / 3), label: formatDuration((linearCap * 2) / 3).replace(" min", "m"), highlight: mark === (linearCap * 2) / 3 },
+  { x: `${linearSpan}%`, label: formatDuration(linearCap), end: !hasBreak },
   ...(hasBreak ? [{ x: "100%", label: formatDuration(maxVal), end: true }] : []),
 ];
 

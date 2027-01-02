@@ -517,10 +517,10 @@ describe("the articles of the build in dist/", () => {
     expect(says(page.address, page.html, page.markdown)).toEqual([page.address, true, true]);
   });
 
-  it.skipIf(!ready)("keeps the cache-lifetimes draft under 900 words with figure sources and clean markdown parity", async () => {
+  it.skipIf(!ready)("keeps the cache-lifetimes draft under 750 words with figure sources and clean markdown parity", async () => {
     const draft = drafts.find((article) => article.slug === "how-long-a-prompt-cache-really-lasts");
     expect(draft?.draft).toBe(true);
-    expect(draft!.words).toBeLessThanOrEqual(900);
+    expect(draft!.words).toBeLessThanOrEqual(750);
     for (const part of ['class="art-labels"', 'class="art-bars"', "No safe lifetime", "Unknown", "Not documented", "<b>Figure 2.</b>"]) {
       expect(draft!.body_html).toContain(part);
     }

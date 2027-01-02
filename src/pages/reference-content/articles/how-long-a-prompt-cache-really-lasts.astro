@@ -23,13 +23,12 @@ const codexSol = entry("/entries/openai-codex/gpt-6.2-sol#cache", "GPT-6.2 Sol o
 const claudeCode = documented("https://code.claude.com/docs/en/prompt-caching", "How Claude Code sets cache lifetimes");
 const anthropicGuide = documented("https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "Anthropic’s prompt caching guide");
 const googleCaching = documented("https://aistudio.google.com/docs/caching", "Google’s Gemini caching documentation");
-const orSol = entry("/entries/openrouter/openai/gpt-6.2-sol#cache", "GPT-6.2 Sol on OpenRouter");
 const orGemini = entry("/entries/openrouter/google/gemini-4-hydrogen#cache", "Gemini 4 Hydrogen on OpenRouter");
 const devinProv = entry("/providers/devin/", "Devin entries on providers.dev");
 const copilotProv = entry("/providers/github-copilot/", "GitHub Copilot entries on providers.dev");
 
 // All values read from live https://providers.dev/api/v3/readings/{provider} (dataset e419d7d52c9e0d9f) on 2027-01-02.
-// Gemini 4 Neon and Gemini 4 Hydrogen on Google AI Ultra are omitted while under review; add them under Google AI Ultra when published.
+// Gemini 4 Neon (90 min) and Gemini 4 Hydrogen (50 min) on Google AI Ultra wait for the owner's yes; uncomment when live.
 const lifetimes: readonly DurationRow[] = [
   { service: "OpenAI API key", model: "GPT-6.2 Astra (default)", measured: 1800, documented: 1800 },
   { service: "OpenAI API key", model: "GPT-6.2 Astra (12 h option)", measured: 43200, documented: 43200 },
@@ -37,18 +36,15 @@ const lifetimes: readonly DurationRow[] = [
   { service: "ChatGPT / Codex", model: "GPT-6.1 Sol", measured: 300, documented: null },
   { service: "Claude subscription", model: "Opus 5.5 (in plan)", measured: 3600, documented: 3600 },
   { service: "Claude API key", model: "Opus 5.5 (default)", measured: 300, documented: 300 },
-  { service: "Claude API key", model: "Opus 5.5 (1 h option)", measured: 3600, documented: 3600 },
-  { service: "OpenRouter", model: "GPT-6.2 Sol (default)", measured: 1800, documented: 1800 },
   { service: "OpenRouter", model: "Gemini 4 Hydrogen", measured: 0, documented: 300 },
   { service: "Google API key", model: "Gemini 4 Hydrogen", measured: 3600, documented: null },
   { service: "Google API key", model: "Gemini Helium", measured: 0, documented: null },
   { service: "Google AI Ultra", model: "Gemini Helium", measured: 1200, documented: null },
   { service: "Google AI Ultra", model: "Gemini 4 Carbon", measured: 150, documented: null },
-  // Add when public:
-  // { service: "Google AI Ultra", model: "Gemini 4 Neon", measured: ..., documented: null },
-  // { service: "Google AI Ultra", model: "Gemini 4 Hydrogen", measured: ..., documented: null },
-  { service: "Devin", model: "GPT-6 Astra", measured: 1800, documented: null },
-  { service: "Devin", model: "Claude Opus 5.5", measured: 300, documented: null },
+  // Add when live:
+  // { service: "Google AI Ultra", model: "Gemini 4 Neon", measured: 5400, documented: null },
+  // { service: "Google AI Ultra", model: "Gemini 4 Hydrogen", measured: 3000, documented: null },
+  { service: "Devin", model: "Kimi K3", measured: 3000, documented: null },
   { service: "Devin", model: "Gemini 4 Neon", measured: 0, documented: null },
   { service: "GitHub Copilot", model: "All listed models", measured: null, documented: null },
 ];
@@ -58,7 +54,7 @@ const lifetimes: readonly DurationRow[] = [
   draft
   cover={cover}
   title="How long can you step away from an AI chat?"
-  description="We measured how long nine AI services safely keep a chat ready to reuse, beside what each provider documents — from minutes to twelve hours, with gaps where nothing is known."
+  description="We measured how long nine AI services safely keep a chat ready to reuse, beside what each provider documents."
   lead="You step away from a long coding chat for twenty minutes to grab coffee. When you come back and send a short follow-up, one service still has your chat ready at a fraction of the price. Another has dropped it and reads the whole conversation again at full price."
   evidenceIntro="Every lifetime in the chart and text was read from providers.dev and the providers’ pages on 2 January 2027."
 >
@@ -71,23 +67,65 @@ const lifetimes: readonly DurationRow[] = [
       { above: "Same break, another service", below: "Gone, then rebuilt in full.", term: "Cold cache", tone: "warn" },
     ]}
   >
-    A twenty-minute pause on Gemini Helium: still warm on{" "}
-    <Ev {...ultraHelium} backs="Gemini Helium held 20 minutes on Google AI Ultra">Google AI Ultra</Ev>{" "}
-    (20-minute safe lifetime), already gone in minutes on a{" "}
-    <Ev {...apiHelium} backs="Gemini Helium missed at 2.5 and 5 minutes on a Google API key">Google API key</Ev>{" "}
-    (no safe lifetime).
+    A twenty-minute pause on Gemini Helium. Still warm on{" "}
+    <Ev {...ultraHelium} backs="Gemini Helium held 20 minutes on Google AI Ultra">Google AI Ultra</Ev>, already gone in minutes on a{" "}
+    <Ev {...apiHelium} backs="Gemini Helium missed at 2.5 and 5 minutes on a Google API key">Google API key</Ev>.
   </LabelledPicture>
 
   <p>
-    An AI model doesn’t remember your conversation between messages. Every follow-up sends the whole chat back with it.
-    To avoid redoing that work, the service can keep the processed text ready for a while — its <strong>prompt cache</strong>.
-    How long that saved work reliably stays before you have to pay to build it again is the <strong>cache lifetime</strong>.
+    An AI model doesn’t remember your chat between messages. Every follow-up sends the conversation back again.
+    To avoid redoing that work, the service can keep the processed text ready for a while. That saved work is the <strong>prompt cache</strong>, and how long it stays ready is the <strong>cache lifetime</strong>.
   </p>
 
-  <h2 id="across-nine-services">What we measured across nine services</h2>
+  <h2 id="short-answer">The short answer</h2>
   <p>
-    A <strong>safe</strong> lifetime is the longest break at which at least four out of five repeated checks still reused the saved chat.
-    That number varies widely by service and by how you sign in, and many providers publish no lifetime at all.
+    From the chart below, here is where a chat is safely still waiting.
+  </p>
+
+  <div class="scroll max-w-[var(--measure)]">
+    <table class="facts stack-phone">
+      <thead>
+        <tr>
+          <th scope="col">Your break</th>
+          <th scope="col">Where the chat is safely still there</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row" class="sm:whitespace-nowrap" data-label="Your break">Quick coffee (5 min)</th>
+          <td data-label="Where the chat is safely still there" class="span-row">
+            OpenAI, ChatGPT, Claude, plus the longer-lasting models on Google and Devin. Not safe everywhere: Gemini 4 Carbon on AI Ultra held 2½ minutes, and three models had no safe time.
+          </td>
+        </tr>
+        <tr>
+          <th scope="row" class="sm:whitespace-nowrap" data-label="Your break">Longer break (20 min)</th>
+          <td data-label="Where the chat is safely still there" class="span-row">
+            OpenAI key, Claude subscription, Gemini Helium on AI Ultra, and the longer-lasting models on ChatGPT, Google key and Devin. Gone on a Claude key by default.
+          </td>
+        </tr>
+        <tr>
+          <th scope="row" class="sm:whitespace-nowrap" data-label="Your break">Lunch (1 hour)</th>
+          <td data-label="Where the chat is safely still there" class="span-row">
+            Claude subscription, Gemini 4 Hydrogen on a Google key, and an OpenAI key set to 12 hours.
+          </td>
+        </tr>
+        <tr>
+          <th scope="row" class="sm:whitespace-nowrap" data-label="Your break">Overnight</th>
+          <td data-label="Where the chat is safely still there" class="span-row">
+            Only an OpenAI key when your app asks for 12 hours.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    GitHub Copilot is left out because it is not measured yet.
+  </p>
+
+  <h2 id="nine-services">Nine services, side by side</h2>
+  <p>
+    A <strong>safe</strong> lifetime is the longest break up to which at least four out of five repeated checks still reused the saved chat, and often every one did.
   </p>
 
   <DurationBars
@@ -100,65 +138,49 @@ const lifetimes: readonly DurationRow[] = [
     <Ev {...evidenceCache} backs="Measured safe lifetimes across all nine services">Cache evaluations on providers.dev</Ev>{" "}
     under the{" "}
     <Ev {...method} backs="80% safe-lifetime rule, zero versus unknown">safe-lifetime rule</Ev>.
-    Bars up to 1 h share one linear scale; 12 h crosses a scale break.
-    <em>No safe lifetime</em> means checks already missed by 2½ minutes; <em>Unknown</em> means not measured yet.
+    Bars up to 1 h share one linear scale, and 12 h crosses a scale break.
+    <em>No safe lifetime</em> means checks missed by 2½ minutes. <em>Unknown</em> means not measured yet.
   </DurationBars>
 
-  <h2 id="same-model-different-sign-in">Same model, different sign-in</h2>
+  <h2 id="why-it-changes">Why the same chat behaves so differently</h2>
   <p>
-    <strong>OpenAI.</strong> With an API key, GPT-6.2 Astra and GPT-6.2 Sol safely held 30 minutes by default and 12 hours when requested, matching{" "}
-    <Ev {...openaiGuide} backs="30-minute default and 12-hour API option">OpenAI’s guide</Ev>.
-    Sign in with a ChatGPT (Codex) subscription and OpenAI documents no lifetime at all: GPT-6.3 Astra and GPT-6.2 Sol held 30 minutes, GPT-6 Astra held 20, GPT-6.1 Sol dropped to 5, and{" "}
-    <Ev {...codexSol} backs="Codex plan refused the 12-hour option and documents no lifetime">asking for 12 hours was refused</Ev>{" "}
-    on all four models we tried.
+    <strong>How you sign in can change the default.</strong> In Claude Code on a subscription,{" "}
+    <Ev {...claudeCode} backs="1-hour main chat on a Claude subscription">Claude Opus 5.5 waits an hour</Ev>.
+    With an{" "}
+    <Ev {...anthropicGuide} backs="5-minute default and 1-hour option on an Anthropic API key">Anthropic API key</Ev>,
+    the same model waits five minutes unless your app asks for an hour.
   </p>
   <p>
-    <strong>Claude.</strong> Anthropic’s 5-minute and 1-hour options held on both routes, matching{" "}
-    <Ev {...anthropicGuide} backs="5-minute default and 1-hour API option">Anthropic’s docs</Ev>.
-    What changes is the default. In Claude Code on a subscription,{" "}
-    <Ev {...claudeCode} backs="1-hour main chat inside plan limits, 5 minutes on usage credits">your main chat asks for an hour</Ev>{" "}
-    within your plan’s allowance, then drops to five minutes once you draw on usage credits.
-    On a Claude API key, five minutes is the default unless your app asks for an hour.
+    <strong>Subscriptions often promise nothing.</strong> On a ChatGPT sign-in, OpenAI documents no cache lifetime at all.
+    Most models we tried kept 30 minutes, while GPT-6.1 Sol kept only five.
+    The{" "}
+    <Ev {...openaiGuide} backs="30-minute default and 12-hour API option">12-hour option</Ev>{" "}
+    exists only with an OpenAI API key and was{" "}
+    <Ev {...codexSol} backs="ChatGPT plan refused the 12-hour option and documents no lifetime">refused when we asked on ChatGPT</Ev>.
   </p>
   <p>
-    <strong>Google.</strong>{" "}
+    <strong>Even the same model can split by sign-in.</strong>{" "}
     <Ev {...googleCaching} backs="Implicit caching only with no documented lifetime for Gemini 4 and Helium">Google documents no lifetime</Ev>{" "}
-    for Gemini 4 or Gemini Helium and offers no way to ask for a longer one.
-    With a Google API key, Gemini 4 Hydrogen held an hour while Gemini Helium had no safe lifetime.
-    On Google AI Ultra, that same Gemini Helium held 20 minutes and Gemini 4 Carbon held 2½ minutes.
+    for Gemini 4 or Gemini Helium.
+    Gemini Helium held 20 minutes on Google AI Ultra, yet had no safe time on a Google API key.
+  </p>
+  <p>
+    <strong>A published number can still fall short.</strong> OpenRouter documents five minutes for{" "}
+    <Ev {...orGemini} backs="5 minutes documented, missed at 2.5 minutes">Gemini 4 Hydrogen</Ev>.
+    Our checks already missed at two and a half minutes.
+  </p>
+  <p>
+    <strong>Some services vary wildly or stay unknown.</strong> Neither Devin nor GitHub Copilot publishes a cache lifetime.{" "}
+    <Ev {...devinProv} backs="Measured models from 50 minutes to no safe lifetime">Devin</Ev>{" "}
+    ran from 50 minutes on Kimi K3 down to nothing safe on Gemini 4 Neon.{" "}
+    <Ev {...copilotProv} backs="No documented or measured cache lifetimes yet">GitHub Copilot</Ev>{" "}
+    is unmeasured, so the chart shows <strong>Unknown</strong>, never zero.
   </p>
 
-  <h2 id="shorter-or-unknown">Shorter than promised — or not measured yet</h2>
+  <h2 id="what-to-do">One rule before you step away</h2>
   <p>
-    <strong>OpenRouter</strong> routes requests to upstream hosts, so results follow whichever route answers.
-    GPT-6.2 Sol matched its{" "}
-    <Ev {...orSol} backs="30-minute default measured; 12-hour option unmeasured with fallback warning">30-minute default</Ev>{" "}
-    (its 12-hour option isn’t measured yet and can fall back to 30-minute hosts).
-    On{" "}
-    <Ev {...orGemini} backs="5 minutes documented, missed at 2.5 minutes">Gemini 4 Hydrogen</Ev>,
-    OpenRouter documents a 5-minute cache, yet our checks missed at 2½ minutes — no safe lifetime at all.
-  </p>
-  <p>
-    <strong>Devin and GitHub Copilot</strong> publish no cache lifetimes at all.
-    Devin also offers no way to ask for a longer cache; across{" "}
-    <Ev {...devinProv} backs="20 measured models from 50 minutes to no safe lifetime">Devin’s 20 measured models</Ev>,
-    safe lifetimes ran from 50 minutes on Kimi K3 and 30 on GPT-6 Astra to 5 on Claude Opus 5.5 and 2½ on Grok 4.7, while eight models — including Gemini 4 Neon — had no delay you could count on.
-    On{" "}
-    <Ev {...copilotProv} backs="No documented or measured cache lifetimes yet">GitHub Copilot</Ev>,
-    no entry has been measured yet, so the chart shows <strong>Unknown</strong>, never zero: an untested service might still cache, we simply don’t know.
-  </p>
-
-  <h2 id="before-you-step-away">What to do before you step away</h2>
-  <p>
-    <strong>Check your exact sign-in.</strong> Search for your model on{" "}
-    <a href="/">providers.dev</a>, open the entry for your provider and sign-in method, and check <strong>Prompt caching</strong> for the measured lifetime and date.
-  </p>
-  <p>
-    <strong>Price the break before paying to avoid it.</strong> Use the{" "}
-    <a href="/calculator/">calculator</a> to weigh a cold return against paying for a longer cache or keeping it warm.
-    See <a href="/articles/why-can-try-again-cost-a-dollar/">what a cold return costs on Claude</a>,{" "}
-    <a href="/articles/what-pi-cache-keeper-refuses-to-pay-for/">when refreshing pays in Pi</a>, and{" "}
-    <a href="/articles/a-working-day-with-a-prompt-cache/">what happened over a real working day</a>.
-    To see how we run these timing checks, read <a href="/articles/how-we-know/">how providers.dev knows</a>.
+    <strong>Look up your sign-in, not just the model name.</strong> Check your exact provider and sign-in on{" "}
+    <a href="/">providers.dev</a> before you trust a break, then see what a cold return costs in the{" "}
+    <a href="/calculator/">calculator</a>.
   </p>
 </Article>
