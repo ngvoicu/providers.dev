@@ -516,4 +516,22 @@ describe("the articles of the build in dist/", () => {
     expect(page.html).toContain('<meta name="robots" content="noindex">');
     expect(says(page.address, page.html, page.markdown)).toEqual([page.address, true, true]);
   });
+
+  it.skipIf(!ready)("keeps the cache-lifetimes draft under 900 words with figure sources and clean markdown parity", async () => {
+    const draft = drafts.find((article) => article.slug === "how-long-a-prompt-cache-really-lasts");
+    expect(draft?.draft).toBe(true);
+    expect(draft!.words).toBeLessThanOrEqual(900);
+    for (const part of ['class="art-labels"', 'class="art-bars"', "No safe lifetime", "Unknown", "Not documented", "<b>Figure 2.</b>"]) {
+      expect(draft!.body_html).toContain(part);
+    }
+    for (const [figure] of draft!.body_html.matchAll(/<figure\b[^>]*>.*?<\/figure>/gs)) {
+      expect(figure).toMatch(/<figcaption>.*<a class="ev ev-/s);
+    }
+    const data = loadPageData(join(ROOT, "data", "published"), built);
+    const shell = readFileSync(join(built, "site-shell", "index.html"), "utf8");
+    const page = await renderPage(articleHref(draft!.slug), { data, shell: async () => new Response(shell), articles: async () => [...articles.filter((article) => article.slug !== draft!.slug), draft!], site: "https://providers.dev", now: () => new Date() });
+    expect(page.status).toBe(200);
+    expect(page.html).toContain('<meta name="robots" content="noindex">');
+    expect(says(page.address, page.html, page.markdown)).toEqual([page.address, true, true]);
+  });
 });

@@ -1,0 +1,161 @@
+---
+// Horizontal paired duration chart for comparing measured safe cache lifetimes
+// beside what each provider documents. CSS turns the semantic table into
+// horizontal bars on a shared scale (with an explicit break above linearMax),
+// while keeping clean table cells for screen readers, Markdown and Atom.
+import Figure from "./Figure.astro";
+
+export interface DurationRow {
+  service: string;
+  model: string;
+  /** Measured safe lifetime in seconds (0 = No safe lifetime, null = Unknown). */
+  measured: number | null;
+  /** Documented lifetime in seconds (0 = No cache, null = Not documented). */
+  documented: number | null;
+}
+
+interface Props {
+  id: string;
+  title: string;
+  subtitle: string;
+  category?: string;
+  series?: readonly [string, string];
+  /** Upper bound of the linear scale in seconds (default 3600 = 1 h). */
+  linearMax?: number;
+  /** Highlighted vertical reference mark in seconds on the linear scale (e.g. 1200 = 20 min). */
+  mark?: number;
+  rows: readonly DurationRow[];
+}
+
+const {
+  id,
+  title,
+  subtitle,
+  category = "Service and model",
+  series = ["Measured safe", "Provider documents"],
+  linearMax = 3600,
+  mark,
+  rows,
+} = Astro.props;
+
+if (!rows.length) throw new Error(`DurationBars "${id}" needs at least one row.`);
+for (const row of rows) {
+  for (const value of [row.measured, row.documented]) {
+    if (value !== null && (!Number.isFinite(value) || value < 0)) {
+      throw new Error(`DurationBars "${id}" needs non-negative durations or null.`);
+    }
+  }
+}
+
+const formatDuration = (seconds: number): string => {
+  if (seconds >= 3600 && seconds % 3600 === 0) return `${seconds / 3600} h`;
+  if (seconds >= 3600) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.round((seconds % 3600) / 60);
+    return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
+  }
+  const minutes = seconds / 60;
+  return `${Number.isInteger(minutes) ? minutes : minutes.toFixed(1)} min`;
+};
+
+const allValues = rows.flatMap((row) => [row.measured, row.documented]).filter((v): v is number => v !== null);
+const maxVal = allValues.length ? Math.max(...allValues) : linearMax;
+const hasBreak = maxVal > linearMax;
+const linearSpan = hasBreak ? 72 : 100;
+const breakPos = 81;
+
+interface CellModel {
+  state: "value" | "zero" | "unknown";
+  text: string;
+  width?: string;
+  broken?: boolean;
+}
+
+const cellOf = (value: number | null, kind: "measured" | "documented"): CellModel => {
+  if (value === null) return { state: "unknown", text: kind === "measured" ? "Unknown" : "Not documented" };
+  if (value === 0) return { state: "zero", text: kind === "measured" ? "No safe lifetime" : "No cache" };
+  if (value > linearMax) return { state: "value", text: formatDuration(value), width: "100%", broken: true };
+  const pct = (value / linearMax) * linearSpan;
+  return { state: "value", text: formatDuration(value), width: `${pct.toFixed(3)}%` };
+};
+
+const pctAt = (seconds: number): string => `${((seconds / linearMax) * linearSpan).toFixed(3)}%`;
+const markPct = mark !== undefined && mark > 0 && mark <= linearMax ? pctAt(mark) : undefined;
+const ticks: { x: string; label: string; highlight?: boolean; end?: boolean }[] = [
+  { x: "0%", label: "0" },
+  { x: pctAt(linearMax / 3), label: formatDuration(linearMax / 3).replace(" min", "m"), highlight: mark === linearMax / 3 },
+  { x: pctAt((linearMax * 2) / 3), label: formatDuration((linearMax * 2) / 3).replace(" min", "m"), highlight: mark === (linearMax * 2) / 3 },
+  { x: `${linearSpan}%`, label: formatDuration(linearMax), end: !hasBreak },
+  ...(hasBreak ? [{ x: "100%", label: formatDuration(maxVal), end: true }] : []),
+];
+
+const trackVars = [
+  `--linear-end:${linearSpan}%`,
+  hasBreak ? `--break:${breakPos}%` : "",
+  markPct ? `--mark:${markPct}` : "",
+].filter(Boolean).join(";");
+---
+<Figure id={id}>
+  <p class="art-visual-title" id={`${id}-title`}>{title}</p>
+  <p class="art-visual-subtitle" id={`${id}-unit`}>{subtitle}</p>
+  <table class="art-bars" style={trackVars} aria-labelledby={`${id}-title ${id}-unit`} role="table">
+    <thead role="rowgroup">
+      <tr role="row">
+        <th scope="col" role="columnheader" class="sr-only">{category}</th>
+        {series.map((name, index) => <th scope="col" role="columnheader" data-series={index === 0 ? "measured" : "documented"}>{name}</th>)}
+      </tr>
+    </thead>
+    <tbody role="rowgroup" data-has-break={hasBreak || undefined}>
+      <tr class="art-bars-ruler" aria-hidden="true">
+        <td colspan="3">
+          <div class="art-bars-axis">
+            {ticks.map((tick) => (
+              <i
+                style={`--x:${tick.x}`}
+                data-t={tick.label}
+                data-highlight={tick.highlight || undefined}
+                data-end={tick.end || undefined}
+              />
+            ))}
+            {hasBreak && <i class="art-bars-break" style={`--x:${breakPos}%`} data-t="//" />}
+          </div>
+        </td>
+      </tr>
+      {rows.map((row, index) => {
+        const sameService = index > 0 && rows[index - 1]!.service === row.service;
+        const measured = cellOf(row.measured, "measured");
+        const documented = cellOf(row.documented, "documented");
+        return (
+          <tr role="row" data-group-start={index > 0 && !sameService ? "" : undefined} data-same-service={sameService ? "" : undefined}>
+            <th scope="row" role="rowheader">
+              <span class:list={["art-bars-service", { "art-bars-repeat": sameService }]}>{row.service}</span>
+              <span class="sr-only"> · </span>
+              <span class="art-bars-model">{row.model}</span>
+            </th>
+            <td role="cell" data-kind="measured" data-state={measured.state} data-broken={measured.broken || undefined}>
+              {measured.state === "value" ? (
+                <Fragment>
+                  <span class="art-bars-track" aria-hidden="true"><i class="art-bars-fill" style={`--w:${measured.width}`} /></span>
+                  <span class="art-bars-val">{measured.text}</span>
+                </Fragment>
+              ) : (
+                <span class="art-bars-note">{measured.text}</span>
+              )}
+            </td>
+            <td role="cell" data-kind="documented" data-state={documented.state} data-broken={documented.broken || undefined}>
+              {documented.state === "value" ? (
+                <Fragment>
+                  <span class="art-bars-track" aria-hidden="true"><i class="art-bars-fill" style={`--w:${documented.width}`} /></span>
+                  <span class="art-bars-val">{documented.text}</span>
+                </Fragment>
+              ) : (
+                <span class="art-bars-note">{documented.text}</span>
+              )}
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+  <Fragment slot="caption"><slot /></Fragment>
+</Figure>

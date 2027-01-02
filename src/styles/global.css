@@ -3386,6 +3386,315 @@
     }
   }
 
+  /* Horizontal paired duration bars (src/components/articles/DurationBars.astro):
+     a semantic table turned into bars on a shared linear scale with an optional
+     scale break, keeping clean cells for Markdown, Atom and screen readers. */
+  .art-figure-body:has(.art-bars) {
+    padding: clamp(0.85rem, 3vw, 1.5rem);
+  }
+  .art-bars {
+    --label-col: clamp(10.5rem, 33cqi, 13.5rem);
+    --val-col: 4.1rem;
+    --col-gap: 0.9rem;
+    display: block;
+    width: 100%;
+    margin-top: 0.85rem;
+    color: var(--fg);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+  .art-bars thead,
+  .art-bars tbody {
+    display: block;
+  }
+  .art-bars thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.15rem;
+    margin-bottom: 0.65rem;
+    color: var(--fg-soft);
+    font-size: var(--text-small);
+    text-align: left;
+  }
+  .art-bars thead th {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-weight: 560;
+  }
+  .art-bars thead th::before {
+    content: "";
+    display: inline-block;
+    width: 0.85em;
+    height: 0.62em;
+    border-radius: 2px;
+    print-color-adjust: exact;
+  }
+  .art-bars thead th[data-series="measured"] {
+    color: var(--brand);
+  }
+  .art-bars thead th[data-series="measured"]::before {
+    background: var(--brand);
+  }
+  .art-bars thead th[data-series="documented"]::before {
+    background: color-mix(in oklab, var(--fg-soft) 32%, var(--bg));
+    border: 1px solid color-mix(in oklab, var(--fg-soft) 55%, transparent);
+  }
+  .art-bars tbody tr.art-bars-ruler {
+    display: block;
+    margin-left: calc(var(--label-col) + var(--col-gap));
+    padding-right: calc(var(--val-col) + 0.45rem);
+    margin-bottom: 0.35rem;
+    border: 0;
+  }
+  .art-bars tbody tr.art-bars-ruler td {
+    display: block;
+    padding: 0;
+  }
+  .art-bars-axis {
+    position: relative;
+    height: 1.35rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .art-bars-axis i {
+    position: absolute;
+    left: var(--x);
+    bottom: 0;
+    font-style: normal;
+  }
+  .art-bars-axis i::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 1px;
+    height: 4px;
+    background: var(--line-strong);
+  }
+  .art-bars-axis i::after {
+    content: attr(data-t);
+    position: absolute;
+    bottom: 0.28rem;
+    left: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 0.75rem;
+    font-weight: 520;
+    color: var(--muted);
+  }
+  .art-bars-axis i:first-child::after {
+    transform: none;
+  }
+  .art-bars-axis i[data-end]::after {
+    transform: translateX(-100%);
+  }
+  .art-bars-axis i[data-highlight]::after {
+    color: var(--brand);
+    font-weight: 620;
+  }
+  .art-bars-axis i[data-highlight]::before {
+    background: var(--brand);
+    height: 5px;
+  }
+  .art-bars-axis i.art-bars-break::before {
+    display: none;
+  }
+  .art-bars-axis i.art-bars-break::after {
+    color: var(--muted);
+    letter-spacing: -0.08em;
+    font-weight: 600;
+  }
+  .art-bars tbody tr:not(.art-bars-ruler) {
+    display: grid;
+    grid-template-columns: var(--label-col) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: var(--col-gap);
+    row-gap: 0.22rem;
+    align-items: center;
+    padding-block: 0.42rem;
+  }
+  .art-bars tbody tr[data-group-start] {
+    border-top: 1px solid var(--line);
+    padding-top: 0.62rem;
+    margin-top: 0.12rem;
+  }
+  .art-bars tbody tr[data-same-service] {
+    padding-top: 0.2rem;
+  }
+  .art-bars tbody th {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    align-self: start;
+    padding: 0.02rem 0 0;
+    font-weight: 500;
+    text-align: left;
+    line-height: 1.32;
+  }
+  .art-bars-service {
+    display: block;
+    color: var(--fg);
+    font-weight: 640;
+  }
+  .art-bars-repeat {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .art-bars-model {
+    display: block;
+    color: var(--fg-soft);
+    font-weight: 440;
+    font-size: 0.84rem;
+  }
+  .art-bars tbody tr:not(.art-bars-ruler) td {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--val-col);
+    align-items: center;
+    column-gap: 0.45rem;
+    min-height: 1.05rem;
+    padding: 0;
+  }
+  .art-bars td[data-kind="measured"] {
+    grid-row: 1;
+  }
+  .art-bars td[data-kind="documented"] {
+    grid-row: 2;
+  }
+  .art-bars-track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 0.82rem;
+    border-left: 1px solid var(--line-strong);
+    background-image:
+      linear-gradient(to right, transparent calc(var(--mark, -10%) - 0.5px), color-mix(in oklab, var(--brand) 30%, var(--line)) calc(var(--mark, -10%) - 0.5px), color-mix(in oklab, var(--brand) 30%, var(--line)) calc(var(--mark, -10%) + 0.5px), transparent calc(var(--mark, -10%) + 0.5px)),
+      linear-gradient(to right, transparent calc(var(--linear-end, 100%) - 0.5px), var(--line) calc(var(--linear-end, 100%) - 0.5px), var(--line) calc(var(--linear-end, 100%) + 0.5px), transparent calc(var(--linear-end, 100%) + 0.5px));
+  }
+  .art-bars td[data-kind="documented"] .art-bars-track {
+    height: 0.62rem;
+  }
+  .art-bars-fill {
+    position: relative;
+    display: block;
+    width: max(3px, var(--w));
+    height: 0.62rem;
+    border-radius: 0 3px 3px 0;
+    background: var(--brand);
+    print-color-adjust: exact;
+  }
+  .art-bars td[data-kind="documented"] .art-bars-fill {
+    height: 0.44rem;
+    background: color-mix(in oklab, var(--fg-soft) 32%, var(--bg));
+    border: 1px solid color-mix(in oklab, var(--fg-soft) 55%, transparent);
+    border-left: 0;
+  }
+  .art-bars td[data-broken] .art-bars-fill::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--break, 81%) - 5.5px);
+    top: -2px;
+    bottom: -2px;
+    width: 11px;
+    background: linear-gradient(
+      108deg,
+      transparent 18%,
+      var(--bg) 18%,
+      var(--bg) 42%,
+      var(--line-strong) 42%,
+      var(--line-strong) 54%,
+      var(--bg) 54%,
+      var(--bg) 78%,
+      transparent 78%
+    );
+  }
+  .art-bars-val {
+    text-align: right;
+    white-space: nowrap;
+    font-weight: 620;
+    font-size: 0.82rem;
+    color: var(--fg);
+  }
+  .art-bars td[data-kind="documented"] .art-bars-val {
+    font-weight: 480;
+    color: var(--fg-soft);
+  }
+  .art-bars-note {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    line-height: 1.25;
+    font-size: 0.81rem;
+  }
+  .art-bars td[data-state="zero"] .art-bars-note {
+    color: var(--warn);
+    font-weight: 620;
+  }
+  .art-bars td[data-state="zero"] .art-bars-note::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 0.72rem;
+    border-radius: 1px;
+    background: var(--warn);
+    flex: none;
+    print-color-adjust: exact;
+  }
+  .art-bars td[data-state="unknown"] .art-bars-note {
+    color: var(--muted);
+    font-style: italic;
+    font-weight: 430;
+    padding-left: 0.35rem;
+    border-left: 1px dashed var(--line-strong);
+  }
+  @container (max-width: 31rem) {
+    .art-bars {
+      --val-col: 3.6rem;
+    }
+    .art-bars tbody tr.art-bars-ruler {
+      margin-left: 0;
+    }
+    .art-bars tbody tr:not(.art-bars-ruler) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+      row-gap: 0.24rem;
+    }
+    .art-bars tbody th {
+      grid-row: 1;
+      grid-column: 1;
+      margin-bottom: 0.08rem;
+    }
+    .art-bars tbody tr:not(.art-bars-ruler) td {
+      grid-column: 1;
+    }
+    .art-bars td[data-kind="measured"] {
+      grid-row: 2;
+    }
+    .art-bars td[data-kind="documented"] {
+      grid-row: 3;
+    }
+  }
+  @media (forced-colors: active) {
+    .art-bars thead th[data-series="measured"]::before,
+    .art-bars td[data-kind="measured"] .art-bars-fill {
+      background: Highlight;
+      border: 1px solid Highlight;
+    }
+    .art-bars thead th[data-series="documented"]::before,
+    .art-bars td[data-kind="documented"] .art-bars-fill {
+      background: Canvas;
+      border: 1px solid CanvasText;
+    }
+    .art-bars td[data-state="zero"] .art-bars-note::before {
+      background: Mark;
+      border: 1px solid CanvasText;
+    }
+  }
+
   /* A cache's minutes from the request on, drawn: the times over a bar of five minutes, what each stretch is under it */
   .art-clock {
     margin-top: 1.25rem;
