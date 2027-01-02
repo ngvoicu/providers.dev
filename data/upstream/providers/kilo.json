@@ -7649,7 +7649,7 @@
    "canonical_id": "google/gemini-nano-banana-2.1",
    "release_date": "2026-10-06",
    "limit": {
-    "context": 65536,
+    "context": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -10602,10 +10602,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.02
+      "price": 0.05,
+      "cache": {
+       "read": 0.025
+      }
      },
      "output": {
-      "price": 0.04
+      "price": 0.08
      }
     }
    },
@@ -11482,7 +11485,7 @@
    "release_date": "2026-04-08",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -27757,13 +27760,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 0.5,
       "cache": {
-       "read": 0.1
+       "read": 0.05
       }
      },
      "output": {
-      "price": 5
+      "price": 2.5
      }
     }
    },

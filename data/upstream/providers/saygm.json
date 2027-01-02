@@ -3985,13 +3985,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.2978,
+      "price": 1.26896,
       "cache": {
-       "read": 0.24102
+       "read": 0.235664
       }
      },
      "output": {
-      "price": 4.0788
+      "price": 3.98816
      }
     }
    },

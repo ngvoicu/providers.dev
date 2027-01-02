@@ -7914,12 +7914,12 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 5,
       "cache": {
-       "read": 0.4,
+       "read": 0.5,
        "write": {
-        "30m": 5,
-        "12h": 10
+        "30m": 6.25,
+        "12h": 12.5
        }
       },
       "overrides": [
@@ -7929,19 +7929,19 @@
           "gt": 272000
          }
         },
-        "price": 8,
+        "price": 10,
         "cache": {
-         "read": 0.8,
+         "read": 1,
          "write": {
-          "30m": 10,
-          "12h": 20
+          "30m": 12.5,
+          "12h": 25
          }
         }
        }
       ]
      },
      "output": {
-      "price": 20,
+      "price": 30,
       "overrides": [
        {
         "when": {
@@ -7949,7 +7949,7 @@
           "gt": 272000
          }
         },
-        "price": 30
+        "price": 45
        }
       ]
      }
