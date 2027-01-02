@@ -182,24 +182,32 @@
     },
     "qwen-cache": {
      "url": "https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4",
+     "read": "2026-12-12",
+     "checked": "2027-01-02",
+     "confirmed": "2026-12-27",
+     "status": "unreadable",
+     "outcome": "unreadable",
      "fetch_url": "https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4.md",
      "final_url": "https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4.md",
      "redirected": false,
-     "read": "2026-12-12",
-     "checked": "2026-12-27",
-     "confirmed": "2026-12-27",
-     "status": "confirmed",
-     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "2736e666beec6ace186ef70d59878110304f9721e7f2cad7bcf193f8f73324dc",
+     "content_sha256": "b85c048d1d7caba3c624ec6056c7bd4f29f763ea9c85b611ed0078bbc002339a",
      "authored_sha256": "503b45e838cbb05381cd03ca02fe75e1cbbc0459554738b84266435898eff4ca",
-     "matched_facts": 2,
+     "matched_facts": 1,
      "total_facts": 2,
      "differences": [],
-     "unreadable": [],
-     "warnings": []
+     "unreadable": [
+      {
+       "target": "qwen-cache#quote.cache_control",
+       "reason": "quote missing or reworded for cache_control: `qwen4-max`, `qwen4-35b-a3b`",
+       "control": "request_controls.cache.retention"
+      }
+     ],
+     "warnings": [
+      "request_controls.cache.retention: quote missing or reworded for cache_control: `qwen4-max`, `qwen4-35b-a3b`"
+     ]
     },
     "qwen-pricing": {
      "url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing",
@@ -933,14 +941,14 @@
     },
     "gemini-4-carbon": {
      "url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-carbon.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-4-carbon.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2027-01-01",
      "confirmed": "2027-01-01",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-carbon.md",
-     "final_url": "https://aistudio.google.com/docs/models/gemini-4-carbon.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
